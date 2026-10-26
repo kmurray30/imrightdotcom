@@ -571,8 +571,8 @@ function renderPanel(width) {
   const percent = ui.phase === 'done' ? 100 : Math.floor((stats.members / total) * 100);
   lines.push(
     `  ${bold('Progress')}   ${bar(barWidth, [
-      { fraction: stats.memberStaged / total, paint: green },
-      { fraction: stats.archivedDone / total, paint: blue },
+      { fraction: (stats.memberStaged - Math.min(ui.embedder?.stagedDone ?? 0, stats.memberStaged)) / total, paint: green },
+      { fraction: (stats.archivedDone + Math.min(ui.embedder?.stagedDone ?? 0, stats.memberStaged)) / total, paint: blue },
       { fraction: stats.skippedConverted / total, paint: magenta },
     ])}  ${bold(`${percent}%`)}  ${gray(`${stats.members} of ${ui.expectedMembers ?? '?'} chunks`)}`
   );
@@ -603,8 +603,10 @@ function renderPanel(width) {
   lines.push('');
 
   // Where the chunks went.
-  lines.push(`  ${bold('Chunks')}     ${green('■')} ${bold(String(stats.memberStaged).padStart(3))}  new, sent to the embedder`);
-  lines.push(`${indent}${blue('■')} ${bold(String(stats.archivedDone).padStart(3))}  already embedded, only kept on disk for later`);
+  // A chunk moves from "sent" to "already embedded" once the embedder has finished it.
+  const embeddedSince = Math.min(ui.embedder?.stagedDone ?? 0, stats.memberStaged);
+  lines.push(`  ${bold('Chunks')}     ${green('■')} ${bold(String(stats.memberStaged - embeddedSince).padStart(3))}  new, sent to the embedder`);
+  lines.push(`${indent}${blue('■')} ${bold(String(stats.archivedDone + embeddedSince).padStart(3))}  already embedded${embeddedSince ? '' : ', only kept on disk for later'}`);
   lines.push(`${indent}${magenta('■')} ${bold(String(stats.skippedConverted).padStart(3))}  done on an earlier run, skipped`);
   if (ui.raw.converted) lines.push(`${indent}${gray(`+ ${ui.raw.converted} leftover raw file(s) converted at the start`)}`);
   lines.push('');
@@ -616,7 +618,7 @@ function renderPanel(width) {
   else if (e.left === 0) embedder = green('● everything is embedded');
   else {
     const queued = e.waiting > 0 ? green(`● ${e.waiting} ${e.waiting === 1 ? 'chunk' : 'chunks'} queued up for it`) : yellow('● nothing queued up for it right now');
-    embedder = `${queued} ${gray(`· ${e.done} of ${e.done + e.left} chunks embedded`)}`;
+    embedder = `${queued} ${gray(`· ${e.done} of ${e.done + e.left} chunks embedded${e.totalArticles ? ` · ${((Math.min(1, e.linesDone / e.totalArticles)) * 100).toFixed(1)}% of articles` : ''}`)}`;
   }
   lines.push(`  ${bold('Embedder')}   ${embedder}`);
 

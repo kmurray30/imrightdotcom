@@ -259,17 +259,26 @@ export async function stagedRows() {
   return rows;
 }
 
-/** For the fetcher's display: staged units waiting for a worker, being embedded now, and units done. */
+/** The embedder records the snapshot's article count so other displays (the fetcher's) can show the same percentage. */
+export async function setTotalArticles(total) {
+  if (!(total > 0)) return;
+  await query(`INSERT INTO ${META_TABLE} (key, value) VALUES ('total_articles', to_jsonb($1::bigint)) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [Math.round(total)]);
+}
+
+/** For the fetcher's display: staged units waiting for a worker, being embedded now, units done, and how many of the staged ones the embedder has finished. */
 export async function embedderOverview() {
   const { rows: [row] } = await query(
     `SELECT count(*) FILTER (WHERE done_at IS NOT NULL AND last_error IS DISTINCT FROM 'superseded: its articles come from bundle units')::int AS done,
+            count(*) FILTER (WHERE done_at IS NOT NULL AND staged_at IS NOT NULL)::int AS staged_done,
             count(*) FILTER (WHERE done_at IS NULL AND staged_path IS NOT NULL AND claimed_by IS NOT NULL AND heartbeat_at > now() - interval '90 seconds')::int AS embedding,
             count(*) FILTER (WHERE done_at IS NULL AND staged_path IS NOT NULL)::int AS staged,
-            count(*) FILTER (WHERE done_at IS NULL AND (attempts < $1 OR failed_version IS DISTINCT FROM $2))::int AS left
+            count(*) FILTER (WHERE done_at IS NULL AND (attempts < $1 OR failed_version IS DISTINCT FROM $2))::int AS left,
+            (${LINES_DONE_SQL})::bigint AS lines_done,
+            (SELECT (value #>> '{}')::bigint FROM ${META_TABLE} WHERE key = 'total_articles') AS total_articles
      FROM ${QUEUE_TABLE}`,
     [MAX_CHUNK_ATTEMPTS, codeVersion]
   );
-  return { done: row.done, embedding: row.embedding, waiting: row.staged - row.embedding, left: row.left };
+  return { done: row.done, stagedDone: row.staged_done, embedding: row.embedding, waiting: row.staged - row.embedding, left: row.left, linesDone: Number(row.lines_done), totalArticles: row.total_articles == null ? null : Number(row.total_articles) };
 }
 
 /** Clears staging (the staged file is gone): the fetcher stages these again; workers won't be handed them meanwhile. */
@@ -352,25 +361,39 @@ export async function markDone(chunkId, totalLines) {
 export function onChunkDone(onDone) {
   let stopped = false;
   let client = null;
+  let wake = () => {};
+  function drop() {
+    const dead = client;
+    client = null;
+    try {
+      dead?.release(true);
+    } catch {
+      // already released
+    }
+    wake();
+  }
   async function listen() {
     while (!stopped) {
       try {
         client = await getPool().connect();
         client.on('notification', (msg) => onDone(msg.payload));
+        client.on('error', () => {}); // a dropped connection ends the wait below; reconnect after
         await client.query(`LISTEN ${CHUNK_DONE_CHANNEL}`);
-        await new Promise((resolve) => client.once('error', resolve).once('end', resolve));
+        await new Promise((resolve) => {
+          wake = resolve;
+          client.once('error', resolve).once('end', resolve);
+        });
       } catch {
         // retried below
       }
-      client?.release(true);
-      client = null;
+      drop();
       if (!stopped) await new Promise((resolve) => setTimeout(resolve, RETRY_BASE_MS));
     }
   }
   listen();
   return () => {
     stopped = true;
-    client?.release(true);
+    drop();
   };
 }
 

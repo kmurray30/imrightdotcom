@@ -220,7 +220,8 @@ const RETRYABLE_ERROR_CODES = new Set([
   '08000', '08001', '08003', '08004', '08006',
   '57014',
 ]);
-const RETRYABLE_ERROR_MESSAGES = ['Connection terminated unexpectedly', 'Connection terminated due to connection timeout'];
+// The last one is pg-pool giving up on handing out a connection within connectionTimeoutMillis.
+const RETRYABLE_ERROR_MESSAGES = ['Connection terminated unexpectedly', 'Connection terminated due to connection timeout', 'timeout exceeded when trying to connect'];
 
 /** A readable reason for any error: a socket error with several addresses (AggregateError) has an empty message but a code. */
 export function describeError(error) {

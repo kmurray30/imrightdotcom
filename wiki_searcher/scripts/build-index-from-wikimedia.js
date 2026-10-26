@@ -83,7 +83,7 @@ import { getAccessToken } from '../../utils/wikimediaAuth.js';
 import { callExternalApi, HttpStatusError, timeoutSignal } from '../../utils/external-api.js';
 import { upsertSpansBatch, ensureSpansTable, SPANS_TABLE, UNEMBEDDED_TABLE, SPAN_OPTIONS, setConnectionWarningLogger } from '../embeddingIndex.js';
 import {
-  ensureQueueTable, registerChunks, importLocalState, claimNext, heartbeat, markDone, release, queueSnapshot,
+  ensureQueueTable, setTotalArticles, registerChunks, importLocalState, claimNext, heartbeat, markDone, release, queueSnapshot,
   runQueue, pendingCount, setQueueWarningLogger, recordProgressSample, seedActiveMs, doneChunkIds, setCodeVersion, chunkRow, unclaimMine, bundleFetcherActive,
   unstage, releaseClaimsExcept,
   QUEUE_TABLE, MAX_CHUNK_ATTEMPTS,
@@ -596,14 +596,19 @@ function createProgressDisplay(totalArticles, chunkSlots, queue = null) {
     if (isTTY) process.stdout.write('\x1b[2B\r');
   }
 
+  // Every line of the block must stay ONE terminal row, or the cursor-up counts above drift: borders and header get cut to the terminal width like the data row.
+  const border = () => (isTTY ? fitToTerminal(tableBorder(widths)) : tableBorder(widths));
   let lastPrintedStatus = '';
   function printHeaderBlock() {
     const lines = statusText();
     lastPrintedStatus = lines.join('\n');
     for (const line of lines) console.log(line);
-    console.log(tableBorder(widths));
-    console.log(tableRow(headers, widths, headers.map(() => 'center')));
-    console.log(tableBorder(widths));
+    console.log(border());
+    {
+      const header = tableRow(headers, widths, headers.map(() => 'center'));
+      console.log(isTTY ? fitToTerminal(header) : header);
+    }
+    console.log(border());
   }
 
   return {
@@ -655,7 +660,7 @@ function createProgressDisplay(totalArticles, chunkSlots, queue = null) {
       printHeaderBlock();
       render(); // first data row — cursor ends up mid-row, no newline yet
       if (isTTY) {
-        process.stdout.write(`\n${tableBorder(widths)}\n`); // closes the row's line, prints the bottom border, lands on a fresh line below it
+        process.stdout.write(`\n${border()}\n`); // closes the row's line, prints the bottom border, lands on a fresh line below it
         intervalId = setInterval(renderInPlace, PROGRESS_RENDER_INTERVAL_MS);
       } else {
         // Not a terminal (piped/redirected): one row per tick, and the status
@@ -694,7 +699,7 @@ function createProgressDisplay(totalArticles, chunkSlots, queue = null) {
       console.log(message);
       printHeaderBlock();
       render();
-      process.stdout.write(`\n${tableBorder(widths)}\n`);
+      process.stdout.write(`\n${border()}\n`);
     },
     finish() {
       if (intervalId) clearInterval(intervalId);
@@ -704,7 +709,7 @@ function createProgressDisplay(totalArticles, chunkSlots, queue = null) {
         renderInPlace(); // one final in-place update with the true final numbers; the bottom border is already in place from start()
       } else {
         render();
-        process.stdout.write(`\n${tableBorder(widths)}\n`);
+        process.stdout.write(`\n${border()}\n`);
       }
     },
   };
@@ -1691,6 +1696,7 @@ async function main() {
   const leftovers = removeLeftoversOfDoneChunks(chunks, await doneChunkIds());
   if (leftovers > 0) console.log(`Removed ${leftovers} leftover file(s) of chunks other workers finished (details in debug.log).`);
   await recordProgressSample();
+  await setTotalArticles(recordCount).catch(() => {}); // for the bundle fetcher's display
   const startSnapshot = await queueSnapshot();
   console.log(
     `Chunk queue (${QUEUE_TABLE}): ${startSnapshot.doneChunks}/${startSnapshot.chunks} chunks done, ${startSnapshot.liveWorkers.length} other worker(s) live. ` +
