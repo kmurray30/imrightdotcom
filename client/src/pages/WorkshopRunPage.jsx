@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+
+const STAGE_NAMES = { 1: 'Conspirator', 5: 'Tabloid Generator', 7: 'Counterarguer' };
 
 export function WorkshopRunPage() {
   const { user, isLoading } = useAuth();
@@ -38,22 +40,46 @@ export function WorkshopRunPage() {
   if (notFound) return <p className="empty-state">Run not found.</p>;
   if (!run) return <p className="empty-state">Loading…</p>;
 
+  const stages = Object.entries(run.stageConfig ?? {}).sort(([a], [b]) => Number(a) - Number(b));
+
   return (
     <div className="workshop-page">
-      <h1>Workshop run</h1>
-      <p className="page-subtitle">{run.claimText}</p>
-      <p>
-        Status: <span className={`workshop-status workshop-status-${run.status}`}>{run.status}</span>
-        {' · '}started from stage {run.startStage}
+      <Link to="/workshop" className="workshop-back">
+        ← Workshop
+      </Link>
+      <h1>{run.claimText}</h1>
+      <p className="workshop-run-summary">
+        <span className={`workshop-status workshop-status-${run.status}`}>{run.status}</span>
+        <span className="workshop-run-meta">
+          From stage {run.startStage} ({STAGE_NAMES[run.startStage] ?? 'unknown'})
+        </span>
       </p>
 
-      {run.status === 'running' && <p className="empty-state">Running — this can take a minute or two…</p>}
+      {run.status === 'running' && <p className="empty-state">Running. This can take a minute or two…</p>}
       {run.status === 'error' && <p className="form-error">{run.errorMessage}</p>}
 
       {run.status === 'done' && (
         <>
           <h2>Config used</h2>
-          <pre className="workshop-stage-config-dump">{JSON.stringify(run.stageConfig, null, 2)}</pre>
+          <div className="workshop-config-list">
+            {stages.map(([stage, cfg]) => (
+              <div key={stage} className="workshop-config-card">
+                <p className="workshop-config-card-title">
+                  <span className="workshop-stage-number">Stage {stage}</span>
+                  {STAGE_NAMES[stage] ?? `Stage ${stage}`}
+                </p>
+                <p className="workshop-config-model">
+                  {cfg.provider} · <code>{cfg.model}</code>
+                </p>
+                {cfg.systemPrompt && (
+                  <details>
+                    <summary>System prompt</summary>
+                    <pre className="workshop-stage-config-dump">{cfg.systemPrompt}</pre>
+                  </details>
+                )}
+              </div>
+            ))}
+          </div>
 
           <h2>Compare</h2>
           <div className="workshop-run-compare">

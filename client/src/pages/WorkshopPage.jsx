@@ -114,48 +114,59 @@ export function WorkshopPage() {
     <div className="workshop-page">
       <h1>Workshop</h1>
       <p className="page-subtitle">
-        Resume the pipeline from an existing article with a different model or system prompt, to compare against the
-        original.
+        Re-run the pipeline with a different model or system prompt, then compare the result with the original.
       </p>
 
       <form className="workshop-form" onSubmit={handleSubmit}>
         <label>
-          Source article id (leave blank to start fresh)
+          <span className="workshop-field-label">
+            Source article <span className="workshop-field-hint">optional: leave blank to start from a new claim</span>
+          </span>
           <input
             type="text"
             value={sourceArticleId}
             onChange={(e) => setSourceArticleId(e.target.value.trim())}
-            placeholder="article UUID"
+            placeholder="Article id"
           />
         </label>
         {!sourceArticleId && (
           <label>
-            Claim
-            <textarea rows={2} value={claimText} onChange={(e) => setClaimText(e.target.value)} />
+            <span className="workshop-field-label">Claim</span>
+            <textarea rows={2} value={claimText} onChange={(e) => setClaimText(e.target.value)} placeholder="e.g. birds aren't real" />
           </label>
         )}
 
         <fieldset className="workshop-start-stage">
           <legend>Start from</legend>
-          {START_STAGE_OPTIONS.map((option) => {
-            const disabled = option.value !== 1 && !canUseResumeStages;
-            return (
-              <label key={option.value} className={disabled ? 'is-disabled' : ''}>
-                <input
-                  type="radio"
-                  name="startStage"
-                  value={option.value}
-                  checked={startStage === option.value}
-                  disabled={disabled}
-                  onChange={() => setStartStage(option.value)}
-                />
-                {option.label} — {option.hint}
-              </label>
-            );
-          })}
+          <div className="workshop-stage-options">
+            {START_STAGE_OPTIONS.map((option) => {
+              const disabled = option.value !== 1 && !canUseResumeStages;
+              const selected = startStage === option.value;
+              return (
+                <label
+                  key={option.value}
+                  className={`workshop-stage-option${selected ? ' is-selected' : ''}${disabled ? ' is-disabled' : ''}`}
+                >
+                  <input
+                    type="radio"
+                    name="startStage"
+                    value={option.value}
+                    checked={selected}
+                    disabled={disabled}
+                    onChange={() => setStartStage(option.value)}
+                  />
+                  <span className="workshop-stage-option-text">
+                    <span className="workshop-stage-number">Stage {option.value}</span>
+                    <strong>{option.label}</strong>
+                    <span className="workshop-stage-option-hint">{option.hint}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
           {sourceArticleId && defaults && !defaults.hasDebugData && (
             <p className="form-error">
-              This article has no persisted pipeline debug data, so only "Conspirator" can be used to resume from it.
+              This article has no saved pipeline data, so a run from it can only start at the Conspirator.
             </p>
           )}
         </fieldset>
@@ -165,31 +176,36 @@ export function WorkshopPage() {
           const known = defaults?.knownModels?.[cfg.provider] ?? [];
           return (
             <fieldset key={stage} className="workshop-stage-config">
-              <legend>{START_STAGE_OPTIONS.find((o) => o.value === stage).label} config</legend>
-              <label>
-                Provider
-                <select value={cfg.provider} onChange={(e) => updateStageConfig(stage, { provider: e.target.value })}>
-                  {(defaults?.providers ?? []).map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Model
-                <select value={cfg.model} onChange={(e) => updateStageConfig(stage, { model: e.target.value })}>
-                  {known.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                  <option value={OTHER_MODEL}>Other…</option>
-                </select>
-              </label>
+              <legend>
+                <span className="workshop-stage-number">Stage {stage}</span>
+                {START_STAGE_OPTIONS.find((o) => o.value === stage).label}
+              </legend>
+              <div className="workshop-field-row">
+                <label>
+                  <span className="workshop-field-label">Provider</span>
+                  <select value={cfg.provider} onChange={(e) => updateStageConfig(stage, { provider: e.target.value })}>
+                    {(defaults?.providers ?? []).map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  <span className="workshop-field-label">Model</span>
+                  <select value={cfg.model} onChange={(e) => updateStageConfig(stage, { model: e.target.value })}>
+                    {known.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                    <option value={OTHER_MODEL}>Other…</option>
+                  </select>
+                </label>
+              </div>
               {cfg.model === OTHER_MODEL && (
                 <label>
-                  Custom model name
+                  <span className="workshop-field-label">Custom model name</span>
                   <input
                     type="text"
                     value={cfg.customModel}
@@ -199,9 +215,10 @@ export function WorkshopPage() {
                 </label>
               )}
               <label>
-                System prompt
+                <span className="workshop-field-label">System prompt</span>
                 <textarea
-                  rows={10}
+                  className="workshop-prompt"
+                  rows={12}
                   value={cfg.systemPrompt}
                   onChange={(e) => updateStageConfig(stage, { systemPrompt: e.target.value })}
                 />
@@ -210,13 +227,15 @@ export function WorkshopPage() {
           );
         })}
 
-        {error && <p className="form-error">{error}</p>}
-        <button type="submit" className="button-primary" disabled={submitting}>
-          {submitting ? 'Starting…' : 'Run'}
-        </button>
+        <div className="workshop-actions">
+          {error && <p className="form-error">{error}</p>}
+          <button type="submit" className="button-primary" disabled={submitting}>
+            {submitting ? 'Starting…' : 'Start run'}
+          </button>
+        </div>
       </form>
 
-      <h2>Past runs</h2>
+      <h2 className="workshop-runs-title">Past runs</h2>
       {runs === null ? (
         <p className="empty-state">Loading…</p>
       ) : runs.length === 0 ? (
@@ -225,10 +244,12 @@ export function WorkshopPage() {
         <ul className="workshop-run-list">
           {runs.map((run) => (
             <li key={run.id}>
-              <Link to={`/workshop/${run.id}`}>{run.claimText}</Link>
+              <Link className="workshop-run-claim" to={`/workshop/${run.id}`} title={run.claimText}>
+                {run.claimText}
+              </Link>
               <span className={`workshop-status workshop-status-${run.status}`}>{run.status}</span>
               <span className="workshop-run-meta">
-                started from stage {run.startStage} · {new Date(run.createdAt).toLocaleString()}
+                From stage {run.startStage} · {formatDate(run.createdAt)}
               </span>
             </li>
           ))}
@@ -236,4 +257,8 @@ export function WorkshopPage() {
       )}
     </div>
   );
+}
+
+function formatDate(value) {
+  return new Date(value).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
