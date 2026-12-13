@@ -560,7 +560,7 @@
 /* Every few cards: a typed index card instead of a clipping. */
 :root[data-skin='redstring'] .article-card:nth-child(4n + 3) {
   padding-top: 0.9rem;
-  background: linear-gradient(#e2574c, #e2574c) 0 calc(140px + 1.75rem) / 100% 2px no-repeat,
+  background: linear-gradient(#e2574c, #e2574c) 0 calc(140px + 1.35rem) / 100% 2px no-repeat,
     repeating-linear-gradient(transparent 0 21px, #b9d1ea 21px 22px) 0 calc(140px + 1.85rem) / 100% 100% no-repeat,
     var(--index);
 }
@@ -1090,6 +1090,17 @@
   transform: rotate(-0.8deg);
 }
 
+:root[data-skin='redstring'] .auth-page::after {
+  content: 'trust no one.';
+  position: absolute;
+  top: 1.9rem;
+  right: 1.6rem;
+  font-family: var(--font-marker);
+  font-size: 1.05rem;
+  color: var(--marker);
+  transform: rotate(-6deg);
+}
+
 :root[data-skin='redstring'] .comment-section h2,
 :root[data-skin='redstring'] .auth-page h1,
 :root[data-skin='redstring'] .history-page h1,
@@ -1113,7 +1124,7 @@
 }
 
 :root[data-skin='redstring'] .comment-item {
-  border-top: 2px dashed rgba(22, 20, 18, 0.28);
+  border-top: none;
 }
 
 :root[data-skin='redstring'] .comment-author {
@@ -1232,7 +1243,7 @@
   }
 
   :root[data-skin='redstring'] .article-card:nth-child(4n + 3) {
-    background-position: 0 calc(88px + 1.45rem), 0 calc(88px + 1.55rem), 0 0;
+    background-position: 0 calc(88px + 1.05rem), 0 calc(88px + 1.55rem), 0 0;
   }
 
   :root[data-skin='redstring'] .article-card h3 {
