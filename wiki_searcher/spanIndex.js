@@ -107,23 +107,21 @@ export function makeIndex({ version = 0, lists, dims, m, centroids, codebooks, l
 }
 
 /**
- * Lists in the order a query should probe them: nearest centroid first by
- * the same distance spans were filed by (q·c − |c|²/2, see nearestList), so
- * the first list is the cell the query itself falls in. Also returns q·c per
- * list, the coarse part of every score in it.
+ * Lists in the order a query should probe them: highest q·c first. (Ranking
+ * by the distance spans were filed by, q·c − |c|²/2, was measured on the
+ * full index and found less of the exact top 10: 0.755 vs 0.857 at 64
+ * probes.) Also returns q·c per list, the coarse part of every score in it.
  */
 export function probeOrder(index, query) {
-  const { lists, dims, centroids, listNorms: norms } = index;
+  const { lists, dims, centroids } = index;
   const dots = new Float64Array(lists);
-  const keys = new Float64Array(lists);
   for (let l = 0; l < lists; l++) {
     let dot = 0;
     const base = l * dims;
     for (let d = 0; d < dims; d++) dot += query[d] * centroids[base + d];
     dots[l] = dot;
-    keys[l] = dot - norms[l] / 2;
   }
-  const order = Array.from({ length: lists }, (_, l) => l).sort((a, b) => keys[b] - keys[a]);
+  const order = Array.from({ length: lists }, (_, l) => l).sort((a, b) => dots[b] - dots[a]);
   return { order, dots };
 }
 
