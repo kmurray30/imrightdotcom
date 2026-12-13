@@ -20,10 +20,13 @@
  * - speed: each real claim's terms in one call (as a pipeline run does),
  *   then two claims at once; with the time each step took.
  *
- * Usage: node wiki_searcher/scripts/build-span-index.js [--build-only | --measure-only]
- *   LISTS (default 2048), SAMPLE (default 200000), CHUNK_IDS (default 250000), WORKERS (default cores - 1)
+ * Usage: node wiki_searcher/scripts/build-span-index.js [--build-only | --measure-only | --measure-first]
+ *   --measure-first: measure the current index, then build and measure a new one (each in its own process).
+ *   LISTS (default 2048), SAMPLE (default 400000), CHUNK_IDS (default 250000), WORKERS (default cores - 1)
  */
 import os from 'os';
+import { spawnSync } from 'child_process';
+import { fileURLToPath } from 'url';
 import { Worker, isMainThread, parentPort, workerData } from 'worker_threads';
 import { decodeHalfInto, kmeans, centroidNorms, TopK, rng } from '../pq.js';
 import { nearestList, listNorms, encodeResidual, makeIndex } from '../spanIndex.js';
@@ -33,8 +36,15 @@ const M = 32;
 const SUB = DIMS / M;
 const K = 10;
 const BATCH = 8192;
-const COARSE_ITERATIONS = 12;
+const COARSE_ITERATIONS = 20;
 const PQ_ITERATIONS = 15;
+
+/** "min / p10 / median / p90 / p99 / max" of list sizes. */
+function sizeSummary(sizes) {
+  const sorted = Float64Array.from(sizes).sort();
+  const at = (q) => Math.round(sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]).toLocaleString();
+  return `min ${at(0)}, p10 ${at(0.1)}, median ${at(0.5)}, p90 ${at(0.9)}, p99 ${at(0.99)}, max ${at(1)}`;
+}
 
 // ------------------------------------------------------------------ worker
 function workerMain() {
@@ -112,6 +122,14 @@ async function main() {
   const log = (text) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${text}`);
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error('DATABASE_URL is not set.');
+  if (process.argv.includes('--measure-first')) {
+    // Separate processes: measure() keeps the loaded index in memory, and each run's RSS should be its own.
+    const script = fileURLToPath(import.meta.url);
+    const before = spawnSync(process.execPath, [script, '--measure-only'], { stdio: 'inherit' });
+    log(`Measuring the current index ${before.status === 0 ? 'done' : `failed (exit ${before.status})`}; building a new one.`);
+    const after = spawnSync(process.execPath, [script], { stdio: 'inherit' });
+    process.exit(after.status ?? 1);
+  }
   if (!process.argv.includes('--measure-only')) await build({ connectionString, log });
   if (!process.argv.includes('--build-only')) await measure({ log });
   process.exit(0);
@@ -130,7 +148,7 @@ async function build({ connectionString, log }) {
   const { EVAL_QUERIES } = await import('./evalQueries.js');
 
   const lists = Number(process.env.LISTS) || 2048;
-  const sampleTarget = Number(process.env.SAMPLE) || 200_000;
+  const sampleTarget = Number(process.env.SAMPLE) || 400_000;
   const chunkIds = Number(process.env.CHUNK_IDS) || 250_000;
   const workerCount = Number(process.env.WORKERS) || Math.max(1, os.cpus().length - 1);
   const reader = createCopyReader({ connectionString, log });
@@ -140,10 +158,13 @@ async function build({ connectionString, log }) {
   const queries = new Float32Array(EVAL_QUERIES.length * DIMS);
   queryVectors.forEach((v, i) => queries.set(v, i * DIMS));
 
-  // Sample.
-  log(`Fetching a ~${sampleTarget.toLocaleString()}-span training sample...`);
+  // Sample: pages drawn from the whole table. (No LIMIT: a LIMIT on a block sample keeps only the
+  // pages it reaches first, which left part of the table out of training and its spans piled into a few lists.)
+  const { rows: [{ estimate: tableRows }] } = await reader.query(`SELECT reltuples::bigint AS estimate FROM pg_class WHERE relname = 'wiki_citation_spans'`);
+  const percent = Math.min(100, (sampleTarget / Math.max(1, Number(tableRows))) * 100);
+  log(`Fetching a ~${sampleTarget.toLocaleString()}-span training sample (${percent.toFixed(3)}% of pages)...`);
   const sampleBuffer = await reader.copyAll(
-    `COPY (SELECT embedding FROM wiki_citation_spans TABLESAMPLE SYSTEM (0.5) REPEATABLE (11) LIMIT ${sampleTarget}) TO STDOUT (FORMAT binary)`
+    `COPY (SELECT embedding FROM wiki_citation_spans TABLESAMPLE SYSTEM (${percent.toFixed(4)}) REPEATABLE (11)) TO STDOUT (FORMAT binary)`
   );
   const offsets = [];
   eachRow(sampleBuffer, ([[offset]]) => offsets.push(offset + 4));
@@ -207,15 +228,24 @@ async function build({ connectionString, log }) {
     });
     let empty = 0;
     for (let l = 0; l < lists; l++) {
-      if (counts[l] === 0) {
-        empty++;
-        const row = Math.floor(random() * sampleRows);
-        centroids.set(sample.subarray(row * DIMS, (row + 1) * DIMS), l * DIMS);
-        continue;
-      }
-      for (let d = 0; d < DIMS; d++) centroids[l * DIMS + d] = sums[l * DIMS + d] / counts[l];
+      if (counts[l] > 0) for (let d = 0; d < DIMS; d++) centroids[l * DIMS + d] = sums[l * DIMS + d] / counts[l];
     }
-    log(`  iteration ${iteration + 1}/${COARSE_ITERATIONS}${empty ? ` (${empty} empty lists re-seeded)` : ''}`);
+    // An empty list takes half of the largest one: both centroids nudged apart from its mean.
+    for (let l = 0; l < lists; l++) {
+      if (counts[l] > 0) continue;
+      empty++;
+      let largest = 0;
+      for (let j = 1; j < lists; j++) if (counts[j] > counts[largest]) largest = j;
+      for (let d = 0; d < DIMS; d++) {
+        const nudge = (random() < 0.5 ? -1 : 1) * 1e-3;
+        const value = centroids[largest * DIMS + d];
+        centroids[l * DIMS + d] = value * (1 + nudge);
+        centroids[largest * DIMS + d] = value * (1 - nudge);
+      }
+      counts[l] = counts[largest] >> 1;
+      counts[largest] -= counts[l];
+    }
+    log(`  iteration ${iteration + 1}/${COARSE_ITERATIONS}: sample lists ${sizeSummary(counts)}${empty ? ` (${empty} empty lists split from the largest)` : ''}`);
   }
   // The assignment is from before the last update; recompute it for the residuals the codebooks train on.
   {
@@ -319,7 +349,7 @@ async function build({ connectionString, log }) {
   while (pending.some((n) => n > 0)) await new Promise((resolve) => waiters.push(resolve));
   await reader.end();
   const total = sizes.reduce((sum, n) => sum + n, 0);
-  log(`Encoded ${total.toLocaleString()} spans in ${((Date.now() - start) / 60000).toFixed(1)} min (lists hold ${Math.min(...sizes).toLocaleString()}–${Math.max(...sizes).toLocaleString()}).`);
+  log(`Encoded ${total.toLocaleString()} spans in ${((Date.now() - start) / 60000).toFixed(1)} min. List sizes: ${sizeSummary(sizes)}.`);
 
   // Exact top 10 of the evaluation queries, merged across workers.
   const exactParts = await Promise.all(workers.map((_, w) => ask(w, { type: 'finish' })));
@@ -361,7 +391,8 @@ async function build({ connectionString, log }) {
 
 async function measure({ log }) {
   const { getPool } = await import('../../imright/scripts/db.js');
-  const { startLoadingSpanIndex, INDEX_META_TABLE } = await import('../spanIndex.js');
+  const { startLoadingSpanIndex, probeOrder, INDEX_META_TABLE } = await import('../spanIndex.js');
+  const { embedQueries } = await import('../arcticEmbeddings.js');
   const { searchSpans } = await import('../spanSearch.js');
   const { CLAIM_TERMS } = await import('./evalQueries.js');
   const pool = getPool();
@@ -373,10 +404,42 @@ async function measure({ log }) {
   const { rows: [{ evaluation }] } = await pool.query(`SELECT evaluation FROM ${INDEX_META_TABLE} WHERE version = $1`, [index.version]);
   const { queries, exact } = evaluation;
 
+  // Clustering alone: how many of the exact top 10 sit in the lists probed, ranked as the site
+  // ranks them (nearest by the distance spans were filed by) and by the plain dot product.
+  const sizes = Array.from({ length: index.lists }, (_, l) => index.listOffsets[l + 1] - index.listOffsets[l]);
+  console.log(`\nList sizes: ${sizeSummary(sizes)}.`);
+  const listOf = new Map(exact.flat().map((item) => [item.id, -1]));
+  for (let l = 0; l < index.lists; l++) {
+    for (let i = index.listOffsets[l]; i < index.listOffsets[l + 1]; i++) if (listOf.has(index.ids[i])) listOf.set(index.ids[i], l);
+  }
+  const vectors = await embedQueries(queries);
+  const rankings = vectors.map((vector) => {
+    const { order, dots } = probeOrder(index, vector);
+    return { nearest: order, dot: [...order].sort((a, b) => dots[b] - dots[a]) };
+  });
+  console.log('Share of the exact top 10 in the probed lists (nearest-centroid order / dot-product order):');
+  const coverage = [];
+  for (const probes of [16, 32, 64, 128, 256]) {
+    const row = { probes };
+    for (const key of ['nearest', 'dot']) {
+      let hits = 0;
+      let scanned = 0;
+      rankings.forEach((ranking, q) => {
+        const probed = new Set(ranking[key].slice(0, probes));
+        hits += exact[q].filter((item) => probed.has(listOf.get(item.id))).length / exact[q].length;
+        for (const l of probed) scanned += sizes[l];
+      });
+      row[key] = hits / queries.length;
+      row[`${key}SpansScanned`] = scanned / queries.length;
+    }
+    coverage.push(row);
+    console.log(`  probes ${String(probes).padStart(3)}: ${row.nearest.toFixed(3)} / ${row.dot.toFixed(3)}   (spans scanned per term: ${Math.round(row.nearestSpansScanned).toLocaleString()} / ${Math.round(row.dotSpansScanned).toLocaleString()})`);
+  }
+
   // Quality: the site's search against the exact top 10, re-ranking 200 with no time limit (speed is measured below).
   console.log(`\nQuality over ${queries.length} queries (exact top-${K} mean similarity ${(exact.reduce((s, top) => s + top.reduce((a, b) => a + b.score, 0) / top.length, 0) / exact.length).toFixed(3)}): recall@${K} / similarity lost`);
   const quality = [];
-  for (const probes of [16, 32, 64, 128]) {
+  for (const probes of [16, 32, 64, 128, 256]) {
     const timings = {};
     const t = Date.now();
     const results = await searchSpans(queries, { limit: K, probes, rerank: 200, budgetMs: 600_000, timings });
@@ -414,7 +477,7 @@ async function measure({ log }) {
   }));
   console.log(`  two claims at once: ${together.map((r) => `${(r.totalMs / 1000).toFixed(2)} s (${r.reranked}/${r.requested} re-ranked)`).join(', ')}`);
 
-  console.log(`\nSPAN_INDEX_RESULT ${JSON.stringify({ version: index.version, spans: index.spans, rssGb: memory.rss / 1e9, quality, speed, together })}`);
+  console.log(`\nSPAN_INDEX_RESULT ${JSON.stringify({ version: index.version, spans: index.spans, rssGb: memory.rss / 1e9, coverage, quality, speed, together })}`);
   await pool.end();
   process.exit(0);
 }
