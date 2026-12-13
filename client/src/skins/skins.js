@@ -149,7 +149,8 @@ export const SKINS = [
     name: 'Arcade',
     blurb: 'An 80s arcade cabinet: pixel type, neon on black, CRT glow, chunky shadows and INSERT COIN.',
     swatches: ['#07051a', '#ff2bd6', '#22e4ff', '#ffe600'],
-    fonts: 'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:ital,wght@0,400;0,600;1,400&display=swap',
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:ital,wght@0,400;0,600;0,700;1,400&display=swap',
   },
   {
     id: 'gelpen',
@@ -164,7 +165,7 @@ export const SKINS = [
     blurb: 'Late-night TV at 2 a.m.: VHS tracking lines, chrome type, CALL NOW! starbursts. But wait, there’s more!',
     swatches: ['#0b1f8f', '#ffd400', '#e10600', '#22e4ff'],
     fonts:
-      'https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Libre+Franklin:ital,wght@0,400;0,600;0,800;1,400&display=swap',
+      'https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=VT323&family=Libre+Franklin:ital,wght@0,400;0,600;0,800;0,900;1,400;1,800;1,900&display=swap',
   },
 ];
 

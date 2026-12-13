@@ -1,1 +1,1447 @@
-/* bbs skin: in progress. Scoped under :root[data-skin='bbs']. */
+/* BBS skin — a 1990s dial-up bulletin board seen through a DOS text-mode
+ * screen. A hybrid of Terminal (monospace, prompts, a blinking cursor, CRT
+ * scanlines) and Dial-Up (90s kitsch: a scrolling sysop ticker, a caller
+ * counter, joke window titles), in the 16-colour DOS palette: a dithered
+ * blue desktop, gray menu bar, double-line window frames with titles on the
+ * border, solid black drop shadows, green push-buttons, reverse-video
+ * selection, ░▒▓ shade dividers, a terminal-program status line along the
+ * bottom, and NO CARRIER when you reach the end of a proof. */
+
+:root[data-skin='bbs'] {
+  color-scheme: dark;
+  --font-body: 'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-display: 'VT323', 'IBM Plex Mono', Menlo, Consolas, monospace;
+
+  /* The 16 colours. */
+  --dos-black: #000000;
+  --dos-blue: #0000aa;
+  --dos-green: #00aa00;
+  --dos-cyan: #00aaaa;
+  --dos-red: #aa0000;
+  --dos-magenta: #aa00aa;
+  --dos-brown: #aa5500;
+  --dos-gray: #aaaaaa;
+  --dos-dark: #555555;
+  --dos-bblue: #5555ff;
+  --dos-bgreen: #55ff55;
+  --dos-bcyan: #55ffff;
+  --dos-bred: #ff5555;
+  --dos-bmagenta: #ff55ff;
+  --dos-yellow: #ffff55;
+  --dos-white: #ffffff;
+  --dos-shadow: 10px 8px 0 #000000;
+  --dos-shade: '░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ░▒▓█▓▒░ ';
+
+  --bg: #0000aa;
+  --card-bg: #0000aa;
+  --text: #dcdcdc;
+  --text-secondary: #c8c8c8;
+  --muted: #55c8c8;
+  --accent: #55ffff;
+  --accent-dark: #ffff55;
+  --accent-contrast: #000000;
+  --link: #55ffff;
+  --link-dark: #ffff55;
+  --border: #aaaaaa;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-card: 6px 6px 0 #000000;
+  --shadow-float: var(--dos-shadow);
+  --shadow-dropdown: 8px 6px 0 #000000;
+  --hover-shadow: none;
+  --surface-border: 4px double #aaaaaa;
+  /* The ░ desktop pattern of a DOS app, in blue. */
+  --page-bg: repeating-conic-gradient(#0000aa 0 25%, #0d0dbb 0 50%) 0 0 / 4px 4px, #0000aa;
+  --header-bg: #aaaaaa;
+  --focus-ring: 0 0 0 2px #ffff55;
+  --danger: #ff5555;
+  --danger-bg: #000000;
+  --danger-border: #ff5555;
+  --success-bg: #000000;
+  --success-text: #55ff55;
+  --bunky-bg: #000000;
+  --bunky-border: #ff55ff;
+  --bunky-hover-bg: #ff55ff;
+  --bunky-hover-border: #ff55ff;
+  --track-bg: #000000;
+  --progress-fill: repeating-linear-gradient(90deg, #55ffff 0 11px, #000000 11px 13px);
+}
+
+:root[data-skin='bbs'] body {
+  font-size: 16px;
+  color: var(--text);
+  caret-color: var(--dos-yellow);
+}
+
+/* Faint CRT scanlines over everything; never intercepts a click. */
+:root[data-skin='bbs'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.13) 3px, transparent 4px);
+}
+
+/* The terminal program's status line, pinned to the bottom of the screen. */
+:root[data-skin='bbs'] body::before {
+  content: ' ALT-Z FOR HELP │ ANSI-BBS │ 14400 N81 │ FDX │ LOG CLOSED │ PRINT OFF │ ON-LINE 00:04:20 ';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: clip;
+  padding: 0.12rem 0.75rem 0.05rem;
+  background: var(--dos-cyan);
+  color: var(--dos-black);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+
+:root[data-skin='bbs'] ::selection {
+  background: var(--dos-gray);
+  color: var(--dos-blue);
+}
+
+:root[data-skin='bbs'] ::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+:root[data-skin='bbs'] ::-webkit-scrollbar-track {
+  background: repeating-conic-gradient(#00aaaa 0 25%, #0000aa 0 50%) 0 0 / 4px 4px;
+}
+
+:root[data-skin='bbs'] ::-webkit-scrollbar-thumb {
+  background: var(--dos-blue);
+  border: 3px solid var(--dos-cyan);
+}
+
+:root[data-skin='bbs'] h1,
+:root[data-skin='bbs'] h2,
+:root[data-skin='bbs'] h3 {
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+:root[data-skin='bbs'] a {
+  color: var(--link);
+}
+
+:root[data-skin='bbs'] a:hover {
+  color: var(--link-dark);
+}
+
+@keyframes bbs-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes bbs-marquee {
+  from {
+    text-indent: 100%;
+  }
+  to {
+    text-indent: -120%;
+  }
+}
+
+/* Controls: DOS dialog push-buttons — flat colour, black text, a solid black
+ * shadow one character down and right, pressed by sliding into it. */
+:root[data-skin='bbs'] button,
+:root[data-skin='bbs'] .visibility-toggle,
+:root[data-skin='bbs'] .admin-debug-link,
+:root[data-skin='bbs'] .workshop-debug-link {
+  background: var(--dos-cyan);
+  border: none;
+  color: var(--dos-black);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.3rem 0.9rem 0.25rem;
+  box-shadow: 5px 5px 0 var(--dos-black);
+  transition: none;
+}
+
+:root[data-skin='bbs'] button:hover:not(:disabled),
+:root[data-skin='bbs'] .admin-debug-link:hover,
+:root[data-skin='bbs'] .workshop-debug-link:hover {
+  background: var(--dos-bcyan);
+  color: var(--dos-black);
+  box-shadow: 5px 5px 0 var(--dos-black);
+}
+
+:root[data-skin='bbs'] button:active:not(:disabled) {
+  transform: translate(5px, 5px);
+  box-shadow: none;
+}
+
+:root[data-skin='bbs'] button:focus-visible {
+  outline: 2px solid var(--dos-yellow);
+  outline-offset: 2px;
+}
+
+:root[data-skin='bbs'] button:disabled {
+  background: var(--dos-dark);
+  color: #9a9a9a;
+  box-shadow: 5px 5px 0 var(--dos-black);
+}
+
+:root[data-skin='bbs'] .button-primary {
+  background: var(--dos-green);
+  color: var(--dos-black);
+}
+
+:root[data-skin='bbs'] .button-primary::before {
+  content: '► ';
+}
+
+:root[data-skin='bbs'] .button-primary::after {
+  content: ' ◄';
+}
+
+:root[data-skin='bbs'] .button-primary:hover:not(:disabled) {
+  background: var(--dos-bgreen);
+  color: var(--dos-black);
+}
+
+:root[data-skin='bbs'] .button-primary:disabled {
+  background: var(--dos-dark);
+  color: #9a9a9a;
+}
+
+:root[data-skin='bbs'] .button-danger {
+  background: var(--dos-red);
+  color: var(--dos-white);
+}
+
+:root[data-skin='bbs'] .button-danger:hover:not(:disabled) {
+  background: var(--dos-bred);
+  color: var(--dos-black);
+}
+
+:root[data-skin='bbs'] button.link-button,
+:root[data-skin='bbs'] button.link-button:hover:not(:disabled),
+:root[data-skin='bbs'] button.link-button:active:not(:disabled) {
+  background: none;
+  border: none;
+  box-shadow: none;
+  transform: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--link);
+  text-decoration: underline;
+}
+
+:root[data-skin='bbs'] input,
+:root[data-skin='bbs'] textarea,
+:root[data-skin='bbs'] select {
+  background: var(--dos-black);
+  border: 2px solid var(--dos-dark);
+  color: var(--dos-white);
+  padding: 0.6rem 0.8rem;
+}
+
+:root[data-skin='bbs'] input::placeholder,
+:root[data-skin='bbs'] textarea::placeholder {
+  color: #7d7d7d;
+}
+
+:root[data-skin='bbs'] input:focus,
+:root[data-skin='bbs'] textarea:focus {
+  border-color: var(--dos-bcyan);
+  box-shadow: none;
+}
+
+/* Header: the board's gray menu bar. The logo is the first menu; the
+ * Broadsheet dateline (hidden in Classic) becomes three function keys, each
+ * with a red key and a black label, the way DOS menus marked hotkeys. */
+:root[data-skin='bbs'] .site-header {
+  background: var(--dos-gray);
+  border-bottom: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0.15rem 1rem;
+  gap: 1rem;
+}
+
+:root[data-skin='bbs'] .site-logo {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dos-black);
+  padding: 0 0.5rem;
+  margin-left: -0.5rem;
+}
+
+:root[data-skin='bbs'] .site-logo::before {
+  content: '≡ ';
+  color: var(--dos-red);
+}
+
+:root[data-skin='bbs'] .site-logo:hover {
+  background: var(--dos-black);
+  color: var(--dos-white);
+  text-decoration: none;
+}
+
+:root[data-skin='bbs'] .site-dateline {
+  display: flex;
+  flex: 1;
+  gap: 1.6rem;
+  font-family: var(--font-display);
+  white-space: nowrap;
+}
+
+:root[data-skin='bbs'] .site-dateline span {
+  font-size: 0;
+}
+
+:root[data-skin='bbs'] .site-dateline span::before,
+:root[data-skin='bbs'] .site-dateline span::after {
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+:root[data-skin='bbs'] .site-dateline span::before {
+  color: var(--dos-red);
+}
+
+:root[data-skin='bbs'] .site-dateline span::after {
+  color: var(--dos-black);
+}
+
+:root[data-skin='bbs'] .site-dateline span:nth-child(1)::before {
+  content: 'F1';
+}
+
+:root[data-skin='bbs'] .site-dateline span:nth-child(1)::after {
+  content: ' Help';
+}
+
+:root[data-skin='bbs'] .site-dateline span:nth-child(2)::before {
+  content: 'F2';
+}
+
+:root[data-skin='bbs'] .site-dateline span:nth-child(2)::after {
+  content: ' Post a belief';
+}
+
+:root[data-skin='bbs'] .site-dateline span:nth-child(3)::before {
+  content: 'F10';
+}
+
+:root[data-skin='bbs'] .site-dateline span:nth-child(3)::after {
+  content: ' Hang up';
+}
+
+/* The sysop's news ticker, hanging under the menu bar. */
+:root[data-skin='bbs'] .site-header::after {
+  content: '░ SYSOP NEWS ░ Welcome back, caller! ░ 3 new proofs posted since your last call ░ Reminder: no flaming. You are already right. ░ Door games are back online ░ Upload ratio: 1 belief = 1 proof ░ Please hang up when done, my mom needs the phone ░';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--dos-black);
+  color: var(--dos-yellow);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  padding: 0.05rem 0;
+  animation: bbs-marquee 40s linear infinite;
+}
+
+:root[data-skin='bbs'] .site-nav-toggle {
+  width: auto;
+  min-width: 2.4rem;
+  height: 1.7rem;
+  padding: 0 0.45rem;
+  border-radius: 0;
+  border: none;
+  background: var(--dos-black);
+  color: var(--dos-gray);
+  box-shadow: none;
+}
+
+:root[data-skin='bbs'] .site-nav-toggle:hover:not(:disabled) {
+  background: var(--dos-green);
+  color: var(--dos-black);
+  box-shadow: none;
+}
+
+:root[data-skin='bbs'] .site-nav-toggle:active:not(:disabled) {
+  transform: none;
+}
+
+:root[data-skin='bbs'] .nav-toggle-icon {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+}
+
+:root[data-skin='bbs'] .nav-toggle-avatar {
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+
+:root[data-skin='bbs'] .nav-toggle-avatar::before {
+  content: '[';
+}
+
+:root[data-skin='bbs'] .nav-toggle-avatar::after {
+  content: ']';
+}
+
+/* Pull-down menus: gray box, black frame and shadow, reverse-video
+ * selection. */
+:root[data-skin='bbs'] .site-nav-dropdown,
+:root[data-skin='bbs'] .discover-sort-menu {
+  top: calc(100% + 0.3rem);
+  background: var(--dos-gray);
+  border: 2px solid var(--dos-black);
+  outline: 4px solid var(--dos-gray);
+  box-shadow: 12px 10px 0 var(--dos-black);
+  padding: 0.25rem 0;
+  gap: 0;
+  min-width: 190px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+:root[data-skin='bbs'] .site-nav-dropdown {
+  top: calc(100% + 0.45rem);
+  right: 4px;
+}
+
+:root[data-skin='bbs'] .site-nav-dropdown a,
+:root[data-skin='bbs'] .site-nav-menu .site-nav-dropdown button.link-button {
+  display: block;
+  align-self: stretch;
+  padding: 0.1rem 1rem;
+  color: var(--dos-black);
+  text-decoration: none;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  text-transform: none;
+}
+
+:root[data-skin='bbs'] .site-nav-dropdown a:hover,
+:root[data-skin='bbs'] .site-nav-menu .site-nav-dropdown button.link-button:hover:not(:disabled) {
+  background: var(--dos-black);
+  color: var(--dos-white);
+  text-decoration: none;
+}
+
+:root[data-skin='bbs'] .discover-sort-menu button {
+  background: none;
+  box-shadow: none;
+  color: var(--dos-black);
+  text-transform: none;
+  text-align: left;
+  padding: 0.1rem 1rem;
+  font-size: 1.3rem;
+}
+
+:root[data-skin='bbs'] .discover-sort-menu button:hover:not(:disabled),
+:root[data-skin='bbs'] .discover-sort-menu button.is-active {
+  background: var(--dos-black);
+  color: var(--dos-white);
+  box-shadow: none;
+}
+
+:root[data-skin='bbs'] .discover-sort-menu button:active:not(:disabled) {
+  transform: none;
+}
+
+:root[data-skin='bbs'] .app-main {
+  padding-top: 2.9rem;
+  padding-bottom: 4.5rem;
+}
+
+/* Windows: double-line frames with the title sitting on the top border, and
+ * a solid black shadow. */
+:root[data-skin='bbs'] .hero,
+:root[data-skin='bbs'] .article-card-surface,
+:root[data-skin='bbs'] .comment-section,
+:root[data-skin='bbs'] .auth-page,
+:root[data-skin='bbs'] .history-page,
+:root[data-skin='bbs'] .bookmarks-page,
+:root[data-skin='bbs'] .profile-page,
+:root[data-skin='bbs'] .feedback-page,
+:root[data-skin='bbs'] .workshop-page,
+:root[data-skin='bbs'] .skins-page,
+:root[data-skin='bbs'] .bunky-lab,
+:root[data-skin='bbs'] .modal {
+  position: relative;
+  background: var(--dos-blue);
+  border: 4px double var(--dos-white);
+  box-shadow: var(--dos-shadow);
+}
+
+:root[data-skin='bbs'] .hero::before,
+:root[data-skin='bbs'] .article-card-surface::before,
+:root[data-skin='bbs'] .comment-section::before,
+:root[data-skin='bbs'] .auth-page::before,
+:root[data-skin='bbs'] .history-page::before,
+:root[data-skin='bbs'] .bookmarks-page::before,
+:root[data-skin='bbs'] .profile-page::before,
+:root[data-skin='bbs'] .feedback-page::before,
+:root[data-skin='bbs'] .workshop-page::before,
+:root[data-skin='bbs'] .skins-page::before,
+:root[data-skin='bbs'] .modal::before {
+  position: absolute;
+  top: calc(-0.6em - 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 2rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  padding: 0 0.4em;
+  background: var(--dos-blue);
+  color: var(--dos-white);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+
+:root[data-skin='bbs'] .hero::before {
+  content: '╡ PROOF BBS · NODE 1 ╞';
+  background: var(--dos-black);
+  color: var(--dos-bcyan);
+}
+
+:root[data-skin='bbs'] .article-card-surface::before {
+  content: '╡ PROOF.TXT ╞';
+}
+
+:root[data-skin='bbs'] .comment-section::before {
+  content: '╡ REPLIES ╞';
+}
+
+:root[data-skin='bbs'] .auth-page::before {
+  content: '╡ LOGON ╞';
+  background: var(--dos-gray);
+  color: var(--dos-black);
+}
+
+:root[data-skin='bbs'] .history-page::before {
+  content: '╡ MY UPLOADS ╞';
+}
+
+:root[data-skin='bbs'] .bookmarks-page::before {
+  content: '╡ SAVED MESSAGES ╞';
+}
+
+:root[data-skin='bbs'] .profile-page::before {
+  content: '╡ USER INFO ╞';
+}
+
+:root[data-skin='bbs'] .feedback-page::before,
+:root[data-skin='bbs'] .workshop-page::before {
+  content: '╡ SYSOP ONLY ╞';
+}
+
+:root[data-skin='bbs'] .skins-page::before {
+  content: '╡ THEMES.EXE ╞';
+}
+
+:root[data-skin='bbs'] .modal::before {
+  content: '╡ MESSAGE ╞';
+  background: var(--dos-gray);
+  color: var(--dos-black);
+}
+
+/* Hero: the ANSI welcome screen, on black. */
+:root[data-skin='bbs'] .hero {
+  max-width: 760px;
+  margin: 2.2rem auto 2.6rem;
+  padding: 2.1rem 2.25rem 1.8rem;
+  background: var(--dos-black);
+  border-color: var(--dos-bcyan);
+}
+
+:root[data-skin='bbs'] .tagline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 3.5rem;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+:root[data-skin='bbs'] .tagline::before {
+  content: 'ATDT 1-800-IM-RIGHT · · · CONNECT 14400/ARQ/V42BIS';
+  display: block;
+  margin-bottom: 1.1rem;
+  color: var(--dos-bgreen);
+  font-size: 1.2rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+:root[data-skin='bbs'] .tagline-lead,
+:root[data-skin='bbs'] .tagline-punch {
+  display: block;
+}
+
+:root[data-skin='bbs'] .tagline-lead {
+  color: var(--dos-bcyan);
+  text-shadow: 4px 4px 0 var(--dos-blue);
+}
+
+:root[data-skin='bbs'] .tagline-punch {
+  margin-top: 0.12em;
+  color: var(--dos-yellow);
+  text-shadow: 4px 4px 0 var(--dos-brown);
+}
+
+:root[data-skin='bbs'] .tagline-punch::after {
+  content: '_';
+  margin-left: 0.1em;
+  color: var(--dos-white);
+  text-shadow: none;
+  animation: bbs-blink 1.05s steps(1) infinite;
+}
+
+:root[data-skin='bbs'] .belief-form {
+  max-width: 640px;
+  margin-top: 1.6rem;
+  gap: 1rem;
+}
+
+:root[data-skin='bbs'] .belief-input {
+  background: var(--dos-blue);
+  border-color: var(--dos-bblue);
+  color: var(--dos-yellow);
+  font-size: 1rem;
+}
+
+:root[data-skin='bbs'] .belief-input:focus {
+  border-color: var(--dos-bcyan);
+}
+
+:root[data-skin='bbs'] .belief-input-placeholder-overlay {
+  padding: calc(0.6rem + 2px) calc(0.8rem + 2px);
+  font-size: 1rem;
+  text-align: left;
+  color: #8f8fe8;
+}
+
+:root[data-skin='bbs'] .belief-form button[type='submit'] {
+  padding: 0.35rem 1rem 0.3rem;
+  font-size: 1.3rem;
+  white-space: nowrap;
+}
+
+:root[data-skin='bbs'] .belief-form-wrapper::after {
+  content: 'CALLERS TODAY: 004815  ░  NODE 1 OF 4  ░  LAST CALLER: YOU';
+  display: block;
+  margin-top: 1.4rem;
+  color: var(--dos-gray);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: 0.06em;
+}
+
+:root[data-skin='bbs'] .run-progress {
+  max-width: 640px;
+}
+
+:root[data-skin='bbs'] .run-progress-bar-track {
+  height: 18px;
+  border-radius: 0;
+  border: 2px solid var(--dos-dark);
+  background: repeating-conic-gradient(#444444 0 25%, #000000 0 50%) 0 0 / 4px 4px;
+}
+
+:root[data-skin='bbs'] .run-progress-bar-track::after {
+  display: none;
+}
+
+:root[data-skin='bbs'] .run-progress-bar-fill {
+  border-radius: 0;
+  transition: width 0.6s steps(10);
+}
+
+:root[data-skin='bbs'] .run-progress-label {
+  color: var(--dos-bgreen);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+:root[data-skin='bbs'] .run-progress-label::before {
+  content: 'ZMODEM ↓ ';
+  color: var(--dos-gray);
+}
+
+:root[data-skin='bbs'] .form-error {
+  color: var(--dos-bred);
+}
+
+/* Discover: a message base. */
+:root[data-skin='bbs'] .discover-feed::before {
+  content: '░▒▓█  MESSAGE BASE #1 · PUBLIC PROOFS  █▓▒░';
+  display: block;
+  margin: 0 0 1.25rem;
+  text-align: center;
+  color: var(--dos-bcyan);
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+:root[data-skin='bbs'] .discover-tabs {
+  gap: 0.25rem;
+  margin-top: 0;
+  padding-bottom: 0.6rem;
+  border-bottom: 4px double var(--dos-gray);
+}
+
+:root[data-skin='bbs'] .discover-tabs button,
+:root[data-skin='bbs'] .discover-tabs button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--dos-gray);
+  box-shadow: none;
+  font-size: 1.35rem;
+  padding: 0.1rem 0.8rem;
+}
+
+:root[data-skin='bbs'] .discover-tabs button:hover:not(:disabled) {
+  color: var(--dos-white);
+}
+
+:root[data-skin='bbs'] .discover-tabs button.is-active,
+:root[data-skin='bbs'] .discover-tabs button.is-active:hover:not(:disabled) {
+  background: var(--dos-gray);
+  color: var(--dos-blue);
+}
+
+:root[data-skin='bbs'] .discover-tabs button:active:not(:disabled) {
+  transform: none;
+}
+
+:root[data-skin='bbs'] .guest-prompt-inline {
+  color: var(--dos-yellow);
+}
+
+:root[data-skin='bbs'] .discover-search {
+  gap: 0.9rem;
+  margin: 1rem 0 1.6rem;
+}
+
+:root[data-skin='bbs'] .discover-search input {
+  padding: 0.45rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+:root[data-skin='bbs'] .discover-sort-toggle {
+  padding: 0.3rem 0.6rem 0.25rem;
+}
+
+/* Cards: messages, each with a reverse-video header line. */
+:root[data-skin='bbs'] .article-grid {
+  counter-reset: bbs-msg;
+  gap: 1.4rem 1.25rem;
+}
+
+:root[data-skin='bbs'] .article-card {
+  counter-increment: bbs-msg;
+  background: var(--dos-blue);
+  border: 2px solid var(--dos-gray);
+  padding: 0 0.85rem 0.8rem;
+  color: var(--text);
+  box-shadow: 6px 6px 0 var(--dos-black);
+  transition: none;
+}
+
+:root[data-skin='bbs'] .article-card::before {
+  content: 'MSG #' counter(bbs-msg, decimal-leading-zero) '  ·  PUBLIC';
+  display: block;
+  margin: 0 -0.85rem;
+  padding: 0.05rem 0.6rem 0;
+  background: var(--dos-gray);
+  color: var(--dos-blue);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+:root[data-skin='bbs'] .article-card:hover {
+  transform: none;
+  border-color: var(--dos-white);
+  box-shadow: 6px 6px 0 var(--dos-black);
+  text-decoration: none;
+}
+
+:root[data-skin='bbs'] .article-card:hover::before {
+  background: var(--dos-bcyan);
+  color: var(--dos-black);
+}
+
+:root[data-skin='bbs'] .article-card-thumbnail {
+  width: calc(100% + 1.7rem);
+  margin: 0 -0.85rem 0.7rem;
+  border-bottom: 2px solid var(--dos-gray);
+  filter: saturate(1.5) contrast(1.15);
+}
+
+:root[data-skin='bbs'] .article-card:hover .article-card-thumbnail {
+  border-bottom-color: var(--dos-white);
+}
+
+:root[data-skin='bbs'] .article-card h3 {
+  margin-bottom: 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.02;
+  color: var(--dos-yellow);
+}
+
+:root[data-skin='bbs'] .article-card:hover h3 {
+  color: var(--dos-white);
+}
+
+:root[data-skin='bbs'] .article-card-byline {
+  margin-bottom: 0.3rem;
+  color: var(--dos-bcyan);
+  font-size: 0.75rem;
+}
+
+:root[data-skin='bbs'] .article-card-byline::before {
+  content: 'Posted ';
+}
+
+:root[data-skin='bbs'] .article-card-stats {
+  color: var(--dos-gray);
+  font-size: 0.75rem;
+}
+
+/* The first message is the sysop's pick: two columns by two rows. */
+:root[data-skin='bbs'] .discover-feed .article-grid > .article-card:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  border: 4px double var(--dos-yellow);
+}
+
+:root[data-skin='bbs'] .discover-feed .article-grid > .article-card:first-child::before {
+  content: '★ SYSOP’S PICK ★  MSG #01';
+  background: var(--dos-yellow);
+  color: var(--dos-black);
+}
+
+:root[data-skin='bbs'] .discover-feed .article-grid > .article-card:first-child .article-card-thumbnail {
+  flex: 1;
+  min-height: 230px;
+  height: auto;
+  border-bottom: 4px double var(--dos-yellow);
+}
+
+:root[data-skin='bbs'] .discover-feed .article-grid > .article-card:first-child h3 {
+  font-size: 2.4rem;
+  line-height: 0.98;
+}
+
+:root[data-skin='bbs'] .discover-feed .article-grid > .article-card:first-child:hover {
+  border-color: var(--dos-white);
+}
+
+:root[data-skin='bbs'] .load-more {
+  margin-top: 1.5rem;
+}
+
+:root[data-skin='bbs'] .empty-state {
+  color: var(--dos-yellow);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+
+/* Article: PROOF.TXT, open in the editor. */
+:root[data-skin='bbs'] .article-page {
+  margin-top: 0.8rem;
+}
+
+:root[data-skin='bbs'] .article-card-surface {
+  padding: 2rem 2.1rem 1.6rem;
+  margin-bottom: 2.6rem;
+}
+
+/* The frame's close box, top left. */
+:root[data-skin='bbs'] .article-card-surface::after {
+  content: '[■]';
+  position: absolute;
+  top: calc(-0.6em - 2px);
+  left: 1rem;
+  padding: 0 0.15em;
+  background: var(--dos-blue);
+  color: var(--dos-bgreen);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+:root[data-skin='bbs'] .article-byline {
+  color: var(--dos-bcyan);
+  font-size: 0.85rem;
+}
+
+:root[data-skin='bbs'] .article-byline::before {
+  content: 'Posted ';
+}
+
+:root[data-skin='bbs'] .article-byline a {
+  color: var(--dos-white);
+}
+
+:root[data-skin='bbs'] .article-stats {
+  color: var(--dos-gray);
+  font-size: 0.8rem;
+}
+
+:root[data-skin='bbs'] .article-actions {
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid var(--dos-gray);
+}
+
+:root[data-skin='bbs'] .article-actions button,
+:root[data-skin='bbs'] .article-actions .admin-debug-link,
+:root[data-skin='bbs'] .article-actions .workshop-debug-link {
+  font-size: 1.1rem;
+  padding: 0.25rem 0.75rem 0.2rem;
+}
+
+:root[data-skin='bbs'] .like-button.is-liked,
+:root[data-skin='bbs'] .bookmark-button.is-bookmarked,
+:root[data-skin='bbs'] .follow-button.is-following,
+:root[data-skin='bbs'] .comment-like.is-liked {
+  background: var(--dos-magenta);
+  color: var(--dos-white);
+}
+
+:root[data-skin='bbs'] .article-headline {
+  font-size: 3.1rem;
+  line-height: 1;
+  color: var(--dos-yellow);
+  text-shadow: 3px 3px 0 var(--dos-black);
+}
+
+:root[data-skin='bbs'] .article-hero-image,
+:root[data-skin='bbs'] .article-section-image {
+  border: 4px double var(--dos-gray);
+  filter: saturate(1.4) contrast(1.1);
+}
+
+:root[data-skin='bbs'] .article-intro {
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--dos-white);
+}
+
+:root[data-skin='bbs'] .article-paragraph {
+  font-size: 0.96rem;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+:root[data-skin='bbs'] .article-section {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* ░▒▓ shade rule between sections. */
+:root[data-skin='bbs'] .article-section:not(:last-of-type)::after {
+  content: var(--dos-shade);
+  display: block;
+  margin-top: 1.9rem;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--dos-cyan);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+:root[data-skin='bbs'] .article-section h2 {
+  font-size: 2.1rem;
+  line-height: 1.02;
+  color: var(--dos-bcyan);
+}
+
+:root[data-skin='bbs'] .article-section h2::before {
+  content: '► ';
+  color: var(--dos-bmagenta);
+}
+
+:root[data-skin='bbs'] .article-conclusion {
+  margin-top: 2rem;
+  padding: 1rem 1.2rem;
+  border: 2px solid var(--dos-cyan);
+  background: var(--dos-black);
+  color: var(--dos-white);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+:root[data-skin='bbs'] .article-conclusion::before {
+  content: 'SYSOP SAYS:';
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--dos-yellow);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+}
+
+/* Hang up at the end of the proof. */
+:root[data-skin='bbs'] .article-body::after {
+  content: '+++ATH0\A NO CARRIER';
+  display: block;
+  margin-top: 1.6rem;
+  white-space: pre;
+  color: var(--dos-gray);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+}
+
+:root[data-skin='bbs'] .citation-link {
+  color: var(--dos-bcyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:root[data-skin='bbs'] .citation-link:hover {
+  background: var(--dos-bcyan);
+  color: var(--dos-black);
+  text-decoration: none;
+}
+
+:root[data-skin='bbs'] .citation-link sup {
+  color: var(--dos-yellow);
+}
+
+:root[data-skin='bbs'] .citation-link:hover sup {
+  color: var(--dos-black);
+}
+
+/* Bunky: a flame from another caller, in magenta. */
+:root[data-skin='bbs'] .bunky-callout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--dos-magenta);
+  color: var(--dos-white);
+}
+
+:root[data-skin='bbs'] .bunky-callout-toggle:hover:not(:disabled) {
+  background: var(--dos-bmagenta);
+  color: var(--dos-black);
+}
+
+:root[data-skin='bbs'] .bunky-bubble {
+  margin-top: 0.9rem;
+  border: 2px dashed var(--dos-bmagenta);
+  padding: 0.85rem 1rem;
+}
+
+:root[data-skin='bbs'] .bunky-blurb {
+  color: var(--dos-bmagenta);
+  font-weight: 600;
+}
+
+:root[data-skin='bbs'] .bunky-blurb::before {
+  content: '<Bunky> ';
+  color: var(--dos-yellow);
+}
+
+:root[data-skin='bbs'] .bunky-analysis {
+  color: #e6c8e6;
+}
+
+:root[data-skin='bbs'] .delete-article-trigger {
+  margin-top: 1rem;
+}
+
+/* Replies, and the other plain pages: blue windows. */
+:root[data-skin='bbs'] .comment-section {
+  padding: 1.9rem 1.9rem 1.7rem;
+  border: 2px solid var(--dos-gray);
+}
+
+:root[data-skin='bbs'] .comment-section::before {
+  top: calc(-0.6em - 1px);
+}
+
+:root[data-skin='bbs'] .comment-section h2,
+:root[data-skin='bbs'] .auth-page h1,
+:root[data-skin='bbs'] .history-page h1,
+:root[data-skin='bbs'] .bookmarks-page h1,
+:root[data-skin='bbs'] .profile-header h1,
+:root[data-skin='bbs'] .feedback-page h1,
+:root[data-skin='bbs'] .workshop-page h1,
+:root[data-skin='bbs'] .skins-page h1,
+:root[data-skin='bbs'] .modal h2 {
+  font-size: 2.3rem;
+  line-height: 1.02;
+  color: var(--dos-yellow);
+}
+
+:root[data-skin='bbs'] .comment-item,
+:root[data-skin='bbs'] .history-list li,
+:root[data-skin='bbs'] .folder-summary-list li,
+:root[data-skin='bbs'] .feedback-list li,
+:root[data-skin='bbs'] .profile-header {
+  border-color: var(--dos-cyan);
+}
+
+:root[data-skin='bbs'] .comment-composer button {
+  align-self: flex-start;
+  margin-bottom: 0.5rem;
+}
+
+:root[data-skin='bbs'] .comment-author {
+  color: var(--dos-bcyan);
+}
+
+:root[data-skin='bbs'] .comment-author::before {
+  content: 'From: ';
+  color: var(--dos-gray);
+  font-weight: 400;
+}
+
+:root[data-skin='bbs'] .comment-body {
+  color: var(--text);
+}
+
+:root[data-skin='bbs'] .page-subtitle,
+:root[data-skin='bbs'] .auth-subtitle {
+  color: var(--dos-gray);
+}
+
+:root[data-skin='bbs'] .history-page,
+:root[data-skin='bbs'] .bookmarks-page,
+:root[data-skin='bbs'] .profile-page,
+:root[data-skin='bbs'] .feedback-page,
+:root[data-skin='bbs'] .workshop-page,
+:root[data-skin='bbs'] .skins-page {
+  padding-top: 2rem;
+}
+
+/* Logon and message boxes: gray DOS dialogs with black text. */
+:root[data-skin='bbs'] .auth-page,
+:root[data-skin='bbs'] .modal {
+  --text: #000000;
+  --text-secondary: #111111;
+  --muted: #333333;
+  --link: #0000aa;
+  --link-dark: #aa0000;
+  background: var(--dos-gray);
+  color: var(--dos-black);
+  border-color: var(--dos-white);
+}
+
+:root[data-skin='bbs'] .auth-page {
+  margin-top: 3rem;
+  padding: 2.2rem 2.25rem 2.1rem;
+}
+
+:root[data-skin='bbs'] .auth-page h1,
+:root[data-skin='bbs'] .modal h2 {
+  color: var(--dos-black);
+}
+
+:root[data-skin='bbs'] .auth-page .auth-subtitle,
+:root[data-skin='bbs'] .auth-form label,
+:root[data-skin='bbs'] .modal p,
+:root[data-skin='bbs'] .modal label {
+  color: var(--dos-black);
+}
+
+:root[data-skin='bbs'] .auth-page input,
+:root[data-skin='bbs'] .modal input,
+:root[data-skin='bbs'] .modal textarea {
+  background: var(--dos-blue);
+  border-color: var(--dos-blue);
+  color: var(--dos-yellow);
+}
+
+:root[data-skin='bbs'] .auth-page input:focus,
+:root[data-skin='bbs'] .modal input:focus,
+:root[data-skin='bbs'] .modal textarea:focus {
+  border-color: var(--dos-black);
+}
+
+:root[data-skin='bbs'] .auth-page a,
+:root[data-skin='bbs'] .modal a {
+  color: var(--dos-blue);
+}
+
+:root[data-skin='bbs'] .auth-page a:hover,
+:root[data-skin='bbs'] .modal a:hover {
+  color: var(--dos-red);
+}
+
+:root[data-skin='bbs'] .modal-backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+:root[data-skin='bbs'] .modal {
+  padding: 2rem 1.75rem 1.6rem;
+}
+
+:root[data-skin='bbs'] .visibility-badge {
+  border: none;
+  background: var(--dos-gray);
+  color: var(--dos-black);
+}
+
+:root[data-skin='bbs'] .visibility-badge.is-public {
+  background: var(--dos-green);
+}
+
+:root[data-skin='bbs'] .workshop-status-done {
+  background: var(--dos-black);
+  color: var(--dos-bgreen);
+}
+
+:root[data-skin='bbs'] .workshop-status-error {
+  background: var(--dos-black);
+  color: var(--dos-bred);
+}
+
+:root[data-skin='bbs'] .skins-card {
+  border: 2px solid var(--dos-gray);
+  box-shadow: 6px 6px 0 var(--dos-black);
+}
+
+:root[data-skin='bbs'] .skins-card.is-active {
+  border-color: var(--dos-yellow);
+}
+
+:root[data-skin='bbs'] .skins-card-body p {
+  color: var(--text);
+}
+
+/* Narrow gallery cards: no room for the ► ◄ marks. */
+:root[data-skin='bbs'] .skins-card-body .button-primary::before,
+:root[data-skin='bbs'] .skins-card-body .button-primary::after {
+  content: none;
+}
+
+:root[data-skin='bbs'] .skins-segmented button {
+  box-shadow: none;
+}
+
+:root[data-skin='bbs'] .skins-segmented button.is-active {
+  background: var(--dos-gray);
+  color: var(--dos-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin='bbs'] .site-header::after {
+    animation: none;
+    text-indent: 1rem;
+  }
+
+  :root[data-skin='bbs'] .tagline-punch::after {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  :root[data-skin='bbs'] .site-dateline {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  :root[data-skin='bbs'] body::before {
+    content: ' ALT-Z HELP │ ANSI │ 14400 N81 │ ON-LINE 00:04 ';
+    font-size: 1.05rem;
+    padding-left: 0.4rem;
+  }
+
+  :root[data-skin='bbs'] .site-header {
+    padding: 0.15rem 0.75rem;
+  }
+
+  :root[data-skin='bbs'] .site-logo {
+    font-size: 1.45rem;
+  }
+
+  :root[data-skin='bbs'] .site-header::after {
+    font-size: 1.1rem;
+  }
+
+  :root[data-skin='bbs'] .app-main {
+    padding-top: 2.6rem;
+  }
+
+  :root[data-skin='bbs'] .hero {
+    margin-top: 1.6rem;
+    padding: 1.7rem 1rem 1.3rem;
+    box-shadow: 6px 6px 0 var(--dos-black);
+  }
+
+  :root[data-skin='bbs'] .hero::before {
+    content: '╡ PROOF BBS ╞';
+  }
+
+  :root[data-skin='bbs'] .tagline {
+    font-size: 1.95rem;
+    letter-spacing: 0;
+  }
+
+  :root[data-skin='bbs'] .tagline::before {
+    content: 'ATDT ··· CONNECT 14400';
+    font-size: 1.1rem;
+    margin-bottom: 0.8rem;
+  }
+
+  :root[data-skin='bbs'] .belief-form {
+    gap: 0.6rem;
+  }
+
+  :root[data-skin='bbs'] .belief-input,
+  :root[data-skin='bbs'] .belief-input-placeholder-overlay {
+    font-size: 0.88rem;
+  }
+
+  :root[data-skin='bbs'] .belief-input {
+    padding: 0.55rem 0.55rem;
+  }
+
+  :root[data-skin='bbs'] .belief-input-placeholder-overlay {
+    padding: calc(0.55rem + 2px) calc(0.55rem + 2px);
+  }
+
+  :root[data-skin='bbs'] .belief-form button[type='submit'] {
+    padding: 0.3rem 0.45rem;
+    font-size: 1.1rem;
+    box-shadow: 4px 4px 0 var(--dos-black);
+  }
+
+  :root[data-skin='bbs'] .belief-form button[type='submit']::before,
+  :root[data-skin='bbs'] .belief-form button[type='submit']::after {
+    content: none;
+  }
+
+  :root[data-skin='bbs'] .belief-form-wrapper::after {
+    content: 'CALLERS TODAY: 004815 ░ NODE 1/4';
+    font-size: 1.1rem;
+  }
+
+  :root[data-skin='bbs'] .discover-feed::before {
+    content: '░▒▓█ MESSAGE BASE #1 █▓▒░';
+    font-size: 1.35rem;
+  }
+
+  :root[data-skin='bbs'] .article-grid {
+    gap: 0.9rem 0.8rem;
+  }
+
+  :root[data-skin='bbs'] .article-card {
+    padding: 0 0.55rem 0.6rem;
+    box-shadow: 4px 4px 0 var(--dos-black);
+  }
+
+  :root[data-skin='bbs'] .article-card:hover {
+    box-shadow: 4px 4px 0 var(--dos-black);
+  }
+
+  :root[data-skin='bbs'] .article-card::before {
+    content: 'MSG #' counter(bbs-msg, decimal-leading-zero);
+    margin: 0 -0.55rem;
+    padding-left: 0.45rem;
+    font-size: 1.05rem;
+  }
+
+  :root[data-skin='bbs'] .article-card-thumbnail {
+    width: calc(100% + 1.1rem);
+    height: 85px;
+    margin: 0 -0.55rem 0.5rem;
+  }
+
+  :root[data-skin='bbs'] .article-card h3 {
+    font-size: 1.2rem;
+  }
+
+  :root[data-skin='bbs'] .article-card-byline,
+  :root[data-skin='bbs'] .article-card-stats {
+    font-size: 0.68rem;
+  }
+
+  :root[data-skin='bbs'] .discover-feed .article-grid > .article-card:first-child {
+    grid-row: auto;
+  }
+
+  :root[data-skin='bbs'] .discover-feed .article-grid > .article-card:first-child::before {
+    content: '★ SYSOP’S PICK ★  MSG #01';
+  }
+
+  :root[data-skin='bbs'] .discover-feed .article-grid > .article-card:first-child .article-card-thumbnail {
+    flex: none;
+    min-height: 0;
+    height: 160px;
+  }
+
+  :root[data-skin='bbs'] .discover-feed .article-grid > .article-card:first-child h3 {
+    font-size: 1.75rem;
+  }
+
+  :root[data-skin='bbs'] .article-card-surface {
+    padding: 1.6rem 1.05rem 1.3rem;
+    box-shadow: 6px 6px 0 var(--dos-black);
+  }
+
+  :root[data-skin='bbs'] .article-headline {
+    font-size: 2.3rem;
+  }
+
+  :root[data-skin='bbs'] .article-section h2 {
+    font-size: 1.7rem;
+  }
+
+  :root[data-skin='bbs'] .comment-section,
+  :root[data-skin='bbs'] .auth-page {
+    padding: 1.6rem 1.1rem 1.4rem;
+    box-shadow: 6px 6px 0 var(--dos-black);
+  }
+}
