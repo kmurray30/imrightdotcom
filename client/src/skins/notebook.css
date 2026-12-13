@@ -571,6 +571,11 @@
   color: var(--ink);
 }
 
+/* No section image: skip a ruled line so the text doesn't crowd the heading. */
+:root[data-skin='notebook'] .article-section h2 + .article-paragraph {
+  margin-top: var(--nb-line);
+}
+
 :root[data-skin='notebook'] .article-section h2::after {
   content: '';
   display: block;

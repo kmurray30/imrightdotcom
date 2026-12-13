@@ -186,7 +186,7 @@
   position: absolute;
   z-index: -1;
   top: 2.5rem;
-  right: -2.5rem;
+  right: -3.75rem;
   width: 280px;
   height: 280px;
   border-radius: 50%;
@@ -545,9 +545,9 @@
 
 :root[data-skin='swiss'] .article-paragraph {
   margin: 0 0 1rem;
-  font-size: 1.06rem;
+  font-size: 1.1rem;
   line-height: 1.6;
-  color: var(--text-secondary);
+  color: #1c1c1c;
 }
 
 :root[data-skin='swiss'] .article-conclusion {
@@ -700,10 +700,10 @@
   }
 
   :root[data-skin='swiss'] .hero::before {
-    top: 1.25rem;
-    right: -2.25rem;
-    width: 140px;
-    height: 140px;
+    top: 1.5rem;
+    right: -2rem;
+    width: 120px;
+    height: 120px;
   }
 
   :root[data-skin='swiss'] .tagline {
