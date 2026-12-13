@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { api } from '../../api/client.js';
 import { FeedbackModal } from './FeedbackModal.jsx';
+import { useSkinsUnlocked } from '../../skins/skinState.js';
 
 const DATELINE_DATE = new Date().toLocaleDateString('en-US', {
   weekday: 'long',
@@ -17,6 +18,7 @@ const DATELINE_DATE = new Date().toLocaleDateString('en-US', {
  * mobile screenshot: "Log out" was cut off past the right edge, unreachable). */
 export function Header() {
   const { user, isGuest, refresh } = useAuth();
+  const skinsUnlocked = useSkinsUnlocked();
   const navigate = useNavigate();
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
@@ -97,6 +99,13 @@ export function Header() {
             {user?.isAdmin && (
               <Link to="/feedback" onClick={() => setIsOpen(false)}>
                 Feedback
+              </Link>
+            )}
+            {/* The reskin gallery: admins, plus browsers opened with ?skins
+             * or ?skin=<id> (see src/skins/skinState.js). */}
+            {(user?.isAdmin || skinsUnlocked) && (
+              <Link to="/skins" onClick={() => setIsOpen(false)}>
+                Skins
               </Link>
             )}
             <button

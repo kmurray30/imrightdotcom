@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import { SKINS } from './skins.js';
-import { setSkin, unlockPicker, useSkin } from './skinState.js';
+import { exitSkinPreview, setSkin, unlockSkins, useSkin } from './skinState.js';
 
 const FRAME_SIZES = {
   desktop: { width: 1280, height: 860 },
@@ -9,8 +11,8 @@ const FRAME_SIZES = {
 };
 
 /** A live, non-interactive render of the real site in one skin: an iframe
- * at full size (with ?skin-frame=<id>, so it neither remembers anything nor
- * shows a picker), scaled down to the card's width. */
+ * at full size (with ?skin-frame=<id>, so it remembers nothing), scaled down
+ * to the card's width. */
 function SkinFrame({ skinId, path, device }) {
   const boxRef = useRef(null);
   const [scale, setScale] = useState(0.3);
@@ -45,16 +47,19 @@ function SkinFrame({ skinId, path, device }) {
   );
 }
 
-/** /skins (unlinked except from the picker): every skin side by side, each
- * a live preview of the home page or an article, with a button to switch. */
+/** /skins (linked from the nav menu's "Skins" item, which only admins and
+ * ?skins browsers get): every skin side by side, each a live preview of the
+ * home page or an article, with a button to switch. */
 export function SkinsPage() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const active = useSkin();
   const [view, setView] = useState('home');
   const [device, setDevice] = useState('desktop');
   const [articlePath, setArticlePath] = useState(null);
 
   useEffect(() => {
-    unlockPicker();
+    unlockSkins();
     api
       .get(`/api/discover?seed=${crypto.randomUUID()}&sort=popular&cursor=0`)
       .then((data) => {
@@ -103,6 +108,19 @@ export function SkinsPage() {
               Phone
             </button>
           </div>
+          {/* Admins always have the Skins menu link; anyone else who got here
+           * via ?skins can go back to Classic and drop the link. */}
+          {!user?.isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                exitSkinPreview();
+                navigate('/');
+              }}
+            >
+              Exit preview
+            </button>
+          )}
         </div>
       </div>
       <div className={`skins-grid skins-grid-${device}`}>

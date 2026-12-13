@@ -7,13 +7,16 @@ import { DEFAULT_SKIN, findSkin } from './skins.js';
  * there: loads the skin's fonts, remembers choices, notifies React.
  *
  * URL params:
- *   ?skin=<id>        switch to that skin, remember it, show the picker
- *   ?skins            just show the picker (remembered)
+ *   ?skin=<id>        switch to that skin, remember it, and add "Skins"
+ *                     (a link to the /skins gallery) to the nav menu
+ *   ?skins            just add the "Skins" menu link (remembered)
  *   ?skin-frame=<id>  preview only, for the /skins gallery's iframes:
- *                     nothing is remembered and no picker is shown */
+ *                     nothing is remembered */
 
 const SKIN_KEY = 'imright-skin';
-const PICKER_KEY = 'imright-skin-picker';
+// Named for the floating picker this replaced; kept so browsers that already
+// unlocked skins keep the menu link.
+const UNLOCK_KEY = 'imright-skin-picker';
 
 function readStorage(key) {
   try {
@@ -36,7 +39,7 @@ const params = new URLSearchParams(window.location.search);
 const frameSkin = params.get('skin-frame');
 export const isFramePreview = Boolean(frameSkin && findSkin(frameSkin));
 
-let pickerUnlocked = false;
+let skinsUnlocked = false;
 let currentSkin = DEFAULT_SKIN;
 const listeners = new Set();
 
@@ -75,11 +78,11 @@ export function initSkin() {
   const fromUrl = params.get('skin');
   if (fromUrl && findSkin(fromUrl)) {
     writeStorage(SKIN_KEY, fromUrl);
-    writeStorage(PICKER_KEY, '1');
+    writeStorage(UNLOCK_KEY, '1');
   } else if (params.has('skins')) {
-    writeStorage(PICKER_KEY, '1');
+    writeStorage(UNLOCK_KEY, '1');
   }
-  pickerUnlocked = readStorage(PICKER_KEY) === '1';
+  skinsUnlocked = readStorage(UNLOCK_KEY) === '1';
   apply(readStorage(SKIN_KEY) ?? DEFAULT_SKIN);
 }
 
@@ -90,17 +93,17 @@ export function setSkin(id) {
   emit();
 }
 
-export function unlockPicker() {
-  if (isFramePreview || pickerUnlocked) return;
-  writeStorage(PICKER_KEY, '1');
-  pickerUnlocked = true;
+export function unlockSkins() {
+  if (isFramePreview || skinsUnlocked) return;
+  writeStorage(UNLOCK_KEY, '1');
+  skinsUnlocked = true;
   emit();
 }
 
-/** Back to Classic and hide the picker again (for a non-admin previewer). */
+/** Back to Classic and drop the "Skins" menu link again (for a non-admin previewer). */
 export function exitSkinPreview() {
-  writeStorage(PICKER_KEY, null);
-  pickerUnlocked = false;
+  writeStorage(UNLOCK_KEY, null);
+  skinsUnlocked = false;
   setSkin(DEFAULT_SKIN);
 }
 
@@ -113,6 +116,6 @@ export function useSkin() {
   return useSyncExternalStore(subscribe, () => currentSkin);
 }
 
-export function usePickerUnlocked() {
-  return useSyncExternalStore(subscribe, () => pickerUnlocked);
+export function useSkinsUnlocked() {
+  return useSyncExternalStore(subscribe, () => skinsUnlocked);
 }

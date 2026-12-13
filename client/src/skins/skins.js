@@ -1,14 +1,14 @@
-/** Reskin options for the whole site, previewable live (see SkinPicker.jsx
- * and the /skins gallery). A skin is a set of CSS overrides scoped under
+/** Reskin options for the whole site, previewable live in the /skins gallery
+ * (SkinsPage.jsx). A skin is a set of CSS overrides scoped under
  * :root[data-skin='<id>'] (one file per skin, next to this one) plus, when it
  * needs them, the web fonts listed here, loaded only once that skin is on.
  *
  * Classic is today's look: no data-skin attribute, no extra fonts.
  *
- * Who sees the picker: admins, and anyone who opens a page with ?skins or
- * ?skin=<id> in the URL (remembered in this browser). Everyone else keeps
- * Classic and never sees a picker. The chosen skin is remembered per browser
- * in localStorage. */
+ * Who can switch: the nav menu's "Skins" link (to /skins) shows for admins,
+ * and for anyone who opens a page with ?skins or ?skin=<id> in the URL
+ * (remembered in this browser). Everyone else keeps Classic and never sees
+ * the link. The chosen skin is remembered per browser in localStorage. */
 
 export const SKINS = [
   {
