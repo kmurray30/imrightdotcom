@@ -66,7 +66,7 @@ export function getPool() {
       // Idle connections don't keep the process alive (a finished script still exits).
       allowExitOnIdle: true,
       // DB_STATEMENT_TIMEOUT_MS overrides it per-process (0 = none), e.g. for
-      // wiki_searcher/scripts/check-span-search.js's exact scans, which take
+      // wiki_searcher/scripts/build-span-index.js's measurement, which can take
       // minutes.
       statement_timeout: process.env.DB_STATEMENT_TIMEOUT_MS !== undefined ? Number(process.env.DB_STATEMENT_TIMEOUT_MS) : 30_000,
     });

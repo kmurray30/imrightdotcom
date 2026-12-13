@@ -2,7 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert';
 import { isAbbreviationSoup } from '../providers/spans.js';
 
-// Real spans from wiki_citation_spans (seen in check-span-search.js and the provider comparison).
+// Real spans from wiki_citation_spans (seen in a search-quality check and the provider comparison).
 describe('isAbbreviationSoup', () => {
   test('flags standings-table rows made of codes and numbers', () => {
     assert.strictEqual(isAbbreviationSoup('Pos. Driver BHR JDH IMO CAT MON BAK SIL RBR LEC HUN SPA ZAN MNZ YMC Points SR FR SR FR SR FR SR FR SR FR'), true);
