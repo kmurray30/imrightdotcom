@@ -187,7 +187,7 @@
 :root[data-skin='outrun'] input,
 :root[data-skin='outrun'] textarea,
 :root[data-skin='outrun'] select {
-  background: rgba(8, 2, 22, 0.82);
+  background: rgba(8, 2, 22, 0.93);
   border-color: rgba(34, 228, 255, 0.4);
   color: var(--text);
 }
