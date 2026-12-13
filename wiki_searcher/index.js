@@ -1,5 +1,6 @@
 import { fetchWiki as fetchWikiViaMediaWiki } from './providers/mediawiki.js';
 import { fetchWiki as fetchWikiViaSpans } from './providers/spans.js';
+import { getSpanIndex } from './spanIndex.js';
 
 const PROVIDERS = {
   mediawiki: fetchWikiViaMediaWiki,
@@ -25,6 +26,12 @@ export async function fetchWiki(conspiracyData, options = {}) {
 
   if (!fetchWikiImpl) {
     throw new Error(`Unknown WIKI_SEARCH_PROVIDER: "${provider}" (expected one of: ${Object.keys(PROVIDERS).join(', ')})`);
+  }
+
+  // The span index takes a minute or so to load after a deploy; runs in that window use MediaWiki.
+  if (provider === 'spans' && !getSpanIndex() && !options.provider) {
+    console.warn('[wiki_searcher] span index still loading; using mediawiki for this run');
+    return fetchWikiViaMediaWiki(conspiracyData, options);
   }
 
   return fetchWikiImpl(conspiracyData, options);

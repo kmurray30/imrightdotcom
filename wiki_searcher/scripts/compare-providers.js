@@ -18,6 +18,7 @@ const { fetchWiki } = await import('../index.js');
 const { filterWiki } = await import('../../wiki_filterer/index.js');
 const { extract } = await import('../../ref_extractor/index.js');
 const { getPool } = await import('../../imright/scripts/db.js');
+const { startLoadingSpanIndex } = await import('../spanIndex.js');
 
 // Recent real claims from the site's logs.
 const DEFAULT_CLAIMS = [
@@ -29,6 +30,7 @@ const DEFAULT_CLAIMS = [
 ];
 const claims = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT_CLAIMS;
 const providers = (process.env.PROVIDERS || 'mediawiki,spans').split(',').map((p) => p.trim()).filter(Boolean);
+if (providers.includes('spans')) await startLoadingSpanIndex({ log: console.log }); // the span provider searches the in-RAM index
 
 async function timed(fn) {
   const start = performance.now();

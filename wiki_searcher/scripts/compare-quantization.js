@@ -26,6 +26,7 @@
 import os from 'os';
 import { Worker, isMainThread, parentPort, workerData } from 'worker_threads';
 import { decodeHalfInto, normalizedPrefix, kmeans, centroidNorms, encode, adcScore, buildLut, TopK } from '../pq.js';
+import { EVAL_QUERIES as QUERIES } from './evalQueries.js';
 
 const DIMS = 256;
 const CONFIGS = [
@@ -38,51 +39,6 @@ const K = 10;
 const KEEP = 800; // candidates kept per query and method, for the re-rank columns
 const RERANKS = [50, 100, 200, 400, 800];
 const BATCH = 8192;
-
-const QUERIES = [
-  // from check-span-search.js
-  '5G towers cause cancer',
-  'vaccines contain microchips',
-  'the moon landing was faked',
-  'fluoride in drinking water lowers IQ',
-  'eating broccoli prevents cancer',
-  'Gabe Newell founded Valve',
-  'the human heart beats about three billion times in a lifetime',
-  'passengers of the Titanic who died',
-  'eating feces as medicine',
-  'Area 51 hides alien spacecraft',
-  'the Great Wall of China is visible from space',
-  'coffee dehydrates you',
-  'sugar makes children hyperactive',
-  'humans only use ten percent of their brains',
-  'TAS2R38',
-  'goitrogens in broccoli',
-  // search terms the conspirator generated for real claims (compare-providers.js)
-  'athlete sudden cardiac death',
-  'small mammals have much faster heart rates and shorter lifespans than large mammals, showing heartbeats determine lifespan',
-  'resting heart rate longevity',
-  'beta blocker drugs that lower heart rate are linked to longer survival in heart patients, indicating fewer beats help',
-  'hibernating animal lifespan',
-  'Titanic passenger list',
-  'John Jacob Astor IV',
-  "The ship's designer Thomas Andrews went down with the Titanic, showing the most technically important person died, not the celebrities.",
-  'Wallace Hartley Titanic',
-  'Edward Smith Titanic captain',
-  'Steam digital game distribution market share',
-  'Gabe Newell net worth and Valve valuation',
-  'Valve loot box and microtransaction policies',
-  "Valve's early access program lets Newell decide which games get public exposure and funding before full release",
-  'Steam early access program',
-  'Fecal microbiota transplant',
-  'Gut microbiome',
-  'Traditional medicine animal feces',
-  'Koala pap',
-  'Dung beetle',
-  'Environmental Working Group pesticide list',
-  'water footprint',
-  'foodborne illness outbreaks',
-  'California agricultural production',
-];
 
 function popcount32(x) {
   x -= (x >>> 1) & 0x55555555;
@@ -189,9 +145,7 @@ function scoreBatch(s, ids, half, count) {
 async function main() {
   const { loadEnv } = await import('../../imright/load-env.js');
   loadEnv();
-  const { default: pg } = await import('pg');
-  const { default: copyStreams } = await import('pg-copy-streams');
-  const { shouldUseSsl } = await import('../../imright/scripts/db.js');
+  const { createCopyReader, eachRow } = await import('../spanCopy.js');
   const { embedQueries } = await import('../arcticEmbeddings.js');
 
   const connectionString = process.env.DATABASE_URL;
@@ -200,58 +154,8 @@ async function main() {
   const workerCount = Number(process.env.WORKERS) || Math.max(1, os.cpus().length - 1);
   const log = (text) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${text}`);
 
-  let client = null;
-  async function connect() {
-    if (client) await client.end().catch(() => {});
-    client = new pg.Client({ connectionString, ssl: shouldUseSsl(connectionString) ? { rejectUnauthorized: false } : false, keepAlive: true });
-    client.on('error', () => {}); // surfaced by the failing query instead
-    await client.connect();
-    await client.query('SET statement_timeout = 0'); // a slow disk makes it slow, never cancelled
-    await client.query('SET default_transaction_read_only = on');
-  }
-  async function withRetry(label, fn) {
-    for (let attempt = 1; ; attempt++) {
-      try {
-        if (!client) await connect();
-        return await fn();
-      } catch (error) {
-        if (attempt >= 8) throw error;
-        const pause = Math.min(60_000, 2000 * 2 ** (attempt - 1));
-        log(`${label}: ${error.message} — retrying in ${pause / 1000}s (attempt ${attempt + 1})`);
-        await new Promise((resolve) => setTimeout(resolve, pause));
-        client = null;
-      }
-    }
-  }
-  /** Runs a COPY ... TO STDOUT (FORMAT binary) and returns its whole output. */
-  function copyAll(sql) {
-    return withRetry('copy', () => new Promise((resolve, reject) => {
-      const parts = [];
-      const stream = client.query(copyStreams.to(sql));
-      stream.on('data', (part) => parts.push(part));
-      stream.on('end', () => resolve(Buffer.concat(parts)));
-      stream.on('error', reject);
-    }));
-  }
-  /** Rows of a binary COPY: calls onRow(fields) with [offset, length] per field. */
-  function eachRow(buffer, onRow) {
-    let p = 11; // signature
-    p += 4; // flags
-    p += 4 + buffer.readInt32BE(p); // header extension
-    for (;;) {
-      const fieldCount = buffer.readInt16BE(p);
-      p += 2;
-      if (fieldCount === -1) break;
-      const fields = [];
-      for (let f = 0; f < fieldCount; f++) {
-        const length = buffer.readInt32BE(p);
-        p += 4;
-        fields.push([p, length]);
-        p += Math.max(0, length);
-      }
-      onRow(fields);
-    }
-  }
+  const reader = createCopyReader({ connectionString, log });
+  const copyAll = (sql) => reader.copyAll(sql);
 
   // 1. Query vectors, as the site embeds them.
   log(`Embedding ${QUERIES.length} queries...`);
@@ -333,8 +237,8 @@ async function main() {
   await Promise.all(workers.map((_, w) => request(w, 'setup', { queries256, queries128, configs })));
 
   // 4. One pass over every span, in id ranges.
-  const { rows: [range] } = await withRetry('range', () =>
-    client.query(`SELECT min(id)::bigint AS lo, max(id)::bigint AS hi, (SELECT reltuples::bigint FROM pg_class WHERE relname = 'wiki_citation_spans') AS estimate FROM wiki_citation_spans`)
+  const { rows: [range] } = await reader.query(
+    `SELECT min(id)::bigint AS lo, max(id)::bigint AS hi, (SELECT reltuples::bigint FROM pg_class WHERE relname = 'wiki_citation_spans') AS estimate FROM wiki_citation_spans`
   );
   const lo = Number(range.lo);
   const hi = Number(range.hi);
@@ -379,7 +283,7 @@ async function main() {
   }
   while (pending.some((n) => n > 0)) await new Promise((resolve) => waiters.push(resolve));
   log(`Scanned ${scanned.toLocaleString()} spans in ${((Date.now() - scanStart) / 60000).toFixed(1)} min.`);
-  await client.end().catch(() => {});
+  await reader.end();
 
   // 5. Merge the workers' results and report.
   const results = await Promise.all(workers.map((_, w) => request(w, 'finish')));
