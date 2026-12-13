@@ -1,1 +1,894 @@
-/* notebook skin: being written. */
+/* Notebook skin — a lined school notebook. Graph-paper desk, lined sheets
+ * with a red margin line and hole punches, handwriting (Caveat) for headings,
+ * a legible hand (Patrick Hand) for text, yellow highlighter swipes,
+ * sticky-note cards with tape, and sketchy hand-drawn borders on controls.
+ *
+ * On the article page every block in the body is sized in whole 32px lines
+ * (text line-height, margins, fixed image heights, the Bunky note's padding)
+ * so the handwriting stays sitting on the ruled lines all the way down. */
+
+:root[data-skin='notebook'] {
+  --font-body: 'Patrick Hand', 'Comic Sans MS', 'Segoe Print', cursive;
+  --font-display: 'Caveat', 'Patrick Hand', 'Segoe Print', cursive;
+  --nb-line: 32px;
+  --ink: #1e4aa0;
+  --graphite: #2d2d36;
+  --red-ink: #d64541;
+  --rule: #bcd3ec;
+  --margin-red: #f2a19a;
+  --paper: #fffef8;
+  --highlight: #fff27a;
+  --note-yellow: #fff6a8;
+  --note-pink: #ffd6e7;
+  --note-green: #d9f5c9;
+  --note-blue: #d6ecff;
+  --sketch: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --bg: #f6f8fa;
+  --card-bg: #fffef8;
+  --text: #2d2d36;
+  --text-secondary: #3d3d48;
+  --muted: #7c7c88;
+  --accent: #1e4aa0;
+  --accent-dark: #163a80;
+  --accent-contrast: #ffffff;
+  --link: #1e4aa0;
+  --link-dark: #d64541;
+  --border: #2d2d36;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.08), 0 10px 24px rgba(30, 60, 100, 0.1);
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.08), 0 14px 34px rgba(30, 60, 100, 0.14);
+  --shadow-dropdown: 0 10px 22px -6px rgba(0, 0, 0, 0.25);
+  --hover-shadow: none;
+  --surface-border: none;
+  --page-bg: linear-gradient(#dfe8f1 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, #dfe8f1 1px, transparent 1px) 0 0 / 24px 24px, #f6f8fa;
+  --header-bg: #fffef8;
+  --focus-ring: 0 0 0 3px rgba(255, 242, 122, 0.9);
+  --danger: #d64541;
+  --danger-bg: #ffe1e1;
+  --danger-border: #f2a19a;
+  --success-bg: #d9f5c9;
+  --success-text: #2d6a2d;
+  --bunky-bg: #ffd6e7;
+  --bunky-border: #2d2d36;
+  --bunky-hover-bg: #fff27a;
+  --bunky-hover-border: #2d2d36;
+  --track-bg: #ffffff;
+  --progress-fill: repeating-linear-gradient(-45deg, #fff27a 0 6px, #ffe94d 6px 12px);
+}
+
+:root[data-skin='notebook'] body {
+  font-size: 18px;
+  color: var(--graphite);
+}
+
+:root[data-skin='notebook'] h1,
+:root[data-skin='notebook'] h2,
+:root[data-skin='notebook'] h3 {
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+/* Controls: hand-drawn wobbly outlines; hover = a highlighter swipe. */
+:root[data-skin='notebook'] button,
+:root[data-skin='notebook'] .visibility-toggle,
+:root[data-skin='notebook'] .admin-debug-link,
+:root[data-skin='notebook'] .workshop-debug-link {
+  border: 2px solid var(--graphite);
+  border-radius: var(--sketch);
+  background: var(--paper);
+  color: var(--graphite);
+  font-size: 1.02rem;
+  padding: 0.4rem 1rem;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+:root[data-skin='notebook'] button:hover:not(:disabled) {
+  background: var(--highlight);
+  box-shadow: none;
+  transform: rotate(-1.5deg);
+}
+
+:root[data-skin='notebook'] button:active:not(:disabled) {
+  transform: rotate(0) scale(0.97);
+}
+
+:root[data-skin='notebook'] button:disabled {
+  border-color: #b9b9c2;
+  border-style: dashed;
+}
+
+:root[data-skin='notebook'] .button-primary {
+  background: var(--highlight);
+  border-color: var(--ink);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  box-shadow: 2px 3px 0 rgba(30, 74, 160, 0.25);
+}
+
+:root[data-skin='notebook'] .button-primary:hover:not(:disabled) {
+  background: #ffe94d;
+  border-color: var(--ink);
+  box-shadow: 3px 4px 0 rgba(30, 74, 160, 0.3);
+}
+
+:root[data-skin='notebook'] .button-primary:disabled {
+  background: var(--paper);
+  border-color: #b9b9c2;
+  color: var(--muted);
+  box-shadow: none;
+}
+
+:root[data-skin='notebook'] button.link-button {
+  border: none;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font-size: inherit;
+}
+
+:root[data-skin='notebook'] button.link-button:hover:not(:disabled) {
+  transform: none;
+  background: none;
+}
+
+:root[data-skin='notebook'] input,
+:root[data-skin='notebook'] textarea,
+:root[data-skin='notebook'] select {
+  border: 2px solid var(--graphite);
+  border-radius: var(--sketch);
+  background: #ffffff;
+  color: var(--graphite);
+  font-size: 1.05rem;
+}
+
+:root[data-skin='notebook'] input:focus,
+:root[data-skin='notebook'] textarea:focus {
+  border-color: var(--ink);
+}
+
+/* Header: a paper strip with a double red rule and a doodled wordmark. */
+:root[data-skin='notebook'] .site-header {
+  border-bottom: 4px double var(--margin-red);
+  box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.3);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0.6rem 1.5rem 0.7rem;
+}
+
+:root[data-skin='notebook'] .site-logo {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.15rem;
+  line-height: 1.05;
+  letter-spacing: 0;
+  color: var(--ink);
+  padding-bottom: 0.3rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M0 4 Q 5 0 10 4 T 20 4 T 30 4 T 40 4' fill='none' stroke='%23d64541' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+    left bottom / 40px 8px repeat-x;
+}
+
+:root[data-skin='notebook'] .site-logo:hover {
+  color: var(--red-ink);
+}
+
+:root[data-skin='notebook'] .site-nav-toggle {
+  border-radius: 50%;
+  padding: 0;
+  font-size: 1.1rem;
+}
+
+:root[data-skin='notebook'] .nav-toggle-avatar {
+  background: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+/* Menu: a yellow sticky note. */
+:root[data-skin='notebook'] .site-nav-dropdown {
+  border: none;
+  border-radius: 2px;
+  background: var(--note-yellow);
+  transform: rotate(1.5deg);
+  font-size: 1.1rem;
+}
+
+:root[data-skin='notebook'] .site-nav-dropdown a {
+  color: var(--graphite);
+}
+
+:root[data-skin='notebook'] .site-nav-dropdown a:hover {
+  color: var(--red-ink);
+}
+
+:root[data-skin='notebook'] .app-main {
+  padding-top: 2rem;
+}
+
+/* Hero: a torn-out lined sheet with a margin line and punch holes. */
+:root[data-skin='notebook'] .hero {
+  position: relative;
+  max-width: 760px;
+  margin: 1rem auto 2.75rem;
+  padding: 2.2rem 2.4rem 2.3rem 5rem;
+  text-align: left;
+  border: none;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent 3.4rem, var(--margin-red) 3.4rem, var(--margin-red) calc(3.4rem + 2px), transparent calc(3.4rem + 2px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 33px, var(--rule) 33px, var(--rule) 34px) 0 14px,
+    var(--paper);
+  box-shadow: var(--shadow-float);
+  transform: rotate(-0.6deg);
+}
+
+:root[data-skin='notebook'] .hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0.85rem;
+  width: 22px;
+  background: radial-gradient(circle, #e9eef3 0 8px, #c9d3dd 8.5px 10px, transparent 10.5px) center 34px / 22px 96px repeat-y;
+}
+
+:root[data-skin='notebook'] .hero::after {
+  content: '← you, being right';
+  position: absolute;
+  right: 1.6rem;
+  bottom: 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.25rem;
+  color: var(--red-ink);
+  transform: rotate(-3deg);
+}
+
+:root[data-skin='notebook'] .tagline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 3.1rem;
+  line-height: 1.12;
+  color: var(--ink);
+}
+
+:root[data-skin='notebook'] .tagline-lead {
+  display: block;
+}
+
+:root[data-skin='notebook'] .tagline-punch {
+  display: inline-block;
+  margin-top: 0.15rem;
+  padding: 0 0.35rem;
+  color: var(--graphite);
+  background: linear-gradient(100deg, transparent 0.6%, var(--highlight) 2%, var(--highlight) 97%, transparent 99%) 0 58% / 100% 72% no-repeat;
+  transform: rotate(-1.2deg);
+}
+
+:root[data-skin='notebook'] .belief-form {
+  margin: 1.5rem 0 0;
+  max-width: none;
+  gap: 0.8rem;
+}
+
+:root[data-skin='notebook'] .belief-input {
+  padding: 0.65rem 1rem;
+  font-size: 1.15rem;
+}
+
+:root[data-skin='notebook'] .belief-input-placeholder-overlay {
+  padding: calc(0.65rem + 2px) calc(1rem + 2px);
+  font-size: 1.15rem;
+}
+
+:root[data-skin='notebook'] .belief-form button[type='submit'] {
+  padding: 0.35rem 1.3rem;
+}
+
+:root[data-skin='notebook'] .run-progress {
+  margin-left: 0;
+}
+
+:root[data-skin='notebook'] .run-progress-bar-track {
+  height: 14px;
+  border: 2px solid var(--graphite);
+  border-radius: var(--sketch);
+}
+
+:root[data-skin='notebook'] .run-progress-bar-fill {
+  border-radius: 0;
+}
+
+:root[data-skin='notebook'] .run-progress-label {
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+/* Discover: index-divider tabs on a ruled line. */
+:root[data-skin='notebook'] .discover-tabs {
+  gap: 0.3rem;
+  padding-left: 0.5rem;
+  border-bottom: 2px solid var(--graphite);
+}
+
+:root[data-skin='notebook'] .discover-tabs button {
+  border-radius: 14px 14px 0 0;
+  border-bottom: none;
+  background: var(--note-blue);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1.1;
+  padding: 0.3rem 1.2rem 0.2rem;
+}
+
+:root[data-skin='notebook'] .discover-tabs button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+:root[data-skin='notebook'] .discover-tabs button.is-active {
+  background: var(--highlight);
+  color: var(--ink);
+  border-color: var(--graphite);
+  padding-top: 0.45rem;
+}
+
+:root[data-skin='notebook'] .discover-tabs button:disabled {
+  background: #edf1f5;
+}
+
+:root[data-skin='notebook'] .discover-search {
+  margin: 1.1rem 0 1.6rem;
+}
+
+:root[data-skin='notebook'] .discover-sort-menu {
+  border: none;
+  border-radius: 2px;
+  background: var(--note-yellow);
+}
+
+:root[data-skin='notebook'] .discover-sort-menu button {
+  border: none;
+  background: none;
+}
+
+:root[data-skin='notebook'] .discover-sort-menu button.is-active {
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+/* Cards: sticky notes, taped down at slightly different angles. */
+:root[data-skin='notebook'] .article-grid {
+  gap: 2rem 1.5rem;
+  padding: 0.75rem 0.25rem 0;
+}
+
+:root[data-skin='notebook'] .article-card {
+  position: relative;
+  overflow: visible;
+  border: none;
+  border-radius: 2px 2px 3px 18px / 2px 2px 3px 6px;
+  background: var(--note-yellow);
+  padding: 1rem 1rem 1.1rem;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06), 0 12px 16px -10px rgba(0, 0, 0, 0.32);
+  transform: rotate(-1.2deg);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+:root[data-skin='notebook'] .article-card::before {
+  content: '';
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 92px;
+  height: 26px;
+  margin-left: -46px;
+  background: rgba(255, 255, 255, 0.55);
+  border-left: 1px dashed rgba(0, 0, 0, 0.06);
+  border-right: 1px dashed rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  transform: rotate(-3deg);
+}
+
+:root[data-skin='notebook'] .article-card:nth-child(4n + 2) {
+  background: var(--note-pink);
+  transform: rotate(1deg);
+}
+
+:root[data-skin='notebook'] .article-card:nth-child(4n + 3) {
+  background: var(--note-green);
+  transform: rotate(-0.4deg);
+}
+
+:root[data-skin='notebook'] .article-card:nth-child(4n + 4) {
+  background: var(--note-blue);
+  transform: rotate(1.4deg);
+}
+
+:root[data-skin='notebook'] .article-card:nth-child(odd)::before {
+  transform: rotate(4deg);
+}
+
+:root[data-skin='notebook'] .article-card:hover {
+  transform: rotate(0deg) scale(1.03);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.06), 0 20px 24px -12px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-skin='notebook'] .article-card-thumbnail {
+  width: 100%;
+  height: 128px;
+  margin: 0 0 0.7rem;
+  border: 5px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+:root[data-skin='notebook'] .article-card h3 {
+  font-size: 1.55rem;
+  line-height: 1.08;
+  color: var(--graphite);
+}
+
+:root[data-skin='notebook'] .article-card:hover h3 {
+  color: var(--ink);
+}
+
+:root[data-skin='notebook'] .article-card-byline {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+:root[data-skin='notebook'] .article-card-stats {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+:root[data-skin='notebook'] .load-more {
+  font-size: 1.1rem;
+}
+
+/* Article page: a lined sheet. A blank band at the top for the byline and
+ * actions (with a red rule under it), then ruled lines under the body. */
+:root[data-skin='notebook'] .article-card-surface {
+  position: relative;
+  border: none;
+  border-radius: 3px;
+  padding: 1.5rem 2rem 2.5rem 80px;
+  background: linear-gradient(90deg, transparent 56px, var(--margin-red) 56px, var(--margin-red) 58px, transparent 58px),
+    var(--paper);
+  box-shadow: var(--shadow-float);
+}
+
+:root[data-skin='notebook'] .article-card-surface::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 14px;
+  width: 24px;
+  background: radial-gradient(circle, #e9eef3 0 8.5px, #c9d3dd 9px 10.5px, transparent 11px) center 70px / 24px 260px repeat-y;
+  pointer-events: none;
+}
+
+:root[data-skin='notebook'] .article-byline {
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+}
+
+:root[data-skin='notebook'] .article-byline a {
+  color: var(--ink);
+}
+
+:root[data-skin='notebook'] .article-stats {
+  color: var(--text-secondary);
+}
+
+:root[data-skin='notebook'] .article-actions {
+  margin-bottom: 0;
+  border-bottom: 2px solid var(--margin-red);
+}
+
+:root[data-skin='notebook'] .article-body {
+  display: block;
+  margin: 0 -2rem 0 -80px;
+  padding: var(--nb-line) 2rem 0 80px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--nb-line) - 1px),
+    var(--rule) calc(var(--nb-line) - 1px),
+    var(--rule) var(--nb-line)
+  );
+  line-height: var(--nb-line);
+}
+
+:root[data-skin='notebook'] .article-headline {
+  font-size: 3.05rem;
+  line-height: calc(var(--nb-line) * 2);
+  margin: 0 0 var(--nb-line);
+  position: relative;
+  top: 8px;
+}
+
+:root[data-skin='notebook'] .article-hero-image,
+:root[data-skin='notebook'] .article-section-image {
+  display: block;
+  width: 100%;
+  height: calc(var(--nb-line) * 11);
+  object-fit: cover;
+  margin: 0 0 var(--nb-line);
+  padding: 8px;
+  background: #ffffff;
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 8px 16px -8px rgba(0, 0, 0, 0.25);
+  transform: rotate(-0.8deg);
+}
+
+:root[data-skin='notebook'] .article-section-image {
+  height: calc(var(--nb-line) * 9);
+  margin-top: var(--nb-line);
+  transform: rotate(0.7deg);
+}
+
+:root[data-skin='notebook'] .article-intro,
+:root[data-skin='notebook'] .article-paragraph,
+:root[data-skin='notebook'] .article-conclusion {
+  position: relative;
+  top: 5px;
+  margin: 0 0 var(--nb-line);
+  line-height: var(--nb-line);
+  font-size: 1.2rem;
+  color: var(--graphite);
+}
+
+:root[data-skin='notebook'] .article-intro {
+  font-size: 1.3rem;
+}
+
+:root[data-skin='notebook'] .article-section {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+:root[data-skin='notebook'] .article-section:last-of-type {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+:root[data-skin='notebook'] .article-section h2 {
+  position: relative;
+  top: 3px;
+  margin: calc(var(--nb-line) * 2) 0 0;
+  font-size: 2.1rem;
+  line-height: var(--nb-line);
+  color: var(--ink);
+}
+
+:root[data-skin='notebook'] .article-section h2::after {
+  content: '';
+  display: block;
+  width: 7rem;
+  height: 8px;
+  margin-top: -2px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M0 4 Q 5 0 10 4 T 20 4 T 30 4 T 40 4' fill='none' stroke='%23d64541' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+    left center / 40px 8px repeat-x;
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+}
+
+:root[data-skin='notebook'] .article-conclusion {
+  margin: var(--nb-line) 0 0;
+  padding: 0;
+  border: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.85rem;
+  color: var(--ink);
+}
+
+:root[data-skin='notebook'] .article-conclusion::before {
+  content: '★ ';
+  color: var(--red-ink);
+}
+
+:root[data-skin='notebook'] .citation-link {
+  color: var(--graphite);
+  text-decoration: none;
+  font-weight: 400;
+  background: linear-gradient(100deg, transparent 0.5%, var(--highlight) 2%, var(--highlight) 97%, transparent 99%) 0 62% / 100% 70% no-repeat;
+  padding: 0 0.12rem;
+}
+
+:root[data-skin='notebook'] .citation-link:hover {
+  color: var(--ink);
+  background-color: transparent;
+  text-decoration: none;
+  background-image: linear-gradient(100deg, transparent 0.5%, #ffe94d 2%, #ffe94d 97%, transparent 99%);
+}
+
+:root[data-skin='notebook'] .citation-link sup {
+  line-height: 0;
+  color: var(--red-ink);
+  font-size: 0.7em;
+}
+
+/* Bunky: a taped pink sticky note; every height a multiple of one line. */
+:root[data-skin='notebook'] .bunky-callout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0 0 var(--nb-line);
+}
+
+:root[data-skin='notebook'] .bunky-callout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: var(--nb-line);
+  padding: 0 0.85rem 0 0.55rem;
+  line-height: 1;
+  background: var(--note-pink);
+}
+
+:root[data-skin='notebook'] .bunky-bubble {
+  position: relative;
+  margin-top: calc(var(--nb-line) / 2);
+  padding: calc(var(--nb-line) / 4) 1.25rem;
+  border: none;
+  border-radius: 2px;
+  background: var(--note-pink);
+  box-shadow: 0 12px 16px -10px rgba(0, 0, 0, 0.3);
+  transform: rotate(0.6deg);
+  align-self: stretch;
+}
+
+:root[data-skin='notebook'] .bunky-bubble::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: 2rem;
+  width: 80px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  transform: rotate(-4deg);
+}
+
+:root[data-skin='notebook'] .bunky-blurb,
+:root[data-skin='notebook'] .bunky-analysis {
+  margin: 0;
+  line-height: var(--nb-line);
+}
+
+:root[data-skin='notebook'] .bunky-blurb {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--red-ink);
+}
+
+:root[data-skin='notebook'] .bunky-analysis {
+  font-size: 1.1rem;
+  color: var(--graphite);
+}
+
+:root[data-skin='notebook'] .like-button.is-liked,
+:root[data-skin='notebook'] .bookmark-button.is-bookmarked,
+:root[data-skin='notebook'] .follow-button.is-following,
+:root[data-skin='notebook'] .comment-like.is-liked {
+  background: var(--note-pink);
+  border-color: var(--red-ink);
+  color: var(--red-ink);
+}
+
+/* Comments and plain pages: index cards (red top rule, blue lines). */
+:root[data-skin='notebook'] .comment-section,
+:root[data-skin='notebook'] .auth-page,
+:root[data-skin='notebook'] .history-page,
+:root[data-skin='notebook'] .bookmarks-page,
+:root[data-skin='notebook'] .profile-page,
+:root[data-skin='notebook'] .feedback-page,
+:root[data-skin='notebook'] .workshop-page,
+:root[data-skin='notebook'] .skins-page,
+:root[data-skin='notebook'] .bunky-lab {
+  background: linear-gradient(to bottom, transparent 68px, var(--margin-red) 68px, var(--margin-red) 70px, transparent 70px),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--rule) 31px, var(--rule) 32px) 0 70px / 100% 100% no-repeat,
+    var(--paper);
+  border: none;
+  box-shadow: var(--shadow-card);
+}
+
+:root[data-skin='notebook'] .comment-section h2,
+:root[data-skin='notebook'] .auth-page h1,
+:root[data-skin='notebook'] .history-page h1,
+:root[data-skin='notebook'] .bookmarks-page h1,
+:root[data-skin='notebook'] .profile-header h1,
+:root[data-skin='notebook'] .feedback-page h1,
+:root[data-skin='notebook'] .workshop-page h1,
+:root[data-skin='notebook'] .skins-page h1 {
+  font-size: 2.3rem;
+  line-height: 1.1;
+}
+
+:root[data-skin='notebook'] .auth-page h1 {
+  margin-bottom: 1.2rem;
+}
+
+:root[data-skin='notebook'] .auth-form label {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='notebook'] .comment-item,
+:root[data-skin='notebook'] .history-list li,
+:root[data-skin='notebook'] .folder-summary-list li,
+:root[data-skin='notebook'] .feedback-list li {
+  border-top: 1px dashed #9fb4cc;
+}
+
+:root[data-skin='notebook'] .comment-author {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--ink);
+}
+
+:root[data-skin='notebook'] .comment-body {
+  font-size: 1.1rem;
+}
+
+:root[data-skin='notebook'] .modal {
+  border-radius: 2px;
+  background: var(--note-yellow);
+  box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.4);
+  transform: rotate(-0.8deg);
+}
+
+:root[data-skin='notebook'] .modal input,
+:root[data-skin='notebook'] .modal textarea {
+  background: #fffdf0;
+}
+
+:root[data-skin='notebook'] .visibility-badge {
+  background: var(--note-blue);
+  color: var(--graphite);
+}
+
+:root[data-skin='notebook'] .visibility-badge.is-public {
+  background: var(--note-green);
+}
+
+:root[data-skin='notebook'] .skins-card {
+  border: 2px solid var(--graphite);
+  border-radius: var(--sketch);
+  overflow: hidden;
+}
+
+@media (max-width: 600px) {
+  :root[data-skin='notebook'] .site-header {
+    padding: 0.55rem 1rem 0.6rem;
+  }
+
+  :root[data-skin='notebook'] .site-logo {
+    font-size: 1.85rem;
+  }
+
+  :root[data-skin='notebook'] .hero {
+    padding: 1.7rem 1rem 2.6rem 3.1rem;
+    background: linear-gradient(90deg, transparent 2.3rem, var(--margin-red) 2.3rem, var(--margin-red) calc(2.3rem + 2px), transparent calc(2.3rem + 2px)),
+      repeating-linear-gradient(to bottom, transparent 0, transparent 33px, var(--rule) 33px, var(--rule) 34px) 0 14px,
+      var(--paper);
+  }
+
+  :root[data-skin='notebook'] .hero::before {
+    left: 0.35rem;
+    width: 18px;
+    background-size: 18px 96px;
+    background-image: radial-gradient(circle, #e9eef3 0 6px, #c9d3dd 6.5px 8px, transparent 8.5px);
+  }
+
+  :root[data-skin='notebook'] .hero::after {
+    font-size: 1.05rem;
+    right: 1rem;
+    bottom: 0.6rem;
+  }
+
+  :root[data-skin='notebook'] .tagline {
+    font-size: 2.35rem;
+  }
+
+  :root[data-skin='notebook'] .belief-form {
+    gap: 0.5rem;
+  }
+
+  :root[data-skin='notebook'] .belief-input {
+    font-size: 1.02rem;
+    padding: 0.55rem 0.7rem;
+  }
+
+  :root[data-skin='notebook'] .belief-input-placeholder-overlay {
+    font-size: 1.02rem;
+    padding: calc(0.55rem + 2px) calc(0.7rem + 2px);
+  }
+
+  :root[data-skin='notebook'] .belief-form button[type='submit'] {
+    font-size: 1.08rem;
+    padding: 0.3rem 0.45rem;
+  }
+
+  :root[data-skin='notebook'] .article-grid {
+    gap: 1.5rem 0.9rem;
+  }
+
+  :root[data-skin='notebook'] .article-card {
+    padding: 0.65rem 0.6rem 0.75rem;
+  }
+
+  :root[data-skin='notebook'] .article-card::before {
+    width: 64px;
+    height: 20px;
+    margin-left: -32px;
+    top: -10px;
+  }
+
+  :root[data-skin='notebook'] .article-card-thumbnail {
+    width: 100%;
+    height: 84px;
+    margin: 0 0 0.5rem;
+    border-width: 3px;
+  }
+
+  :root[data-skin='notebook'] .article-card h3 {
+    font-size: 1.22rem;
+  }
+
+  :root[data-skin='notebook'] .article-card-byline,
+  :root[data-skin='notebook'] .article-card-stats {
+    font-size: 0.82rem;
+  }
+
+  :root[data-skin='notebook'] .article-card-surface {
+    padding: 1.25rem 1rem 2rem 52px;
+    background: linear-gradient(90deg, transparent 38px, var(--margin-red) 38px, var(--margin-red) 40px, transparent 40px),
+      var(--paper);
+  }
+
+  :root[data-skin='notebook'] .article-card-surface::before {
+    left: 6px;
+    width: 20px;
+    background-image: radial-gradient(circle, #e9eef3 0 6.5px, #c9d3dd 7px 8.5px, transparent 9px);
+    background-size: 20px 260px;
+  }
+
+  :root[data-skin='notebook'] .article-body {
+    margin: 0 -1rem 0 -52px;
+    padding: var(--nb-line) 1rem 0 52px;
+  }
+
+  :root[data-skin='notebook'] .article-headline {
+    font-size: 2.35rem;
+  }
+
+  :root[data-skin='notebook'] .article-hero-image {
+    height: calc(var(--nb-line) * 7);
+  }
+
+  :root[data-skin='notebook'] .article-section-image {
+    height: calc(var(--nb-line) * 6);
+  }
+
+  :root[data-skin='notebook'] .article-intro,
+  :root[data-skin='notebook'] .article-paragraph {
+    font-size: 1.12rem;
+  }
+
+  :root[data-skin='notebook'] .article-conclusion {
+    font-size: 1.6rem;
+  }
+}

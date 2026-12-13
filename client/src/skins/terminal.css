@@ -1,1 +1,734 @@
-/* terminal skin: being written. */
+/* Terminal skin — green phosphor on black. A retro computer screen: CRT
+ * scanlines and vignette, glowing VT323 headings over IBM Plex Mono, shell
+ * prompts and a blinking block cursor, bracketed buttons, green-tinted
+ * photos, and Bunky's counterpoints as amber warnings. */
+
+:root[data-skin='terminal'] {
+  color-scheme: dark;
+  --font-body: 'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-display: 'VT323', 'IBM Plex Mono', monospace;
+  --phosphor: #39ff6a;
+  --phosphor-bright: #d4ffdd;
+  --phosphor-dim: #1f6b33;
+  --amber: #ffbf3c;
+  --screen: #030703;
+  --bg: #071107;
+  --card-bg: #061006;
+  --text: #c2ffcf;
+  --text-secondary: #9fe8b0;
+  --muted: #5aa86e;
+  --accent: #39ff6a;
+  --accent-dark: #8dffab;
+  --accent-contrast: #031003;
+  --link: #39ff6a;
+  --link-dark: #d4ffdd;
+  --border: #1f6b33;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-card: 0 0 0 1px rgba(57, 255, 106, 0.06), 0 0 24px rgba(57, 255, 106, 0.05);
+  --shadow-float: 0 0 0 1px rgba(57, 255, 106, 0.1), 0 0 40px rgba(57, 255, 106, 0.1);
+  --shadow-dropdown: 0 0 0 1px rgba(57, 255, 106, 0.2), 0 0 30px rgba(57, 255, 106, 0.15);
+  --hover-shadow: 0 0 14px rgba(57, 255, 106, 0.25);
+  --surface-border: 1px solid #1f6b33;
+  --page-bg: radial-gradient(ellipse 120% 90% at 50% 40%, #0a1d0d 0%, #040a04 60%, #010301 100%);
+  --header-bg: rgba(2, 6, 2, 0.94);
+  --focus-ring: 0 0 0 2px rgba(57, 255, 106, 0.35), 0 0 16px rgba(57, 255, 106, 0.25);
+  --danger: #ff6b5f;
+  --danger-bg: rgba(255, 107, 95, 0.1);
+  --danger-border: rgba(255, 107, 95, 0.45);
+  --success-bg: rgba(57, 255, 106, 0.12);
+  --success-text: #39ff6a;
+  --bunky-bg: rgba(255, 191, 60, 0.06);
+  --bunky-border: rgba(255, 191, 60, 0.45);
+  --bunky-hover-bg: rgba(255, 191, 60, 0.14);
+  --bunky-hover-border: #ffbf3c;
+  --track-bg: #0b1d0e;
+  --progress-fill: repeating-linear-gradient(90deg, #39ff6a 0 12px, transparent 12px 15px);
+}
+
+:root[data-skin='terminal'] body {
+  font-size: 16px;
+  caret-color: var(--phosphor);
+}
+
+/* CRT scanlines over everything; never intercepts a click. Sits under the
+ * skin switcher (z-index 1000). */
+:root[data-skin='terminal'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.22) 3px, transparent 4px);
+}
+
+:root[data-skin='terminal'] ::selection {
+  background: var(--phosphor);
+  color: var(--screen);
+}
+
+:root[data-skin='terminal'] h1,
+:root[data-skin='terminal'] h2,
+:root[data-skin='terminal'] h3 {
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 8px rgba(57, 255, 106, 0.45);
+}
+
+@keyframes terminal-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Controls: hairline green boxes, uppercase, bracketed primary actions. */
+:root[data-skin='terminal'] button,
+:root[data-skin='terminal'] .visibility-toggle,
+:root[data-skin='terminal'] .admin-debug-link,
+:root[data-skin='terminal'] .workshop-debug-link {
+  background: transparent;
+  border: 1px solid var(--phosphor-dim);
+  color: var(--phosphor);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:root[data-skin='terminal'] button:hover:not(:disabled) {
+  border-color: var(--phosphor);
+  background: rgba(57, 255, 106, 0.08);
+}
+
+:root[data-skin='terminal'] button:disabled {
+  color: var(--muted);
+  border-color: #143d1d;
+}
+
+:root[data-skin='terminal'] .button-primary {
+  background: var(--phosphor);
+  border-color: var(--phosphor);
+  color: var(--screen);
+  box-shadow: 0 0 18px rgba(57, 255, 106, 0.35);
+}
+
+:root[data-skin='terminal'] .button-primary::before {
+  content: '[ ';
+}
+
+:root[data-skin='terminal'] .button-primary::after {
+  content: ' ]';
+}
+
+:root[data-skin='terminal'] .button-primary:hover:not(:disabled) {
+  background: var(--phosphor-bright);
+  border-color: var(--phosphor-bright);
+  color: var(--screen);
+  box-shadow: 0 0 26px rgba(57, 255, 106, 0.55);
+}
+
+:root[data-skin='terminal'] .button-primary:disabled {
+  background: transparent;
+  border-color: #143d1d;
+  color: var(--muted);
+  box-shadow: none;
+}
+
+:root[data-skin='terminal'] button.link-button {
+  border: none;
+  padding: 0;
+  background: none;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+:root[data-skin='terminal'] input,
+:root[data-skin='terminal'] textarea,
+:root[data-skin='terminal'] select {
+  background: #020502;
+  border-color: var(--phosphor-dim);
+  color: var(--phosphor-bright);
+}
+
+:root[data-skin='terminal'] input::placeholder,
+:root[data-skin='terminal'] textarea::placeholder {
+  color: var(--muted);
+}
+
+:root[data-skin='terminal'] input:focus,
+:root[data-skin='terminal'] textarea:focus {
+  border-color: var(--phosphor);
+}
+
+/* Header: a prompt for a wordmark. */
+:root[data-skin='terminal'] .site-header {
+  border-bottom: 1px dashed var(--phosphor-dim);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0.8rem 1.5rem;
+}
+
+:root[data-skin='terminal'] .site-logo {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.85rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--phosphor);
+  text-shadow: 0 0 10px rgba(57, 255, 106, 0.6);
+}
+
+:root[data-skin='terminal'] .site-logo::before {
+  content: 'root@';
+  color: var(--muted);
+}
+
+:root[data-skin='terminal'] .site-logo::after {
+  content: ':~$';
+  color: var(--muted);
+}
+
+:root[data-skin='terminal'] .site-logo:hover {
+  color: var(--phosphor-bright);
+}
+
+:root[data-skin='terminal'] .site-nav-toggle {
+  border-radius: 0;
+  border-color: var(--phosphor-dim);
+  color: var(--phosphor);
+}
+
+:root[data-skin='terminal'] .nav-toggle-avatar {
+  border-radius: 0;
+  background: var(--phosphor);
+  color: var(--screen);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 400;
+}
+
+:root[data-skin='terminal'] .site-nav-dropdown {
+  background: var(--screen);
+  border: 1px solid var(--phosphor);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+:root[data-skin='terminal'] .site-nav-dropdown a {
+  color: var(--phosphor);
+}
+
+:root[data-skin='terminal'] .site-nav-dropdown a::before,
+:root[data-skin='terminal'] .site-nav-dropdown button.link-button::before {
+  content: '> ';
+  color: var(--muted);
+}
+
+:root[data-skin='terminal'] .site-nav-dropdown a:hover {
+  color: var(--phosphor-bright);
+  text-shadow: 0 0 8px rgba(57, 255, 106, 0.6);
+}
+
+/* Hero: a window with a title bar, a prompt and a blinking cursor. */
+:root[data-skin='terminal'] .hero {
+  max-width: 780px;
+  margin: 2rem auto 2.5rem;
+  padding: 0 2.25rem 2.1rem;
+  background: rgba(3, 8, 3, 0.92);
+  border: 3px double var(--phosphor);
+  box-shadow: 0 0 40px rgba(57, 255, 106, 0.12), inset 0 0 60px rgba(57, 255, 106, 0.05);
+  text-align: left;
+}
+
+:root[data-skin='terminal'] .hero::before {
+  content: 'PROOF_ENGINE.SH  —  STATUS: READY';
+  display: block;
+  margin: 0 -2.25rem 1.6rem;
+  padding: 0.25rem 1rem 0.2rem;
+  background: var(--phosphor);
+  color: var(--screen);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.06em;
+}
+
+:root[data-skin='terminal'] .tagline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 3.1rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--phosphor);
+  text-shadow: 0 0 10px rgba(57, 255, 106, 0.55);
+  text-transform: uppercase;
+}
+
+:root[data-skin='terminal'] .tagline-lead,
+:root[data-skin='terminal'] .tagline-punch {
+  display: block;
+}
+
+:root[data-skin='terminal'] .tagline-lead::before {
+  content: '> ';
+  color: var(--muted);
+}
+
+:root[data-skin='terminal'] .tagline-punch {
+  color: var(--phosphor-bright);
+  padding-left: 0.95em;
+}
+
+:root[data-skin='terminal'] .tagline-punch::after {
+  content: '█';
+  margin-left: 0.12em;
+  color: var(--phosphor);
+  animation: terminal-blink 1.05s steps(1) infinite;
+}
+
+:root[data-skin='terminal'] .belief-form {
+  max-width: none;
+  margin-top: 1.6rem;
+  gap: 0.75rem;
+}
+
+/* The prompt is an opaque box over the input's left padding, so scrolled
+ * placeholder text slides under it instead of showing through. */
+:root[data-skin='terminal'] .belief-input-wrap::before {
+  content: '$';
+  position: absolute;
+  z-index: 1;
+  left: 1px;
+  top: 1px;
+  bottom: 1px;
+  width: 1.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #020502;
+  color: var(--phosphor);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+:root[data-skin='terminal'] .belief-input {
+  padding: 0.75rem 0.9rem 0.75rem 2rem;
+  font-size: 0.98rem;
+}
+
+:root[data-skin='terminal'] .belief-input-placeholder-overlay {
+  padding: calc(0.75rem + 1px) calc(0.9rem + 1px) calc(0.75rem + 1px) calc(2rem + 1px);
+  font-size: 0.98rem;
+  text-align: left;
+}
+
+:root[data-skin='terminal'] .belief-form button[type='submit'] {
+  padding: 0.7rem 1.1rem;
+  font-size: 0.85rem;
+}
+
+:root[data-skin='terminal'] .run-progress {
+  max-width: none;
+}
+
+:root[data-skin='terminal'] .run-progress-bar-track {
+  height: 14px;
+  border: 1px solid var(--phosphor-dim);
+}
+
+:root[data-skin='terminal'] .run-progress-bar-track::after {
+  display: none;
+}
+
+:root[data-skin='terminal'] .run-progress-label {
+  color: var(--phosphor);
+}
+
+:root[data-skin='terminal'] .run-progress-label::before {
+  content: '> ';
+}
+
+/* Discover */
+:root[data-skin='terminal'] .discover-tabs {
+  gap: 0;
+  border-bottom: 1px solid var(--phosphor-dim);
+}
+
+:root[data-skin='terminal'] .discover-tabs button {
+  border: 1px solid var(--phosphor-dim);
+  border-bottom: none;
+  margin-right: -1px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  padding: 0.2rem 1.1rem 0.1rem;
+}
+
+:root[data-skin='terminal'] .discover-tabs button.is-active {
+  background: var(--phosphor);
+  border-color: var(--phosphor);
+  color: var(--screen);
+}
+
+:root[data-skin='terminal'] .discover-sort-toggle {
+  font-size: 1.1rem;
+}
+
+:root[data-skin='terminal'] .discover-sort-menu {
+  background: var(--screen);
+  border: 1px solid var(--phosphor);
+}
+
+:root[data-skin='terminal'] .discover-sort-menu button {
+  border: none;
+}
+
+:root[data-skin='terminal'] .discover-sort-menu button.is-active {
+  color: var(--screen);
+}
+
+:root[data-skin='terminal'] .article-card {
+  background: rgba(4, 12, 4, 0.92);
+  border: 1px solid var(--phosphor-dim);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+:root[data-skin='terminal'] .article-card:hover {
+  transform: none;
+  border-color: var(--phosphor);
+  box-shadow: 0 0 0 1px var(--phosphor), 0 0 24px rgba(57, 255, 106, 0.22);
+}
+
+:root[data-skin='terminal'] .article-card-thumbnail {
+  border-bottom: 1px solid var(--phosphor-dim);
+  filter: grayscale(1) sepia(1) hue-rotate(68deg) saturate(2.4) brightness(0.8) contrast(1.15);
+  transition: filter 0.2s ease;
+}
+
+:root[data-skin='terminal'] .article-card:hover .article-card-thumbnail {
+  filter: grayscale(1) sepia(1) hue-rotate(68deg) saturate(2.6) brightness(1) contrast(1.15);
+}
+
+:root[data-skin='terminal'] .article-card h3 {
+  font-size: 1.55rem;
+  line-height: 1.02;
+  color: var(--phosphor-bright);
+}
+
+:root[data-skin='terminal'] .article-card-byline {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+:root[data-skin='terminal'] .article-card-byline::before {
+  content: '// ';
+}
+
+:root[data-skin='terminal'] .article-card-stats {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+/* Article page: `cat` the proof. */
+:root[data-skin='terminal'] .article-card-surface {
+  background: rgba(3, 9, 3, 0.94);
+  border: 1px solid var(--phosphor-dim);
+  padding: 0 2rem 2rem;
+}
+
+:root[data-skin='terminal'] .article-card-surface::before {
+  content: '$ cat ./proof.txt';
+  display: block;
+  margin: 0 -2rem 1.4rem;
+  padding: 0.35rem 1rem 0.25rem;
+  border-bottom: 1px dashed var(--phosphor-dim);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+:root[data-skin='terminal'] .article-byline,
+:root[data-skin='terminal'] .article-stats {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+:root[data-skin='terminal'] .article-byline a {
+  color: var(--phosphor);
+}
+
+:root[data-skin='terminal'] .article-actions {
+  border-bottom: 1px dashed var(--phosphor-dim);
+}
+
+:root[data-skin='terminal'] .article-headline {
+  font-size: 3.1rem;
+  line-height: 1;
+  color: var(--phosphor-bright);
+  text-transform: uppercase;
+}
+
+:root[data-skin='terminal'] .article-hero-image,
+:root[data-skin='terminal'] .article-section-image {
+  border: 1px solid var(--phosphor-dim);
+  filter: sepia(1) hue-rotate(60deg) saturate(1.7) brightness(0.85) contrast(1.1);
+}
+
+:root[data-skin='terminal'] .article-intro {
+  font-size: 1.04rem;
+  color: var(--phosphor-bright);
+}
+
+:root[data-skin='terminal'] .article-paragraph {
+  font-size: 0.96rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='terminal'] .article-section {
+  border-bottom: 1px dashed var(--phosphor-dim);
+}
+
+:root[data-skin='terminal'] .article-section:last-of-type {
+  border-bottom: none;
+}
+
+:root[data-skin='terminal'] .article-section h2 {
+  font-size: 2rem;
+  line-height: 1.05;
+  color: var(--phosphor);
+}
+
+:root[data-skin='terminal'] .article-section h2::before {
+  content: '## ';
+  color: var(--muted);
+}
+
+:root[data-skin='terminal'] .article-conclusion {
+  border-top: 1px dashed var(--phosphor-dim);
+  font-size: 1.04rem;
+  color: var(--phosphor-bright);
+}
+
+:root[data-skin='terminal'] .article-conclusion::before {
+  content: '>> ';
+  color: var(--phosphor);
+}
+
+:root[data-skin='terminal'] .citation-link {
+  color: var(--phosphor);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+:root[data-skin='terminal'] .citation-link:hover {
+  color: var(--screen);
+  background: var(--phosphor);
+  text-decoration: none;
+}
+
+:root[data-skin='terminal'] .citation-link sup {
+  color: var(--muted);
+}
+
+:root[data-skin='terminal'] .citation-link:hover sup {
+  color: var(--screen);
+}
+
+/* Bunky: an amber warning. */
+:root[data-skin='terminal'] .bunky-callout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--amber);
+  border-color: var(--bunky-border);
+  background: var(--bunky-bg);
+}
+
+:root[data-skin='terminal'] .bunky-callout-toggle:hover:not(:disabled) {
+  background: var(--bunky-hover-bg);
+  border-color: var(--amber);
+  box-shadow: 0 0 14px rgba(255, 191, 60, 0.25);
+}
+
+:root[data-skin='terminal'] .bunky-bubble {
+  border: 1px dashed var(--bunky-border);
+}
+
+:root[data-skin='terminal'] .bunky-blurb {
+  color: var(--amber);
+}
+
+:root[data-skin='terminal'] .bunky-blurb::before {
+  content: 'WARN: ';
+  font-weight: 700;
+}
+
+:root[data-skin='terminal'] .bunky-analysis {
+  color: #e8d6a8;
+}
+
+:root[data-skin='terminal'] .like-button.is-liked,
+:root[data-skin='terminal'] .bookmark-button.is-bookmarked,
+:root[data-skin='terminal'] .follow-button.is-following,
+:root[data-skin='terminal'] .comment-like.is-liked {
+  background: var(--phosphor);
+  border-color: var(--phosphor);
+  color: var(--screen);
+}
+
+/* Comments read like a chat log. */
+:root[data-skin='terminal'] .comment-section h2::before,
+:root[data-skin='terminal'] .auth-page h1::before,
+:root[data-skin='terminal'] .history-page h1::before,
+:root[data-skin='terminal'] .bookmarks-page h1::before,
+:root[data-skin='terminal'] .profile-header h1::before,
+:root[data-skin='terminal'] .feedback-page h1::before,
+:root[data-skin='terminal'] .workshop-page h1::before,
+:root[data-skin='terminal'] .skins-page h1::before {
+  content: '> ';
+  color: var(--muted);
+}
+
+:root[data-skin='terminal'] .comment-section h2,
+:root[data-skin='terminal'] .auth-page h1,
+:root[data-skin='terminal'] .history-page h1,
+:root[data-skin='terminal'] .bookmarks-page h1,
+:root[data-skin='terminal'] .profile-header h1,
+:root[data-skin='terminal'] .feedback-page h1,
+:root[data-skin='terminal'] .workshop-page h1,
+:root[data-skin='terminal'] .skins-page h1,
+:root[data-skin='terminal'] .modal h2 {
+  font-size: 2.2rem;
+  line-height: 1.05;
+  color: var(--phosphor);
+}
+
+:root[data-skin='terminal'] .comment-item,
+:root[data-skin='terminal'] .history-list li,
+:root[data-skin='terminal'] .folder-summary-list li,
+:root[data-skin='terminal'] .feedback-list li,
+:root[data-skin='terminal'] .profile-header {
+  border-color: var(--phosphor-dim);
+  border-top-style: dashed;
+}
+
+:root[data-skin='terminal'] .comment-author {
+  color: var(--phosphor);
+}
+
+:root[data-skin='terminal'] .comment-author::before {
+  content: '<';
+  color: var(--muted);
+}
+
+:root[data-skin='terminal'] .comment-author::after {
+  content: '>';
+  color: var(--muted);
+}
+
+:root[data-skin='terminal'] .auth-form label,
+:root[data-skin='terminal'] .page-subtitle,
+:root[data-skin='terminal'] .auth-subtitle {
+  color: var(--muted);
+}
+
+:root[data-skin='terminal'] .modal-backdrop {
+  background: rgba(0, 0, 0, 0.78);
+}
+
+:root[data-skin='terminal'] .modal {
+  border: 1px solid var(--phosphor);
+}
+
+:root[data-skin='terminal'] .workshop-status-done {
+  background: rgba(57, 255, 106, 0.12);
+  color: var(--phosphor);
+}
+
+:root[data-skin='terminal'] .workshop-status-error {
+  background: rgba(255, 107, 95, 0.1);
+  color: var(--danger);
+}
+
+:root[data-skin='terminal'] .skins-card {
+  border-color: var(--phosphor-dim);
+}
+
+:root[data-skin='terminal'] .skins-card-preview {
+  background: var(--screen);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin='terminal'] .tagline-punch::after {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  :root[data-skin='terminal'] .site-header {
+    padding: 0.7rem 1rem;
+  }
+
+  :root[data-skin='terminal'] .site-logo {
+    font-size: 1.45rem;
+  }
+
+  :root[data-skin='terminal'] .hero {
+    padding: 0 1rem 1.5rem;
+  }
+
+  :root[data-skin='terminal'] .hero::before {
+    content: 'PROOF_ENGINE.SH — READY';
+    margin: 0 -1rem 1.2rem;
+    font-size: 1.1rem;
+  }
+
+  :root[data-skin='terminal'] .tagline {
+    font-size: 2.2rem;
+  }
+
+  :root[data-skin='terminal'] .belief-input {
+    font-size: 0.9rem;
+    padding: 0.7rem 0.6rem 0.7rem 1.7rem;
+  }
+
+  :root[data-skin='terminal'] .belief-input-wrap::before {
+    width: 1.55rem;
+  }
+
+  :root[data-skin='terminal'] .belief-form button[type='submit']::before,
+  :root[data-skin='terminal'] .belief-form button[type='submit']::after {
+    content: none;
+  }
+
+  :root[data-skin='terminal'] .belief-input-placeholder-overlay {
+    font-size: 0.9rem;
+    padding: calc(0.7rem + 1px) calc(0.6rem + 1px) calc(0.7rem + 1px) calc(1.7rem + 1px);
+  }
+
+  :root[data-skin='terminal'] .belief-form button[type='submit'] {
+    font-size: 0.75rem;
+    padding: 0.6rem 0.4rem;
+  }
+
+  :root[data-skin='terminal'] .article-card h3 {
+    font-size: 1.2rem;
+  }
+
+  :root[data-skin='terminal'] .article-card-surface {
+    padding: 0 1.1rem 1.5rem;
+  }
+
+  :root[data-skin='terminal'] .article-card-surface::before {
+    margin: 0 -1.1rem 1.2rem;
+  }
+
+  :root[data-skin='terminal'] .article-headline {
+    font-size: 2.3rem;
+  }
+}

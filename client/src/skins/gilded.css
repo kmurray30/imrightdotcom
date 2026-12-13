@@ -1,1 +1,948 @@
-/* gilded skin: being written. */
+/* Gilded skin — a black-and-gold luxury magazine. Near-black pages, gold
+ * foil (gradient-clipped text and hairlines), Bodoni Moda headlines,
+ * Cormorant Garamond body, tiny wide-tracked Montserrat capitals for labels,
+ * double gold frames, roman-numeral section heads and a cover-story layout
+ * for the first article in Discover. */
+
+:root[data-skin='gilded'] {
+  color-scheme: dark;
+  --font-body: 'Cormorant Garamond', Garamond, Georgia, serif;
+  --font-display: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
+  --font-ui: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+  --gold: #d4af37;
+  --gold-light: #f3dc8a;
+  --gold-line: rgba(212, 175, 55, 0.38);
+  --gold-faint: rgba(212, 175, 55, 0.16);
+  --gold-foil: linear-gradient(100deg, #8a6a1f 0%, #d4af37 20%, #f7e7a6 42%, #c9a13b 60%, #f3dc8a 78%, #9c7a26 100%);
+  --ink: #0b0a08;
+  --bg: #0b0a08;
+  --card-bg: #110f0b;
+  --text: #f3ead3;
+  --text-secondary: #ddd2b6;
+  --muted: #968b74;
+  --accent: #d4af37;
+  --accent-dark: #f3dc8a;
+  --accent-contrast: #0b0a08;
+  --link: #e8c96a;
+  --link-dark: #f7e7a6;
+  --border: rgba(212, 175, 55, 0.38);
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-card: none;
+  --shadow-float: none;
+  --shadow-dropdown: 0 18px 50px rgba(0, 0, 0, 0.6);
+  --hover-shadow: none;
+  --surface-border: 1px solid rgba(212, 175, 55, 0.38);
+  --page-bg: radial-gradient(1200px 700px at 50% -12%, rgba(212, 175, 55, 0.09), transparent 62%), #0b0a08;
+  --header-bg: #0b0a08;
+  --focus-ring: 0 0 0 1px #d4af37;
+  --danger: #e8877d;
+  --danger-bg: rgba(232, 135, 125, 0.1);
+  --danger-border: rgba(232, 135, 125, 0.4);
+  --success-bg: rgba(212, 175, 55, 0.16);
+  --success-text: #f3dc8a;
+  --bunky-bg: rgba(212, 175, 55, 0.06);
+  --bunky-border: rgba(212, 175, 55, 0.32);
+  --bunky-hover-bg: rgba(212, 175, 55, 0.12);
+  --bunky-hover-border: #d4af37;
+  --track-bg: rgba(212, 175, 55, 0.14);
+  --progress-fill: var(--gold-foil);
+}
+
+:root[data-skin='gilded'] body {
+  font-size: 19px;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-skin='gilded'] h1,
+:root[data-skin='gilded'] h2,
+:root[data-skin='gilded'] h3 {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+:root[data-skin='gilded'] ::selection {
+  background: rgba(212, 175, 55, 0.35);
+}
+
+/* Controls: hairline gold boxes, tiny tracked capitals. */
+:root[data-skin='gilded'] button,
+:root[data-skin='gilded'] .visibility-toggle,
+:root[data-skin='gilded'] .admin-debug-link,
+:root[data-skin='gilded'] .workshop-debug-link {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 0.62rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--gold-line);
+  color: var(--gold-light);
+  padding: 0.7rem 1.15rem;
+}
+
+:root[data-skin='gilded'] button:hover:not(:disabled) {
+  background: var(--gold-faint);
+  border-color: var(--gold);
+}
+
+:root[data-skin='gilded'] button:disabled {
+  color: var(--muted);
+  border-color: rgba(212, 175, 55, 0.18);
+}
+
+:root[data-skin='gilded'] .button-primary,
+:root[data-skin='gilded'] .button-primary:hover:not(:disabled) {
+  background: var(--gold-foil);
+  border-color: transparent;
+  color: var(--ink);
+}
+
+:root[data-skin='gilded'] .button-primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+:root[data-skin='gilded'] .button-primary:disabled {
+  background: transparent;
+  border-color: rgba(212, 175, 55, 0.18);
+  color: var(--muted);
+}
+
+:root[data-skin='gilded'] button.link-button {
+  border: none;
+  padding: 0;
+  background: none;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: inherit;
+  font-family: inherit;
+  color: var(--link);
+}
+
+:root[data-skin='gilded'] input,
+:root[data-skin='gilded'] textarea,
+:root[data-skin='gilded'] select {
+  background: #0f0d0a;
+  border-color: var(--gold-line);
+  color: var(--text);
+  font-size: 1.05rem;
+}
+
+:root[data-skin='gilded'] input::placeholder,
+:root[data-skin='gilded'] textarea::placeholder {
+  color: var(--muted);
+  font-style: italic;
+}
+
+:root[data-skin='gilded'] input:focus,
+:root[data-skin='gilded'] textarea:focus {
+  border-color: var(--gold);
+}
+
+/* Masthead: centered foil nameplate between two hairlines. */
+:root[data-skin='gilded'] .site-header {
+  position: relative;
+  justify-content: center;
+  padding: 1.5rem 1.5rem 1.3rem;
+  border-bottom: 1px solid var(--gold-line);
+  box-shadow: 0 4px 0 -3px var(--gold-faint);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-skin='gilded'] .site-logo {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  padding-left: 0.32em; /* balance the trailing tracking so it stays centered */
+  background: var(--gold-foil);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-skin='gilded'] .site-logo:hover {
+  color: transparent;
+  filter: brightness(1.15);
+}
+
+:root[data-skin='gilded'] .site-nav-menu {
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+:root[data-skin='gilded'] .site-nav-toggle {
+  background: transparent;
+  border: 1px solid var(--gold-line);
+  border-radius: 50%;
+  padding: 0;
+  letter-spacing: 0;
+  color: var(--gold-light);
+}
+
+:root[data-skin='gilded'] .nav-toggle-avatar {
+  background: var(--gold-foil);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+:root[data-skin='gilded'] .site-nav-dropdown {
+  background: #110f0b;
+  border: 1px solid var(--gold-line);
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  gap: 1rem;
+  padding: 1.1rem 1.3rem;
+}
+
+:root[data-skin='gilded'] .site-nav-dropdown a {
+  color: var(--text-secondary);
+}
+
+:root[data-skin='gilded'] .site-nav-dropdown a:hover {
+  color: var(--gold-light);
+}
+
+/* Hero: the cover line, inside a double gold frame. */
+:root[data-skin='gilded'] .hero {
+  max-width: 780px;
+  margin: 2.75rem auto 3.25rem;
+  padding: 3.25rem 3rem 3rem;
+  background: transparent;
+  border: 1px solid var(--gold-line);
+  outline: 1px solid var(--gold-faint);
+  outline-offset: 7px;
+  box-shadow: none;
+}
+
+:root[data-skin='gilded'] .hero::before {
+  content: 'The Belief Issue';
+  display: block;
+  margin-bottom: 1.4rem;
+  font-family: var(--font-ui);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+:root[data-skin='gilded'] .tagline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--text);
+}
+
+:root[data-skin='gilded'] .tagline-lead {
+  display: block;
+  font-size: 3.5rem;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+:root[data-skin='gilded'] .tagline-punch {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 2.3rem;
+  font-style: italic;
+  line-height: 1.2;
+  background: var(--gold-foil);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-skin='gilded'] .belief-form {
+  margin-top: 2.2rem;
+  gap: 1.1rem;
+  align-items: flex-end;
+}
+
+:root[data-skin='gilded'] .belief-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--gold);
+  padding: 0.6rem 0.2rem;
+  font-size: 1.3rem;
+  font-style: italic;
+}
+
+:root[data-skin='gilded'] .belief-input:focus {
+  box-shadow: none;
+  border-bottom-color: var(--gold-light);
+}
+
+:root[data-skin='gilded'] .belief-input-placeholder-overlay {
+  padding: 0.6rem 0.2rem;
+  font-size: 1.3rem;
+  font-style: italic;
+  text-align: left;
+  color: var(--muted);
+}
+
+:root[data-skin='gilded'] .belief-form button[type='submit'] {
+  padding: 1.05rem 1.6rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.28em;
+}
+
+:root[data-skin='gilded'] .run-progress-bar-track {
+  height: 3px;
+  border-radius: 0;
+}
+
+:root[data-skin='gilded'] .run-progress-bar-fill {
+  border-radius: 0;
+}
+
+:root[data-skin='gilded'] .run-progress-bar-track::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 245, 210, 0.35) 50%, transparent 100%);
+}
+
+:root[data-skin='gilded'] .run-progress-label {
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+/* Discover: centered section flags on a hairline. */
+:root[data-skin='gilded'] .discover-tabs {
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  border-bottom: 1px solid var(--gold-line);
+}
+
+:root[data-skin='gilded'] .discover-tabs button,
+:root[data-skin='gilded'] .discover-tabs button.is-active {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 0.75rem 1.2rem;
+  border-bottom: 1px solid transparent;
+  margin-bottom: -1px;
+}
+
+:root[data-skin='gilded'] .discover-tabs button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--gold-light);
+}
+
+:root[data-skin='gilded'] .discover-tabs button.is-active {
+  color: var(--gold-light);
+  border-bottom-color: var(--gold);
+}
+
+:root[data-skin='gilded'] .discover-tabs button:disabled {
+  color: #5f5747;
+}
+
+:root[data-skin='gilded'] .guest-prompt-inline {
+  text-align: center;
+  font-style: italic;
+}
+
+:root[data-skin='gilded'] .discover-search {
+  margin: 1.4rem 0 2.2rem;
+}
+
+:root[data-skin='gilded'] .discover-search input {
+  font-style: italic;
+}
+
+:root[data-skin='gilded'] .discover-sort-toggle {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+:root[data-skin='gilded'] .discover-sort-menu {
+  background: #110f0b;
+  border: 1px solid var(--gold-line);
+}
+
+:root[data-skin='gilded'] .discover-sort-menu button {
+  border: none;
+  text-align: left;
+}
+
+:root[data-skin='gilded'] .discover-sort-menu button.is-active {
+  background: var(--gold-faint);
+  color: var(--gold-light);
+}
+
+/* Stories: no boxes; framed photographs, centered type. */
+:root[data-skin='gilded'] .article-grid {
+  gap: 2.75rem 2rem;
+}
+
+:root[data-skin='gilded'] .article-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
+  text-align: center;
+  color: var(--text);
+}
+
+:root[data-skin='gilded'] .article-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+:root[data-skin='gilded'] .article-card-thumbnail {
+  width: 100%;
+  height: 170px;
+  margin: 0 0 1.1rem;
+  outline: 1px solid rgba(247, 231, 166, 0.55);
+  outline-offset: -9px;
+  filter: sepia(0.3) saturate(0.85) contrast(1.05) brightness(0.92);
+  transition: filter 0.35s ease;
+}
+
+:root[data-skin='gilded'] .article-card:hover .article-card-thumbnail {
+  filter: none;
+}
+
+:root[data-skin='gilded'] .article-card h3 {
+  font-size: 1.32rem;
+  line-height: 1.25;
+  color: var(--text);
+  transition: color 0.2s ease;
+}
+
+:root[data-skin='gilded'] .article-card:hover h3 {
+  color: var(--gold-light);
+}
+
+:root[data-skin='gilded'] .article-card-byline {
+  font-family: var(--font-ui);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.4rem;
+}
+
+:root[data-skin='gilded'] .article-card-stats {
+  justify-content: center;
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+
+/* Cover story: the first article spans the row, photo beside the type. */
+:root[data-skin='gilded'] .discover-feed .article-grid > .article-card:first-child {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  column-gap: 2.5rem;
+  text-align: left;
+  padding-bottom: 2.6rem;
+  border-bottom: 1px solid var(--gold-line);
+}
+
+:root[data-skin='gilded'] .discover-feed .article-grid > .article-card:first-child .article-card-thumbnail {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  height: 360px;
+  margin: 0;
+}
+
+:root[data-skin='gilded'] .discover-feed .article-grid > .article-card:first-child h3 {
+  align-self: end;
+  font-size: 1.95rem;
+  line-height: 1.14;
+  font-style: italic;
+}
+
+:root[data-skin='gilded'] .discover-feed .article-grid > .article-card:first-child h3::before {
+  content: 'Cover Story';
+  display: block;
+  margin-bottom: 1rem;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+:root[data-skin='gilded'] .discover-feed .article-grid > .article-card:first-child .article-card-byline {
+  margin-top: 0.4rem;
+}
+
+:root[data-skin='gilded'] .discover-feed .article-grid > .article-card:first-child .article-card-stats {
+  justify-content: flex-start;
+  align-self: start;
+}
+
+:root[data-skin='gilded'] .load-more {
+  margin-top: 2.5rem;
+}
+
+/* Article page: an inset double-framed panel, centered editorial type. */
+:root[data-skin='gilded'] .article-card-surface {
+  background: #0f0d0a;
+  border: 1px solid var(--gold-line);
+  box-shadow: inset 0 0 0 7px #0f0d0a, inset 0 0 0 8px var(--gold-faint);
+  padding: 3rem 3.4rem;
+}
+
+:root[data-skin='gilded'] .article-meta {
+  font-family: var(--font-ui);
+}
+
+:root[data-skin='gilded'] .article-byline {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:root[data-skin='gilded'] .article-byline a {
+  color: var(--gold);
+}
+
+:root[data-skin='gilded'] .article-byline a:hover {
+  color: var(--gold-light);
+}
+
+:root[data-skin='gilded'] .article-stats {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+:root[data-skin='gilded'] .article-actions {
+  border-bottom: 1px solid var(--gold-line);
+  margin-bottom: 2.75rem;
+}
+
+:root[data-skin='gilded'] .article-headline {
+  text-align: center;
+  font-size: 3.15rem;
+  line-height: 1.12;
+  margin-bottom: 0.5rem;
+  background: var(--gold-foil);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-skin='gilded'] .article-headline::before {
+  content: 'The Cover Story';
+  display: block;
+  margin-bottom: 1.3rem;
+  font-family: var(--font-ui);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+:root[data-skin='gilded'] .article-headline::after {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 1px;
+  margin: 1.75rem auto 0;
+  background: var(--gold);
+}
+
+:root[data-skin='gilded'] .article-hero-image {
+  display: block;
+  width: 100%;
+  margin: 2rem 0 0.5rem;
+  outline: 1px solid rgba(247, 231, 166, 0.5);
+  outline-offset: -12px;
+}
+
+:root[data-skin='gilded'] .article-section-image {
+  display: block;
+  width: 100%;
+  margin: 1.25rem 0;
+  outline: 1px solid rgba(247, 231, 166, 0.45);
+  outline-offset: -10px;
+}
+
+:root[data-skin='gilded'] .article-intro {
+  font-size: 1.42rem;
+  line-height: 1.55;
+  font-style: italic;
+  color: var(--text);
+  margin-top: 2rem;
+}
+
+:root[data-skin='gilded'] .article-body > .article-intro:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: 5rem;
+  line-height: 0.8;
+  padding: 0.35rem 0.6rem 0 0;
+  color: var(--gold);
+}
+
+:root[data-skin='gilded'] .article-paragraph {
+  font-size: 1.22rem;
+  line-height: 1.7;
+  color: #e4dac1;
+}
+
+:root[data-skin='gilded'] .article-body {
+  counter-reset: gilded-section;
+}
+
+:root[data-skin='gilded'] .article-section {
+  border-bottom: 1px solid var(--gold-faint);
+  padding-bottom: 2.25rem;
+  margin-bottom: 2.25rem;
+}
+
+:root[data-skin='gilded'] .article-section:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+:root[data-skin='gilded'] .article-section h2 {
+  text-align: center;
+  font-size: 1.95rem;
+  font-style: italic;
+  line-height: 1.22;
+  color: var(--gold-light);
+  margin: 1.5rem 0 1rem;
+}
+
+:root[data-skin='gilded'] .article-section h2::before {
+  counter-increment: gilded-section;
+  content: counter(gilded-section, upper-roman);
+  display: block;
+  margin-bottom: 0.7rem;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  color: var(--gold);
+}
+
+:root[data-skin='gilded'] .article-conclusion {
+  border-top: 1px solid var(--gold-line);
+  margin-top: 2.5rem;
+  padding-top: 2.25rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.55rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--gold-light);
+}
+
+:root[data-skin='gilded'] .citation-link {
+  color: var(--link);
+  font-weight: 500;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+:root[data-skin='gilded'] .citation-link:hover {
+  color: var(--link-dark);
+  text-decoration: none;
+  border-bottom-color: var(--gold-light);
+}
+
+:root[data-skin='gilded'] .citation-link sup {
+  font-family: var(--font-ui);
+  font-size: 0.55em;
+  color: var(--gold);
+  margin-left: 2px;
+}
+
+/* Bunky: a gilt-edged aside. */
+:root[data-skin='gilded'] .bunky-callout {
+  margin-top: 1.25rem;
+}
+
+:root[data-skin='gilded'] .bunky-callout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  border-color: var(--gold-line);
+  padding: 0.5rem 1.05rem 0.5rem 0.7rem;
+}
+
+:root[data-skin='gilded'] .bunky-bubble {
+  border: 1px solid var(--bunky-border);
+  padding: 1.15rem 1.4rem;
+  margin-top: 0.75rem;
+}
+
+:root[data-skin='gilded'] .bunky-blurb {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.2rem;
+  color: var(--gold-light);
+}
+
+:root[data-skin='gilded'] .bunky-analysis {
+  font-size: 1.12rem;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='gilded'] .like-button.is-liked,
+:root[data-skin='gilded'] .bookmark-button.is-bookmarked,
+:root[data-skin='gilded'] .follow-button.is-following,
+:root[data-skin='gilded'] .comment-like.is-liked {
+  background: var(--gold-foil);
+  border-color: transparent;
+  color: var(--ink);
+}
+
+:root[data-skin='gilded'] .delete-article-trigger {
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-top: 1.5rem;
+}
+
+/* Comments and the plain pages: the same framed dark panel. */
+:root[data-skin='gilded'] .comment-section,
+:root[data-skin='gilded'] .auth-page,
+:root[data-skin='gilded'] .history-page,
+:root[data-skin='gilded'] .bookmarks-page,
+:root[data-skin='gilded'] .profile-page,
+:root[data-skin='gilded'] .feedback-page,
+:root[data-skin='gilded'] .workshop-page,
+:root[data-skin='gilded'] .skins-page,
+:root[data-skin='gilded'] .bunky-lab {
+  background: #0f0d0a;
+  box-shadow: inset 0 0 0 7px #0f0d0a, inset 0 0 0 8px var(--gold-faint);
+}
+
+:root[data-skin='gilded'] .comment-section {
+  padding: 2.25rem 2.5rem;
+}
+
+:root[data-skin='gilded'] .comment-section h2,
+:root[data-skin='gilded'] .auth-page h1,
+:root[data-skin='gilded'] .history-page h1,
+:root[data-skin='gilded'] .bookmarks-page h1,
+:root[data-skin='gilded'] .profile-header h1,
+:root[data-skin='gilded'] .feedback-page h1,
+:root[data-skin='gilded'] .workshop-page h1,
+:root[data-skin='gilded'] .skins-page h1,
+:root[data-skin='gilded'] .modal h2 {
+  font-size: 2.05rem;
+  font-style: italic;
+  background: var(--gold-foil);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+}
+
+:root[data-skin='gilded'] .auth-form label,
+:root[data-skin='gilded'] .workshop-form > label {
+  font-family: var(--font-ui);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:root[data-skin='gilded'] .auth-subtitle,
+:root[data-skin='gilded'] .page-subtitle {
+  font-style: italic;
+}
+
+:root[data-skin='gilded'] .comment-item,
+:root[data-skin='gilded'] .history-list li,
+:root[data-skin='gilded'] .folder-summary-list li,
+:root[data-skin='gilded'] .feedback-list li,
+:root[data-skin='gilded'] .profile-header {
+  border-color: var(--gold-faint);
+}
+
+:root[data-skin='gilded'] .comment-author {
+  font-family: var(--font-ui);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+:root[data-skin='gilded'] .comment-body {
+  font-size: 1.15rem;
+}
+
+:root[data-skin='gilded'] .history-list a {
+  color: var(--text);
+}
+
+:root[data-skin='gilded'] .modal-backdrop {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+:root[data-skin='gilded'] .modal {
+  background: #110f0b;
+  border: 1px solid var(--gold-line);
+  box-shadow: inset 0 0 0 6px #110f0b, inset 0 0 0 7px var(--gold-faint), 0 24px 70px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-skin='gilded'] .visibility-badge {
+  background: transparent;
+  border: 1px solid var(--gold-line);
+  font-family: var(--font-ui);
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+:root[data-skin='gilded'] .workshop-status-done {
+  background: rgba(212, 175, 55, 0.16);
+  color: var(--gold-light);
+}
+
+:root[data-skin='gilded'] .workshop-status-error {
+  background: rgba(232, 135, 125, 0.12);
+  color: #e8877d;
+}
+
+:root[data-skin='gilded'] .skins-card {
+  border-color: var(--gold-line);
+  background: #0f0d0a;
+}
+
+:root[data-skin='gilded'] .skins-card-title h2 {
+  font-style: italic;
+  font-size: 1.4rem;
+}
+
+:root[data-skin='gilded'] .skins-card-preview {
+  background: #0b0a08;
+}
+
+@media (max-width: 700px) {
+  :root[data-skin='gilded'] .site-header {
+    justify-content: flex-start;
+    padding: 1.1rem 1rem 1rem;
+  }
+
+  :root[data-skin='gilded'] .site-logo {
+    font-size: 1.35rem;
+    letter-spacing: 0.22em;
+    padding-left: 0;
+  }
+
+  :root[data-skin='gilded'] .site-nav-menu {
+    right: 1rem;
+  }
+
+  :root[data-skin='gilded'] .site-nav-toggle {
+    width: 36px;
+    height: 36px;
+  }
+
+  :root[data-skin='gilded'] .hero {
+    margin: 1.75rem 8px 2.5rem;
+    padding: 2.2rem 1.25rem 2.1rem;
+  }
+
+  :root[data-skin='gilded'] .tagline-lead {
+    font-size: 2.35rem;
+  }
+
+  :root[data-skin='gilded'] .tagline-punch {
+    font-size: 1.65rem;
+  }
+
+  :root[data-skin='gilded'] .belief-input,
+  :root[data-skin='gilded'] .belief-input-placeholder-overlay {
+    font-size: 1.1rem;
+  }
+
+  :root[data-skin='gilded'] .belief-form button[type='submit'] {
+    padding: 0.9rem 0.6rem;
+    letter-spacing: 0.14em;
+    font-size: 0.58rem;
+  }
+
+  :root[data-skin='gilded'] .article-grid {
+    gap: 1.8rem 1rem;
+  }
+
+  :root[data-skin='gilded'] .article-card {
+    padding: 0;
+  }
+
+  :root[data-skin='gilded'] .article-card-thumbnail {
+    width: 100%;
+    height: 110px;
+    margin: 0 0 0.75rem;
+    outline-offset: -6px;
+  }
+
+  :root[data-skin='gilded'] .article-card h3 {
+    font-size: 1.02rem;
+  }
+
+  :root[data-skin='gilded'] .article-card-byline {
+    font-size: 0.52rem;
+    letter-spacing: 0.2em;
+  }
+
+  :root[data-skin='gilded'] .discover-feed .article-grid > .article-card:first-child {
+    display: block;
+    text-align: center;
+    padding-bottom: 1.8rem;
+  }
+
+  :root[data-skin='gilded'] .discover-feed .article-grid > .article-card:first-child .article-card-thumbnail {
+    height: 200px;
+    margin-bottom: 1.1rem;
+  }
+
+  :root[data-skin='gilded'] .discover-feed .article-grid > .article-card:first-child h3 {
+    font-size: 1.65rem;
+  }
+
+  :root[data-skin='gilded'] .discover-feed .article-grid > .article-card:first-child .article-card-stats {
+    justify-content: center;
+  }
+
+  :root[data-skin='gilded'] .article-card-surface {
+    padding: 2rem 1.25rem;
+  }
+
+  :root[data-skin='gilded'] .article-headline {
+    font-size: 2.15rem;
+  }
+
+  :root[data-skin='gilded'] .article-section h2 {
+    font-size: 1.6rem;
+  }
+
+  :root[data-skin='gilded'] .comment-section {
+    padding: 1.6rem 1.25rem;
+  }
+}

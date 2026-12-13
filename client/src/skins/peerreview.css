@@ -1,1 +1,833 @@
-/* peerreview skin: being written. */
+/* Peer Review skin — a very official academic paper. Absurd claims dressed
+ * as rigorous science: white paper sheets on a gray desk, STIX Two Text
+ * throughout, a title block with authors, an Abstract box, numbered
+ * sections, captioned figures, bracketed numeric citations, a table of
+ * contents for the Discover feed and Bunky as Reviewer 2. */
+
+:root[data-skin='peerreview'] {
+  --font-body: 'STIX Two Text', 'Times New Roman', Times, serif;
+  --font-display: var(--font-body);
+  --font-mono: 'Source Code Pro', ui-monospace, Menlo, Consolas, monospace;
+  --ink: #1a1a1a;
+  --navy: #1f3f8f;
+  --red-ink: #9b2c2c;
+  --bg: #f6f5f1;
+  --card-bg: #ffffff;
+  --text: #1a1a1a;
+  --text-secondary: #262626;
+  --muted: #6b6b6b;
+  --accent: #1f3f8f;
+  --accent-dark: #142b66;
+  --accent-contrast: #ffffff;
+  --link: #1f3f8f;
+  --link-dark: #142b66;
+  --border: #bdb9ae;
+  --radius-sm: 2px;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.08), 0 6px 22px rgba(0, 0, 0, 0.05);
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.08), 0 10px 32px rgba(0, 0, 0, 0.07);
+  --shadow-dropdown: 0 6px 22px rgba(0, 0, 0, 0.12);
+  --hover-shadow: none;
+  --surface-border: 1px solid #dcd9d0;
+  --page-bg: #ebe9e3;
+  --header-bg: #ffffff;
+  --focus-ring: 0 0 0 2px rgba(31, 63, 143, 0.25);
+  --bunky-bg: #fffdf5;
+  --bunky-border: #d6d1c2;
+  --bunky-hover-bg: #f4f2ea;
+  --bunky-hover-border: #9a968b;
+  --track-bg: #e4e2db;
+  --progress-fill: #1f3f8f;
+}
+
+:root[data-skin='peerreview'] body {
+  font-size: 17.5px;
+  line-height: 1.55;
+}
+
+:root[data-skin='peerreview'] h1,
+:root[data-skin='peerreview'] h2,
+:root[data-skin='peerreview'] h3 {
+  letter-spacing: 0;
+}
+
+/* Controls: plain, slightly formal. */
+:root[data-skin='peerreview'] button,
+:root[data-skin='peerreview'] .visibility-toggle,
+:root[data-skin='peerreview'] .admin-debug-link,
+:root[data-skin='peerreview'] .workshop-debug-link {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+:root[data-skin='peerreview'] button:hover:not(:disabled) {
+  background: #f4f3ee;
+  border-color: #8f8b80;
+}
+
+:root[data-skin='peerreview'] .button-primary {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+:root[data-skin='peerreview'] .button-primary:hover:not(:disabled) {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+:root[data-skin='peerreview'] .button-primary:disabled {
+  background: #ecebe6;
+  border-color: #dcd9d0;
+}
+
+:root[data-skin='peerreview'] button.link-button {
+  border: none;
+  padding: 0;
+  background: none;
+}
+
+:root[data-skin='peerreview'] input,
+:root[data-skin='peerreview'] textarea,
+:root[data-skin='peerreview'] select {
+  border-color: #9a968b;
+}
+
+/* Header: a running head. Small-caps journal name, received date. */
+:root[data-skin='peerreview'] .site-header {
+  border-bottom: 1px solid var(--ink);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0.75rem 1.5rem;
+  gap: 1rem;
+}
+
+:root[data-skin='peerreview'] .site-logo {
+  font-weight: 600;
+  font-size: 1.3rem;
+  font-variant: small-caps;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+:root[data-skin='peerreview'] .site-logo::after {
+  content: ' · Journal of Confirmed Beliefs';
+  font-variant: normal;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+:root[data-skin='peerreview'] .site-logo:hover {
+  color: var(--navy);
+}
+
+:root[data-skin='peerreview'] .site-dateline {
+  display: block;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+:root[data-skin='peerreview'] .site-dateline span:not(:nth-child(2)) {
+  display: none;
+}
+
+:root[data-skin='peerreview'] .site-dateline span:nth-child(2)::before {
+  content: 'Received ';
+}
+
+:root[data-skin='peerreview'] .site-nav-toggle {
+  border-radius: 2px;
+  width: 36px;
+  height: 36px;
+}
+
+:root[data-skin='peerreview'] .nav-toggle-avatar {
+  border-radius: 2px;
+  font-weight: 600;
+}
+
+:root[data-skin='peerreview'] .site-nav-dropdown {
+  border: 1px solid var(--border);
+}
+
+:root[data-skin='peerreview'] .site-nav-dropdown a:hover {
+  color: var(--navy);
+}
+
+/* Hero: the title block of a manuscript. */
+:root[data-skin='peerreview'] .hero {
+  max-width: 780px;
+  margin: 1.75rem auto 2.25rem;
+  padding: 2.6rem 3rem 2.4rem;
+  border: var(--surface-border);
+}
+
+:root[data-skin='peerreview'] .tagline {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+:root[data-skin='peerreview'] .tagline::before {
+  content: 'Preprint · Not peer reviewed';
+  display: block;
+  margin-bottom: 1.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--red-ink);
+}
+
+:root[data-skin='peerreview'] .tagline-lead {
+  display: block;
+  font-size: 2.3rem;
+}
+
+:root[data-skin='peerreview'] .tagline-punch {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 1.3rem;
+  font-weight: 400;
+  font-style: italic;
+  color: #3a3a3a;
+}
+
+:root[data-skin='peerreview'] .tagline::after {
+  content: 'You¹ · The Internet² · Confirmation Bias³';
+  display: block;
+  margin-top: 1.1rem;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='peerreview'] .belief-form {
+  margin-top: 1.75rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid #dcd9d0;
+}
+
+:root[data-skin='peerreview'] .belief-input {
+  padding: 0.7rem 0.9rem;
+  font-size: 1.05rem;
+}
+
+:root[data-skin='peerreview'] .belief-input-placeholder-overlay {
+  padding: calc(0.7rem + 1px) calc(0.9rem + 1px);
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+:root[data-skin='peerreview'] .belief-form button[type='submit'] {
+  font-size: 1.08rem;
+  padding: 0.6rem 1.25rem;
+}
+
+:root[data-skin='peerreview'] .run-progress-bar-track {
+  height: 6px;
+  border-radius: 0;
+}
+
+:root[data-skin='peerreview'] .run-progress-bar-fill {
+  border-radius: 0;
+}
+
+:root[data-skin='peerreview'] .run-progress-label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+/* Discover: section nav in small caps, then a table of contents. */
+:root[data-skin='peerreview'] .discover-tabs {
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+:root[data-skin='peerreview'] .discover-tabs button,
+:root[data-skin='peerreview'] .discover-tabs button.is-active {
+  border: none;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 0.2rem 0.1rem;
+  font-variant: small-caps;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+:root[data-skin='peerreview'] .discover-tabs button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--ink);
+}
+
+:root[data-skin='peerreview'] .discover-tabs button.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+:root[data-skin='peerreview'] .discover-search input {
+  font-style: italic;
+}
+
+:root[data-skin='peerreview'] .discover-sort-menu {
+  border: 1px solid var(--border);
+}
+
+:root[data-skin='peerreview'] .discover-sort-menu button {
+  border: none;
+}
+
+:root[data-skin='peerreview'] .article-grid {
+  counter-reset: pr-paper;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  background: #fff;
+  border: var(--surface-border);
+  box-shadow: var(--shadow-card);
+  padding: 1.6rem 2.25rem 1rem;
+}
+
+:root[data-skin='peerreview'] .discover-feed .article-grid::before {
+  content: 'Contents';
+  display: block;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--ink);
+  font-variant: small-caps;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+:root[data-skin='peerreview'] .article-card {
+  counter-increment: pr-paper;
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) 128px;
+  grid-template-areas:
+    'num title thumb'
+    'num byline thumb'
+    'num stats thumb';
+  grid-template-rows: auto auto 1fr;
+  column-gap: 1rem;
+  align-items: start;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #e3e0d7;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 1rem 0;
+  overflow: visible;
+}
+
+:root[data-skin='peerreview'] .article-card:last-child {
+  border-bottom: none;
+}
+
+:root[data-skin='peerreview'] .article-card::before {
+  content: '[' counter(pr-paper) ']';
+  grid-area: num;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+:root[data-skin='peerreview'] .article-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+:root[data-skin='peerreview'] .article-card-thumbnail {
+  grid-area: thumb;
+  width: 128px;
+  height: 80px;
+  margin: 0.2rem 0 0;
+  border: 1px solid #dcd9d0;
+}
+
+:root[data-skin='peerreview'] .article-card h3 {
+  grid-area: title;
+  margin: 0 0 0.25rem;
+  font-size: 1.18rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+:root[data-skin='peerreview'] .article-card:hover h3 {
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:root[data-skin='peerreview'] .article-card-byline {
+  grid-area: byline;
+  margin: 0 0 0.3rem;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='peerreview'] .article-card-byline::after {
+  content: ' et al.';
+}
+
+:root[data-skin='peerreview'] .article-card-stats {
+  grid-area: stats;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+:root[data-skin='peerreview'] .load-more {
+  margin-top: 1.25rem;
+}
+
+/* Article page: one paper sheet. Title, Abstract, figures, sections. */
+:root[data-skin='peerreview'] .article-card-surface {
+  max-width: 820px;
+  margin: 0.75rem auto 1.75rem;
+  padding: 2.5rem 3.5rem 3rem;
+  box-shadow: var(--shadow-float);
+}
+
+:root[data-skin='peerreview'] .article-byline {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+:root[data-skin='peerreview'] .article-byline a {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+:root[data-skin='peerreview'] .article-stats {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+:root[data-skin='peerreview'] .article-actions {
+  border-bottom-color: #dcd9d0;
+  margin-bottom: 2.25rem;
+}
+
+:root[data-skin='peerreview'] .article-body {
+  display: flex;
+  flex-direction: column;
+  counter-reset: pr-fig pr-sec;
+}
+
+:root[data-skin='peerreview'] .article-body > * {
+  order: 2;
+}
+
+:root[data-skin='peerreview'] .article-headline,
+:root[data-skin='peerreview'] .article-intro {
+  order: 0;
+}
+
+/* The figure goes after the abstract, as it would in a paper. */
+:root[data-skin='peerreview'] .article-hero-image {
+  order: 1;
+  counter-increment: pr-fig;
+  align-self: center;
+  width: 100%;
+  height: auto;
+  margin: 1.5rem 0 0.6rem;
+  border-radius: 0;
+}
+
+:root[data-skin='peerreview'] .article-headline {
+  text-align: center;
+  font-size: 2.15rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-bottom: 0.5rem;
+}
+
+:root[data-skin='peerreview'] .article-headline::after {
+  content: 'You¹ · The Internet² · Confirmation Bias³';
+  display: block;
+  margin-top: 0.9rem;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='peerreview'] .article-intro {
+  margin: 0 2rem;
+  padding: 0.2rem 1.4rem 0.9rem;
+  background: #f8f7f3;
+  border-left: 1px solid #dcd9d0;
+  border-right: 1px solid #dcd9d0;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  text-align: justify;
+  hyphens: auto;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='peerreview'] .article-headline + * + .article-intro,
+:root[data-skin='peerreview'] .article-headline + .article-intro {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #dcd9d0;
+}
+
+:root[data-skin='peerreview'] .article-headline + * + .article-intro::before,
+:root[data-skin='peerreview'] .article-headline + .article-intro::before {
+  content: 'Abstract';
+  display: block;
+  margin-bottom: 0.35rem;
+  text-align: center;
+  font-weight: 700;
+  font-variant: small-caps;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+:root[data-skin='peerreview'] .article-intro:has(+ .article-section),
+:root[data-skin='peerreview'] .article-intro:has(+ .article-conclusion),
+:root[data-skin='peerreview'] .article-intro:has(+ .article-paragraph) {
+  border-bottom: 1px solid #dcd9d0;
+}
+
+:root[data-skin='peerreview'] .article-intro:has(+ .article-section)::after {
+  content: 'Keywords: confirmation bias; vindication; you were right';
+  display: block;
+  margin-top: 0.7rem;
+  font-size: 0.9rem;
+  font-style: italic;
+  text-align: left;
+}
+
+/* Captions: the figure's caption is the first line of the next block. */
+:root[data-skin='peerreview'] .article-hero-image ~ .article-intro + .article-section::before {
+  content: 'Figure ' counter(pr-fig) '. Supporting evidence (artist’s impression).';
+  display: block;
+  margin: 0 0 1.75rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='peerreview'] .article-section {
+  counter-increment: pr-sec;
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 1.75rem;
+}
+
+:root[data-skin='peerreview'] .article-section h2 {
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 0.6rem;
+}
+
+:root[data-skin='peerreview'] .article-section h2::before {
+  content: counter(pr-sec) '\2003';
+}
+
+:root[data-skin='peerreview'] .article-section-image {
+  counter-increment: pr-fig;
+  display: block;
+  width: 86%;
+  margin: 1rem auto 0.5rem;
+  border-radius: 0;
+}
+
+:root[data-skin='peerreview'] .article-section-image + .article-paragraph::before {
+  content: 'Figure ' counter(pr-fig) '. Further evidence.';
+  display: block;
+  margin: 0 0 1.25rem;
+  text-align: center;
+  text-indent: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='peerreview'] .article-paragraph {
+  margin: 0;
+  font-size: 1.04rem;
+  line-height: 1.62;
+  text-align: justify;
+  hyphens: auto;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='peerreview'] .article-paragraph + .article-paragraph {
+  text-indent: 1.5em;
+}
+
+:root[data-skin='peerreview'] .article-conclusion {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+  font-size: 1.04rem;
+  line-height: 1.62;
+  text-align: justify;
+  hyphens: auto;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='peerreview'] .article-section + .article-conclusion {
+  counter-increment: pr-sec;
+}
+
+:root[data-skin='peerreview'] .article-section + .article-conclusion::before {
+  content: counter(pr-sec) '\2003 Conclusion';
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  color: var(--ink);
+}
+
+:root[data-skin='peerreview'] .article-body::after {
+  content: 'Received in revised form: never. Accepted without review.';
+  order: 3;
+  display: block;
+  margin-top: 2.25rem;
+  padding-top: 0.6rem;
+  width: 45%;
+  border-top: 1px solid var(--ink);
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* Numeric citations, inline and bracketed. */
+:root[data-skin='peerreview'] .citation-link {
+  color: inherit;
+  font-weight: 400;
+  text-decoration: underline dotted;
+  text-decoration-color: #9a968b;
+  text-underline-offset: 3px;
+}
+
+:root[data-skin='peerreview'] .citation-link:hover {
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+:root[data-skin='peerreview'] .citation-link sup {
+  vertical-align: baseline;
+  font-size: inherit;
+  margin-left: 0.15em;
+  color: var(--navy);
+}
+
+/* Bunky: Reviewer 2. */
+:root[data-skin='peerreview'] .bunky-callout {
+  margin: 0.9rem 0 0.5rem;
+}
+
+:root[data-skin='peerreview'] .bunky-callout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+  font-variant: small-caps;
+  letter-spacing: 0.03em;
+}
+
+:root[data-skin='peerreview'] .bunky-bubble {
+  border-radius: 0;
+  border-left: 3px solid var(--red-ink);
+  padding: 0.85rem 1.1rem;
+}
+
+:root[data-skin='peerreview'] .bunky-bubble::before {
+  content: 'Reviewer 2 · Major revisions required';
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--red-ink);
+}
+
+:root[data-skin='peerreview'] .bunky-blurb {
+  font-weight: 600;
+  margin: 0 0 0.35rem;
+}
+
+:root[data-skin='peerreview'] .bunky-analysis {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+:root[data-skin='peerreview'] .like-button.is-liked,
+:root[data-skin='peerreview'] .bookmark-button.is-bookmarked,
+:root[data-skin='peerreview'] .follow-button.is-following,
+:root[data-skin='peerreview'] .comment-like.is-liked {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+/* Comments and the plain pages: paper sheets. */
+:root[data-skin='peerreview'] .comment-section {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 2rem 3.5rem;
+}
+
+:root[data-skin='peerreview'] .comment-section h2::after {
+  content: ' — open peer review';
+  font-weight: 400;
+  font-style: italic;
+  font-size: 0.75em;
+  color: var(--muted);
+}
+
+:root[data-skin='peerreview'] .comment-section h2,
+:root[data-skin='peerreview'] .auth-page h1,
+:root[data-skin='peerreview'] .history-page h1,
+:root[data-skin='peerreview'] .bookmarks-page h1,
+:root[data-skin='peerreview'] .profile-header h1,
+:root[data-skin='peerreview'] .feedback-page h1,
+:root[data-skin='peerreview'] .workshop-page h1,
+:root[data-skin='peerreview'] .skins-page h1 {
+  font-weight: 600;
+}
+
+:root[data-skin='peerreview'] .comment-item {
+  border-top-color: #e3e0d7;
+}
+
+:root[data-skin='peerreview'] .comment-author {
+  font-variant: small-caps;
+  letter-spacing: 0.03em;
+}
+
+:root[data-skin='peerreview'] .history-list li,
+:root[data-skin='peerreview'] .folder-summary-list li,
+:root[data-skin='peerreview'] .feedback-list li,
+:root[data-skin='peerreview'] .profile-header {
+  border-color: #e3e0d7;
+}
+
+:root[data-skin='peerreview'] .page-subtitle {
+  font-style: italic;
+}
+
+:root[data-skin='peerreview'] .modal {
+  border: var(--surface-border);
+}
+
+@media (max-width: 700px) {
+  :root[data-skin='peerreview'] .site-header {
+    padding: 0.7rem 1rem;
+  }
+
+  :root[data-skin='peerreview'] .site-logo::after,
+  :root[data-skin='peerreview'] .site-dateline {
+    display: none;
+  }
+
+  :root[data-skin='peerreview'] .hero {
+    padding: 1.75rem 1.25rem 1.6rem;
+  }
+
+  :root[data-skin='peerreview'] .tagline-lead {
+    font-size: 1.75rem;
+  }
+
+  :root[data-skin='peerreview'] .tagline-punch {
+    font-size: 1.12rem;
+  }
+
+  :root[data-skin='peerreview'] .tagline::after {
+    font-size: 0.9rem;
+  }
+
+  :root[data-skin='peerreview'] .belief-input,
+  :root[data-skin='peerreview'] .belief-input-placeholder-overlay {
+    font-size: 0.98rem;
+  }
+
+  :root[data-skin='peerreview'] .belief-form button[type='submit'] {
+    font-size: 0.95rem;
+    padding: 0.55rem 0.5rem;
+  }
+
+  :root[data-skin='peerreview'] .article-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.1rem 1rem 0.5rem;
+  }
+
+  :root[data-skin='peerreview'] .article-card {
+    grid-template-columns: 2rem minmax(0, 1fr) 76px;
+    column-gap: 0.7rem;
+    padding: 0.85rem 0;
+  }
+
+  :root[data-skin='peerreview'] .article-card-thumbnail {
+    width: 76px;
+    height: 56px;
+    margin: 0.2rem 0 0;
+  }
+
+  :root[data-skin='peerreview'] .article-card h3 {
+    font-size: 1rem;
+  }
+
+  :root[data-skin='peerreview'] .article-card-byline {
+    font-size: 0.85rem;
+  }
+
+  :root[data-skin='peerreview'] .article-card-stats {
+    font-size: 0.68rem;
+  }
+
+  :root[data-skin='peerreview'] .article-card-surface {
+    padding: 1.5rem 1.15rem 2rem;
+  }
+
+  :root[data-skin='peerreview'] .article-headline {
+    font-size: 1.6rem;
+  }
+
+  :root[data-skin='peerreview'] .article-intro {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  :root[data-skin='peerreview'] .article-paragraph,
+  :root[data-skin='peerreview'] .article-intro,
+  :root[data-skin='peerreview'] .article-conclusion {
+    text-align: left;
+  }
+
+  :root[data-skin='peerreview'] .article-section-image {
+    width: 100%;
+  }
+
+  :root[data-skin='peerreview'] .comment-section {
+    padding: 1.5rem 1.15rem;
+  }
+}

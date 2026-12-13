@@ -111,7 +111,7 @@ export const SKINS = [
     blurb: 'Black-and-gold luxury magazine: high-contrast Didone serifs, gold foil, wide-spaced capitals.',
     swatches: ['#0b0a08', '#1a1712', '#d4af37', '#f3ead3'],
     fonts:
-      'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@500;600&display=swap',
+      'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@500;600&display=swap',
   },
   {
     id: 'notebook',
