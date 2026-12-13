@@ -1157,7 +1157,7 @@
 
 @media (max-width: 900px) {
   :root[data-skin='redstring'] .hero::after {
-    right: -14px;
+    right: 6px;
   }
 
   :root[data-skin='redstring'] .site-dateline {

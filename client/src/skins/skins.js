@@ -155,8 +155,8 @@ export const SKINS = [
   {
     id: 'gelpen',
     name: 'Gel Pen',
-    blurb: 'A 90s school binder: notebook paper in glitter gel pen, puffy stickers and doodles in every margin.',
-    swatches: ['#fdfcf7', '#ff4fd8', '#5ce1e6', '#b58cff'],
+    blurb: 'A 90s school binder: a doodled-on cover, notebook paper written in glitter gel pen, puffy stickers.',
+    swatches: ['#1d1430', '#fffefa', '#ff1fa8', '#8fe6ff'],
     fonts: 'https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@500;700&family=Chewy&display=swap',
   },
   {
