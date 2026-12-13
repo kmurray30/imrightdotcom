@@ -1,0 +1,642 @@
+/* Tabloid skin — supermarket-checkout energy. Shouty condensed caps (Anton),
+ * red/yellow/black on halftone newsprint, hard offset shadows, a "breaking"
+ * ticker under the masthead and a lead story on the Discover front page. */
+
+:root[data-skin='tabloid'] {
+  --font-body: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --ink: #111111;
+  --red: #e10600;
+  --yellow: #ffd400;
+  --bg: #f4efe4;
+  --card-bg: #ffffff;
+  --text: #111111;
+  --text-secondary: #262626;
+  --muted: #6d665a;
+  --accent: #e10600;
+  --accent-dark: #b00500;
+  --link: #111111;
+  --link-dark: #e10600;
+  --border: #111111;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-card: 4px 4px 0 #111111;
+  --shadow-float: 7px 7px 0 #111111;
+  --shadow-dropdown: 4px 4px 0 #111111;
+  --hover-shadow: 3px 3px 0 #111111;
+  --surface-border: 2px solid #111111;
+  --page-bg: radial-gradient(rgba(17, 17, 17, 0.075) 1px, transparent 1.3px) 0 0 / 7px 7px, #f4efe4;
+  --focus-ring: 4px 4px 0 #ffd400;
+  --bunky-bg: #fff6bf;
+  --bunky-border: #111111;
+  --bunky-hover-bg: #ffd400;
+  --bunky-hover-border: #111111;
+  --track-bg: #e9e1cf;
+  --progress-fill: repeating-linear-gradient(-45deg, #e10600 0 10px, #ff4a2e 10px 20px);
+}
+
+:root[data-skin='tabloid'] body {
+  font-size: 17px;
+}
+
+/* Controls: square, black-outlined, bold. */
+:root[data-skin='tabloid'] button,
+:root[data-skin='tabloid'] .visibility-toggle,
+:root[data-skin='tabloid'] .admin-debug-link,
+:root[data-skin='tabloid'] .workshop-debug-link {
+  border: 2px solid var(--ink);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.82rem;
+  padding: 0.5rem 0.9rem;
+}
+
+:root[data-skin='tabloid'] button:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+}
+
+:root[data-skin='tabloid'] button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+:root[data-skin='tabloid'] .button-primary {
+  background: var(--red);
+  border-color: var(--ink);
+  color: #fff;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+:root[data-skin='tabloid'] .button-primary:hover:not(:disabled) {
+  background: var(--accent-dark);
+  border-color: var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+:root[data-skin='tabloid'] .button-primary:disabled {
+  background: #e9e1cf;
+  border-color: var(--ink);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+:root[data-skin='tabloid'] button.link-button {
+  border: none;
+  padding: 0;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: inherit;
+}
+
+:root[data-skin='tabloid'] input,
+:root[data-skin='tabloid'] textarea,
+:root[data-skin='tabloid'] select {
+  border: 2px solid var(--ink);
+}
+
+/* Masthead: black bar, red nameplate, yellow ticker hanging under it. */
+:root[data-skin='tabloid'] .site-header {
+  background: var(--ink);
+  border-bottom: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0.7rem 1.5rem;
+}
+
+:root[data-skin='tabloid'] .site-header::after {
+  content: '★ SHOCKING NEW EVIDENCE ★ EXPERTS SPEECHLESS ★ YOU WERE RIGHT ALL ALONG ★ SOURCES CONFIRM EVERYTHING ★ THEY DON’T WANT YOU TO KNOW ★ SHOCKING NEW EVIDENCE ★ EXPERTS SPEECHLESS ★ YOU WERE RIGHT ALL ALONG ★';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--yellow);
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  padding: 0.28rem 1.5rem;
+}
+
+:root[data-skin='tabloid'] .site-logo {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.75rem;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: #fff;
+  background: var(--red);
+  padding: 0.3rem 0.65rem 0.25rem;
+  transform: rotate(-2deg);
+  box-shadow: 3px 3px 0 var(--yellow);
+}
+
+:root[data-skin='tabloid'] .site-logo:hover {
+  color: #fff;
+  background: var(--accent-dark);
+}
+
+:root[data-skin='tabloid'] .site-nav-toggle {
+  background: var(--yellow);
+  border: 2px solid var(--yellow);
+  color: var(--ink);
+  border-radius: 50%;
+  padding: 0;
+}
+
+:root[data-skin='tabloid'] .nav-toggle-avatar {
+  background: var(--red);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.15rem;
+}
+
+:root[data-skin='tabloid'] .site-nav-dropdown {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+
+:root[data-skin='tabloid'] .app-main {
+  padding-top: 3.25rem;
+}
+
+/* Hero: the front-page splash. */
+:root[data-skin='tabloid'] .hero {
+  position: relative;
+  max-width: 780px;
+  margin: 1rem auto 2.75rem;
+  padding: 2.4rem 2.75rem 2.4rem;
+  border: 3px solid var(--ink);
+  box-shadow: 9px 9px 0 var(--ink);
+}
+
+:root[data-skin='tabloid'] .hero::before {
+  content: 'TRUE!';
+  position: absolute;
+  top: -40px;
+  right: -36px;
+  width: 104px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  background: var(--yellow);
+  color: var(--red);
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  letter-spacing: 0.02em;
+  transform: rotate(14deg);
+  clip-path: polygon(50% 0%, 58.7% 12%, 71.7% 5%, 74.3% 19.5%, 89.1% 18.8%, 85.1% 33.1%, 98.7% 38.9%, 89% 50%, 98.7% 61.1%, 85.1% 66.9%, 89.1% 81.2%, 74.3% 80.5%, 71.7% 95%, 58.7% 88%, 50% 100%, 41.3% 88%, 28.3% 95%, 25.7% 80.5%, 10.9% 81.2%, 14.9% 66.9%, 1.3% 61.1%, 11% 50%, 1.3% 38.9%, 14.9% 33.1%, 10.9% 18.8%, 25.7% 19.5%, 28.3% 5%, 41.3% 12%);
+  filter: drop-shadow(0 0 0 var(--ink));
+}
+
+:root[data-skin='tabloid'] .tagline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: 3.4rem;
+  line-height: 0.98;
+  letter-spacing: 0.005em;
+}
+
+:root[data-skin='tabloid'] .tagline-lead,
+:root[data-skin='tabloid'] .tagline-punch {
+  display: block;
+}
+
+:root[data-skin='tabloid'] .tagline-punch {
+  color: var(--red);
+}
+
+:root[data-skin='tabloid'] .belief-form {
+  margin-top: 1.6rem;
+  gap: 0.75rem;
+}
+
+:root[data-skin='tabloid'] .belief-input {
+  border-width: 3px;
+  padding: 0.8rem 1rem;
+  font-size: 1.1rem;
+}
+
+:root[data-skin='tabloid'] .belief-input-placeholder-overlay {
+  padding: calc(0.8rem + 3px) calc(1rem + 3px);
+  font-size: 1.1rem;
+  font-style: italic;
+}
+
+:root[data-skin='tabloid'] .belief-form button[type='submit'] {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+  letter-spacing: 0.03em;
+  border-width: 3px;
+  padding: 0.45rem 1.3rem;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+:root[data-skin='tabloid'] .run-progress-bar-track {
+  height: 16px;
+  border: 2px solid var(--ink);
+}
+
+:root[data-skin='tabloid'] .run-progress-label {
+  color: var(--ink);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.8rem;
+}
+
+/* Discover: section tabs sit on a heavy rule, like a paper's section flags. */
+:root[data-skin='tabloid'] .discover-tabs {
+  gap: 0;
+  border-bottom: 4px solid var(--ink);
+}
+
+:root[data-skin='tabloid'] .discover-tabs button {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  border: none;
+  background: transparent;
+  padding: 0.35rem 1rem 0.25rem;
+}
+
+:root[data-skin='tabloid'] .discover-tabs button:hover:not(:disabled) {
+  box-shadow: none;
+  transform: none;
+  color: var(--red);
+}
+
+:root[data-skin='tabloid'] .discover-tabs button.is-active {
+  background: var(--ink);
+  color: var(--yellow);
+}
+
+:root[data-skin='tabloid'] .discover-sort-menu {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+
+:root[data-skin='tabloid'] .discover-sort-menu button {
+  border: none;
+  border-radius: 0;
+}
+
+:root[data-skin='tabloid'] .article-grid {
+  gap: 1.25rem;
+}
+
+:root[data-skin='tabloid'] .article-card {
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+:root[data-skin='tabloid'] .article-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--red);
+}
+
+:root[data-skin='tabloid'] .article-card-thumbnail {
+  border-bottom: 2px solid var(--ink);
+  filter: saturate(1.25) contrast(1.08);
+}
+
+:root[data-skin='tabloid'] .article-card h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: 1.3rem;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+}
+
+:root[data-skin='tabloid'] .article-card:hover h3 {
+  color: var(--red);
+}
+
+:root[data-skin='tabloid'] .article-card-byline {
+  color: var(--red);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+}
+
+:root[data-skin='tabloid'] .article-card-stats {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+/* The first story is the splash: two columns by two rows, bigger everything,
+ * with the next two stories stacked beside it. */
+:root[data-skin='tabloid'] .discover-feed .article-grid > .article-card:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+}
+
+:root[data-skin='tabloid'] .discover-feed .article-grid > .article-card:first-child .article-card-thumbnail {
+  flex: 1;
+  min-height: 230px;
+  height: auto;
+}
+
+:root[data-skin='tabloid'] .discover-feed .article-grid > .article-card:first-child h3 {
+  font-size: 2.1rem;
+  line-height: 1;
+}
+
+:root[data-skin='tabloid'] .discover-feed .article-grid > .article-card:first-child h3::before {
+  content: 'EXCLUSIVE';
+  display: table;
+  margin-bottom: 0.45rem;
+  padding: 0.12rem 0.45rem 0.08rem;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+}
+
+/* Article page */
+:root[data-skin='tabloid'] .article-card-surface {
+  border: 3px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  padding: 2rem 2.25rem;
+}
+
+:root[data-skin='tabloid'] .article-byline {
+  color: var(--ink);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+}
+
+:root[data-skin='tabloid'] .article-byline a {
+  color: var(--red);
+}
+
+:root[data-skin='tabloid'] .article-stats {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+:root[data-skin='tabloid'] .article-actions {
+  border-bottom: 4px solid var(--ink);
+}
+
+:root[data-skin='tabloid'] .article-headline {
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: 3.5rem;
+  line-height: 0.98;
+  letter-spacing: 0.005em;
+}
+
+:root[data-skin='tabloid'] .article-headline::before {
+  content: 'EXCLUSIVE';
+  display: table;
+  margin-bottom: 0.7rem;
+  padding: 0.15rem 0.55rem 0.1rem;
+  background: var(--red);
+  color: #fff;
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  transform: rotate(-1.5deg);
+}
+
+:root[data-skin='tabloid'] .article-hero-image,
+:root[data-skin='tabloid'] .article-section-image {
+  border: 3px solid var(--ink);
+  filter: saturate(1.2) contrast(1.06);
+}
+
+:root[data-skin='tabloid'] .article-intro {
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+:root[data-skin='tabloid'] .article-paragraph {
+  font-size: 1.06rem;
+  color: #222;
+}
+
+:root[data-skin='tabloid'] .article-section {
+  border-bottom: 2px solid var(--ink);
+}
+
+:root[data-skin='tabloid'] .article-section:last-of-type {
+  border-bottom: none;
+}
+
+:root[data-skin='tabloid'] .article-section h2 {
+  display: table;
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: 1.75rem;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  padding-bottom: 0.15rem;
+  border-bottom: 5px solid var(--red);
+}
+
+:root[data-skin='tabloid'] .article-conclusion {
+  border-top: 4px solid var(--ink);
+  font-size: 1.3rem;
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+:root[data-skin='tabloid'] .citation-link {
+  color: var(--ink);
+  font-weight: 700;
+  background: linear-gradient(transparent 58%, #ffe45c 58%);
+}
+
+:root[data-skin='tabloid'] .citation-link:hover {
+  color: var(--red);
+  text-decoration: none;
+}
+
+:root[data-skin='tabloid'] .citation-link sup {
+  color: var(--red);
+}
+
+/* Bunky: a comic speech bubble. */
+:root[data-skin='tabloid'] .bunky-callout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+:root[data-skin='tabloid'] .bunky-bubble {
+  position: relative;
+  margin-top: 0.9rem;
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 1rem 1.15rem;
+}
+
+:root[data-skin='tabloid'] .bunky-bubble::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 26px;
+  width: 18px;
+  height: 18px;
+  background: var(--bunky-bg);
+  border-top: 2px solid var(--ink);
+  border-left: 2px solid var(--ink);
+  transform: rotate(45deg);
+}
+
+:root[data-skin='tabloid'] .bunky-blurb {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+:root[data-skin='tabloid'] .like-button.is-liked,
+:root[data-skin='tabloid'] .bookmark-button.is-bookmarked,
+:root[data-skin='tabloid'] .follow-button.is-following,
+:root[data-skin='tabloid'] .comment-like.is-liked {
+  border-color: var(--ink);
+}
+
+/* Comments, auth and the other plain pages pick up the surface tokens;
+ * these just make their headings match. */
+:root[data-skin='tabloid'] .comment-section {
+  border: 3px solid var(--ink);
+}
+
+:root[data-skin='tabloid'] .comment-section h2,
+:root[data-skin='tabloid'] .auth-page h1,
+:root[data-skin='tabloid'] .history-page h1,
+:root[data-skin='tabloid'] .bookmarks-page h1,
+:root[data-skin='tabloid'] .profile-header h1,
+:root[data-skin='tabloid'] .feedback-page h1,
+:root[data-skin='tabloid'] .workshop-page h1,
+:root[data-skin='tabloid'] .skins-page h1,
+:root[data-skin='tabloid'] .modal h2 {
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  font-size: 1.9rem;
+}
+
+:root[data-skin='tabloid'] .comment-item {
+  border-top: 2px solid var(--ink);
+}
+
+:root[data-skin='tabloid'] .comment-author {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--red);
+}
+
+:root[data-skin='tabloid'] .modal {
+  border: 3px solid var(--ink);
+}
+
+:root[data-skin='tabloid'] .skins-card {
+  border: 2px solid var(--ink);
+}
+
+@media (max-width: 600px) {
+  :root[data-skin='tabloid'] .site-header {
+    padding: 0.6rem 1rem;
+  }
+
+  :root[data-skin='tabloid'] .site-logo {
+    font-size: 1.4rem;
+  }
+
+  :root[data-skin='tabloid'] .site-header::after {
+    font-size: 0.75rem;
+    padding: 0.25rem 1rem;
+  }
+
+  :root[data-skin='tabloid'] .app-main {
+    padding-top: 2.75rem;
+  }
+
+  :root[data-skin='tabloid'] .hero {
+    padding: 1.9rem 1.1rem 1.6rem;
+    margin-right: 6px;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  :root[data-skin='tabloid'] .hero::before {
+    top: -26px;
+    right: -14px;
+    width: 72px;
+    height: 72px;
+    font-size: 1.05rem;
+  }
+
+  :root[data-skin='tabloid'] .tagline {
+    font-size: 2.2rem;
+  }
+
+  :root[data-skin='tabloid'] .belief-input {
+    font-size: 1rem;
+    padding: 0.7rem 0.75rem;
+  }
+
+  :root[data-skin='tabloid'] .belief-input-placeholder-overlay {
+    font-size: 1rem;
+    padding: calc(0.7rem + 3px) calc(0.75rem + 3px);
+  }
+
+  :root[data-skin='tabloid'] .belief-form button[type='submit'] {
+    font-size: 1.05rem;
+    padding: 0.4rem 0.5rem;
+  }
+
+  :root[data-skin='tabloid'] .article-card h3 {
+    font-size: 1.02rem;
+  }
+
+  :root[data-skin='tabloid'] .discover-feed .article-grid > .article-card:first-child {
+    grid-row: auto;
+  }
+
+  :root[data-skin='tabloid'] .discover-feed .article-grid > .article-card:first-child .article-card-thumbnail {
+    flex: none;
+    min-height: 0;
+    height: 160px;
+  }
+
+  :root[data-skin='tabloid'] .discover-feed .article-grid > .article-card:first-child h3 {
+    font-size: 1.6rem;
+  }
+
+  :root[data-skin='tabloid'] .article-card-surface {
+    padding: 1.4rem 1.1rem;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  :root[data-skin='tabloid'] .article-headline {
+    font-size: 2.35rem;
+  }
+}

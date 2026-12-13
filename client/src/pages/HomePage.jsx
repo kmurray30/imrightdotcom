@@ -5,7 +5,10 @@ export function HomePage() {
   return (
     <div className="home-page">
       <section className="hero">
-        <p className="tagline">State any belief. We'll prove you right.</p>
+        <p className="tagline">
+          <span className="tagline-lead">State any belief.</span>{' '}
+          <span className="tagline-punch">We'll prove you right.</span>
+        </p>
         <BeliefForm />
       </section>
       <DiscoverFeed />

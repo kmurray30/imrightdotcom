@@ -92,6 +92,10 @@ npm run dev
 
 Serves the workspace-root `index.html` landing page, accepts claims via `POST /api/run`, and streams per-stage progress over SSE (`GET /api/stream/:runId`). It drives the same `runPipeline` the CLI uses (see `imright/index.js`), so there is no pipeline logic duplication. When the tabloid HTML is ready (after stage 6) the browser redirects to `/tabloid_generator/output/<slug>.html`; stage 7 (counterarguments) finishes in the background and streams into the article via Bunky.
 
+### Skins (reskin preview)
+
+The React client has alternative looks you can switch between live: Classic (the default), Tabloid, Broadsheet, Pop, Midnight, Case File, Terminal, Outrun, Swiss, Zine, Sprinkles, Peer Review, Gilded, Notebook and Dial-Up. Each one is a CSS file in `client/src/skins/`, scoped under `<html data-skin="…">`, plus fonts it loads only when it's on (`client/src/skins/skins.js`). Visitors always get Classic. The floating switcher in the bottom-right corner appears only for admins, or in a browser that has opened the site with `?skins` or `?skin=<id>` in the URL; the choice is saved in that browser only. `/skins` shows live previews of every skin side by side (home or an article, desktop or phone). "Exit preview" in the switcher returns that browser to Classic and hides the switcher again.
+
 ### Serve modes
 
 - `npm run dev` — `local`: this machine only (`127.0.0.1`)

@@ -1,0 +1,356 @@
+/* The skin switcher and the /skins gallery.
+ *
+ * #skin-picker uses an id selector on purpose: it outranks every skin's
+ * overrides (which are class/element selectors), so the switcher looks the
+ * same whichever skin is on — it's a tool, not part of the design. */
+
+#skin-picker {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #f4f4f6;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#skin-picker button {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  transform: none;
+}
+
+#skin-picker .skin-picker-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: #18181c;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  font-weight: 600;
+}
+
+#skin-picker .skin-picker-toggle:hover {
+  background: #26262c;
+}
+
+#skin-picker .skin-picker-panel {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  background: #18181c;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+  padding: 14px;
+}
+
+#skin-picker .skin-picker-head {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 4px 10px;
+}
+
+#skin-picker .skin-picker-head span {
+  color: #9b9ba5;
+  font-size: 12px;
+}
+
+#skin-picker .skin-picker-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+#skin-picker .skin-picker-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+}
+
+#skin-picker .skin-picker-option:hover {
+  background: #232329;
+}
+
+#skin-picker .skin-picker-option.is-active {
+  background: #26262e;
+  border-color: #ff7a59;
+}
+
+#skin-picker .skin-picker-swatches {
+  flex-shrink: 0;
+  display: flex;
+  width: 36px;
+  height: 16px;
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+#skin-picker .skin-picker-swatches i {
+  flex: 1;
+}
+
+#skin-picker .skin-picker-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#skin-picker .skin-picker-blurb {
+  margin: 10px 4px 0;
+  min-height: 3.2em;
+  color: #a5a5ae;
+  font-size: 12.5px;
+}
+
+#skin-picker .skin-picker-blurb strong {
+  color: #f4f4f6;
+}
+
+#skin-picker .skin-picker-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 4px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#skin-picker .skin-picker-foot a {
+  color: #ff9b80;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+#skin-picker .skin-picker-foot a:hover {
+  text-decoration: underline;
+}
+
+#skin-picker .skin-picker-exit {
+  border: none;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  color: #9b9ba5;
+  text-decoration: underline;
+}
+
+/* In every skin (not Classic, which stays exactly as it was), the nav
+ * menu's "Give feedback"/"Log out" buttons read as menu items like the links
+ * around them, not as indented underlined links. */
+:root[data-skin] .site-nav-dropdown button.link-button {
+  align-self: flex-start;
+  text-align: left;
+  color: var(--text);
+  text-decoration: none;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  background: none;
+}
+
+:root[data-skin] .site-nav-dropdown button.link-button:hover:not(:disabled) {
+  color: var(--accent);
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+/* /skins gallery — a normal page, so it takes on whichever skin is active. */
+.app-main:has(.skins-page) {
+  max-width: 1240px;
+}
+
+.skins-page {
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  border: var(--surface-border);
+  padding: 1.75rem 2rem 2rem;
+  margin-top: 0.5rem;
+}
+
+.skins-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.skins-page h1 {
+  font-size: 1.6rem;
+  margin-bottom: 0.25rem;
+}
+
+.skins-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.skins-segmented {
+  display: inline-flex;
+}
+
+.skins-segmented button {
+  border-radius: 0;
+  margin-left: -1px;
+}
+
+.skins-segmented button:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  margin-left: 0;
+}
+
+.skins-segmented button:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.skins-segmented button.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.skins-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1.5rem;
+}
+
+.skins-grid-phone {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.skins-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--card-bg);
+}
+
+.skins-card.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* The whole preview is clickable (a role="button" div, see SkinsPage.jsx). */
+.skins-card-preview {
+  display: block;
+  border-bottom: 1px solid var(--border);
+  background: #ddd;
+  cursor: pointer;
+}
+
+.skins-card-preview:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.skins-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.skins-frame iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  background: #fff;
+}
+
+.skins-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem 1.15rem;
+  flex: 1;
+}
+
+.skins-card-body p {
+  margin: 0 0 0.25rem;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  flex: 1;
+}
+
+.skins-card-body button {
+  align-self: flex-start;
+}
+
+.skins-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.skins-card-title h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.skins-card-swatches {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.skins-card-swatches i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+@media (max-width: 600px) {
+  .skins-page {
+    padding: 1.25rem 1rem;
+  }
+
+  .skins-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .skins-grid-phone {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  #skin-picker {
+    right: 10px;
+    bottom: 10px;
+  }
+}

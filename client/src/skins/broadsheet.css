@@ -1,0 +1,710 @@
+/* Broadsheet skin — a deadpan, very serious newspaper. Blackletter
+ * nameplate with a dateline, serif type throughout, hairline and double
+ * rules instead of cards and shadows, a grayscale front page and a drop cap.
+ * The joke is the gravity. */
+
+:root[data-skin='broadsheet'] {
+  --font-body: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
+  --font-nameplate: 'UnifrakturMaguntia', 'Old English Text MT', serif;
+  --ink: #141414;
+  --paper: #faf8f2;
+  --rule: #d6d0c2;
+  --oxblood: #7a1f1f;
+  --bg: #f2eee4;
+  --card-bg: #faf8f2;
+  --text: #141414;
+  --text-secondary: #2a2a2a;
+  --muted: #6e6a62;
+  --accent: #141414;
+  --accent-dark: #7a1f1f;
+  --accent-contrast: #faf8f2;
+  --link: #141414;
+  --link-dark: #7a1f1f;
+  --border: #141414;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-card: none;
+  --shadow-float: none;
+  --shadow-dropdown: 0 6px 24px rgba(20, 20, 20, 0.12);
+  --hover-shadow: none;
+  --surface-border: 1px solid #141414;
+  --page-bg: #faf8f2;
+  --header-bg: #faf8f2;
+  --focus-ring: 0 0 0 2px rgba(122, 31, 31, 0.25);
+  --bunky-bg: #f1ece0;
+  --bunky-border: #d6d0c2;
+  --bunky-hover-bg: #141414;
+  --bunky-hover-border: #141414;
+  --track-bg: #e6e0d2;
+  --progress-fill: #141414;
+}
+
+:root[data-skin='broadsheet'] body {
+  font-size: 17px;
+}
+
+/* Controls: small-caps sans labels, hairline boxes, ink on hover. */
+:root[data-skin='broadsheet'] button,
+:root[data-skin='broadsheet'] .visibility-toggle,
+:root[data-skin='broadsheet'] .admin-debug-link,
+:root[data-skin='broadsheet'] .workshop-debug-link {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  padding: 0.55rem 1rem;
+}
+
+:root[data-skin='broadsheet'] button:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+:root[data-skin='broadsheet'] button:disabled {
+  border-color: var(--rule);
+  color: var(--muted);
+}
+
+:root[data-skin='broadsheet'] .button-primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+:root[data-skin='broadsheet'] .button-primary:hover:not(:disabled) {
+  background: var(--oxblood);
+  border-color: var(--oxblood);
+}
+
+:root[data-skin='broadsheet'] .button-primary:disabled {
+  background: transparent;
+  border-color: var(--rule);
+}
+
+:root[data-skin='broadsheet'] button.link-button {
+  border: none;
+  padding: 0;
+  background: none;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: inherit;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+:root[data-skin='broadsheet'] button.link-button:hover:not(:disabled) {
+  background: none;
+  color: var(--oxblood);
+}
+
+:root[data-skin='broadsheet'] input,
+:root[data-skin='broadsheet'] textarea,
+:root[data-skin='broadsheet'] select {
+  background: #fffdf7;
+  border-color: var(--ink);
+}
+
+/* Nameplate: centered blackletter over a dateline between rules. */
+:root[data-skin='broadsheet'] .site-header {
+  position: relative;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 1.6rem max(1.5rem, calc((100% - 1060px) / 2)) 0;
+  background: var(--paper);
+  border-bottom: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-skin='broadsheet'] .site-logo {
+  font-family: var(--font-nameplate);
+  font-weight: 400;
+  font-size: 3.6rem;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+:root[data-skin='broadsheet'] .site-logo:hover {
+  color: var(--ink);
+}
+
+:root[data-skin='broadsheet'] .site-dateline {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-basis: 100%;
+  margin-top: 0.9rem;
+  padding: 0.4rem 0 0.35rem;
+  border-top: 1px solid var(--ink);
+  border-bottom: 4px double var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='broadsheet'] .site-nav-menu {
+  position: absolute;
+  top: 2rem;
+  right: max(1.5rem, calc((100% - 1060px) / 2));
+}
+
+:root[data-skin='broadsheet'] .site-nav-toggle {
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  padding: 0;
+  letter-spacing: 0;
+}
+
+:root[data-skin='broadsheet'] .site-nav-toggle:hover:not(:disabled) .nav-toggle-icon {
+  color: var(--paper);
+}
+
+:root[data-skin='broadsheet'] .nav-toggle-avatar {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+:root[data-skin='broadsheet'] .site-nav-dropdown {
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+:root[data-skin='broadsheet'] .site-nav-dropdown a:hover {
+  color: var(--oxblood);
+}
+
+/* Hero: no box, just type between rules. */
+:root[data-skin='broadsheet'] .hero {
+  max-width: 760px;
+  margin: 0.75rem auto 0;
+  padding: 2.4rem 0 2.6rem;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--ink);
+  box-shadow: none;
+}
+
+:root[data-skin='broadsheet'] .tagline {
+  font-family: var(--font-display);
+}
+
+:root[data-skin='broadsheet'] .tagline-lead {
+  display: block;
+  font-size: 3.1rem;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+:root[data-skin='broadsheet'] .tagline-punch {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 1.65rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='broadsheet'] .belief-form {
+  margin-top: 1.8rem;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+:root[data-skin='broadsheet'] .belief-input {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--ink);
+  padding: 0.55rem 0.15rem;
+  font-size: 1.2rem;
+  font-style: italic;
+}
+
+:root[data-skin='broadsheet'] .belief-input:focus {
+  box-shadow: none;
+  border-bottom-color: var(--oxblood);
+}
+
+:root[data-skin='broadsheet'] .belief-input-placeholder-overlay {
+  padding: 0.55rem 0.15rem;
+  font-size: 1.2rem;
+  font-style: italic;
+  text-align: left;
+}
+
+:root[data-skin='broadsheet'] .belief-form button[type='submit'] {
+  padding: 0.85rem 1.35rem;
+  font-size: 0.75rem;
+}
+
+:root[data-skin='broadsheet'] .run-progress-bar-track {
+  height: 4px;
+  border-radius: 0;
+}
+
+:root[data-skin='broadsheet'] .run-progress-bar-fill {
+  border-radius: 0;
+}
+
+:root[data-skin='broadsheet'] .run-progress-label {
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+/* Discover: section flags centered on a rule. */
+:root[data-skin='broadsheet'] .discover-tabs {
+  justify-content: center;
+  gap: 0;
+  margin-top: 1.6rem;
+  border-bottom: 1px solid var(--ink);
+}
+
+:root[data-skin='broadsheet'] .discover-tabs button,
+:root[data-skin='broadsheet'] .discover-tabs button.is-active {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 0.5rem 1.25rem;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+
+:root[data-skin='broadsheet'] .discover-tabs button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--ink);
+}
+
+:root[data-skin='broadsheet'] .discover-tabs button.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+:root[data-skin='broadsheet'] .discover-search {
+  margin: 1.1rem 0 1.6rem;
+}
+
+:root[data-skin='broadsheet'] .discover-search input {
+  font-style: italic;
+}
+
+:root[data-skin='broadsheet'] .discover-sort-toggle {
+  font-size: 1rem;
+}
+
+:root[data-skin='broadsheet'] .discover-sort-menu {
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+:root[data-skin='broadsheet'] .discover-sort-menu button {
+  border: none;
+}
+
+/* Stories: no cards, a rule over each, grayscale photos until hovered. */
+:root[data-skin='broadsheet'] .article-grid {
+  gap: 1.75rem 2rem;
+}
+
+:root[data-skin='broadsheet'] .article-card {
+  background: transparent;
+  border: none;
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0.9rem 0 0;
+  overflow: visible;
+}
+
+:root[data-skin='broadsheet'] .article-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+:root[data-skin='broadsheet'] .article-card-thumbnail {
+  width: 100%;
+  height: 150px;
+  margin: 0 0 0.8rem;
+  filter: grayscale(1) contrast(1.05);
+  transition: filter 0.25s ease;
+}
+
+:root[data-skin='broadsheet'] .article-card:hover .article-card-thumbnail {
+  filter: none;
+}
+
+:root[data-skin='broadsheet'] .article-card h3 {
+  font-size: 1.22rem;
+  line-height: 1.22;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+
+:root[data-skin='broadsheet'] .article-card:hover h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:root[data-skin='broadsheet'] .article-card-byline {
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='broadsheet'] .article-card-stats {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+}
+
+/* Lead story: two columns by two rows, with a bigger headline. */
+:root[data-skin='broadsheet'] .discover-feed .article-grid > .article-card:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  border-top-width: 4px;
+}
+
+:root[data-skin='broadsheet'] .discover-feed .article-grid > .article-card:first-child .article-card-thumbnail {
+  flex: 1;
+  min-height: 240px;
+  height: auto;
+}
+
+:root[data-skin='broadsheet'] .discover-feed .article-grid > .article-card:first-child h3 {
+  font-size: 2.05rem;
+  line-height: 1.1;
+  font-weight: 900;
+}
+
+/* Article page: no frame; a centered headline, then a reading column. */
+:root[data-skin='broadsheet'] .article-card-surface {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 1.25rem 0 0;
+  max-width: 760px;
+  margin: 0 auto 2rem;
+}
+
+:root[data-skin='broadsheet'] .article-meta {
+  font-family: var(--font-ui);
+}
+
+:root[data-skin='broadsheet'] .article-byline {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='broadsheet'] .article-byline a {
+  color: var(--ink);
+}
+
+:root[data-skin='broadsheet'] .article-stats {
+  font-size: 0.78rem;
+}
+
+:root[data-skin='broadsheet'] .article-actions {
+  border-bottom: 4px double var(--ink);
+  margin-bottom: 2.25rem;
+}
+
+:root[data-skin='broadsheet'] .article-headline {
+  text-align: center;
+  font-size: 3.05rem;
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin-bottom: 1.5rem;
+}
+
+:root[data-skin='broadsheet'] .article-hero-image {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.5rem;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 0.5rem;
+}
+
+:root[data-skin='broadsheet'] .article-section-image {
+  display: block;
+  width: 100%;
+}
+
+:root[data-skin='broadsheet'] .article-paragraph,
+:root[data-skin='broadsheet'] .article-intro {
+  font-size: 1.12rem;
+  line-height: 1.72;
+  color: #1f1f1f;
+  text-align: justify;
+  hyphens: auto;
+}
+
+:root[data-skin='broadsheet'] .article-intro {
+  font-size: 1.22rem;
+  margin-top: 1.5rem;
+}
+
+:root[data-skin='broadsheet'] .article-body > .article-intro:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 5.4rem;
+  line-height: 0.8;
+  padding: 0.42rem 0.6rem 0 0;
+  color: var(--ink);
+}
+
+:root[data-skin='broadsheet'] .article-section {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+:root[data-skin='broadsheet'] .article-section:not(:last-of-type)::after {
+  content: '⁂';
+  display: block;
+  text-align: center;
+  margin-top: 1.9rem;
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+:root[data-skin='broadsheet'] .article-section h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.25;
+  margin-top: 1.5rem;
+}
+
+:root[data-skin='broadsheet'] .article-conclusion {
+  border-top: 1px solid var(--ink);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.35rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--ink);
+  padding-top: 1.75rem;
+}
+
+:root[data-skin='broadsheet'] .citation-link {
+  color: var(--ink);
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-color: var(--oxblood);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:root[data-skin='broadsheet'] .citation-link:hover {
+  color: var(--oxblood);
+}
+
+:root[data-skin='broadsheet'] .citation-link sup {
+  font-family: var(--font-ui);
+  font-size: 0.62em;
+  color: var(--oxblood);
+  margin-left: 1px;
+}
+
+/* Bunky: a boxed "dissent" note set in the margin style. */
+:root[data-skin='broadsheet'] .bunky-callout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  border-color: var(--ink);
+}
+
+:root[data-skin='broadsheet'] .bunky-callout-toggle:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+:root[data-skin='broadsheet'] .bunky-bubble {
+  border: none;
+  border-left: 3px solid var(--oxblood);
+  padding: 0.9rem 1.2rem;
+}
+
+:root[data-skin='broadsheet'] .bunky-blurb {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.12rem;
+}
+
+:root[data-skin='broadsheet'] .bunky-analysis {
+  font-size: 1rem;
+}
+
+/* Comments and the plain pages: paper, rules, serif headings. */
+:root[data-skin='broadsheet'] .comment-section {
+  background: transparent;
+  border: none;
+  border-top: 4px double var(--ink);
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1.5rem 0 0;
+}
+
+:root[data-skin='broadsheet'] .comment-section h2,
+:root[data-skin='broadsheet'] .auth-page h1,
+:root[data-skin='broadsheet'] .history-page h1,
+:root[data-skin='broadsheet'] .bookmarks-page h1,
+:root[data-skin='broadsheet'] .profile-header h1,
+:root[data-skin='broadsheet'] .feedback-page h1,
+:root[data-skin='broadsheet'] .workshop-page h1,
+:root[data-skin='broadsheet'] .skins-page h1 {
+  font-weight: 900;
+  font-size: 1.85rem;
+}
+
+:root[data-skin='broadsheet'] .comment-item {
+  border-top-color: var(--rule);
+}
+
+:root[data-skin='broadsheet'] .comment-author {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+:root[data-skin='broadsheet'] .comment-body {
+  font-size: 1.05rem;
+}
+
+:root[data-skin='broadsheet'] .history-list li,
+:root[data-skin='broadsheet'] .folder-summary-list li,
+:root[data-skin='broadsheet'] .feedback-list li {
+  border-top-color: var(--rule);
+}
+
+:root[data-skin='broadsheet'] .modal {
+  border: 1px solid var(--ink);
+  box-shadow: 0 12px 40px rgba(20, 20, 20, 0.18);
+}
+
+:root[data-skin='broadsheet'] .page-subtitle {
+  font-style: italic;
+}
+
+:root[data-skin='broadsheet'] .skins-card {
+  border-color: var(--ink);
+}
+
+@media (max-width: 700px) {
+  :root[data-skin='broadsheet'] .site-header {
+    padding: 1.1rem 1rem 0;
+  }
+
+  :root[data-skin='broadsheet'] .site-logo {
+    font-size: 2.4rem;
+  }
+
+  :root[data-skin='broadsheet'] .site-nav-menu {
+    top: 1.15rem;
+    right: 1rem;
+  }
+
+  :root[data-skin='broadsheet'] .site-nav-toggle {
+    width: 34px;
+    height: 34px;
+  }
+
+  :root[data-skin='broadsheet'] .site-dateline {
+    justify-content: center;
+    font-size: 0.6rem;
+  }
+
+  :root[data-skin='broadsheet'] .site-dateline span:not(:nth-child(2)) {
+    display: none;
+  }
+
+  :root[data-skin='broadsheet'] .hero {
+    padding: 1.5rem 0 1.9rem;
+  }
+
+  :root[data-skin='broadsheet'] .tagline-lead {
+    font-size: 2.1rem;
+  }
+
+  :root[data-skin='broadsheet'] .tagline-punch {
+    font-size: 1.25rem;
+  }
+
+  :root[data-skin='broadsheet'] .belief-input,
+  :root[data-skin='broadsheet'] .belief-input-placeholder-overlay {
+    font-size: 1.05rem;
+  }
+
+  :root[data-skin='broadsheet'] .belief-form button[type='submit'] {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    padding: 0.75rem 0.5rem;
+  }
+
+  :root[data-skin='broadsheet'] .article-grid {
+    gap: 1.25rem 1rem;
+  }
+
+  :root[data-skin='broadsheet'] .article-card {
+    padding: 0.6rem 0 0;
+  }
+
+  :root[data-skin='broadsheet'] .article-card-thumbnail {
+    width: 100%;
+    height: 100px;
+    margin: 0 0 0.55rem;
+  }
+
+  :root[data-skin='broadsheet'] .article-card h3 {
+    font-size: 0.98rem;
+  }
+
+  :root[data-skin='broadsheet'] .discover-feed .article-grid > .article-card:first-child {
+    grid-row: auto;
+  }
+
+  :root[data-skin='broadsheet'] .discover-feed .article-grid > .article-card:first-child .article-card-thumbnail {
+    flex: none;
+    min-height: 0;
+    height: 190px;
+  }
+
+  :root[data-skin='broadsheet'] .discover-feed .article-grid > .article-card:first-child h3 {
+    font-size: 1.55rem;
+  }
+
+  :root[data-skin='broadsheet'] .article-headline {
+    font-size: 2.1rem;
+  }
+
+  :root[data-skin='broadsheet'] .article-paragraph,
+  :root[data-skin='broadsheet'] .article-intro {
+    text-align: left;
+  }
+}

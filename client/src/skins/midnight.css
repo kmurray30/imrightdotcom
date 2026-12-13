@@ -1,0 +1,538 @@
+/* Midnight skin — sleek dark mode. Deep navy with soft coral/violet glows,
+ * frosted-glass header and hero, Instrument Serif headlines over Inter, a
+ * coral-to-pink gradient for the main action. */
+
+:root[data-skin='midnight'] {
+  color-scheme: dark;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --glow-gradient: linear-gradient(100deg, #ff8a5c 0%, #ff4f7e 55%, #b07cff 100%);
+  --bg: #0f121b;
+  --card-bg: #141825;
+  --text: #eceef4;
+  --text-secondary: #b8bfcd;
+  --muted: #7e8697;
+  --accent: #ff6a4d;
+  --accent-dark: #ff8a6f;
+  --accent-contrast: #ffffff;
+  --link: #8fb8ff;
+  --link-dark: #bcd4ff;
+  --border: rgba(255, 255, 255, 0.11);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 24px 70px rgba(0, 0, 0, 0.5);
+  --shadow-dropdown: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --hover-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --surface-border: 1px solid rgba(255, 255, 255, 0.07);
+  --page-bg: radial-gradient(900px 620px at 12% -8%, rgba(255, 106, 77, 0.22), transparent 62%),
+    radial-gradient(820px 620px at 96% 2%, rgba(124, 92, 255, 0.26), transparent 62%),
+    radial-gradient(1000px 700px at 50% 112%, rgba(56, 189, 248, 0.1), transparent 62%), #0a0c13;
+  --header-bg: rgba(10, 12, 19, 0.72);
+  --focus-ring: 0 0 0 3px rgba(255, 106, 77, 0.28);
+  --danger: #ff8077;
+  --danger-bg: rgba(255, 128, 119, 0.12);
+  --danger-border: rgba(255, 128, 119, 0.35);
+  --success-bg: rgba(74, 222, 128, 0.15);
+  --success-text: #86efac;
+  --bunky-bg: rgba(255, 196, 87, 0.08);
+  --bunky-border: rgba(255, 196, 87, 0.28);
+  --bunky-hover-bg: rgba(255, 196, 87, 0.15);
+  --bunky-hover-border: rgba(255, 196, 87, 0.5);
+  --track-bg: rgba(255, 255, 255, 0.08);
+  --progress-fill: var(--glow-gradient);
+}
+
+:root[data-skin='midnight'] body {
+  font-size: 16.5px;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-skin='midnight'] h1,
+:root[data-skin='midnight'] h2 {
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+:root[data-skin='midnight'] ::selection {
+  background: rgba(255, 106, 77, 0.35);
+}
+
+/* Controls */
+:root[data-skin='midnight'] button,
+:root[data-skin='midnight'] .visibility-toggle,
+:root[data-skin='midnight'] .admin-debug-link,
+:root[data-skin='midnight'] .workshop-debug-link {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  color: var(--text);
+  font-weight: 500;
+  font-size: 0.92rem;
+}
+
+:root[data-skin='midnight'] button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+:root[data-skin='midnight'] .button-primary,
+:root[data-skin='midnight'] .button-primary:hover:not(:disabled) {
+  background: var(--glow-gradient);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 8px 26px rgba(255, 79, 126, 0.32);
+}
+
+:root[data-skin='midnight'] .button-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 32px rgba(255, 79, 126, 0.45);
+}
+
+:root[data-skin='midnight'] .button-primary:disabled {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+:root[data-skin='midnight'] button.link-button {
+  background: none;
+  border: none;
+  color: var(--link);
+}
+
+:root[data-skin='midnight'] input,
+:root[data-skin='midnight'] textarea,
+:root[data-skin='midnight'] select {
+  background: rgba(4, 6, 12, 0.55);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+}
+
+:root[data-skin='midnight'] input::placeholder,
+:root[data-skin='midnight'] textarea::placeholder {
+  color: var(--muted);
+}
+
+:root[data-skin='midnight'] input:focus,
+:root[data-skin='midnight'] textarea:focus {
+  border-color: rgba(255, 106, 77, 0.7);
+}
+
+/* Header: frosted glass, gradient wordmark. */
+:root[data-skin='midnight'] .site-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+:root[data-skin='midnight'] .site-logo {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 1.85rem;
+  letter-spacing: 0;
+  line-height: 1;
+  background: var(--glow-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-skin='midnight'] .site-logo:hover {
+  color: transparent;
+  filter: brightness(1.15);
+}
+
+:root[data-skin='midnight'] .site-nav-toggle {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+:root[data-skin='midnight'] .nav-toggle-avatar {
+  background: var(--glow-gradient);
+}
+
+:root[data-skin='midnight'] .site-nav-dropdown {
+  background: #171b28;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-skin='midnight'] .site-nav-dropdown a:hover {
+  color: #ffb39f;
+}
+
+/* Hero: glass panel with an eyebrow pill and a glowing punchline. */
+:root[data-skin='midnight'] .hero {
+  max-width: 760px;
+  margin: 2.5rem auto 2.75rem;
+  padding: 2.75rem 3rem 2.6rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 26px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+:root[data-skin='midnight'] .hero::before {
+  content: 'Confirmation bias, as a service';
+  display: inline-block;
+  margin-bottom: 1.2rem;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid rgba(255, 138, 92, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 106, 77, 0.08);
+  color: #ffb39f;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+:root[data-skin='midnight'] .tagline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 3.5rem;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+:root[data-skin='midnight'] .tagline-lead,
+:root[data-skin='midnight'] .tagline-punch {
+  display: block;
+}
+
+:root[data-skin='midnight'] .tagline-punch {
+  font-style: italic;
+  background: var(--glow-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+
+:root[data-skin='midnight'] .belief-form {
+  margin-top: 1.9rem;
+  gap: 0.65rem;
+}
+
+:root[data-skin='midnight'] .belief-input {
+  border-radius: 14px;
+  padding: 0.9rem 1.1rem;
+  font-size: 1.02rem;
+}
+
+:root[data-skin='midnight'] .belief-input-placeholder-overlay {
+  padding: calc(0.9rem + 1px) calc(1.1rem + 1px);
+  font-size: 1.02rem;
+}
+
+:root[data-skin='midnight'] .belief-form button[type='submit'] {
+  border-radius: 14px;
+  padding: 0.85rem 1.45rem;
+  font-size: 1rem;
+}
+
+:root[data-skin='midnight'] .run-progress-bar-track::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.18) 50%, transparent 100%);
+}
+
+/* Discover: segmented pill tabs, quiet cards that glow on hover. */
+:root[data-skin='midnight'] .discover-tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+:root[data-skin='midnight'] .discover-tabs button {
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.4rem 1.1rem;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='midnight'] .discover-tabs button.is-active {
+  background: rgba(255, 255, 255, 0.11);
+  color: #fff;
+}
+
+:root[data-skin='midnight'] .discover-tabs button:disabled {
+  color: var(--muted);
+}
+
+:root[data-skin='midnight'] .discover-search input,
+:root[data-skin='midnight'] .discover-search button {
+  border-radius: 12px;
+}
+
+:root[data-skin='midnight'] .discover-sort-menu {
+  background: #171b28;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-skin='midnight'] .discover-sort-menu button {
+  background: none;
+  border: none;
+}
+
+:root[data-skin='midnight'] .discover-sort-menu button.is-active {
+  background: rgba(255, 106, 77, 0.18);
+  color: #ffc2b3;
+}
+
+:root[data-skin='midnight'] .article-grid {
+  gap: 1.15rem;
+}
+
+:root[data-skin='midnight'] .article-card {
+  background: linear-gradient(180deg, #161a28, #121520);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+:root[data-skin='midnight'] .article-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 138, 92, 0.4);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 106, 77, 0.18), 0 0 40px rgba(255, 79, 126, 0.12);
+}
+
+:root[data-skin='midnight'] .article-card-thumbnail {
+  opacity: 0.92;
+  transition: opacity 0.2s ease;
+}
+
+:root[data-skin='midnight'] .article-card:hover .article-card-thumbnail {
+  opacity: 1;
+}
+
+:root[data-skin='midnight'] .article-card h3 {
+  font-size: 1.42rem;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+  color: #f4f5f9;
+}
+
+:root[data-skin='midnight'] .article-card-byline,
+:root[data-skin='midnight'] .article-card-stats {
+  color: var(--muted);
+}
+
+/* Article page */
+:root[data-skin='midnight'] .article-card-surface {
+  background: linear-gradient(180deg, rgba(22, 26, 40, 0.92), rgba(17, 20, 31, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  padding: 2.5rem 2.6rem;
+}
+
+:root[data-skin='midnight'] .article-byline a {
+  color: var(--text-secondary);
+}
+
+:root[data-skin='midnight'] .article-byline a:hover {
+  color: #ffb39f;
+}
+
+:root[data-skin='midnight'] .article-actions {
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-skin='midnight'] .article-headline {
+  font-size: 3.3rem;
+  line-height: 1.04;
+  color: #fff;
+}
+
+:root[data-skin='midnight'] .article-hero-image,
+:root[data-skin='midnight'] .article-section-image {
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-skin='midnight'] .article-intro {
+  font-size: 1.18rem;
+  color: #d9dde7;
+}
+
+:root[data-skin='midnight'] .article-paragraph {
+  font-size: 1.03rem;
+  line-height: 1.78;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='midnight'] .article-section {
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-skin='midnight'] .article-section h2 {
+  font-size: 1.95rem;
+  line-height: 1.15;
+  color: #fff;
+}
+
+:root[data-skin='midnight'] .article-conclusion {
+  border-top-color: rgba(255, 255, 255, 0.08);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.65rem;
+  line-height: 1.35;
+  color: #fff;
+}
+
+:root[data-skin='midnight'] .citation-link {
+  color: #ffb9a6;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 138, 92, 0.45);
+  text-underline-offset: 3px;
+}
+
+:root[data-skin='midnight'] .citation-link:hover {
+  color: #ffd5ca;
+  text-decoration-color: currentColor;
+}
+
+:root[data-skin='midnight'] .citation-link sup {
+  color: var(--accent);
+}
+
+/* Bunky: amber glass. */
+:root[data-skin='midnight'] .bunky-callout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  color: #ffd88a;
+  padding: 0.35rem 0.95rem 0.35rem 0.6rem;
+}
+
+:root[data-skin='midnight'] .bunky-bubble {
+  border-radius: 14px;
+  padding: 1rem 1.2rem;
+}
+
+:root[data-skin='midnight'] .bunky-blurb {
+  color: #ffd88a;
+}
+
+:root[data-skin='midnight'] .like-button.is-liked,
+:root[data-skin='midnight'] .bookmark-button.is-bookmarked,
+:root[data-skin='midnight'] .follow-button.is-following,
+:root[data-skin='midnight'] .comment-like.is-liked {
+  background: rgba(255, 79, 126, 0.16);
+  border-color: rgba(255, 79, 126, 0.5);
+  color: #ffc2d2;
+}
+
+/* Comments and plain pages */
+:root[data-skin='midnight'] .comment-section,
+:root[data-skin='midnight'] .auth-page,
+:root[data-skin='midnight'] .history-page,
+:root[data-skin='midnight'] .bookmarks-page,
+:root[data-skin='midnight'] .profile-page,
+:root[data-skin='midnight'] .feedback-page,
+:root[data-skin='midnight'] .workshop-page,
+:root[data-skin='midnight'] .skins-page,
+:root[data-skin='midnight'] .bunky-lab {
+  background: linear-gradient(180deg, rgba(22, 26, 40, 0.92), rgba(17, 20, 31, 0.92));
+}
+
+:root[data-skin='midnight'] .comment-section h2,
+:root[data-skin='midnight'] .auth-page h1,
+:root[data-skin='midnight'] .history-page h1,
+:root[data-skin='midnight'] .bookmarks-page h1,
+:root[data-skin='midnight'] .profile-header h1,
+:root[data-skin='midnight'] .feedback-page h1,
+:root[data-skin='midnight'] .workshop-page h1,
+:root[data-skin='midnight'] .skins-page h1 {
+  font-size: 2.1rem;
+  color: #fff;
+}
+
+:root[data-skin='midnight'] .comment-item,
+:root[data-skin='midnight'] .history-list li,
+:root[data-skin='midnight'] .folder-summary-list li,
+:root[data-skin='midnight'] .feedback-list li,
+:root[data-skin='midnight'] .profile-header {
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-skin='midnight'] .modal-backdrop {
+  background: rgba(3, 4, 8, 0.7);
+  backdrop-filter: blur(4px);
+}
+
+:root[data-skin='midnight'] .modal {
+  background: #161a27;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+:root[data-skin='midnight'] .workshop-status-done {
+  background: rgba(74, 222, 128, 0.15);
+  color: #86efac;
+}
+
+:root[data-skin='midnight'] .workshop-status-error {
+  background: rgba(255, 128, 119, 0.12);
+  color: #ff8077;
+}
+
+:root[data-skin='midnight'] .skins-card {
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+:root[data-skin='midnight'] .skins-card-preview {
+  background: #0a0c13;
+}
+
+@media (max-width: 600px) {
+  :root[data-skin='midnight'] .hero {
+    padding: 1.9rem 1.25rem 1.8rem;
+    margin-top: 1.5rem;
+  }
+
+  :root[data-skin='midnight'] .hero::before {
+    font-size: 0.62rem;
+    margin-bottom: 0.9rem;
+  }
+
+  :root[data-skin='midnight'] .tagline {
+    font-size: 2.35rem;
+  }
+
+  :root[data-skin='midnight'] .belief-input {
+    padding: 0.8rem 0.85rem;
+    font-size: 0.98rem;
+  }
+
+  :root[data-skin='midnight'] .belief-input-placeholder-overlay {
+    padding: calc(0.8rem + 1px) calc(0.85rem + 1px);
+    font-size: 0.98rem;
+  }
+
+  :root[data-skin='midnight'] .belief-form button[type='submit'] {
+    padding: 0.6rem 0.5rem;
+    font-size: 0.88rem;
+  }
+
+  :root[data-skin='midnight'] .article-card h3 {
+    font-size: 1.1rem;
+  }
+
+  :root[data-skin='midnight'] .article-card-surface {
+    padding: 1.5rem 1.15rem;
+  }
+
+  :root[data-skin='midnight'] .article-headline {
+    font-size: 2.3rem;
+  }
+}

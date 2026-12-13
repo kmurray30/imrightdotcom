@@ -1,0 +1,961 @@
+/* Dial-Up skin — an affectionate 90s personal homepage. A tiled starfield,
+ * bevelled gray "window" panels with blue title bars, Times-style body text,
+ * comic headings, default-blue underlined links, rainbow rules, a scrolling
+ * welcome line, an UNDER CONSTRUCTION banner and a visitor counter. */
+
+:root[data-skin='dialup'] {
+  --font-body: 'Tinos', 'Times New Roman', Times, serif;
+  --font-display: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive;
+  --font-ui: Tahoma, Verdana, 'Segoe UI', Geneva, sans-serif;
+  --chrome: #c0c0c0;
+  --chrome-light: #dfdfdf;
+  --chrome-dark: #808080;
+  --chrome-darker: #404040;
+  --navy: #000080;
+  --bevel-out: inset -1px -1px #808080, inset 1px 1px #dfdfdf;
+  --bevel-in: inset 1px 1px #808080, inset -1px -1px #dfdfdf;
+  --title-bar: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+  --rainbow: linear-gradient(90deg, #ff0000, #ff9900, #ffff00, #33cc33, #00ccff, #3333ff, #cc33ff);
+  --bg: #c0c0c0;
+  --card-bg: #ffffff;
+  --text: #000000;
+  --text-secondary: #1a1a1a;
+  --muted: #555555;
+  --accent: #000080;
+  --accent-dark: #0000cc;
+  --accent-contrast: #ffffff;
+  --link: #0000ee;
+  --link-dark: #ff0000;
+  --border: #808080;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-card: none;
+  --shadow-float: none;
+  --shadow-dropdown: 2px 2px 0 #000000;
+  --hover-shadow: inset -1px -1px #808080, inset 1px 1px #dfdfdf;
+  --surface-border: 2px solid;
+  --page-bg: radial-gradient(circle at 14px 22px, #ffffff 1px, transparent 1.7px) 0 0 / 97px 97px,
+    radial-gradient(circle at 66px 70px, #ffffff 0.9px, transparent 1.6px) 0 0 / 131px 131px,
+    radial-gradient(circle at 40px 30px, #fff3a0 1.3px, transparent 2.1px) 0 0 / 173px 173px,
+    radial-gradient(circle at 20px 96px, #9fd4ff 1px, transparent 1.7px) 0 0 / 151px 151px,
+    radial-gradient(circle at 110px 140px, #ffffff 1.6px, transparent 2.4px) 0 0 / 211px 211px,
+    #00003a;
+  --header-bg: #c0c0c0;
+  --focus-ring: 0 0 0 1px #000000;
+  --danger: #cc0000;
+  --danger-bg: #ffe0e0;
+  --danger-border: #cc0000;
+  --success-bg: #ccffcc;
+  --success-text: #006600;
+  --bunky-bg: #ffffe1;
+  --bunky-border: #000000;
+  --bunky-hover-bg: #c0c0c0;
+  --bunky-hover-border: #000000;
+  --track-bg: #ffffff;
+  --progress-fill: repeating-linear-gradient(90deg, #000080 0 10px, transparent 10px 13px);
+}
+
+:root[data-skin='dialup'] body {
+  font-size: 17px;
+}
+
+:root[data-skin='dialup'] h1,
+:root[data-skin='dialup'] h2,
+:root[data-skin='dialup'] h3 {
+  letter-spacing: 0;
+}
+
+/* Bevelled gray buttons that press in. */
+:root[data-skin='dialup'] button,
+:root[data-skin='dialup'] .visibility-toggle,
+:root[data-skin='dialup'] .admin-debug-link,
+:root[data-skin='dialup'] .workshop-debug-link {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  color: #000;
+  background: var(--chrome);
+  border: 2px solid;
+  border-color: #ffffff var(--chrome-darker) var(--chrome-darker) #ffffff;
+  box-shadow: var(--bevel-out);
+  padding: 0.35rem 0.9rem;
+  transition: none;
+}
+
+:root[data-skin='dialup'] button:active:not(:disabled) {
+  border-color: var(--chrome-darker) #ffffff #ffffff var(--chrome-darker);
+  box-shadow: var(--bevel-in);
+  transform: translate(1px, 1px);
+}
+
+:root[data-skin='dialup'] button:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -5px;
+}
+
+:root[data-skin='dialup'] button:disabled {
+  color: var(--chrome-dark);
+  text-shadow: 1px 1px 0 #ffffff;
+}
+
+:root[data-skin='dialup'] .button-primary,
+:root[data-skin='dialup'] .button-primary:hover:not(:disabled) {
+  background: var(--chrome);
+  border-color: #ffffff var(--chrome-darker) var(--chrome-darker) #ffffff;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+:root[data-skin='dialup'] .button-primary:disabled {
+  background: var(--chrome);
+  border-color: #ffffff var(--chrome-darker) var(--chrome-darker) #ffffff;
+  color: var(--chrome-dark);
+}
+
+:root[data-skin='dialup'] button.link-button,
+:root[data-skin='dialup'] button.link-button:active:not(:disabled) {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  transform: none;
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--link);
+  text-decoration: underline;
+}
+
+:root[data-skin='dialup'] input,
+:root[data-skin='dialup'] textarea,
+:root[data-skin='dialup'] select {
+  background: #ffffff;
+  border: 2px solid;
+  border-color: var(--chrome-dark) #ffffff #ffffff var(--chrome-dark);
+  box-shadow: inset 1px 1px var(--chrome-darker);
+  padding: 0.4rem 0.5rem;
+  color: #000;
+}
+
+:root[data-skin='dialup'] input:focus,
+:root[data-skin='dialup'] textarea:focus {
+  border-color: var(--chrome-dark) #ffffff #ffffff var(--chrome-dark);
+  box-shadow: inset 1px 1px var(--chrome-darker);
+  outline: 1px dotted #000;
+  outline-offset: 2px;
+}
+
+:root[data-skin='dialup'] a {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+:root[data-skin='dialup'] a:hover {
+  color: var(--link-dark);
+}
+
+/* Header: a gray toolbar with a rainbow word-art logo, and a scrolling
+ * welcome line hanging under it. */
+:root[data-skin='dialup'] .site-header {
+  background: var(--chrome);
+  border-bottom: 2px solid var(--chrome-darker);
+  box-shadow: inset 0 1px #ffffff, inset 0 -1px var(--chrome-dark);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0.55rem 1.25rem;
+}
+
+:root[data-skin='dialup'] .site-header::after {
+  content: '★ Welcome to imright.com!!! ★ You are visitor #004815 ★ Sign my guestbook!!! ★ Best viewed with your eyes open ★ All beliefs 100% proven ★ Thanks for stopping by!!! ★';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  background: #000000;
+  color: #ffff00;
+  border-bottom: 2px solid var(--chrome-dark);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.22rem 0;
+  animation: dialup-marquee 28s linear infinite;
+}
+
+@keyframes dialup-marquee {
+  from {
+    text-indent: 100%;
+  }
+  to {
+    text-indent: -110%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin='dialup'] .site-header::after {
+    animation: none;
+    text-indent: 1rem;
+  }
+}
+
+:root[data-skin='dialup'] .site-logo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 1.9rem;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-decoration: none;
+  background: var(--rainbow);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(2px 2px 0 #000000);
+}
+
+:root[data-skin='dialup'] .site-logo:hover {
+  color: transparent;
+  text-decoration: none;
+}
+
+:root[data-skin='dialup'] .site-nav-toggle {
+  border-radius: 0;
+  width: 36px;
+  height: 32px;
+}
+
+:root[data-skin='dialup'] .nav-toggle-avatar {
+  border-radius: 0;
+  background: var(--navy);
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+}
+
+:root[data-skin='dialup'] .site-nav-dropdown {
+  background: var(--chrome);
+  border: 2px solid;
+  border-color: #ffffff var(--chrome-darker) var(--chrome-darker) #ffffff;
+  box-shadow: var(--bevel-out), 2px 2px 0 #000000;
+  padding: 3px;
+  gap: 0;
+  min-width: 180px;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+}
+
+:root[data-skin='dialup'] .site-nav-dropdown a,
+:root[data-skin='dialup'] .site-nav-menu .site-nav-dropdown button.link-button {
+  display: block;
+  align-self: stretch;
+  padding: 0.3rem 0.9rem;
+  color: #000;
+  text-decoration: none;
+}
+
+:root[data-skin='dialup'] .site-nav-dropdown a:hover,
+:root[data-skin='dialup'] .site-nav-menu .site-nav-dropdown button.link-button:hover:not(:disabled) {
+  background: var(--navy);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+:root[data-skin='dialup'] .app-main {
+  padding-top: 2.6rem;
+}
+
+/* Window chrome shared by the gray panels: a title bar via ::before. */
+:root[data-skin='dialup'] .hero,
+:root[data-skin='dialup'] .article-card-surface,
+:root[data-skin='dialup'] .comment-section,
+:root[data-skin='dialup'] .auth-page,
+:root[data-skin='dialup'] .history-page,
+:root[data-skin='dialup'] .bookmarks-page,
+:root[data-skin='dialup'] .profile-page,
+:root[data-skin='dialup'] .feedback-page,
+:root[data-skin='dialup'] .workshop-page,
+:root[data-skin='dialup'] .skins-page,
+:root[data-skin='dialup'] .bunky-lab,
+:root[data-skin='dialup'] .modal {
+  position: relative;
+  background: var(--chrome);
+  border: 2px solid;
+  border-color: #ffffff var(--chrome-darker) var(--chrome-darker) #ffffff;
+  box-shadow: var(--bevel-out), 3px 3px 0 rgba(0, 0, 0, 0.55);
+  padding-top: 0;
+}
+
+:root[data-skin='dialup'] .hero::before,
+:root[data-skin='dialup'] .article-card-surface::before,
+:root[data-skin='dialup'] .comment-section::before,
+:root[data-skin='dialup'] .auth-page::before,
+:root[data-skin='dialup'] .history-page::before,
+:root[data-skin='dialup'] .bookmarks-page::before,
+:root[data-skin='dialup'] .profile-page::before,
+:root[data-skin='dialup'] .feedback-page::before,
+:root[data-skin='dialup'] .workshop-page::before,
+:root[data-skin='dialup'] .skins-page::before,
+:root[data-skin='dialup'] .modal::before {
+  display: block;
+  margin: 3px -1rem 1.1rem;
+  padding: 0.18rem 3.4rem 0.2rem 0.45rem;
+  background: var(--title-bar);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: left;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The title bars' window buttons: three bevelled boxes on the right. */
+:root[data-skin='dialup'] .hero::after,
+:root[data-skin='dialup'] .article-card-surface::after,
+:root[data-skin='dialup'] .comment-section::after,
+:root[data-skin='dialup'] .auth-page::after,
+:root[data-skin='dialup'] .modal::after {
+  content: '×';
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 50px;
+  height: 14px;
+  box-sizing: border-box;
+  padding-right: 4px;
+  text-align: right;
+  font: 700 13px/13px Tahoma, Verdana, sans-serif;
+  color: #000;
+  background:
+    linear-gradient(#000, #000) 5px 9px / 6px 2px no-repeat,
+    linear-gradient(var(--chrome), var(--chrome)) 0 0 / 16px 14px no-repeat,
+    linear-gradient(#000, #000) 21px 2px / 8px 1px no-repeat,
+    linear-gradient(#000, #000) 21px 3px / 8px 1px no-repeat,
+    linear-gradient(#000, #000) 21px 3px / 1px 8px no-repeat,
+    linear-gradient(#000, #000) 28px 3px / 1px 8px no-repeat,
+    linear-gradient(#000, #000) 21px 10px / 8px 1px no-repeat,
+    linear-gradient(var(--chrome), var(--chrome)) 17px 0 / 16px 14px no-repeat,
+    linear-gradient(var(--chrome), var(--chrome)) 34px 0 / 16px 14px no-repeat;
+  box-shadow: none;
+}
+
+:root[data-skin='dialup'] .hero::before {
+  content: 'Prove_Me_Right.exe';
+}
+
+:root[data-skin='dialup'] .article-card-surface::before {
+  content: 'proof_FINAL_v2.htm';
+}
+
+:root[data-skin='dialup'] .comment-section::before {
+  content: 'guestbook.cgi';
+}
+
+:root[data-skin='dialup'] .auth-page::before {
+  content: 'Members Only Area';
+}
+
+:root[data-skin='dialup'] .history-page::before {
+  content: 'my_articles.htm';
+}
+
+:root[data-skin='dialup'] .bookmarks-page::before {
+  content: 'Favorites';
+}
+
+:root[data-skin='dialup'] .profile-page::before {
+  content: 'About Me!!!';
+}
+
+:root[data-skin='dialup'] .feedback-page::before,
+:root[data-skin='dialup'] .workshop-page::before {
+  content: 'Admin.exe';
+}
+
+:root[data-skin='dialup'] .skins-page::before {
+  content: 'Choose a Theme';
+}
+
+:root[data-skin='dialup'] .modal::before {
+  content: 'Message';
+}
+
+/* Hero window */
+:root[data-skin='dialup'] .hero {
+  max-width: 700px;
+  margin: 1.25rem auto 1.75rem;
+  padding: 0 1rem 1.4rem;
+}
+
+:root[data-skin='dialup'] .tagline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.2rem;
+  line-height: 1.15;
+}
+
+:root[data-skin='dialup'] .tagline-lead {
+  display: block;
+  color: var(--navy);
+}
+
+:root[data-skin='dialup'] .tagline-punch {
+  display: block;
+  color: #ff0000;
+  text-shadow: 2px 2px 0 #ffff00;
+}
+
+:root[data-skin='dialup'] .belief-form {
+  margin-top: 1.2rem;
+  gap: 0.5rem;
+}
+
+:root[data-skin='dialup'] .belief-input {
+  font-size: 1.05rem;
+}
+
+:root[data-skin='dialup'] .belief-input-placeholder-overlay {
+  padding: calc(0.4rem + 2px) calc(0.5rem + 2px);
+  font-size: 1.05rem;
+  font-style: italic;
+  color: #6b6b6b;
+}
+
+:root[data-skin='dialup'] .belief-form button[type='submit'] {
+  font-size: 0.95rem;
+  padding: 0.35rem 1.1rem;
+}
+
+:root[data-skin='dialup'] .belief-form-wrapper::after {
+  content: 'You are visitor # 0 0 4 8 1 5';
+  display: inline-block;
+  margin-top: 1.1rem;
+  padding: 0.15rem 0.55rem;
+  background: #000000;
+  color: #39ff14;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border: 2px solid;
+  border-color: var(--chrome-dark) #ffffff #ffffff var(--chrome-dark);
+}
+
+:root[data-skin='dialup'] .run-progress-bar-track {
+  height: 20px;
+  border: 2px solid;
+  border-color: var(--chrome-dark) #ffffff #ffffff var(--chrome-dark);
+  padding: 2px;
+  background-clip: padding-box;
+}
+
+:root[data-skin='dialup'] .run-progress-bar-track::after {
+  display: none;
+}
+
+:root[data-skin='dialup'] .run-progress-bar-fill {
+  border-radius: 0;
+  transition: width 0.6s steps(8);
+}
+
+:root[data-skin='dialup'] .run-progress-label {
+  color: #000;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+}
+
+:root[data-skin='dialup'] .form-error {
+  font-weight: 700;
+}
+
+/* Discover: an UNDER CONSTRUCTION sign, then old-school tabs. */
+:root[data-skin='dialup'] .discover-feed::before {
+  content: '🚧  UNDER CONSTRUCTION  🚧';
+  display: block;
+  margin: 0 0 1.5rem;
+  padding: 0.55rem 0;
+  border: 2px solid #000;
+  background:
+    linear-gradient(#ffd800, #ffd800) center / 300px 70% no-repeat,
+    repeating-linear-gradient(-45deg, #ffd800 0 14px, #111111 14px 28px);
+  color: #000;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+
+:root[data-skin='dialup'] .discover-tabs {
+  gap: 2px;
+  margin-top: 0;
+  border-bottom: 2px solid #ffffff;
+}
+
+:root[data-skin='dialup'] .discover-tabs button {
+  border-bottom: none;
+  margin-bottom: -2px;
+  padding: 0.3rem 1rem;
+}
+
+:root[data-skin='dialup'] .discover-tabs button.is-active {
+  background: var(--chrome);
+  color: #000;
+  font-weight: 700;
+  border-color: #ffffff var(--chrome-darker) var(--chrome) #ffffff;
+  padding-top: 0.45rem;
+  margin-top: -0.15rem;
+}
+
+:root[data-skin='dialup'] .guest-prompt-inline {
+  color: #ffff00;
+}
+
+:root[data-skin='dialup'] .discover-search {
+  background: var(--chrome);
+  border: 2px solid;
+  border-color: #ffffff var(--chrome-darker) var(--chrome-darker) #ffffff;
+  border-top: none;
+  margin: 0 0 1.25rem;
+  padding: 0.6rem;
+}
+
+:root[data-skin='dialup'] .discover-sort-toggle {
+  width: 2.2rem;
+  padding: 0;
+}
+
+:root[data-skin='dialup'] .discover-sort-menu {
+  background: var(--chrome);
+  border: 2px solid;
+  border-color: #ffffff var(--chrome-darker) var(--chrome-darker) #ffffff;
+  box-shadow: 2px 2px 0 #000;
+  padding: 3px;
+  gap: 0;
+}
+
+:root[data-skin='dialup'] .discover-sort-menu button {
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+
+:root[data-skin='dialup'] .discover-sort-menu button.is-active,
+:root[data-skin='dialup'] .discover-sort-menu button:hover:not(:disabled) {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+/* Cards: white boxes with a bevel; headlines are big blue links. */
+:root[data-skin='dialup'] .article-grid {
+  gap: 0.9rem;
+}
+
+:root[data-skin='dialup'] .article-card {
+  background: #ffffff;
+  border: 2px solid;
+  border-color: #ffffff var(--chrome-darker) var(--chrome-darker) #ffffff;
+  box-shadow: var(--bevel-out);
+  padding: 0.55rem 0.7rem 0.75rem;
+  color: #000;
+  text-decoration: none;
+  transition: none;
+}
+
+:root[data-skin='dialup'] .article-card:hover {
+  transform: none;
+  box-shadow: var(--bevel-out);
+  outline: 1px dotted #000;
+  outline-offset: -5px;
+  text-decoration: none;
+}
+
+:root[data-skin='dialup'] .article-card-thumbnail {
+  width: 100%;
+  height: 130px;
+  margin: 0 0 0.6rem;
+  border: 2px solid;
+  border-color: var(--chrome-dark) #ffffff #ffffff var(--chrome-dark);
+}
+
+:root[data-skin='dialup'] .article-card h3 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1.08rem;
+  line-height: 1.25;
+  color: var(--link);
+  text-decoration: underline;
+}
+
+:root[data-skin='dialup'] .article-card:hover h3 {
+  color: var(--link-dark);
+}
+
+:root[data-skin='dialup'] .article-card-byline {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.85rem;
+  color: #333;
+}
+
+:root[data-skin='dialup'] .article-card-stats {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  color: #333;
+}
+
+:root[data-skin='dialup'] .empty-state {
+  color: #ffff00;
+  font-family: var(--font-display);
+}
+
+/* Article window */
+:root[data-skin='dialup'] .article-card-surface {
+  padding: 0 1.75rem 1.75rem;
+  background: #ffffff;
+}
+
+:root[data-skin='dialup'] .article-card-surface::before {
+  margin-left: -1.75rem;
+  margin-right: -1.75rem;
+}
+
+:root[data-skin='dialup'] .article-byline {
+  color: #333;
+  font-style: italic;
+}
+
+:root[data-skin='dialup'] .article-byline a {
+  color: var(--link);
+  font-weight: 700;
+}
+
+:root[data-skin='dialup'] .article-stats {
+  color: #333;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+}
+
+:root[data-skin='dialup'] .article-actions {
+  border-bottom: none;
+  position: relative;
+  padding-bottom: 1.6rem;
+}
+
+:root[data-skin='dialup'] .article-actions::after,
+:root[data-skin='dialup'] .article-section:not(:last-of-type)::after {
+  content: '';
+  display: block;
+  height: 5px;
+  background: var(--rainbow);
+}
+
+:root[data-skin='dialup'] .article-actions::after {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+:root[data-skin='dialup'] .article-headline {
+  font-weight: 700;
+  font-size: 2.4rem;
+  line-height: 1.15;
+  text-align: center;
+  color: #cc0000;
+  text-shadow: 2px 2px 0 #ffcc00;
+}
+
+:root[data-skin='dialup'] .article-hero-image,
+:root[data-skin='dialup'] .article-section-image {
+  display: block;
+  margin: 1rem auto;
+  border: 5px ridge var(--chrome);
+}
+
+:root[data-skin='dialup'] .article-intro,
+:root[data-skin='dialup'] .article-paragraph {
+  font-size: 1.1rem;
+  line-height: 1.55;
+  color: #000;
+}
+
+:root[data-skin='dialup'] .article-intro {
+  font-size: 1.18rem;
+}
+
+:root[data-skin='dialup'] .article-section {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+:root[data-skin='dialup'] .article-section:not(:last-of-type)::after {
+  margin-top: 1.75rem;
+}
+
+:root[data-skin='dialup'] .article-section h2 {
+  font-weight: 700;
+  font-size: 1.55rem;
+  line-height: 1.25;
+  color: #008000;
+}
+
+:root[data-skin='dialup'] .article-section h2::before {
+  content: '★ ';
+  color: #ff8c00;
+}
+
+:root[data-skin='dialup'] .article-conclusion {
+  border: 2px dashed #ff0000;
+  background: #ffffcc;
+  padding: 0.9rem 1.1rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-align: center;
+  color: var(--navy);
+}
+
+:root[data-skin='dialup'] .citation-link {
+  color: var(--link);
+  text-decoration: underline;
+  font-weight: 400;
+}
+
+:root[data-skin='dialup'] .citation-link:hover {
+  color: var(--link-dark);
+}
+
+:root[data-skin='dialup'] .citation-link sup {
+  color: inherit;
+}
+
+/* Bunky: a yellow tooltip balloon. */
+:root[data-skin='dialup'] .bunky-callout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--chrome);
+  border-color: #ffffff var(--chrome-darker) var(--chrome-darker) #ffffff;
+}
+
+:root[data-skin='dialup'] .bunky-bubble {
+  border: 1px solid #000;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+  padding: 0.7rem 0.9rem;
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+}
+
+:root[data-skin='dialup'] .bunky-blurb {
+  font-weight: 700;
+}
+
+:root[data-skin='dialup'] .like-button.is-liked,
+:root[data-skin='dialup'] .bookmark-button.is-bookmarked,
+:root[data-skin='dialup'] .follow-button.is-following,
+:root[data-skin='dialup'] .comment-like.is-liked {
+  background: var(--chrome-light);
+  color: #cc0000;
+  font-weight: 700;
+  border-color: var(--chrome-darker) #ffffff #ffffff var(--chrome-darker);
+  box-shadow: var(--bevel-in);
+}
+
+:root[data-skin='dialup'] .delete-article-trigger {
+  color: #555;
+}
+
+/* Guestbook, auth and plain pages */
+:root[data-skin='dialup'] .comment-section {
+  padding: 0 1.5rem 1.5rem;
+}
+
+:root[data-skin='dialup'] .comment-section::before {
+  margin-left: -1.5rem;
+  margin-right: -1.5rem;
+}
+
+:root[data-skin='dialup'] .comment-section h2,
+:root[data-skin='dialup'] .auth-page h1,
+:root[data-skin='dialup'] .history-page h1,
+:root[data-skin='dialup'] .bookmarks-page h1,
+:root[data-skin='dialup'] .profile-header h1,
+:root[data-skin='dialup'] .feedback-page h1,
+:root[data-skin='dialup'] .workshop-page h1,
+:root[data-skin='dialup'] .skins-page h1 {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+:root[data-skin='dialup'] .comment-item {
+  border-top: 2px groove #ffffff;
+}
+
+:root[data-skin='dialup'] .comment-author {
+  font-family: var(--font-display);
+  color: var(--navy);
+}
+
+:root[data-skin='dialup'] .auth-page {
+  padding: 0 2rem 2rem;
+}
+
+:root[data-skin='dialup'] .auth-page::before {
+  margin-left: -2rem;
+  margin-right: -2rem;
+}
+
+:root[data-skin='dialup'] .auth-form label,
+:root[data-skin='dialup'] .workshop-form > label {
+  font-family: var(--font-ui);
+  color: #000;
+}
+
+:root[data-skin='dialup'] .history-page,
+:root[data-skin='dialup'] .bookmarks-page,
+:root[data-skin='dialup'] .profile-page,
+:root[data-skin='dialup'] .feedback-page,
+:root[data-skin='dialup'] .workshop-page,
+:root[data-skin='dialup'] .skins-page {
+  padding: 0 2rem 1.75rem;
+}
+
+:root[data-skin='dialup'] .history-page::before,
+:root[data-skin='dialup'] .bookmarks-page::before,
+:root[data-skin='dialup'] .profile-page::before,
+:root[data-skin='dialup'] .feedback-page::before,
+:root[data-skin='dialup'] .workshop-page::before,
+:root[data-skin='dialup'] .skins-page::before {
+  margin-left: -2rem;
+  margin-right: -2rem;
+}
+
+:root[data-skin='dialup'] .history-list li,
+:root[data-skin='dialup'] .folder-summary-list li,
+:root[data-skin='dialup'] .feedback-list li,
+:root[data-skin='dialup'] .profile-header {
+  border-color: var(--chrome-dark);
+}
+
+:root[data-skin='dialup'] .page-subtitle,
+:root[data-skin='dialup'] .auth-subtitle {
+  color: #333;
+}
+
+:root[data-skin='dialup'] .modal-backdrop {
+  background: rgba(0, 0, 40, 0.45);
+}
+
+:root[data-skin='dialup'] .modal {
+  padding: 0 1.25rem 1.25rem;
+}
+
+:root[data-skin='dialup'] .modal::before {
+  margin-left: -1.25rem;
+  margin-right: -1.25rem;
+}
+
+:root[data-skin='dialup'] .visibility-badge {
+  border: 1px solid #000;
+  background: #ffffff;
+  color: #000;
+}
+
+:root[data-skin='dialup'] .visibility-badge.is-public {
+  background: #ccffcc;
+}
+
+:root[data-skin='dialup'] .skins-card {
+  border: 2px solid;
+  border-color: #ffffff var(--chrome-darker) var(--chrome-darker) #ffffff;
+  box-shadow: var(--bevel-out);
+}
+
+:root[data-skin='dialup'] .skins-card-body p {
+  color: #000;
+}
+
+@media (max-width: 600px) {
+  :root[data-skin='dialup'] .site-header {
+    padding: 0.5rem 0.85rem;
+  }
+
+  :root[data-skin='dialup'] .site-logo {
+    font-size: 1.55rem;
+  }
+
+  :root[data-skin='dialup'] .site-header::after {
+    font-size: 0.78rem;
+  }
+
+  :root[data-skin='dialup'] .app-main {
+    padding-top: 2.4rem;
+  }
+
+  :root[data-skin='dialup'] .hero {
+    padding: 0 0.75rem 1.1rem;
+  }
+
+  :root[data-skin='dialup'] .hero::before {
+    margin-left: -0.75rem;
+    margin-right: -0.75rem;
+  }
+
+  :root[data-skin='dialup'] .tagline {
+    font-size: 1.65rem;
+  }
+
+  :root[data-skin='dialup'] .belief-input,
+  :root[data-skin='dialup'] .belief-input-placeholder-overlay {
+    font-size: 0.98rem;
+  }
+
+  :root[data-skin='dialup'] .belief-form button[type='submit'] {
+    font-size: 0.82rem;
+    padding: 0.3rem 0.4rem;
+  }
+
+  :root[data-skin='dialup'] .article-grid {
+    gap: 0.6rem;
+  }
+
+  :root[data-skin='dialup'] .article-card {
+    padding: 0.4rem 0.45rem 0.55rem;
+  }
+
+  :root[data-skin='dialup'] .article-card-thumbnail {
+    width: 100%;
+    height: 85px;
+    margin: 0 0 0.45rem;
+  }
+
+  :root[data-skin='dialup'] .article-card h3 {
+    font-size: 0.92rem;
+  }
+
+  :root[data-skin='dialup'] .article-card-surface {
+    padding: 0 1rem 1.25rem;
+  }
+
+  :root[data-skin='dialup'] .article-card-surface::before {
+    margin-left: -1rem;
+    margin-right: -1rem;
+  }
+
+  :root[data-skin='dialup'] .article-headline {
+    font-size: 1.8rem;
+  }
+
+  :root[data-skin='dialup'] .comment-section,
+  :root[data-skin='dialup'] .auth-page {
+    padding: 0 1rem 1.25rem;
+  }
+
+  :root[data-skin='dialup'] .comment-section::before,
+  :root[data-skin='dialup'] .auth-page::before {
+    margin-left: -1rem;
+    margin-right: -1rem;
+  }
+}

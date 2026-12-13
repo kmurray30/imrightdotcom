@@ -4,6 +4,13 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { api } from '../../api/client.js';
 import { FeedbackModal } from './FeedbackModal.jsx';
 
+const DATELINE_DATE = new Date().toLocaleDateString('en-US', {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+});
+
 /** All nav options live behind one dropdown — previously a flat row of
  * links that, with no responsive handling at all, overlapped and ran off
  * the edge of the screen on a phone-width viewport (confirmed via a real
@@ -41,6 +48,13 @@ export function Header() {
       <Link to="/" className="site-logo">
         imright.com
       </Link>
+      {/* Hidden in the Classic look; skins that want a newspaper-style
+       * dateline under the logo show it (see src/skins/). */}
+      <div className="site-dateline" aria-hidden="true">
+        <span>Est. 2025</span>
+        <span>{DATELINE_DATE}</span>
+        <span>Every belief, independently confirmed</span>
+      </div>
       <div className="site-nav-menu" ref={menuRef}>
         <button
           type="button"
