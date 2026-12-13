@@ -1,0 +1,118 @@
+import { useSyncExternalStore } from 'react';
+import { DEFAULT_SKIN, findSkin } from './skins.js';
+
+/* The active skin, kept on <html data-skin="..."> so the scoped skin CSS
+ * applies everywhere. index.html sets the attribute in an inline script
+ * before first paint (no flash of Classic); this module takes over from
+ * there: loads the skin's fonts, remembers choices, notifies React.
+ *
+ * URL params:
+ *   ?skin=<id>        switch to that skin, remember it, show the picker
+ *   ?skins            just show the picker (remembered)
+ *   ?skin-frame=<id>  preview only, for the /skins gallery's iframes:
+ *                     nothing is remembered and no picker is shown */
+
+const SKIN_KEY = 'imright-skin';
+const PICKER_KEY = 'imright-skin-picker';
+
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    // Storage unavailable (private mode etc.): the choice lasts this page view.
+  }
+}
+
+const params = new URLSearchParams(window.location.search);
+const frameSkin = params.get('skin-frame');
+export const isFramePreview = Boolean(frameSkin && findSkin(frameSkin));
+
+let pickerUnlocked = false;
+let currentSkin = DEFAULT_SKIN;
+const listeners = new Set();
+
+function loadFonts(skin) {
+  const existing = document.getElementById('skin-fonts');
+  if (!skin?.fonts) {
+    existing?.remove();
+    return;
+  }
+  if (existing?.getAttribute('href') === skin.fonts) return;
+  const link = existing ?? document.createElement('link');
+  link.id = 'skin-fonts';
+  link.rel = 'stylesheet';
+  link.href = skin.fonts;
+  if (!existing) document.head.appendChild(link);
+}
+
+function apply(id) {
+  const skin = findSkin(id) ?? findSkin(DEFAULT_SKIN);
+  currentSkin = skin.id;
+  if (skin.id === DEFAULT_SKIN) document.documentElement.removeAttribute('data-skin');
+  else document.documentElement.setAttribute('data-skin', skin.id);
+  loadFonts(skin);
+}
+
+function emit() {
+  listeners.forEach((listener) => listener());
+}
+
+/** Runs once at startup, before React renders. */
+export function initSkin() {
+  if (isFramePreview) {
+    apply(frameSkin);
+    return;
+  }
+  const fromUrl = params.get('skin');
+  if (fromUrl && findSkin(fromUrl)) {
+    writeStorage(SKIN_KEY, fromUrl);
+    writeStorage(PICKER_KEY, '1');
+  } else if (params.has('skins')) {
+    writeStorage(PICKER_KEY, '1');
+  }
+  pickerUnlocked = readStorage(PICKER_KEY) === '1';
+  apply(readStorage(SKIN_KEY) ?? DEFAULT_SKIN);
+}
+
+export function setSkin(id) {
+  if (!findSkin(id)) return;
+  writeStorage(SKIN_KEY, id === DEFAULT_SKIN ? null : id);
+  apply(id);
+  emit();
+}
+
+export function unlockPicker() {
+  if (isFramePreview || pickerUnlocked) return;
+  writeStorage(PICKER_KEY, '1');
+  pickerUnlocked = true;
+  emit();
+}
+
+/** Back to Classic and hide the picker again (for a non-admin previewer). */
+export function exitSkinPreview() {
+  writeStorage(PICKER_KEY, null);
+  pickerUnlocked = false;
+  setSkin(DEFAULT_SKIN);
+}
+
+function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function useSkin() {
+  return useSyncExternalStore(subscribe, () => currentSkin);
+}
+
+export function usePickerUnlocked() {
+  return useSyncExternalStore(subscribe, () => pickerUnlocked);
+}

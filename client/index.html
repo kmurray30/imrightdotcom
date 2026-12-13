@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>imright.com</title>
+    <script>
+      // Put the remembered (or ?skin= / ?skin-frame=) skin on <html> before
+      // first paint, so a skinned page never flashes the Classic look first.
+      // src/skins/skinState.js takes over once the app loads.
+      (function () {
+        try {
+          var params = new URLSearchParams(location.search);
+          var skin = params.get('skin-frame') || params.get('skin') || localStorage.getItem('imright-skin');
+          if (skin && skin !== 'classic' && /^[a-z]+$/.test(skin)) document.documentElement.setAttribute('data-skin', skin);
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
