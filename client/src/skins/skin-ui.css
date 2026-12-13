@@ -45,7 +45,7 @@
 }
 
 #skin-picker .skin-picker-panel {
-  width: min(340px, calc(100vw - 32px));
+  width: min(420px, calc(100vw - 32px));
   max-height: calc(100vh - 100px);
   overflow-y: auto;
   background: #18181c;
@@ -70,18 +70,18 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
 }
 
 #skin-picker .skin-picker-option {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
   width: 100%;
   text-align: left;
-  padding: 10px;
+  padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
@@ -99,32 +99,34 @@
 
 #skin-picker .skin-picker-swatches {
   flex-shrink: 0;
-  display: grid;
-  grid-template-columns: 14px 14px;
-  gap: 3px;
-  margin-top: 3px;
+  display: flex;
+  width: 36px;
+  height: 16px;
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
 }
 
 #skin-picker .skin-picker-swatches i {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-}
-
-#skin-picker .skin-picker-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex: 1;
 }
 
 #skin-picker .skin-picker-name {
-  font-weight: 700;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 #skin-picker .skin-picker-blurb {
+  margin: 10px 4px 0;
+  min-height: 3.2em;
   color: #a5a5ae;
   font-size: 12.5px;
+}
+
+#skin-picker .skin-picker-blurb strong {
+  color: #f4f4f6;
 }
 
 #skin-picker .skin-picker-foot {

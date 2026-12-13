@@ -94,7 +94,7 @@ Serves the workspace-root `index.html` landing page, accepts claims via `POST /a
 
 ### Skins (reskin preview)
 
-The React client has alternative looks you can switch between live: Classic (the default), Tabloid, Broadsheet, Pop and Midnight. Each one is a CSS file in `client/src/skins/`, scoped under `<html data-skin="…">`, plus fonts it loads only when it's on (`client/src/skins/skins.js`). Visitors always get Classic. The floating switcher in the bottom-right corner appears only for admins, or in a browser that has opened the site with `?skins` or `?skin=<id>` in the URL; the choice is saved in that browser only. `/skins` shows live previews of every skin side by side (home or an article, desktop or phone). "Exit preview" in the switcher returns that browser to Classic and hides the switcher again.
+The React client has alternative looks you can switch between live: Classic (the default), Tabloid, Broadsheet, Pop, Midnight, Case File, Terminal, Outrun, Swiss, Zine, Sprinkles, Peer Review, Gilded, Notebook and Dial-Up. Each one is a CSS file in `client/src/skins/`, scoped under `<html data-skin="…">`, plus fonts it loads only when it's on (`client/src/skins/skins.js`). Visitors always get Classic. The floating switcher in the bottom-right corner appears only for admins, or in a browser that has opened the site with `?skins` or `?skin=<id>` in the URL; the choice is saved in that browser only. `/skins` shows live previews of every skin side by side (home or an article, desktop or phone). "Exit preview" in the switcher returns that browser to Classic and hides the switcher again.
 
 ### Serve modes
 

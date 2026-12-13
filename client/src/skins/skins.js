@@ -49,6 +49,85 @@ export const SKINS = [
     fonts:
       'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap',
   },
+  {
+    id: 'casefile',
+    name: 'Case File',
+    blurb: 'A detective’s dossier: cork board, manila folders, typewritten reports, red CONFIDENTIAL stamps.',
+    swatches: ['#b98a5a', '#f1e2bf', '#b3261e', '#2b2620'],
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap',
+  },
+  {
+    id: 'terminal',
+    name: 'Terminal',
+    blurb: 'Green phosphor on black: a retro computer screen with scanlines, glow and command prompts.',
+    swatches: ['#050a05', '#0c1a0c', '#39ff6a', '#b6ffc6'],
+    fonts:
+      'https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap',
+  },
+  {
+    id: 'outrun',
+    name: 'Outrun',
+    blurb: '80s synthwave: neon magenta and cyan, a striped sunset and a perspective grid racing to the horizon.',
+    swatches: ['#1a0b2e', '#ff2bd6', '#22e4ff', '#ffb86b'],
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Monoton&family=Audiowide&family=Chakra+Petch:ital,wght@0,400;0,600;1,400&display=swap',
+  },
+  {
+    id: 'swiss',
+    name: 'Swiss',
+    blurb: 'Modernist poster design: stark white, black and one red, huge tight sans-serif type on a strict grid.',
+    swatches: ['#ffffff', '#111111', '#e3000f', '#e6e6e6'],
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,700;0,800;0,900;1,400&display=swap',
+  },
+  {
+    id: 'zine',
+    name: 'Zine',
+    blurb: 'A punk photocopied zine: ransom-note letters, tape strips, marker scrawl, black and white with highlighter.',
+    swatches: ['#f2f0eb', '#141414', '#fff200', '#ff3d7f'],
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Archivo+Black&family=Permanent+Marker&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap',
+  },
+  {
+    id: 'sprinkles',
+    name: 'Sprinkles',
+    blurb: 'Bubblegum kawaii: soft pastels, rounded everything, sparkles and squishy buttons.',
+    swatches: ['#fff0f6', '#ffd1e8', '#b8f0e0', '#c9b8ff'],
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,700;0,800;1,400&display=swap',
+  },
+  {
+    id: 'peerreview',
+    name: 'Peer Review',
+    blurb: 'A very official academic paper: abstract box, numbered sections, footnote citations, Figure 1.',
+    swatches: ['#ffffff', '#1a1a1a', '#1f3f8f', '#f3f1ea'],
+    fonts:
+      'https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro:wght@400;600&display=swap',
+  },
+  {
+    id: 'gilded',
+    name: 'Gilded',
+    blurb: 'Black-and-gold luxury magazine: high-contrast Didone serifs, gold foil, wide-spaced capitals.',
+    swatches: ['#0b0a08', '#1a1712', '#d4af37', '#f3ead3'],
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@500;600&display=swap',
+  },
+  {
+    id: 'notebook',
+    name: 'Notebook',
+    blurb: 'A lined school notebook: handwriting, a red margin, highlighter swipes and sticky notes.',
+    swatches: ['#fdfcf7', '#9cc3e6', '#e2574c', '#fff27a'],
+    fonts: 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap',
+  },
+  {
+    id: 'dialup',
+    name: 'Dial-Up',
+    blurb: 'A 90s personal homepage: tiled background, bevelled gray buttons, blue links, under construction.',
+    swatches: ['#000080', '#c0c0c0', '#0000ee', '#ffff00'],
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,400;0,700;1,400&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap',
+  },
 ];
 
 export const DEFAULT_SKIN = 'classic';

@@ -14,6 +14,7 @@ export function SkinPicker() {
   const active = useSkin();
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState(null);
   const rootRef = useRef(null);
 
   useEffect(() => {
@@ -29,6 +30,8 @@ export function SkinPicker() {
   // The gallery page is itself the picker.
   if (location.pathname === '/skins') return null;
 
+  const described = findSkin(hovered ?? active);
+
   return (
     <div id="skin-picker" ref={rootRef}>
       {open && (
@@ -37,28 +40,31 @@ export function SkinPicker() {
             <strong>Skin preview</strong>
             <span>Only you see this switcher.</span>
           </div>
-          <ul className="skin-picker-list">
+          <ul className="skin-picker-list" onMouseLeave={() => setHovered(null)}>
             {SKINS.map((skin) => (
               <li key={skin.id}>
                 <button
                   type="button"
                   className={`skin-picker-option${skin.id === active ? ' is-active' : ''}`}
                   aria-pressed={skin.id === active}
+                  title={skin.blurb}
                   onClick={() => setSkin(skin.id)}
+                  onMouseEnter={() => setHovered(skin.id)}
+                  onFocus={() => setHovered(skin.id)}
                 >
                   <span className="skin-picker-swatches" aria-hidden="true">
                     {skin.swatches.map((color) => (
                       <i key={color} style={{ background: color }} />
                     ))}
                   </span>
-                  <span className="skin-picker-text">
-                    <span className="skin-picker-name">{skin.name}</span>
-                    <span className="skin-picker-blurb">{skin.blurb}</span>
-                  </span>
+                  <span className="skin-picker-name">{skin.name}</span>
                 </button>
               </li>
             ))}
           </ul>
+          <p className="skin-picker-blurb">
+            <strong>{described?.name}</strong> {described?.blurb}
+          </p>
           <div className="skin-picker-foot">
             <Link to="/skins" onClick={() => setOpen(false)}>
               Compare side by side →
