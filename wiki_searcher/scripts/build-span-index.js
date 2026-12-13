@@ -405,7 +405,7 @@ async function measure({ log }) {
   const { queries, exact } = evaluation;
 
   // Clustering alone: how many of the exact top 10 sit in the lists probed, ranked as the site
-  // ranks them (nearest by the distance spans were filed by) and by the plain dot product.
+  // ranks them (by the plain dot product) and by the distance spans were filed by (nearest centroid).
   const sizes = Array.from({ length: index.lists }, (_, l) => index.listOffsets[l + 1] - index.listOffsets[l]);
   console.log(`\nList sizes: ${sizeSummary(sizes)}.`);
   const listOf = new Map(exact.flat().map((item) => [item.id, -1]));
@@ -415,7 +415,7 @@ async function measure({ log }) {
   const vectors = await embedQueries(queries);
   const rankings = vectors.map((vector) => {
     const { order, dots } = probeOrder(index, vector);
-    return { nearest: order, dot: [...order].sort((a, b) => dots[b] - dots[a]) };
+    return { dot: order, nearest: [...order].sort((a, b) => dots[b] - index.listNorms[b] / 2 - (dots[a] - index.listNorms[a] / 2)) };
   });
   console.log('Share of the exact top 10 in the probed lists (nearest-centroid order / dot-product order):');
   const coverage = [];

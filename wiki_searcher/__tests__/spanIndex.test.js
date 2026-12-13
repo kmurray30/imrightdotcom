@@ -73,11 +73,9 @@ describe('span index', () => {
     assert.ok(exactTop.every((id) => found.has(id)), 'the exact top 5 are among the candidates');
   });
 
-  test('the first list probed is the one the query would be filed under', () => {
-    for (let i = 0; i < 50; i++) {
-      const vector = vectors.subarray(i * dims, (i + 1) * dims);
-      assert.strictEqual(probeOrder(index, vector).order[0], nearestList(centroids, norms, lists, dims, vector));
-    }
+  test('lists are probed by their dot product with the query, highest first', () => {
+    const { order, dots } = probeOrder(index, query);
+    for (let p = 1; p < lists; p++) assert.ok(dots[order[p - 1]] >= dots[order[p]]);
   });
 
   test('every vector is filed under its nearest list', () => {
