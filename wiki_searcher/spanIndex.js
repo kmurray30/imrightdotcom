@@ -98,7 +98,33 @@ export function encodeResidual(index, vector, offset, list, scratch, codes, code
  * list l's spans are ids/codes entries [listOffsets[l], listOffsets[l+1]).
  */
 export function makeIndex({ version = 0, lists, dims, m, centroids, codebooks, listOffsets, ids, codes }) {
-  return { version, lists, dims, m, centroids, codebooks, listOffsets, ids, codes, codeNorms: centroidNorms(codebooks, dims, m), spans: listOffsets[lists] };
+  return {
+    version, lists, dims, m, centroids, codebooks, listOffsets, ids, codes,
+    codeNorms: centroidNorms(codebooks, dims, m),
+    listNorms: listNorms(centroids, lists, dims),
+    spans: listOffsets[lists],
+  };
+}
+
+/**
+ * Lists in the order a query should probe them: nearest centroid first by
+ * the same distance spans were filed by (q·c − |c|²/2, see nearestList), so
+ * the first list is the cell the query itself falls in. Also returns q·c per
+ * list, the coarse part of every score in it.
+ */
+export function probeOrder(index, query) {
+  const { lists, dims, centroids, listNorms: norms } = index;
+  const dots = new Float64Array(lists);
+  const keys = new Float64Array(lists);
+  for (let l = 0; l < lists; l++) {
+    let dot = 0;
+    const base = l * dims;
+    for (let d = 0; d < dims; d++) dot += query[d] * centroids[base + d];
+    dots[l] = dot;
+    keys[l] = dot - norms[l] / 2;
+  }
+  const order = Array.from({ length: lists }, (_, l) => l).sort((a, b) => keys[b] - keys[a]);
+  return { order, dots };
 }
 
 /**
@@ -106,15 +132,8 @@ export function makeIndex({ version = 0, lists, dims, m, centroids, codebooks, l
  * scanning its `probes` nearest lists: [{ id, score }], best first.
  */
 export function searchIndex(index, query, { probes, candidates }) {
-  const { lists, dims, m, centroids, listOffsets, ids, codes } = index;
-  const listScores = new Float64Array(lists);
-  for (let l = 0; l < lists; l++) {
-    let dot = 0;
-    const base = l * dims;
-    for (let d = 0; d < dims; d++) dot += query[d] * centroids[base + d];
-    listScores[l] = dot;
-  }
-  const order = Array.from({ length: lists }, (_, l) => l).sort((a, b) => listScores[b] - listScores[a]);
+  const { lists, dims, m, listOffsets, ids, codes } = index;
+  const { order, dots: listScores } = probeOrder(index, query);
   const lut = buildLut(query, index.codebooks, dims, m);
   const top = new TopK(candidates);
   for (let p = 0; p < Math.min(probes, lists); p++) {

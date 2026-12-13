@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert';
 import { kmeans, trainPq, decode, normalizedPrefix, rng } from '../pq.js';
-import { nearestList, listNorms, encodeResidual, makeIndex, searchIndex } from '../spanIndex.js';
+import { nearestList, listNorms, encodeResidual, makeIndex, searchIndex, probeOrder } from '../spanIndex.js';
 
 // A small index built the way build-span-index.js builds the real one: coarse k-means,
 // PQ codebooks on the residuals, every vector filed under its nearest list.
@@ -71,6 +71,13 @@ describe('span index', () => {
       .map((item) => item.id);
     const found = new Set(searchIndex(index, query, { probes: 2, candidates: 100 }).map((item) => item.id));
     assert.ok(exactTop.every((id) => found.has(id)), 'the exact top 5 are among the candidates');
+  });
+
+  test('the first list probed is the one the query would be filed under', () => {
+    for (let i = 0; i < 50; i++) {
+      const vector = vectors.subarray(i * dims, (i + 1) * dims);
+      assert.strictEqual(probeOrder(index, vector).order[0], nearestList(centroids, norms, lists, dims, vector));
+    }
   });
 
   test('every vector is filed under its nearest list', () => {

@@ -21,7 +21,7 @@ import { SPANS_TABLE } from './embeddingIndex.js';
 import { getSpanIndex, searchIndex } from './spanIndex.js';
 
 // Lists scanned per term (SPAN_SEARCH_PROBES overrides); set from build-span-index.js's measurements.
-const DEFAULT_PROBES = 32;
+const DEFAULT_PROBES = 64;
 const RERANK = 200; // candidates per term re-ranked by their exact vectors
 const RERANK_BUDGET_MS = 4000;
 const FETCH_CHUNK = 400; // ids per fetch query
