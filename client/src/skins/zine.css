@@ -1,1 +1,783 @@
-/* zine skin: being written. */
+/* Zine skin — a punk photocopied zine. Grainy off-white copy paper, black
+ * ink, harsh grayscale photos, ransom-note cut-outs for the logo and
+ * tagline, tape strips, marker scrawl (Permanent Marker), Archivo Black
+ * headlines over a typewriter body, highlighter yellow and hot pink. */
+
+:root[data-skin='zine'] {
+  --font-body: 'Courier Prime', 'Courier New', Courier, monospace;
+  --font-display: 'Archivo Black', 'Arial Black', Impact, sans-serif;
+  --font-marker: 'Permanent Marker', 'Comic Sans MS', cursive;
+  --ink: #141414;
+  --paper: #f2f0eb;
+  --yellow: #fff200;
+  --pink: #ff3d7f;
+  --tape: rgba(255, 252, 225, 0.62);
+  --bg: #e9e6df;
+  --card-bg: #fbfaf7;
+  --text: #141414;
+  --text-secondary: #222222;
+  --muted: #5d5a55;
+  --accent: #ff3d7f;
+  --accent-dark: #e52468;
+  --accent-contrast: #141414;
+  --link: #141414;
+  --link-dark: #ff3d7f;
+  --border: #141414;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-card: 4px 4px 0 #141414;
+  --shadow-float: 6px 6px 0 #141414;
+  --shadow-dropdown: 4px 4px 0 #141414;
+  --hover-shadow: 3px 3px 0 #141414;
+  --surface-border: 2px solid #141414;
+  --page-bg: radial-gradient(rgba(20, 20, 20, 0.11) 0.8px, transparent 1.1px) 0 0 / 4px 4px,
+    radial-gradient(rgba(20, 20, 20, 0.07) 1.2px, transparent 1.6px) 1px 2px / 11px 7px,
+    radial-gradient(ellipse at 50% 30%, #f6f4ef 0%, #ebe8e1 70%, #dedad2 100%);
+  --header-bg: #141414;
+  --focus-ring: 3px 3px 0 #fff200;
+  --bunky-bg: #fff200;
+  --bunky-border: #141414;
+  --bunky-hover-bg: #fff86b;
+  --bunky-hover-border: #141414;
+  --track-bg: #ffffff;
+  --progress-fill: repeating-linear-gradient(-45deg, #141414 0 6px, #ff3d7f 6px 12px);
+}
+
+/* Controls: typewriter caps in black boxes. */
+:root[data-skin='zine'] button,
+:root[data-skin='zine'] .visibility-toggle,
+:root[data-skin='zine'] .admin-debug-link,
+:root[data-skin='zine'] .workshop-debug-link {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: #fff;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+}
+
+:root[data-skin='zine'] button:hover:not(:disabled) {
+  background: var(--yellow);
+}
+
+:root[data-skin='zine'] button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+:root[data-skin='zine'] .button-primary {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  background: var(--pink);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+:root[data-skin='zine'] .button-primary:hover:not(:disabled) {
+  background: var(--yellow);
+  border-color: var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+:root[data-skin='zine'] .button-primary:disabled {
+  background: #e3e0d9;
+  border-color: var(--ink);
+  box-shadow: none;
+}
+
+:root[data-skin='zine'] button.link-button {
+  border: none;
+  padding: 0;
+  background: none;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: inherit;
+}
+
+:root[data-skin='zine'] input,
+:root[data-skin='zine'] textarea,
+:root[data-skin='zine'] select {
+  background: #fff;
+  border: 2px solid var(--ink);
+}
+
+/* Header: a black photocopy band with a torn bottom edge. */
+:root[data-skin='zine'] .site-header {
+  border-bottom: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0.75rem 1.5rem;
+}
+
+:root[data-skin='zine'] .site-header::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: linear-gradient(135deg, var(--ink) 33%, transparent 34%) 0 0 / 14px 10px,
+    linear-gradient(225deg, var(--ink) 33%, transparent 34%) 0 0 / 14px 10px;
+}
+
+/* Logo: a strip of yellow tape, marker-written, its first letter cut out. */
+:root[data-skin='zine'] .site-logo {
+  display: inline-block;
+  font-family: var(--font-marker);
+  font-weight: 400;
+  font-size: 1.55rem;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  background: var(--yellow);
+  padding: 0.15rem 0.7rem 0.1rem 0.55rem;
+  transform: rotate(-3deg);
+}
+
+:root[data-skin='zine'] .site-logo::first-letter {
+  font-family: var(--font-display);
+  background: var(--pink);
+  color: #fff;
+  padding: 0 0.12em;
+  margin-right: 0.06em;
+}
+
+:root[data-skin='zine'] .site-logo:hover {
+  color: var(--ink);
+  background: #fff;
+}
+
+:root[data-skin='zine'] .site-nav-toggle {
+  background: #fff;
+  border: 2px solid #fff;
+  color: var(--ink);
+}
+
+:root[data-skin='zine'] .nav-toggle-avatar {
+  background: var(--pink);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+:root[data-skin='zine'] .site-nav-dropdown {
+  border: 2px solid var(--ink);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+:root[data-skin='zine'] .site-nav-dropdown a:hover {
+  color: var(--ink);
+  background: var(--yellow);
+}
+
+:root[data-skin='zine'] .app-main {
+  padding-top: 2.25rem;
+}
+
+/* Hero: a scrap of paper taped down, with a ransom-note headline. */
+:root[data-skin='zine'] .hero {
+  position: relative;
+  max-width: 740px;
+  margin: 1.5rem auto 2.75rem;
+  padding: 2.6rem 2.5rem 2.3rem;
+  background: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  transform: rotate(-0.6deg);
+}
+
+:root[data-skin='zine'] .hero::before,
+:root[data-skin='zine'] .hero::after {
+  content: '';
+  position: absolute;
+  top: -14px;
+  width: 120px;
+  height: 30px;
+  background: var(--tape);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  border-left: 2px dotted rgba(0, 0, 0, 0.06);
+  border-right: 2px dotted rgba(0, 0, 0, 0.06);
+}
+
+:root[data-skin='zine'] .hero::before {
+  left: -26px;
+  transform: rotate(-24deg);
+}
+
+:root[data-skin='zine'] .hero::after {
+  right: -26px;
+  transform: rotate(21deg);
+}
+
+:root[data-skin='zine'] .tagline {
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+:root[data-skin='zine'] .tagline-lead,
+:root[data-skin='zine'] .tagline-punch {
+  display: inline-block;
+}
+
+:root[data-skin='zine'] .tagline-lead {
+  font-family: var(--font-display);
+  font-size: 2.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.1rem 0.6rem 0.05rem;
+  transform: rotate(-2deg);
+}
+
+:root[data-skin='zine'] .tagline-lead::first-letter {
+  font-family: var(--font-body);
+  font-weight: 700;
+  background: var(--pink);
+  color: var(--ink);
+  padding: 0 0.1em;
+}
+
+:root[data-skin='zine'] .tagline-punch {
+  margin-top: 0.7rem;
+  font-family: var(--font-marker);
+  font-size: 2.15rem;
+  color: var(--ink);
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  padding: 0.05rem 0.65rem;
+  transform: rotate(1.8deg);
+}
+
+:root[data-skin='zine'] .tagline-punch::first-letter {
+  font-family: var(--font-display);
+  background: #fff;
+  border: 2px solid var(--ink);
+  padding: 0 0.08em;
+}
+
+:root[data-skin='zine'] .belief-form {
+  margin-top: 1.8rem;
+  gap: 0.75rem;
+}
+
+:root[data-skin='zine'] .belief-input {
+  border-style: dashed;
+  padding: 0.75rem 0.9rem;
+  font-size: 1.05rem;
+}
+
+:root[data-skin='zine'] .belief-input:focus {
+  border-style: solid;
+}
+
+:root[data-skin='zine'] .belief-input-placeholder-overlay {
+  padding: calc(0.75rem + 2px) calc(0.9rem + 2px);
+  font-size: 1.05rem;
+}
+
+:root[data-skin='zine'] .belief-form button[type='submit'] {
+  font-size: 1.05rem;
+  padding: 0.55rem 1.2rem;
+  transform: rotate(1deg);
+}
+
+:root[data-skin='zine'] .run-progress-bar-track {
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+
+:root[data-skin='zine'] .run-progress-bar-fill {
+  border-radius: 0;
+}
+
+:root[data-skin='zine'] .run-progress-label {
+  font-family: var(--font-marker);
+  color: var(--ink);
+}
+
+/* Discover: sticker tabs. */
+:root[data-skin='zine'] .discover-tabs {
+  gap: 0.6rem;
+}
+
+:root[data-skin='zine'] .discover-tabs button {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 0.95rem;
+  border-style: dashed;
+}
+
+:root[data-skin='zine'] .discover-tabs button.is-active {
+  background: var(--ink);
+  border-style: solid;
+  color: var(--yellow);
+  transform: rotate(-2deg);
+}
+
+:root[data-skin='zine'] .discover-search input {
+  font-family: var(--font-body);
+}
+
+:root[data-skin='zine'] .discover-sort-menu {
+  border: 2px solid var(--ink);
+}
+
+:root[data-skin='zine'] .discover-sort-menu button {
+  border: none;
+}
+
+:root[data-skin='zine'] .discover-sort-menu button.is-active {
+  background: var(--ink);
+  color: var(--yellow);
+}
+
+/* Stories: photocopied clippings taped to the page. */
+:root[data-skin='zine'] .article-grid {
+  gap: 1.7rem 1.3rem;
+  padding-top: 0.5rem;
+}
+
+:root[data-skin='zine'] .article-card {
+  position: relative;
+  overflow: visible;
+  background: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: none;
+  transform: rotate(-0.8deg);
+  transition: transform 0.15s ease;
+}
+
+:root[data-skin='zine'] .article-card:nth-child(2n) {
+  transform: rotate(1deg);
+}
+
+:root[data-skin='zine'] .article-card:nth-child(3n) {
+  transform: rotate(-0.3deg);
+}
+
+:root[data-skin='zine'] .article-card:hover {
+  transform: rotate(0deg) scale(1.02);
+  box-shadow: 5px 5px 0 var(--pink);
+}
+
+:root[data-skin='zine'] .article-card::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 2;
+  width: 86px;
+  height: 24px;
+  margin-left: -43px;
+  background: var(--tape);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  transform: rotate(-4deg);
+}
+
+:root[data-skin='zine'] .article-card:nth-child(2n)::before {
+  transform: rotate(5deg);
+  background: rgba(255, 242, 0, 0.55);
+}
+
+:root[data-skin='zine'] .article-card-thumbnail {
+  border-bottom: 2px solid var(--ink);
+  filter: grayscale(1) contrast(1.7) brightness(1.08);
+}
+
+:root[data-skin='zine'] .article-card h3 {
+  font-weight: 400;
+  font-size: 1.02rem;
+  line-height: 1.22;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+/* An inline heading's lines are spaced by its parent's font size, so the
+ * card matches the heading's size for these highlighted ones. */
+:root[data-skin='zine'] .article-card:nth-child(3n + 1) {
+  font-size: 1.02rem;
+  line-height: 1.3;
+}
+
+:root[data-skin='zine'] .article-card:nth-child(3n + 1) h3 {
+  display: inline;
+  line-height: 1.3;
+  background: linear-gradient(transparent 50%, var(--yellow) 50%, var(--yellow) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+:root[data-skin='zine'] .article-card:nth-child(3n + 1) .article-card-byline {
+  margin-top: 0.5rem;
+}
+
+:root[data-skin='zine'] .article-card-byline {
+  font-family: var(--font-marker);
+  font-size: 0.92rem;
+  color: var(--pink);
+}
+
+:root[data-skin='zine'] .article-card-stats {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+:root[data-skin='zine'] .article-card-stats span {
+  white-space: nowrap;
+}
+
+:root[data-skin='zine'] .load-more {
+  font-family: var(--font-marker);
+  text-transform: none;
+  font-size: 1rem;
+}
+
+/* Article page: a taped-down photocopy. */
+:root[data-skin='zine'] .article-card-surface {
+  position: relative;
+  border: 2px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+  padding: 2.4rem 2.4rem 2.2rem;
+  margin-top: 0.75rem;
+}
+
+:root[data-skin='zine'] .article-card-surface::before,
+:root[data-skin='zine'] .article-card-surface::after {
+  content: '';
+  position: absolute;
+  top: -15px;
+  width: 130px;
+  height: 30px;
+  background: var(--tape);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+:root[data-skin='zine'] .article-card-surface::before {
+  left: -30px;
+  transform: rotate(-28deg);
+}
+
+:root[data-skin='zine'] .article-card-surface::after {
+  right: -30px;
+  transform: rotate(26deg);
+}
+
+:root[data-skin='zine'] .article-byline {
+  font-family: var(--font-marker);
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+:root[data-skin='zine'] .article-byline a {
+  color: var(--pink);
+}
+
+:root[data-skin='zine'] .article-stats {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+:root[data-skin='zine'] .article-actions {
+  border-bottom: 2px dashed var(--ink);
+}
+
+/* Headline: highlighter swiped across every wrapped line (images below it
+ * are block-level so nothing shares its line). */
+:root[data-skin='zine'] .article-headline {
+  display: inline;
+  font-weight: 400;
+  font-size: 2.5rem;
+  line-height: 1.32;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  padding: 0 0.2rem;
+  background: linear-gradient(transparent 52%, var(--yellow) 52%, var(--yellow) 90%, transparent 90%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+:root[data-skin='zine'] .article-hero-image,
+:root[data-skin='zine'] .article-section-image {
+  display: block;
+  margin: 1.4rem 0;
+  border: 2px solid var(--ink);
+  filter: grayscale(1) contrast(1.6) brightness(1.06);
+  transform: rotate(-0.8deg);
+}
+
+:root[data-skin='zine'] .article-section:nth-of-type(2n) .article-section-image {
+  transform: rotate(0.9deg);
+}
+
+:root[data-skin='zine'] .article-intro,
+:root[data-skin='zine'] .article-paragraph {
+  color: var(--ink);
+  line-height: 1.7;
+}
+
+:root[data-skin='zine'] .article-intro {
+  font-size: 1.14rem;
+  font-weight: 700;
+}
+
+:root[data-skin='zine'] .article-paragraph {
+  font-size: 1.04rem;
+}
+
+:root[data-skin='zine'] .article-section {
+  border-bottom: 2px dashed var(--ink);
+}
+
+:root[data-skin='zine'] .article-section:last-of-type {
+  border-bottom: none;
+}
+
+/* Section heads: cut-out labels, alternately tilted. */
+:root[data-skin='zine'] .article-section h2 {
+  display: table;
+  font-weight: 400;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  background: var(--ink);
+  color: #fff;
+  padding: 0.3rem 0.65rem 0.25rem;
+  transform: rotate(-1deg);
+}
+
+:root[data-skin='zine'] .article-section:nth-of-type(2n) h2 {
+  background: var(--pink);
+  color: var(--ink);
+  transform: rotate(0.8deg);
+}
+
+:root[data-skin='zine'] .article-conclusion {
+  font-family: var(--font-marker);
+  font-size: 1.35rem;
+  line-height: 1.5;
+  border-top: 2px dashed var(--ink);
+}
+
+:root[data-skin='zine'] .citation-link {
+  color: var(--ink);
+  font-weight: 700;
+  background: linear-gradient(transparent 58%, rgba(255, 61, 127, 0.42) 58%);
+}
+
+:root[data-skin='zine'] .citation-link:hover {
+  color: var(--ink);
+  background: var(--yellow);
+  text-decoration: none;
+}
+
+:root[data-skin='zine'] .citation-link sup {
+  font-weight: 700;
+}
+
+/* Bunky: a marker note on a yellow scrap. */
+:root[data-skin='zine'] .bunky-callout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-marker);
+  font-weight: 400;
+  text-transform: none;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+}
+
+:root[data-skin='zine'] .bunky-bubble {
+  margin-top: 0.85rem;
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 1rem 1.15rem;
+  transform: rotate(-0.6deg);
+}
+
+:root[data-skin='zine'] .bunky-blurb {
+  font-family: var(--font-marker);
+  font-weight: 400;
+  font-size: 1.12rem;
+}
+
+:root[data-skin='zine'] .bunky-analysis {
+  color: var(--ink);
+}
+
+:root[data-skin='zine'] .like-button.is-liked,
+:root[data-skin='zine'] .bookmark-button.is-bookmarked,
+:root[data-skin='zine'] .follow-button.is-following,
+:root[data-skin='zine'] .comment-like.is-liked {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* Comments and the plain pages. */
+:root[data-skin='zine'] .comment-section h2,
+:root[data-skin='zine'] .auth-page h1,
+:root[data-skin='zine'] .history-page h1,
+:root[data-skin='zine'] .bookmarks-page h1,
+:root[data-skin='zine'] .profile-header h1,
+:root[data-skin='zine'] .feedback-page h1,
+:root[data-skin='zine'] .workshop-page h1,
+:root[data-skin='zine'] .skins-page h1,
+:root[data-skin='zine'] .modal h2 {
+  display: table;
+  font-weight: 400;
+  text-transform: uppercase;
+  background: var(--yellow);
+  padding: 0.1rem 0.5rem;
+  transform: rotate(-1.5deg);
+}
+
+:root[data-skin='zine'] .comment-item {
+  border-top: 2px dashed var(--ink);
+}
+
+:root[data-skin='zine'] .comment-author {
+  font-family: var(--font-marker);
+  font-weight: 400;
+  font-size: 1.02rem;
+  color: var(--pink);
+}
+
+:root[data-skin='zine'] .comment-body {
+  color: var(--ink);
+}
+
+:root[data-skin='zine'] .history-list li,
+:root[data-skin='zine'] .folder-summary-list li,
+:root[data-skin='zine'] .feedback-list li {
+  border-top: 2px dashed var(--ink);
+}
+
+:root[data-skin='zine'] .modal {
+  border: 2px solid var(--ink);
+}
+
+:root[data-skin='zine'] .visibility-badge {
+  border: 2px solid var(--ink);
+  font-weight: 700;
+}
+
+:root[data-skin='zine'] .skins-card {
+  border: 2px solid var(--ink);
+}
+
+@media (max-width: 600px) {
+  :root[data-skin='zine'] .site-header {
+    padding: 0.65rem 1rem;
+  }
+
+  :root[data-skin='zine'] .site-logo {
+    font-size: 1.3rem;
+  }
+
+  :root[data-skin='zine'] .app-main {
+    padding-top: 1.75rem;
+  }
+
+  :root[data-skin='zine'] .hero {
+    padding: 2rem 1.1rem 1.7rem;
+    margin-right: 6px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  :root[data-skin='zine'] .hero::before,
+  :root[data-skin='zine'] .hero::after {
+    width: 80px;
+    height: 24px;
+  }
+
+  :root[data-skin='zine'] .hero::before {
+    left: -14px;
+  }
+
+  :root[data-skin='zine'] .hero::after {
+    right: -14px;
+  }
+
+  :root[data-skin='zine'] .tagline-lead {
+    font-size: 1.55rem;
+  }
+
+  :root[data-skin='zine'] .tagline-punch {
+    font-size: 1.5rem;
+  }
+
+  :root[data-skin='zine'] .belief-input {
+    font-size: 0.95rem;
+    padding: 0.7rem 0.7rem;
+  }
+
+  :root[data-skin='zine'] .belief-input-placeholder-overlay {
+    font-size: 0.95rem;
+    padding: calc(0.7rem + 2px) calc(0.7rem + 2px);
+  }
+
+  :root[data-skin='zine'] .belief-form button[type='submit'] {
+    font-size: 0.85rem;
+    padding: 0.5rem 0.45rem;
+  }
+
+  :root[data-skin='zine'] .article-grid {
+    gap: 1.3rem 0.8rem;
+  }
+
+  :root[data-skin='zine'] .article-card::before {
+    width: 60px;
+    margin-left: -30px;
+    height: 20px;
+  }
+
+  :root[data-skin='zine'] .article-card h3 {
+    font-size: 0.82rem;
+  }
+
+  :root[data-skin='zine'] .article-card:nth-child(3n + 1) {
+    font-size: 0.82rem;
+  }
+
+  :root[data-skin='zine'] .article-card-stats {
+    gap: 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  :root[data-skin='zine'] .article-card-byline {
+    font-size: 0.8rem;
+  }
+
+  :root[data-skin='zine'] .article-card-surface {
+    padding: 1.8rem 1.1rem 1.5rem;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  :root[data-skin='zine'] .article-card-surface::before,
+  :root[data-skin='zine'] .article-card-surface::after {
+    width: 90px;
+    height: 24px;
+  }
+
+  :root[data-skin='zine'] .article-card-surface::before {
+    left: -16px;
+  }
+
+  :root[data-skin='zine'] .article-card-surface::after {
+    right: -16px;
+  }
+
+  :root[data-skin='zine'] .article-headline {
+    font-size: 1.75rem;
+  }
+}
