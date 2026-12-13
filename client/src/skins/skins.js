@@ -128,6 +128,44 @@ export const SKINS = [
     fonts:
       'https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,400;0,700;1,400&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap',
   },
+  // Hybrids of the favorites above.
+  {
+    id: 'redstring',
+    name: 'Red String',
+    blurb: 'A conspiracy wall: cork board, red string between pinned tabloid clippings, frantic marker notes. It’s all connected.',
+    swatches: ['#a87a4f', '#f6f1e3', '#d7261e', '#ffd400'],
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Permanent+Marker&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap',
+  },
+  {
+    id: 'bbs',
+    name: 'BBS',
+    blurb: 'A 90s dial-up bulletin board: DOS blue, ANSI colors, box-drawing borders and a modem handshake.',
+    swatches: ['#0000aa', '#000000', '#55ffff', '#ffff55'],
+    fonts: 'https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap',
+  },
+  {
+    id: 'arcade',
+    name: 'Arcade',
+    blurb: 'An 80s arcade cabinet: pixel type, neon on black, CRT glow, chunky shadows and INSERT COIN.',
+    swatches: ['#07051a', '#ff2bd6', '#22e4ff', '#ffe600'],
+    fonts: 'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:ital,wght@0,400;0,600;1,400&display=swap',
+  },
+  {
+    id: 'gelpen',
+    name: 'Gel Pen',
+    blurb: 'A 90s school binder: notebook paper in glitter gel pen, puffy stickers and doodles in every margin.',
+    swatches: ['#fdfcf7', '#ff4fd8', '#5ce1e6', '#b58cff'],
+    fonts: 'https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@500;700&family=Chewy&display=swap',
+  },
+  {
+    id: 'infomercial',
+    name: 'Infomercial',
+    blurb: 'Late-night TV at 2 a.m.: VHS tracking lines, chrome type, CALL NOW! starbursts. But wait, there’s more!',
+    swatches: ['#0b1f8f', '#ffd400', '#e10600', '#22e4ff'],
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Libre+Franklin:ital,wght@0,400;0,600;0,800;1,400&display=swap',
+  },
 ];
 
 export const DEFAULT_SKIN = 'classic';
