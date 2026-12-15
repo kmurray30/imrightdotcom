@@ -207,24 +207,6 @@
   color: var(--marker);
 }
 
-/* The dateline slot (hidden in Classic) becomes a scrawl on the frame. */
-:root[data-skin='redstring'] .site-dateline {
-  display: block;
-  font-family: var(--font-marker);
-  font-size: 1.05rem;
-  color: #f4d9a8;
-  opacity: 0.85;
-  transform: rotate(-2deg);
-}
-
-:root[data-skin='redstring'] .site-dateline span {
-  display: none;
-}
-
-:root[data-skin='redstring'] .site-dateline::before {
-  content: 'DAY 47 — they’re onto me';
-}
-
 /* The menu button is a big red pushpin head. */
 :root[data-skin='redstring'] .site-nav-toggle {
   border: none;
@@ -440,6 +422,32 @@
  * the evidence. */
 :root[data-skin='redstring'] .discover-feed {
   position: relative;
+}
+
+/* Scratched faintly into the cork, easy to miss: in the left margin on wide
+ * screens, in the gap above the feed on narrower ones. */
+:root[data-skin='redstring'] .discover-feed::after {
+  content: 'day 47 —\A they’re onto me';
+  position: absolute;
+  top: -2.3rem;
+  left: 0.5rem;
+  white-space: pre;
+  font-family: var(--font-marker);
+  font-size: 0.9rem;
+  line-height: 1.15;
+  color: rgba(46, 22, 6, 0.34);
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+@media (min-width: 1240px) {
+  :root[data-skin='redstring'] .discover-feed::after {
+    top: 9rem;
+    left: auto;
+    right: calc(100% + 1.6rem);
+    text-align: right;
+    transform: rotate(-7deg);
+  }
 }
 
 :root[data-skin='redstring'] .discover-feed::before {
@@ -1205,9 +1213,6 @@
     transform: rotate(-6deg) scale(0.8);
   }
 
-  :root[data-skin='redstring'] .site-dateline {
-    display: none;
-  }
 }
 
 /* Phones: two columns, the lead spans both; strings run across each row. */
@@ -1278,6 +1283,14 @@
     left: 0.4rem;
     right: auto;
     font-size: 1.1rem;
+  }
+
+  :root[data-skin='redstring'] .discover-feed::after {
+    top: -2.5rem;
+    left: auto;
+    right: 0.4rem;
+    text-align: right;
+    font-size: 0.8rem;
   }
 
   :root[data-skin='redstring'] .article-grid {
