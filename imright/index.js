@@ -11,11 +11,12 @@ import { extract } from '../ref_extractor/index.js';
 import {
   generateArticle,
   renderWithImages,
+  fetchAndDownloadImages,
   regenerateFromRaw,
   buildArticleData,
 } from '../tabloid_generator/index.js';
 import { generateCounterarguments } from '../counterarguer/index.js';
-import { collectDebugData, buildHtml as buildDebugHtml } from './scripts/generate-debug.js';
+import { buildHtml as buildDebugHtml } from './scripts/generate-debug.js';
 import { slugify } from './utils.js';
 import {
   getTokenUsage,
@@ -23,29 +24,61 @@ import {
   computeCost,
 } from '../utils/grok.js';
 import { backfillImageEmbeddings } from '../utils/image-cache.js';
-import { upsertBackupLinks } from './scripts/backup-links.js';
 import { log } from './scripts/observability.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 
-/**
- * Fire-and-forget save to disk. Does not block or throw to caller.
- */
-function saveToDisk(filePath, content, format) {
+function writeYaml(relativePath, content) {
+  const filePath = path.join(PROJECT_ROOT, relativePath);
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  if (format === 'json') {
-    fs.writeFile(filePath, JSON.stringify(content, null, 2), 'utf8', () => {});
-  } else if (format === 'yaml') {
-    fs.writeFile(filePath, yaml.stringify(content, { lineWidth: 0 }), 'utf8', () => {});
-  } else {
-    fs.writeFile(filePath, content, 'utf8', () => {});
-  }
+  fs.writeFileSync(filePath, yaml.stringify(content, { lineWidth: 0 }), 'utf8');
+}
+
+function writeJson(relativePath, content) {
+  const filePath = path.join(PROJECT_ROOT, relativePath);
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, JSON.stringify(content, null, 2), 'utf8');
+}
+
+/** Puts the counterarguments into the static article HTML, for the CLI's file:// view. */
+function injectCounterarguments(htmlPath, counterargsPayload) {
+  if (!fs.existsSync(htmlPath)) return;
+  const placeholder = '<!-- BUNKY_COUNTERARGS_PLACEHOLDER -->';
+  const html = fs.readFileSync(htmlPath, 'utf8');
+  if (!html.includes(placeholder)) return;
+  const scriptContent =
+    'window.__BUNKY_COUNTERARGS = ' + JSON.stringify(counterargsPayload).replace(/<\/script>/gi, '<\\/script>') + ';';
+  fs.writeFileSync(htmlPath, html.replace(placeholder, '<script>' + scriptContent + '</script>\n  '), 'utf8');
 }
 
 /**
- * Runs the full pipeline: claim -> conspirator -> wiki_searcher -> wiki_filterer -> ref_extractor -> tabloid_generator.
- * Data flows in memory; outputs are saved to disk in parallel (fire-and-forget).
+ * The files a CLI run leaves behind for `--regenerate` and `npm run debug`: each stage's output,
+ * run stats, counterarguments and the debug page. (The stages write their own raw LLM inputs and
+ * outputs when given a slug, and stage 6 writes the article HTML.)
+ */
+function writeRunFiles(debugData, counterarguments) {
+  const { slug } = debugData;
+  writeYaml(`conspirator/conspiracies/${slug}.yaml`, debugData.conspiracy);
+  writeYaml(`wiki_searcher/wikis-fetched/${slug}.yaml`, debugData.wikisFetched);
+  writeYaml(`wiki_filterer/wikis-filtered/${slug}.yaml`, debugData.wikisFiltered);
+  writeYaml(`ref_extractor/extracted/${slug}.yaml`, debugData.extracted);
+  writeJson(`run-stats/${slug}.json`, debugData.runStats);
+  if (counterarguments) {
+    const payload = { slug, counterarguments, generated_at: new Date().toISOString() };
+    writeJson(`tabloid_generator/counterarguments/${slug}.json`, payload);
+    injectCounterarguments(path.join(PROJECT_ROOT, 'tabloid_generator', 'output', `${slug}.html`), payload);
+  }
+  const debugPath = path.join(PROJECT_ROOT, 'imright', 'debug', `${slug}.html`);
+  fs.mkdirSync(path.dirname(debugPath), { recursive: true });
+  fs.writeFileSync(debugPath, buildDebugHtml(debugData), 'utf8');
+}
+
+/**
+ * Runs the full pipeline: claim -> conspirator -> wiki_searcher -> wiki_filterer -> ref_extractor ->
+ * tabloid_generator -> images -> counterarguer. Data flows in memory, and the debug data (each
+ * stage's output plus the raw LLM inputs and outputs) is collected in memory as it goes. Only
+ * the article's images are written to disk, unless `saveFiles` is set (the CLI).
  *
  * @param {string} claim - The claim/topic to process
  * @param {object} [options] - Optional config
@@ -56,219 +89,106 @@ function saveToDisk(filePath, content, format) {
  *   (title/body/citations/images), for callers that persist it (e.g. into Postgres) right away
  *   rather than waiting for this whole function to resolve, which would delay "ready" by
  *   however long step 7 (counterarguments) takes.
- * @returns {Promise<{ conspiracy, wikiFetched, wikiFiltered, extracted, html, slug, counterarguments }>}
+ * @param {boolean} [options.saveFiles] - Also write the run's files to disk, as the CLI needs
+ *   (stage outputs, raw LLM data, the static article HTML and the debug page).
+ * @returns {Promise<{ conspiracy, wikiFetched, wikiFiltered, extracted, html, slug, stageRows, refStats, counterarguments, debugData, tokenUsage }>}
+ *   `html` is the static article page, only built when saveFiles is set (null otherwise).
  */
 export async function runPipeline(claim, options = {}) {
   const onProgress = options.onProgress ?? (() => {});
   const onStepComplete = options.onStepComplete ?? (() => {});
   const onPageReady = options.onPageReady ?? (() => {});
+  const saveFiles = options.saveFiles === true;
   const totalSteps = 7;
-  // A short random suffix, not just slugify(claim): every one of this run's
-  // on-disk artifacts (images included) is keyed by this value, and two
-  // different submissions of the same claim text must never collide on disk
-  // — the exact same identity problem the social layer already fixes for the
-  // `articles` table itself (see the plan's "route on the real primary key"
-  // section), one layer down in the pipeline's file paths.
+  // A short random suffix, not just slugify(claim): the article's images are stored under this
+  // value, and two submissions of the same claim must never collide.
   const slug = `${slugify(claim)}-${crypto.randomBytes(4).toString('hex')}`;
-
-  // Remove stale counterarguments so the page doesn't load old results while step 7 runs
-  const staleCounterargs = path.join(PROJECT_ROOT, 'tabloid_generator', 'counterarguments', `${slug}.json`);
-  fs.rmSync(staleCounterargs, { force: true });
+  // Stages write their raw LLM inputs and outputs to disk only when given a slug.
+  const fileSlug = saveFiles ? slug : null;
 
   resetTokenUsage();
-  let previousUsage = getTokenUsage();
-
   const stageRows = [];
+  const raw = {};
 
-  onProgress(1, totalSteps, 'Generating bad-faith angles...');
-  const step1Start = performance.now();
-  const conspiracy = await generateAngles(claim, { slug });
-  (() => {
-    const current = getTokenUsage();
+  /**
+   * Runs one stage, reporting progress, its own tokens, cost and time. With `recover`, a failure
+   * is recorded and null returned instead of throwing.
+   */
+  async function runStage(stage, name, fn, { extra = () => ({}), recover = false } = {}) {
+    onProgress(stage, totalSteps, name);
+    const usageBefore = getTokenUsage();
+    const start = performance.now();
+    let result = null;
+    let error = null;
+    try {
+      result = await fn();
+    } catch (stageError) {
+      if (!recover) throw stageError;
+      error = stageError;
+    }
+    const usageAfter = getTokenUsage();
     const delta = {
-      inputTokens: current.inputTokens - previousUsage.inputTokens,
-      outputTokens: current.outputTokens - previousUsage.outputTokens,
+      inputTokens: usageAfter.inputTokens - usageBefore.inputTokens,
+      outputTokens: usageAfter.outputTokens - usageBefore.outputTokens,
     };
-    const deltaCosts = computeCost(delta);
-    const timeMs = performance.now() - step1Start;
-    stageRows.push({
-      stage: 1,
-      name: 'Generating bad-faith angles...',
-      inputTokens: delta.inputTokens,
-      outputTokens: delta.outputTokens,
-      cost: deltaCosts.totalCost,
-      timeMs,
-    });
-    onStepComplete(1, totalSteps, 'Generating bad-faith angles...', {
-      ...delta,
-      totalCost: deltaCosts.totalCost,
-      timeMs,
-    });
-    previousUsage = current;
-  })();
-  saveToDisk(
-    path.join(PROJECT_ROOT, 'conspirator', 'conspiracies', `${slug}.yaml`),
-    conspiracy,
-    'yaml'
+    const cost = computeCost(delta).totalCost;
+    const timeMs = performance.now() - start;
+    const errorFields = error ? { error: error.message } : {};
+    stageRows.push({ stage, name, ...delta, cost, timeMs, ...errorFields });
+    onStepComplete(stage, totalSteps, name, { ...delta, totalCost: cost, timeMs, ...(error ? {} : extra(result)), ...errorFields });
+    if (error) console.error(`${name} failed:`, error.message);
+    return result;
+  }
+
+  const conspiracy = await runStage(1, 'Generating bad-faith angles...', () =>
+    generateAngles(claim, {
+      slug: fileSlug,
+      onRawCapture: ({ rawInput, rawOutput }) => {
+        raw.conspiratorRawInput = rawInput;
+        raw.conspiratorRawOutput = rawOutput;
+      },
+    })
+  );
+  // Snapshots for the debug data, taken as each stage finishes, in case a later stage changes them.
+  const conspiracySnapshot = structuredClone(conspiracy);
+
+  const wikiFetched = await runStage(2, 'Fetching Wikipedia articles...', () => fetchWiki(conspiracy));
+  const wikiFetchedSnapshot = structuredClone(wikiFetched);
+
+  const wikiFiltered = await runStage(3, 'Filtering articles for relevance...', () => filterWiki(conspiracy, wikiFetched));
+  const wikiFilteredSnapshot = structuredClone(wikiFiltered);
+
+  const { extracted, stats: refStats } = await runStage(
+    4,
+    'Extracting citations...',
+    () => extract(conspiracy, wikiFiltered, { slug: fileSlug }),
+    { extra: (result) => ({ retries: result?.stats?.linkStats?.retries ?? 0 }) }
+  );
+  const extractedSnapshot = structuredClone(extracted);
+
+  const articleResult = await runStage(5, 'Generating tabloid article...', () =>
+    generateArticle(claim, extracted, fileSlug, {
+      onRawCapture: ({ rawInput, rawOutput }) => {
+        raw.tabloidRawInput = rawInput;
+        raw.tabloidRawOutput = rawOutput;
+      },
+    })
   );
 
-  onProgress(2, totalSteps, 'Fetching Wikipedia articles...');
-  const step2Start = performance.now();
-  const wikiFetched = await fetchWiki(conspiracy);
-  (() => {
-    const current = getTokenUsage();
-    const delta = {
-      inputTokens: current.inputTokens - previousUsage.inputTokens,
-      outputTokens: current.outputTokens - previousUsage.outputTokens,
-    };
-    const deltaCosts = computeCost(delta);
-    const timeMs = performance.now() - step2Start;
-    stageRows.push({
-      stage: 2,
-      name: 'Fetching Wikipedia articles...',
-      inputTokens: delta.inputTokens,
-      outputTokens: delta.outputTokens,
-      cost: deltaCosts.totalCost,
-      timeMs,
-    });
-    onStepComplete(2, totalSteps, 'Fetching Wikipedia articles...', {
-      ...delta,
-      totalCost: deltaCosts.totalCost,
-      timeMs,
-    });
-    previousUsage = current;
-  })();
-  saveToDisk(
-    path.join(PROJECT_ROOT, 'wiki_searcher', 'wikis-fetched', `${slug}.yaml`),
-    wikiFetched,
-    'yaml'
-  );
+  // Step 6: images. The static HTML page is only for the CLI; the site renders article data.
+  let html = null;
+  const imagePaths = await runStage(6, 'Fetching images...', async () => {
+    if (!saveFiles) return fetchAndDownloadImages(articleResult.article, slug);
+    const rendered = await renderWithImages(articleResult, slug, PROJECT_ROOT);
+    html = rendered.html;
+    const htmlPath = path.join(PROJECT_ROOT, 'tabloid_generator', 'output', `${slug}.html`);
+    fs.mkdirSync(path.dirname(htmlPath), { recursive: true });
+    fs.writeFileSync(htmlPath, html, 'utf8');
+    return rendered.imagePaths;
+  });
 
-  onProgress(3, totalSteps, 'Filtering articles for relevance...');
-  const step3Start = performance.now();
-  const wikiFiltered = await filterWiki(conspiracy, wikiFetched);
-  (() => {
-    const current = getTokenUsage();
-    const delta = {
-      inputTokens: current.inputTokens - previousUsage.inputTokens,
-      outputTokens: current.outputTokens - previousUsage.outputTokens,
-    };
-    const deltaCosts = computeCost(delta);
-    const timeMs = performance.now() - step3Start;
-    stageRows.push({
-      stage: 3,
-      name: 'Filtering articles for relevance...',
-      inputTokens: delta.inputTokens,
-      outputTokens: delta.outputTokens,
-      cost: deltaCosts.totalCost,
-      timeMs,
-    });
-    onStepComplete(3, totalSteps, 'Filtering articles for relevance...', {
-      ...delta,
-      totalCost: deltaCosts.totalCost,
-      timeMs,
-    });
-    previousUsage = current;
-  })();
-  saveToDisk(
-    path.join(PROJECT_ROOT, 'wiki_filterer', 'wikis-filtered', `${slug}.yaml`),
-    wikiFiltered,
-    'yaml'
-  );
-
-  onProgress(4, totalSteps, 'Extracting citations...');
-  const step4Start = performance.now();
-  const { extracted, stats: refStats } = await extract(conspiracy, wikiFiltered, { slug });
-  (() => {
-    const current = getTokenUsage();
-    const delta = {
-      inputTokens: current.inputTokens - previousUsage.inputTokens,
-      outputTokens: current.outputTokens - previousUsage.outputTokens,
-    };
-    const deltaCosts = computeCost(delta);
-    const timeMs = performance.now() - step4Start;
-    stageRows.push({
-      stage: 4,
-      name: 'Extracting citations...',
-      inputTokens: delta.inputTokens,
-      outputTokens: delta.outputTokens,
-      cost: deltaCosts.totalCost,
-      timeMs,
-    });
-    onStepComplete(4, totalSteps, 'Extracting citations...', {
-      ...delta,
-      totalCost: deltaCosts.totalCost,
-      timeMs,
-      retries: refStats?.linkStats?.retries ?? 0,
-    });
-    previousUsage = current;
-  })();
-  saveToDisk(
-    path.join(PROJECT_ROOT, 'ref_extractor', 'extracted', `${slug}.yaml`),
-    extracted,
-    'yaml'
-  );
-  // Fire-and-forget, same spirit as saveToDisk: seeds backup_links for the not-yet-built
-  // render-time link healing, but must never slow down or fail article generation.
-  upsertBackupLinks(extracted);
-
-  onProgress(5, totalSteps, 'Generating tabloid article...');
-  const step5Start = performance.now();
-  const articleResult = await generateArticle(claim, extracted, slug);
-  (() => {
-    const current = getTokenUsage();
-    const delta = {
-      inputTokens: current.inputTokens - previousUsage.inputTokens,
-      outputTokens: current.outputTokens - previousUsage.outputTokens,
-    };
-    const deltaCosts = computeCost(delta);
-    const timeMs = performance.now() - step5Start;
-    stageRows.push({
-      stage: 5,
-      name: 'Generating tabloid article...',
-      inputTokens: delta.inputTokens,
-      outputTokens: delta.outputTokens,
-      cost: deltaCosts.totalCost,
-      timeMs,
-    });
-    onStepComplete(5, totalSteps, 'Generating tabloid article...', {
-      ...delta,
-      totalCost: deltaCosts.totalCost,
-      timeMs,
-    });
-    previousUsage = current;
-  })();
-
-  onProgress(6, totalSteps, 'Fetching images...');
-  const step6Start = performance.now();
-  const { html, imagePaths } = await renderWithImages(articleResult, slug, PROJECT_ROOT);
-  (() => {
-    const timeMs = performance.now() - step6Start;
-    stageRows.push({
-      stage: 6,
-      name: 'Fetching images...',
-      inputTokens: 0,
-      outputTokens: 0,
-      cost: 0,
-      timeMs,
-    });
-    onStepComplete(6, totalSteps, 'Fetching images...', {
-      inputTokens: 0,
-      outputTokens: 0,
-      totalCost: 0,
-      timeMs,
-    });
-  })();
-  const htmlPath = path.join(PROJECT_ROOT, 'tabloid_generator', 'output', `${slug}.html`);
-  fs.mkdirSync(path.dirname(htmlPath), { recursive: true });
-  fs.writeFileSync(htmlPath, html, 'utf8');
-
-  // Page is ready; open browser now so user can read while step 7 runs.
-  // Callers that persist this (the Postgres integration in serve-site.js)
-  // need the actual content here, not just the slug — waiting for this
-  // whole function to resolve (i.e. for step 7 too) would silently delay
-  // "ready" by however long counterarguments take, which is exactly the
-  // regression onPageReady exists to avoid.
+  // Page is ready: callers persist and show it now, while step 7 runs. Waiting for this whole
+  // function to resolve would delay "ready" by however long counterarguments take.
   const articleDataForPersistence = buildArticleData({
     slug,
     topic: claim,
@@ -278,153 +198,67 @@ export async function runPipeline(claim, options = {}) {
   });
   onPageReady(slug, articleDataForPersistence);
 
-  // Fire-and-forget, kicked off only now (never before the page is shown):
-  // compute CLIP embeddings for any images this run downloaded but hasn't
-  // embedded yet. Not awaited here — it runs concurrently with step 7's
-  // counterarguments call below (which is itself a multi-second LLM round
-  // trip the visitor isn't blocked on either), and is awaited once at the
-  // very end purely so it can't outlive the process, never on the path to
-  // onPageReady. Failures are caught inside backfillImageEmbeddings itself
-  // (logged, not thrown) — this is a "future lookups benefit" side effect,
-  // never something that should affect this run's outcome.
+  // Fire-and-forget, kicked off only now (never before the page is shown): compute CLIP
+  // embeddings for any images this run downloaded but hasn't embedded yet. It runs alongside
+  // step 7 and is awaited once at the very end, only so it can't outlive the process. Failures
+  // are logged, never thrown: this only helps future image lookups.
   const embeddingBackfillPromise = backfillImageEmbeddings().catch((err) => {
     log('warn', 'image embedding backfill failed', { error: err?.message ?? String(err) });
   });
 
-  // Write run-stats synchronously so the debug generator can read it
-  const runStatsPath = path.join(PROJECT_ROOT, 'run-stats', `${slug}.json`);
-  fs.mkdirSync(path.dirname(runStatsPath), { recursive: true });
-  fs.writeFileSync(
-    runStatsPath,
-    JSON.stringify(
-      {
-        slug,
-        stages: stageRows,
-        refStats: {
-          extracted: refStats.extractedCount ?? 0,
-          retries: refStats.linkStats?.retries ?? 0,
-          deadLinksCount: refStats.linkStats?.deadLinksCount ?? 0,
-          deadLinks: refStats.linkStats?.deadLinks ?? [],
-        },
-      },
-      null,
-      2
-    ),
-    'utf8'
-  );
-
-  // Step 7: counterarguments. Await so totals are complete before CLI prints.
-  // Hoisted so it can be included in this function's return value below —
-  // callers that persist article content (the Postgres integration in
-  // serve-site.js) need it merged in once it's ready, same as the file-based
-  // injection into htmlPath already does for the old static-HTML path.
+  // Step 7: counterarguments. A failure here doesn't fail the run: the article is already out.
   let counterarguments = null;
-  const sections = articleResult?.article?.sections ?? [];
-  if (sections.length > 0) {
-    const step7Start = performance.now();
-    const step7PreviousUsage = getTokenUsage();
-    onProgress(7, totalSteps, 'Generating counterarguments...');
-
-    try {
-      ({ counterarguments } = await generateCounterarguments(
-        articleResult.article,
-        articleResult.topic,
-        slug
-      ));
-      const current = getTokenUsage();
-      const delta = {
-        inputTokens: current.inputTokens - step7PreviousUsage.inputTokens,
-        outputTokens: current.outputTokens - step7PreviousUsage.outputTokens,
-      };
-      const deltaCosts = computeCost(delta);
-      const timeMs = performance.now() - step7Start;
-      const stageRow = {
-        stage: 7,
-        name: 'Generating counterarguments...',
-        inputTokens: delta.inputTokens,
-        outputTokens: delta.outputTokens,
-        cost: deltaCosts.totalCost,
-        timeMs,
-      };
-      stageRows.push(stageRow);
-
-      const counterargsDir = path.join(PROJECT_ROOT, 'tabloid_generator', 'counterarguments');
-      fs.mkdirSync(counterargsDir, { recursive: true });
-      const counterargsPayload = { slug, counterarguments, generated_at: new Date().toISOString() };
-      fs.writeFileSync(
-        path.join(counterargsDir, `${slug}.json`),
-        JSON.stringify(counterargsPayload, null, 2),
-        'utf8'
-      );
-
-      const htmlPath = path.join(PROJECT_ROOT, 'tabloid_generator', 'output', `${slug}.html`);
-      if (fs.existsSync(htmlPath)) {
-        let htmlContent = fs.readFileSync(htmlPath, 'utf8');
-        const placeholder = '<!-- BUNKY_COUNTERARGS_PLACEHOLDER -->';
-        const scriptContent = 'window.__BUNKY_COUNTERARGS = ' +
-          JSON.stringify(counterargsPayload).replace(/<\/script>/gi, '<\\/script>') +
-          ';';
-        const injection = '<script>' + scriptContent + '</script>\n  ';
-        if (htmlContent.includes(placeholder)) {
-          htmlContent = htmlContent.replace(placeholder, injection);
-          fs.writeFileSync(htmlPath, htmlContent, 'utf8');
-        }
-      }
-
-      const runStats = JSON.parse(fs.readFileSync(runStatsPath, 'utf8'));
-      runStats.stages = runStats.stages ?? [];
-      runStats.stages.push(stageRow);
-      fs.writeFileSync(runStatsPath, JSON.stringify(runStats, null, 2), 'utf8');
-
-      onStepComplete(7, totalSteps, 'Generating counterarguments...', {
-        ...delta,
-        totalCost: deltaCosts.totalCost,
-        timeMs,
-      });
-    } catch (err) {
-      console.error('Counterarguments failed:', err.message);
-      const timeMs = performance.now() - step7Start;
-      stageRows.push({
-        stage: 7,
-        name: 'Generating counterarguments...',
-        inputTokens: 0,
-        outputTokens: 0,
-        cost: 0,
-        timeMs,
-        error: err.message,
-      });
-      onStepComplete(7, totalSteps, 'Generating counterarguments...', {
-        inputTokens: 0,
-        outputTokens: 0,
-        totalCost: 0,
-        timeMs,
-        error: err.message,
-      });
-    }
+  if ((articleResult?.article?.sections ?? []).length > 0) {
+    const result = await runStage(
+      7,
+      'Generating counterarguments...',
+      () =>
+        generateCounterarguments(articleResult.article, articleResult.topic, fileSlug, {
+          onRawCapture: ({ rawInput, rawOutput }) => {
+            raw.counterarguerRawInput = rawInput;
+            raw.counterarguerRawOutput = rawOutput;
+          },
+        }),
+      { recover: true }
+    );
+    counterarguments = result?.counterarguments ?? null;
   }
 
-  // Let the embedding backfill finish (it's had the entire step-7 duration to
-  // run concurrently already) so it can't outlive this function/process —
-  // errors were already caught and logged above, so this never throws.
   await embeddingBackfillPromise;
 
-  // Collect the full per-stage debug data (angles, wiki search/filter, link
-  // validation, raw LLM inputs/outputs, counterarguer) once at the end, after
-  // every disk cache above has been written — and write the same debug HTML
-  // file as before for local/CLI use (npm run debug). Done in-process, not via
-  // execSync, so debugData can be returned below: this run's disk caches are
-  // ephemeral on Railway, so a caller with DB access (serve-site.js) needs
-  // this value to persist it durably for the admin debug page to survive a
-  // redeploy — see schema.js's pipelineDebug table.
-  let debugData = null;
-  try {
-    debugData = collectDebugData(slug);
-    const debugHtml = buildDebugHtml(debugData);
-    const debugPath = path.join(PROJECT_ROOT, 'imright', 'debug', `${slug}.html`);
-    fs.mkdirSync(path.dirname(debugPath), { recursive: true });
-    fs.writeFileSync(debugPath, debugHtml, 'utf8');
-  } catch (debugErr) {
-    console.error(`Warning: could not generate debug page: ${debugErr.message}`);
+  // Everything the admin debug page shows (generate-debug.js's buildHtml), persisted by the
+  // caller (see schema.js's pipelineDebug table).
+  const debugData = {
+    slug,
+    conspiracy: conspiracySnapshot,
+    wikisFetched: wikiFetchedSnapshot,
+    wikisFiltered: wikiFilteredSnapshot,
+    extracted: extractedSnapshot,
+    runStats: {
+      slug,
+      stages: stageRows,
+      refStats: {
+        extracted: refStats.extractedCount ?? 0,
+        retries: refStats.linkStats?.retries ?? 0,
+        deadLinksCount: refStats.linkStats?.deadLinksCount ?? 0,
+        deadLinks: refStats.linkStats?.deadLinks ?? [],
+      },
+    },
+    linkStats: refStats.linkReport ?? null,
+    conspiratorRawInput: raw.conspiratorRawInput ?? null,
+    conspiratorRawOutput: raw.conspiratorRawOutput ?? null,
+    tabloidRawInput: raw.tabloidRawInput ?? null,
+    tabloidRawOutput: raw.tabloidRawOutput ?? null,
+    counterarguerRawInput: raw.counterarguerRawInput ?? null,
+    counterarguerRawOutput: raw.counterarguerRawOutput ?? null,
+  };
+
+  if (saveFiles) {
+    try {
+      writeRunFiles(debugData, counterarguments);
+    } catch (writeError) {
+      console.error(`Warning: could not write the run's files: ${writeError.message}`);
+    }
   }
 
   const usage = getTokenUsage();

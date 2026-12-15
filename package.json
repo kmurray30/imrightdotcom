@@ -20,7 +20,7 @@
     "db:generate": "drizzle-kit generate",
     "build": "npm --prefix client install && npm --prefix client run build",
     "test:e2e": "playwright test",
-    "test:unit": "node --test wiki_searcher/__tests__/*.test.js imright/__tests__/*.test.js"
+    "test:unit": "node --test --experimental-test-module-mocks wiki_searcher/__tests__/*.test.js imright/__tests__/*.test.js"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.0.0",

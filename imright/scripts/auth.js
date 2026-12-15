@@ -112,10 +112,20 @@ export function buildExpiredCookie(name, secure, sameSite = 'Strict') {
   return parts.join('; ');
 }
 
+/**
+ * The client's IP, for login lockouts and abuse checks. Railway's edge sets X-Real-IP to the
+ * address it saw. The first X-Forwarded-For entry is whatever the client sent, so it can't be
+ * trusted: keying lockouts on it let anyone rotate it and guess passwords without limit. Without
+ * X-Real-IP (no proxy, e.g. local), use the last X-Forwarded-For entry, which the nearest proxy
+ * added, then the socket address.
+ */
 export function getClientIp(request) {
+  const realIp = request.headers['x-real-ip'];
+  if (typeof realIp === 'string' && realIp.trim()) return realIp.trim();
   const forwarded = request.headers['x-forwarded-for'];
   if (typeof forwarded === 'string' && forwarded.trim()) {
-    return forwarded.split(',')[0].trim();
+    const hops = forwarded.split(',');
+    return hops[hops.length - 1].trim();
   }
   return request.socket.remoteAddress || 'unknown';
 }

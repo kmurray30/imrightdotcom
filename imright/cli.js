@@ -7,8 +7,8 @@
  *   or:  node imright/cli.js "<claim>" --regenerate   # Skip pipeline, just rebuild HTML + debug
  *
  * Options:
- *   --regenerate, -r   Only regenerate final HTML and debug HTML from existing data (no Grok calls).
- *                      Requires output_raw and extracted to exist for the slug.
+ *   --regenerate, -r   Only regenerate final HTML and debug HTML from existing data (no Grok calls),
+ *                      for the newest saved run of that claim (or pass the run's full slug).
  *
  * Requires: XAI_API_KEY in environment (or env.local in project root) for full pipeline
  * Outputs: conspirator/conspiracies/, wiki_searcher/wikis-fetched/, wiki_filterer/wikis-filtered/,
@@ -21,7 +21,7 @@ import path from 'path';
 import { exec, execSync, spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { runPipeline, regenerateHtmlOnly } from './index.js';
-import { slugify } from './utils.js';
+import { findSavedSlug } from './utils.js';
 import { loadEnv } from './load-env.js';
 import { runWithInteractionContext } from './scripts/interaction-context.js';
 
@@ -78,6 +78,12 @@ async function getClaimFromArgs(restArgs) {
   return null;
 }
 
+/** The newest saved run for a claim (or a run's full slug). */
+function findSavedRun(claim) {
+  const dirs = ['tabloid_generator/article_data', 'tabloid_generator/output_raw'].map((dir) => path.join(PROJECT_ROOT, dir));
+  return findSavedSlug(claim, dirs);
+}
+
 async function main() {
   const { flags, rest } = parseArgs();
   const claim = await getClaimFromArgs(rest);
@@ -88,9 +94,12 @@ async function main() {
     process.exit(1);
   }
 
-  const slug = slugify(claim);
-
   if (flags.regenerate) {
+    const slug = findSavedRun(claim);
+    if (!slug) {
+      console.error(`No saved run found for "${claim}". Run the pipeline for it first (without --regenerate).`);
+      process.exit(1);
+    }
     try {
       const result = await regenerateHtmlOnly(slug);
       const outputPath = path.join(PROJECT_ROOT, 'tabloid_generator', 'output', `${result.slug}.html`);
@@ -232,6 +241,7 @@ async function main() {
     { interactionId: crypto.randomUUID(), visitorId: 'local-cli', sessionId: 'local-cli', trafficClass: 'cli' },
     () =>
       runPipeline(claim, {
+        saveFiles: true,
         onProgress,
         onStepComplete,
         onPageReady: (slug) => {

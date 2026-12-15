@@ -1,6 +1,6 @@
 /**
  * Drizzle instance wrapping the existing shared `pg` Pool (imright/scripts/db.js)
- * rather than opening a second connection pool — site_lock/backup_links's raw
+ * rather than opening a second connection pool — site_lock/link_checks's raw
  * `pg` queries and these Drizzle-based queries share one pool.
  */
 

@@ -212,6 +212,20 @@ export function resetTokenUsage() {
   store.tokenUsage.outputTokens = 0;
 }
 
+const pricingByPath = new Map();
+
+/** The pricing file, read once per path (null if it can't be read). */
+function loadPricing(pricingPath) {
+  if (!pricingByPath.has(pricingPath)) {
+    try {
+      pricingByPath.set(pricingPath, JSON.parse(fs.readFileSync(pricingPath, 'utf8')));
+    } catch {
+      pricingByPath.set(pricingPath, null);
+    }
+  }
+  return pricingByPath.get(pricingPath);
+}
+
 /**
  * Computes cost in USD from token usage using pricing JSON.
  *
@@ -221,11 +235,8 @@ export function resetTokenUsage() {
  * @returns {{ inputCost: number, outputCost: number, totalCost: number }}
  */
 export function computeCost(usage, model = DEFAULT_MODEL, pricingPath) {
-  const resolvedPath = pricingPath ?? path.join(__dirname, 'grok-pricing.json');
-  let pricing;
-  try {
-    pricing = JSON.parse(fs.readFileSync(resolvedPath, 'utf8'));
-  } catch (readError) {
+  const pricing = loadPricing(pricingPath ?? path.join(__dirname, 'grok-pricing.json'));
+  if (!pricing) {
     return { inputCost: 0, outputCost: 0, totalCost: 0 };
   }
 

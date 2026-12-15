@@ -1,10 +1,11 @@
 /**
  * Persists whether the main site's password gate is on/off and the hash of
  * the current site password, in Postgres (see db.js) — not a file or
- * in-memory state, so it survives restarts *and* redeploys. Read fresh on
- * every request (same "no restart needed" spirit as config/app_config.json
- * elsewhere in serve-site.js) so a change made from /admin takes effect
- * immediately.
+ * in-memory state, so it survives restarts *and* redeploys.
+ *
+ * Every request checks it, so reads are cached in memory for CACHE_MS. A
+ * change made from /admin goes through writeSiteLock in this same process,
+ * which updates the cache, so it still takes effect immediately.
  */
 
 import { getPool } from './db.js';
@@ -37,7 +38,11 @@ function ensureTable() {
   return ensureTablePromise;
 }
 
+const CACHE_MS = 30_000;
+let cached = null; // { state, expiresAt }
+
 export async function readSiteLock() {
+  if (cached && cached.expiresAt > Date.now()) return { ...cached.state };
   const pool = getPool();
   if (!pool) return { ...DEFAULT_STATE };
   try {
@@ -45,12 +50,18 @@ export async function readSiteLock() {
     const { rows } = await pool.query(
       'SELECT password_protection_enabled, password_hash FROM site_lock WHERE id = 1'
     );
-    if (rows.length === 0) return { ...DEFAULT_STATE };
-    return {
-      passwordProtectionEnabled: Boolean(rows[0].password_protection_enabled),
-      passwordHash: rows[0].password_hash ?? null,
-    };
+    const state =
+      rows.length === 0
+        ? { ...DEFAULT_STATE }
+        : {
+            passwordProtectionEnabled: Boolean(rows[0].password_protection_enabled),
+            passwordHash: rows[0].password_hash ?? null,
+          };
+    cached = { state, expiresAt: Date.now() + CACHE_MS };
+    return { ...state };
   } catch (error) {
+    // Keep the last known state rather than opening a locked site because the database hiccuped.
+    if (cached) return { ...cached.state };
     console.error('[site-lock] read failed, falling back to default state:', error?.message ?? error);
     return { ...DEFAULT_STATE };
   }
@@ -73,5 +84,6 @@ export async function writeSiteLock(patch) {
        password_hash = EXCLUDED.password_hash`,
     [next.passwordProtectionEnabled, next.passwordHash]
   );
+  cached = { state: { ...next }, expiresAt: Date.now() + CACHE_MS };
   return next;
 }

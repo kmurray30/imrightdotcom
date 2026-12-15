@@ -1,6 +1,6 @@
 /**
  * DB access layer for articles, likes, bookmarks, follows, and comments —
- * one module per concern, same pattern as site-lock.js/backup-links.js.
+ * one module per concern, same pattern as site-lock.js/link-cache.js.
  */
 
 import { eq, and, desc, sql } from 'drizzle-orm';

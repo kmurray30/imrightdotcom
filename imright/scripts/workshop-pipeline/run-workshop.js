@@ -66,7 +66,15 @@ function deterministicStageRow(stage, name) {
  *   the source article, or null for a from-scratch stage-1 run.
  * @param {object} params.stageConfig - { "1"?: {provider,model,systemPrompt}, "5"?: {...}, "7"?: {...} }
  */
+let runsInFlight = 0;
+
+/** Workshop runs this process is still working on (the server waits for them on shutdown). */
+export function workshopRunsInFlight() {
+  return runsInFlight;
+}
+
 export async function runWorkshopPipeline(runId, { claimText, startStage, sourceDebugData, stageConfig }) {
+  runsInFlight += 1;
   try {
     const stageRows = [];
 
@@ -98,7 +106,7 @@ export async function runWorkshopPipeline(runId, { claimText, startStage, source
 
       const extractResult = await extract(conspiracy, wikisFiltered);
       extracted = extractResult.extracted;
-      linkStats = extractResult.stats?.linkStats ?? null;
+      linkStats = extractResult.stats?.linkReport ?? null; // same shape as a live run's debug data
       stageRows.push(deterministicStageRow(4, 'Ref extractor'));
     } else {
       if (!sourceDebugData) {
@@ -179,6 +187,8 @@ export async function runWorkshopPipeline(runId, { claimText, startStage, source
     await rememberWorkingModels(stageConfig, startStage);
   } catch (error) {
     await Workshop.failRun(runId, error.message).catch(() => {});
+  } finally {
+    runsInFlight -= 1;
   }
 }
 

@@ -976,14 +976,14 @@ export function buildHtml(data) {
               <strong>${index + 1}.</strong> <a href="${escapeHtml(result.url)}" target="_blank" rel="noopener">${escapeHtml(result.url)}</a>
               <span class="${statusClass}">${statusLabel}</span>
               ${result.detail ? ` — ${escapeHtml(result.detail)}` : ''}
-              — ${formatTime(result.timeMs ?? 0)}
+              — ${result.cached ? 'cached' : formatTime(result.timeMs ?? 0)}
             </div>
             <div class="ref-details collapsed">
               <p><strong>URL:</strong> <a href="${escapeHtml(result.url)}" target="_blank" rel="noopener">${escapeHtml(result.url)}</a></p>
               <p><strong>Status:</strong> ${escapeHtml(result.linkStatus ?? '')}</p>
               ${result.issueType ? `<p><strong>Issue type:</strong> ${escapeHtml(result.issueType)}</p>` : ''}
               ${result.detail ? `<p><strong>Detail:</strong> ${escapeHtml(result.detail)}</p>` : ''}
-              <p><strong>Time:</strong> ${formatTime(result.timeMs ?? 0)}</p>
+              <p><strong>Time:</strong> ${result.cached ? 'not checked: result from the link cache' : formatTime(result.timeMs ?? 0)}</p>
               ${result.round ? `<p><strong>Round:</strong> ${result.round}</p>` : ''}
             </div>
           </div>
