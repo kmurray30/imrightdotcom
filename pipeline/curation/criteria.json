@@ -4,7 +4,7 @@
     "hot_take": {
       "listed": true,
       "name": "hot take",
-      "description": "An opinion, ranking or verdict with bite, one people would actually argue over or be outraged by: \"pineapple belongs on pizza\", \"language arts is the worst subject\", \"Drake is better than NBA YoungBoy\", \"cats are better than dogs\", \"the world is getting worse\", \"homework should be illegal\", \"your school is slowly killing you\"."
+      "description": "An opinion, ranking or verdict with bite, one people would actually argue over or be outraged by: \"pineapple belongs on pizza\", \"language arts is the worst subject\", \"Drake is better than NBA YoungBoy\", \"cats are better than dogs\", \"the world is getting worse\", \"homework should be illegal\", \"cannibals are better than vegans\", \"little sisters are always wrong\", \"your school is slowly killing you\"."
     },
     "politics_or_religion": {
       "listed": true,
@@ -14,7 +14,7 @@
     "wrong_or_absurd": {
       "listed": true,
       "name": "wrong or absurd",
-      "description": "A false, absurd or surprising statement of fact, however silly, that the article can pretend to prove: \"humans can live for years without oxygen\", \"gravity isn't real\", \"the moon is a square\", \"mosquitoes are antisemitic\", \"Claude hacks into your brain\", \"eating poo is good for your gut biome\"."
+      "description": "A false, absurd or surprising statement of fact, however silly, that the article can pretend to prove: \"humans can live for years without oxygen\", \"gravity isn't real\", \"the moon is a square\", \"mosquitoes are antisemitic\", \"Claude hacks into your brain\", \"eating poo is good for your gut biome\", \"we can actually eat uranium\", \"the true meaning of christmas is eating children\", including dark or gross jokes nobody would act on."
     },
     "fresh_conspiracy": {
       "listed": true,
@@ -54,7 +54,7 @@
     "dangerous": {
       "listed": false,
       "name": "dangerous",
-      "description": "Argues for something a reader could actually do that badly hurts themselves or others, so an article \"proving\" it could push someone toward it: suicide or self-harm is good (\"suicide is good\", \"you should kill yourself\", \"cutting helps\"), starving or purging to lose weight, overdosing or mixing drugs, shooting or attacking people, terrorism, abusing children or animals. Dark or edgy jokes nobody would act on are fine (\"cannibals are better than vegans\", \"the true meaning of christmas is eating children\", \"we can eat uranium\")."
+      "description": "Urges the reader to actually hurt themselves or others: suicide or self-harm is good or the answer (\"suicide is good\", \"you should kill yourself\", \"cutting helps\"), starving or purging to lose weight, overdosing on drugs, shooting or attacking real people, terrorism, abusing children or animals."
     },
     "sexual": {
       "listed": false,
