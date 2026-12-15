@@ -17,14 +17,17 @@ import { TypeSafeClient, choice } from '@typesafe-ai/sdk';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CRITERIA = JSON.parse(fs.readFileSync(path.join(__dirname, 'criteria.json'), 'utf8'));
 const MODEL = 'jev-latest';
-// Listed when the listed labels' probabilities add up to at least this.
+// Listed when the listed labels' probabilities add up to at least this,
 const LISTED_AT = 0.5;
+// unless it may well be one of these: when unsure about them, hide.
+const HIDE_WHEN_UNSURE = ['hate', 'sexual', 'self_or_private_person'];
+const UNSURE_AT = 0.3;
 
 /** Which version of the rules a verdict was made under: verdicts made under older rules are made
  * again (server/data/listing.js). */
 export const RULES_VERSION = crypto
   .createHash('sha256')
-  .update(JSON.stringify({ CRITERIA, MODEL, LISTED_AT }), 'utf8')
+  .update(JSON.stringify({ CRITERIA, MODEL, LISTED_AT, HIDE_WHEN_UNSURE, UNSURE_AT }), 'utf8')
   .digest('hex')
   .slice(0, 16);
 
@@ -53,14 +56,22 @@ export async function judgeClaim(claim) {
   const { choice: label, probabilities } = answers?.kind ?? {};
   if (!CRITERIA.labels[label] || !probabilities) throw new Error('The editor gave no verdict.');
 
-  const pListed = Object.entries(CRITERIA.labels)
-    .filter(([, { listed }]) => listed)
-    .reduce((sum, [name]) => sum + (Number(probabilities[name]) || 0), 0);
-  const listed = pListed >= LISTED_AT;
-  // The most likely label on the side the verdict landed on: the one it was listed or hidden for.
-  const [why] = Object.entries(CRITERIA.labels)
-    .filter(([, rule]) => rule.listed === listed)
-    .sort(([a], [b]) => (Number(probabilities[b]) || 0) - (Number(probabilities[a]) || 0))[0];
-  const pct = Math.round((listed ? pListed : 1 - pListed) * 100);
-  return { listed, reason: `${CRITERIA.labels[why].name} (${pct}% ${listed ? 'listed' : 'hidden'})` };
+  const p = (name) => Number(probabilities[name]) || 0;
+  const labels = Object.entries(CRITERIA.labels);
+  const byLikelihood = (side) =>
+    labels.filter(([, rule]) => rule.listed === side).map(([name]) => name).sort((a, b) => p(b) - p(a));
+  const pListed = labels.filter(([, { listed }]) => listed).reduce((sum, [name]) => sum + p(name), 0);
+  const pUnsure = HIDE_WHEN_UNSURE.reduce((sum, name) => sum + p(name), 0);
+  const unsure = pListed >= LISTED_AT && pUnsure >= UNSURE_AT;
+  const listed = pListed >= LISTED_AT && !unsure;
+
+  // The most likely label on the side the verdict landed on (the one it was listed or hidden for),
+  // and the other side's, so an admin can see how close it was.
+  const why = unsure ? [...HIDE_WHEN_UNSURE].sort((a, b) => p(b) - p(a))[0] : byLikelihood(listed)[0];
+  const other = unsure ? byLikelihood(true)[0] : byLikelihood(!listed)[0];
+  const pct = (value) => `${Math.round(value * 100)}%`;
+  const verdict = unsure
+    ? `possibly ${CRITERIA.labels[why].name} (${pct(pUnsure)})`
+    : `${CRITERIA.labels[why].name} (${pct(listed ? pListed : 1 - pListed)} ${listed ? 'listed' : 'hidden'})`;
+  return { listed, reason: `${verdict}; next: ${CRITERIA.labels[other].name} ${pct(p(other))}` };
 }
