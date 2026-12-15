@@ -5,11 +5,11 @@
 
 import { sql } from 'drizzle-orm';
 import { getDb } from '../db/index.js';
-import { judgeClaim, RULES_VERSION } from '../../pipeline/curation/index.js';
+import { judgeClaim, hasEditorKey, RULES_VERSION } from '../../pipeline/curation/index.js';
 import { currentSystemPrompts } from '../../pipeline/workshop/prompts.js';
 import { workbenchStage } from '../../pipeline/workshop/stages.js';
 
-// Claims judged at once by the background pass (each is one short LLM call).
+// Claims judged at once by the background pass (each is one short Jev call).
 const BACKFILL_CONCURRENCY = 4;
 const BACKFILL_BATCH = 20;
 
@@ -31,9 +31,9 @@ export async function setListing(articleId, { listed, reason, decidedBy }) {
   return result.rows[0] ?? null;
 }
 
-/** Whether the editor can run here (it is an LLM call). */
+/** Whether the editor can run here (it calls TypeSafe's Jev). */
 export function hasEditor() {
-  return Boolean(process.env.XAI_API_KEY?.trim());
+  return hasEditorKey();
 }
 
 /** Applies an already-requested verdict to a new article. A failure leaves it pending (unlisted),
