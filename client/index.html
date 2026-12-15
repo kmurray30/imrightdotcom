@@ -6,13 +6,26 @@
     <title>imright.com</title>
     <script>
       // Put the remembered (or ?skin= / ?skin-frame=) skin on <html> before
-      // first paint, so a skinned page never flashes the Classic look first.
+      // first paint, so a skinned page never flashes the Classic look first,
+      // and start fetching that skin's stylesheet. The build fills in the
+      // skin -> stylesheet URL map and adds a second script after the main
+      // stylesheet that writes the skin's <link> (see skin-css-plugin.js).
       // src/skins/skinState.js takes over once the app loads.
       (function () {
         try {
           var params = new URLSearchParams(location.search);
           var skin = params.get('skin-frame') || params.get('skin') || localStorage.getItem('imright-skin');
-          if (skin && skin !== 'classic' && /^[a-z]+$/.test(skin)) document.documentElement.setAttribute('data-skin', skin);
+          if (!skin || skin === 'classic' || !/^[a-z]+$/.test(skin)) return;
+          document.documentElement.setAttribute('data-skin', skin);
+          var urls = /*SKIN_CSS_URLS*/ {};
+          var href = Object.prototype.hasOwnProperty.call(urls, skin) ? urls[skin] : null;
+          if (!href) return;
+          window.__skinCssHref = href;
+          var preload = document.createElement('link');
+          preload.rel = 'preload';
+          preload.as = 'style';
+          preload.href = href;
+          document.head.appendChild(preload);
         } catch (e) {}
       })();
     </script>
