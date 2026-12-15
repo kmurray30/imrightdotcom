@@ -17,6 +17,7 @@ import * as Workshop from '../workshop.js';
 import * as Articles from '../articles.js';
 import { listProviders, getProviderAdapter } from '../workshop-pipeline/providers/index.js';
 import { runWorkshopPipeline } from '../workshop-pipeline/run-workshop.js';
+import { stageOutputs } from '../workshop-outputs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '../../..');
@@ -85,6 +86,22 @@ workshopRouter.get('/runs/:id/debug', requireAdmin, async (req, res, next) => {
     const resultData = await Workshop.getDebugDataForRun(req.params.id);
     if (!resultData) throw new HttpError(404, 'debug_data_not_found');
     res.type('html').send(buildDebugHtml(resultData));
+  } catch (error) {
+    next(error);
+  }
+});
+
+/** Each stage's output for this run and, when it started from an article, for that article's original run. */
+workshopRouter.get('/runs/:id/outputs', requireAdmin, async (req, res, next) => {
+  try {
+    const run = await Workshop.getRun(req.params.id);
+    if (!run) throw new HttpError(404, 'run_not_found');
+    const originalDebugData = run.sourceArticleId ? await Articles.getDebugDataForArticle(run.sourceArticleId) : null;
+    res.json({
+      startStage: run.startStage,
+      run: stageOutputs(run.resultData),
+      original: stageOutputs(originalDebugData),
+    });
   } catch (error) {
     next(error);
   }

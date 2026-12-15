@@ -1505,6 +1505,212 @@ select {
   background: #fff;
 }
 
+/* Run page: stage-by-stage comparison (components/workshop/StageComparison.jsx) */
+.workshop-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.workshop-compare-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.workshop-compare-stage {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.workshop-compare-stage-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--track-bg);
+}
+
+.workshop-compare-stage-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.workshop-compare-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.workshop-compare.is-single .workshop-compare-row {
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+}
+
+.workshop-compare-row:last-child {
+  border-bottom: none;
+}
+
+.workshop-compare-row > * {
+  padding: 0.75rem 1rem;
+  min-width: 0;
+}
+
+.workshop-compare-columns {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.workshop-compare-columns > * {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.workshop-compare-rowlabel {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.workshop-compare-cell + .workshop-compare-cell {
+  border-left: 1px solid var(--border);
+}
+
+.workshop-compare-cell {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.workshop-compare-cell > :first-child {
+  margin-top: 0;
+}
+
+.workshop-compare-cell > :last-child {
+  margin-bottom: 0;
+}
+
+.workshop-compare-cell p {
+  margin: 0 0 0.6rem;
+}
+
+.workshop-compare-empty {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.workshop-compare-headline {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.workshop-compare-cell .workshop-compare-heading {
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.workshop-compare-blurb {
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.workshop-compare-angles {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.workshop-compare-angles li + li {
+  margin-top: 0.5rem;
+}
+
+.workshop-compare-queries {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.workshop-compare-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.workshop-compare-chips li {
+  font-size: 0.8rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.workshop-compare-details summary {
+  cursor: pointer;
+  color: var(--link);
+}
+
+.workshop-compare-citation-group {
+  margin-top: 0.6rem;
+}
+
+.workshop-compare-cell .workshop-compare-query {
+  font-weight: 600;
+  margin: 0 0 0.2rem;
+}
+
+.workshop-compare-citation-group ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.85rem;
+}
+
+.workshop-debug-views {
+  margin-top: 2rem;
+}
+
+.workshop-debug-views > summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+@media (max-width: 700px) {
+  .workshop-compare-row,
+  .workshop-compare.is-single .workshop-compare-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workshop-compare-columns {
+    display: none;
+  }
+
+  .workshop-compare-rowlabel {
+    padding-bottom: 0;
+  }
+
+  .workshop-compare-cell + .workshop-compare-cell {
+    border-left: none;
+    border-top: 1px dashed var(--border);
+  }
+
+  .workshop-compare-cell::before {
+    content: attr(data-column);
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+}
+
 @media (max-width: 600px) {
   .workshop-page {
     padding: 1.25rem 1rem 1.5rem;
