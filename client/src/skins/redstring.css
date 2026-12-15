@@ -427,9 +427,10 @@
 /* Notes to self, scratched faintly into the cork: easy to miss. They live in
  * the page margins, so most only appear on screens wide enough to have
  * margins (1240px+). Two also show on narrower screens: Day 47 in the gap
- * above the feed, and "if found" at the foot of every page.
+ * above the feed, and "if found" at the foot of every page. None sit
+ * beside the title card, which has notes of its own.
  *
- *   .app-main::before      every page, right, beside the WAKE UP!! note
+ *   .app-main::before      every page, left, partway down
  *   .app-main::after       every page, right, near the bottom
  *   .home-page::before     home, right
  *   .home-page::after      home, left
@@ -491,22 +492,28 @@
     text-align: right;
   }
 
-  /* Right margin. (.app-main's box includes its 1rem side padding.) */
+  /* .app-main's box includes its 1rem side padding. */
+  :root[data-skin='redstring'] .app-main::before {
+    right: calc(100% + 0.6rem);
+    text-align: right;
+  }
+
+  /* Right margin. */
   :root[data-skin='redstring'] .home-page::before,
   :root[data-skin='redstring'] .article-grid::before {
     left: calc(100% + 1.6rem);
   }
 
-  :root[data-skin='redstring'] .app-main::before,
   :root[data-skin='redstring'] .app-main::after {
     left: calc(100% + 0.6rem);
     right: auto;
     text-align: left;
   }
 
+  /* Never higher than the feed, so the title card's corner stays clear. */
   :root[data-skin='redstring'] .app-main::before {
     content: 'i AM awake.\A haven’t slept\A since tuesday';
-    top: 10.5rem;
+    top: max(40%, 24rem);
     transform: rotate(5deg);
   }
 
@@ -518,7 +525,7 @@
 
   :root[data-skin='redstring'] .home-page::before {
     content: 'string budget:\A EXCEEDED';
-    top: 38%;
+    top: max(38%, 30rem);
     transform: rotate(-6deg);
   }
 
