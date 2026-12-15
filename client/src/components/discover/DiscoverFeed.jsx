@@ -33,6 +33,10 @@ export function DiscoverFeed() {
   const [cursor, setCursor] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  // Bumped each time the list is replaced (tab, sort, search, reshuffle):
+  // a response from an older generation, e.g. the Discover page that
+  // arrives after a fast switch to Following, is dropped.
+  const generationRef = useRef(0);
 
   useEffect(() => {
     if (!sortMenuOpen) return undefined;
@@ -45,6 +49,8 @@ export function DiscoverFeed() {
 
   const load = useCallback(
     async (nextCursor, replace) => {
+      if (replace) generationRef.current += 1;
+      const generation = generationRef.current;
       setIsLoading(true);
       try {
         let data;
@@ -55,15 +61,17 @@ export function DiscoverFeed() {
         } else {
           data = await api.get(`/api/discover?seed=${seed}&sort=${sort}&cursor=${nextCursor}`);
         }
+        if (generation !== generationRef.current) return;
         const rows = data?.articles ?? [];
         setArticles((prev) => (replace ? rows : [...prev, ...rows]));
         setHasMore(rows.length === PAGE_SIZE);
         setCursor(nextCursor + rows.length);
       } catch {
+        if (generation !== generationRef.current) return;
         if (replace) setArticles([]);
         setHasMore(false);
       } finally {
-        setIsLoading(false);
+        if (generation === generationRef.current) setIsLoading(false);
       }
     },
     [tab, seed, sort, activeQuery]
