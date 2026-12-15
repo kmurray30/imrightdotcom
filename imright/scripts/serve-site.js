@@ -51,7 +51,6 @@ import {
 import {
   startObservability,
   shutdownObservability,
-  recordPageView,
   recordSubmit,
   recordTimeToReady,
   recordTrafficRequest,
@@ -64,11 +63,13 @@ import { resolveIdentity, appendSetCookie, classifyTraffic, checkRunAbuse, decid
 import { runWithInteractionContext, setClaimText, getSummary, addTraceEvent } from './interaction-context.js';
 import { computeCost } from '../../utils/grok.js';
 import { getArticleImagesRoot } from '../../utils/image-cache.js';
-import { resolveLinks } from './backup-links.js';
+import { resolveLinks } from './link-cache.js';
 import { resolveUser, ensureOwner, sweepExpiredSessions } from './auth-accounts.js';
 import { accountRouter } from './routes/account.js';
 import { socialRouter } from './routes/social.js';
 import { workshopRouter } from './routes/workshop.js';
+import { failInterruptedRuns as failInterruptedWorkshopRuns } from './workshop.js';
+import { workshopRunsInFlight } from './workshop-pipeline/run-workshop.js';
 import { createArticle, mergeArticleData, saveDebugData } from './articles.js';
 import {
   createPipelineRun,
@@ -183,7 +184,15 @@ const FALLBACK_HOME_BACKGROUND_LAYERS = [
  * layers) logs a warning and falls back to the hard-coded default so the
  * landing page never breaks on a config typo.
  */
+let activeHomeBackground = null;
+
+/** The active home background, read from the config files once (they change only with a deploy). */
 function resolveActiveHomeBackground() {
+  activeHomeBackground ??= readActiveHomeBackground();
+  return activeHomeBackground;
+}
+
+function readActiveHomeBackground() {
   let activeSchemeName = DEFAULT_COLOR_SCHEME_NAME;
   try {
     const appConfigRaw = fs.readFileSync(APP_CONFIG_PATH, 'utf8');
@@ -250,10 +259,6 @@ function renderTemplatedPage(pagePath, response, { statusCode = 200, cacheContro
     response.writeHead(statusCode, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': cacheControl });
     response.end(renderedHtml);
   });
-}
-
-function serveLandingPage(response) {
-  renderTemplatedPage(path.join(PROJECT_ROOT, 'index.html'), response);
 }
 
 function serveLoginPage(response, statusCode = 200) {
@@ -810,11 +815,13 @@ async function handleApiStream(request, response) {
 
 /**
  * POST /api/link-status { urls: string[] }
- * Best-effort citation-link healing — see backup-links.js. Any failure
+ * Best-effort citation-link healing — see link-cache.js. Any failure
  * returns an empty object, leaving the page's links exactly as rendered.
  */
 async function handleApiLinkStatus(request, response) {
-  const urls = Array.isArray(request.body?.urls) ? request.body.urls.filter((u) => typeof u === 'string') : [];
+  const urls = Array.isArray(request.body?.urls)
+    ? request.body.urls.filter((u) => typeof u === 'string').slice(0, 300)
+    : [];
   if (urls.length === 0) {
     response.json({});
     return;
@@ -851,8 +858,13 @@ app.use(async (request, response, next) => {
   request.identity = { visitorId, sessionId, trafficClassBase };
 
   // Real-account / guest identity (see auth-accounts.js) — read-only here,
-  // never provisions a row (see that module's docstring for why).
-  await resolveUser(request, response);
+  // never provisions a row (see that module's docstring for why). Only the API
+  // uses it, so static files and page loads skip its database queries.
+  if (urlPath.startsWith('/api/')) {
+    await resolveUser(request, response);
+  } else {
+    request.user = null;
+  }
   next();
 });
 
@@ -950,35 +962,37 @@ app.use(
   })
 );
 
-if (fs.existsSync(path.join(CLIENT_DIST, 'index.html'))) {
-  // React SPA build exists: serve it (and its assets) for '/', falling back
-  // to it for any unmatched GET so React Router's client-side routes work on
-  // a direct load/refresh. Legacy static assets (config/, tabloid_generator
-  // images, etc.) are still served by the PROJECT_ROOT static mount below.
-  app.use(express.static(CLIENT_DIST, { cacheControl: false }));
-} else {
-  app.get(['/', '/index.html'], (req, res) => {
-    recordPageView('landing');
-    serveLandingPage(res);
+// The only files outside the React build that are still served. Nothing else in the project folder
+// is public: it used to be mounted whole, which exposed the server source, the system prompts and
+// every run's raw debug output.
+const PUBLIC_PROJECT_FILES = ['/ads.txt', '/config/placeholder_animation_speed.txt'];
+for (const urlPath of PUBLIC_PROJECT_FILES) {
+  app.get(urlPath, (req, res) => {
+    res.set('Cache-Control', 'no-cache');
+    res.sendFile(path.join(PROJECT_ROOT, urlPath));
   });
 }
 
-// Legacy static file serving (config/, tabloid_generator output/images,
-// debug pages, etc.) — kept for anything not superseded by the API/SPA above.
-app.use(
-  express.static(PROJECT_ROOT, {
-    cacheControl: false,
-    setHeaders: (res) => res.set('Cache-Control', 'no-cache'),
-  })
-);
-
 if (fs.existsSync(path.join(CLIENT_DIST, 'index.html'))) {
+  // The React SPA. Vite puts a content hash in every /assets/* name, so those never change and
+  // browsers may keep them for a year; a missing one is a 404, not index.html (a stale page asking
+  // for an asset a deploy removed must not get HTML back as its script). Everything else, above all
+  // index.html, is revalidated on every load so a deploy shows up at once.
+  app.use(
+    '/assets',
+    express.static(path.join(CLIENT_DIST, 'assets'), { immutable: true, maxAge: '1y', fallthrough: true }),
+    (req, res) => res.status(404).type('text/plain').send('Not Found')
+  );
+  app.use(express.static(CLIENT_DIST, { cacheControl: false, setHeaders: (res) => res.set('Cache-Control', 'no-cache') }));
+  // index.html for any other GET, so React Router's client-side routes work on a direct load or refresh.
   app.get('/*splat', (req, res) => {
-    if (req.method !== 'GET') {
-      res.status(405).type('text/plain').send('Method Not Allowed');
-      return;
-    }
-    res.sendFile(path.join(CLIENT_DIST, 'index.html'));
+    res.set('Cache-Control', 'no-cache');
+    res.sendFile(path.join(CLIENT_DIST, 'index.html'), { cacheControl: false });
+  });
+} else {
+  console.error('[serve-site] client/dist is missing: run `npm --prefix client run build`.');
+  app.get('/', (req, res) => {
+    res.status(503).type('text/plain').send('The site is not built yet: run `npm --prefix client run build`.');
   });
 }
 
@@ -1010,6 +1024,9 @@ app.use((error, request, response, next) => {
 
 await runMigrations();
 await sweepExpiredSessions();
+await failInterruptedWorkshopRuns().catch((error) =>
+  console.error('[serve-site] could not mark interrupted workshop runs:', error?.message ?? error)
+);
 
 const server = app.listen(PORT, SERVE_HOST, () => {
   const url = `http://127.0.0.1:${PORT}`;
@@ -1039,7 +1056,7 @@ async function gracefulShutdown(signal) {
   if (isShuttingDown) return;
   isShuttingDown = true;
 
-  const runsInFlight = () => [...activeRuns.values()].filter((run) => !run.finished).length;
+  const runsInFlight = () => [...activeRuns.values()].filter((run) => !run.finished).length + workshopRunsInFlight();
   console.error(`[serve-site] ${signal} received; draining ${runsInFlight()} in-flight run(s)...`);
   server.close(); // stop accepting new connections; open sockets (incl. SSE) are left alone
 

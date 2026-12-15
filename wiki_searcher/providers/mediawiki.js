@@ -7,6 +7,10 @@ import { callExternalApi, HttpStatusError, timeoutSignal } from '../../utils/ext
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MEDIAWIKI_TIMEOUT_MS = 15_000;
 
+// Read once: config changes ship with a deploy, which restarts the process.
+const CONFIG_PATH = path.join(__dirname, '..', 'config.yaml');
+const config = fs.existsSync(CONFIG_PATH) ? yaml.parse(fs.readFileSync(CONFIG_PATH, 'utf8')) : {};
+
 /**
  * MediaWiki provider: fetches Wikipedia articles via the free, unauthenticated
  * MediaWiki Action API (generator=search). Rate-limited to ~8 concurrent
@@ -34,10 +38,6 @@ export async function fetchWiki(conspiracyData, options = {}) {
     throw new Error('No search queries found in conspiracy data.');
   }
 
-  const configPath = path.join(__dirname, '..', 'config.yaml');
-  const config = fs.existsSync(configPath)
-    ? yaml.parse(fs.readFileSync(configPath, 'utf8'))
-    : {};
   const articlesPerQuery = options.articlesPerQuery ?? config.articles_per_query ?? 10;
 
   async function fetchFromMediaWiki(params) {

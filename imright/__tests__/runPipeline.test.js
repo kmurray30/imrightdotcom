@@ -1,0 +1,162 @@
+/**
+ * Runs the whole pipeline (imright/index.js) with its outside world faked: the LLM, the Wikipedia
+ * search (a saved MediaWiki fixture instead), link checks and image lookups. Everything else is
+ * the real code: angles parsing, filtering, citation extraction, article building, Bunky.
+ *
+ * Needs `--experimental-test-module-mocks` (see package.json's test:unit).
+ */
+
+import { test, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import yaml from 'yaml';
+import { addTokenUsage } from '../scripts/interaction-context.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, '../..');
+const fixture = yaml.parse(
+  fs.readFileSync(path.join(PROJECT_ROOT, 'ref_extractor/__tests__/fixtures/5g-cancer-conspiracy.yaml'), 'utf8')
+);
+const imagesRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'imright-test-images-'));
+
+const LLM_REPLIES = {
+  'conspirator/angles': { angles: [{ argument: '5G radiation damages human cells', search_queries: ['5G health effects'] }] },
+  'conspirator/consolidation': { queries: ['5G cancer', 'mobile phone radiation'] },
+  tabloid_generator: {
+    article: {
+      headline: 'The 5G Files',
+      photo_query: 'tower',
+      photo_description: 'a cell tower at dusk',
+      intro: 'You were not told [this](1).',
+      sections: [
+        { heading: 'Towers Everywhere', paragraphs: ['They went up [overnight](1).'], photo_query: 'antenna' },
+        { heading: 'The Studies', paragraphs: ['Read [the report](2).'] },
+      ],
+      conclusion: 'Think about [it](1).',
+    },
+  },
+};
+
+function fakeLlmReply(callerName) {
+  if (callerName.startsWith('counterarguer/')) return { blurb: 'Nope.', analysis: 'Correlation is not causation.' };
+  const reply = LLM_REPLIES[callerName];
+  if (!reply) throw new Error(`no fake reply for ${callerName}`);
+  return reply;
+}
+
+const realGrok = await import('../../utils/grok.js');
+mock.module(import.meta.resolve('../../utils/grok.js'), {
+  namedExports: {
+    ...realGrok,
+    callGrokJson: async (messages, options = {}) => {
+      addTokenUsage(1000, 200);
+      const parsed = fakeLlmReply(options.callerName ?? '');
+      return { parsed, rawContent: JSON.stringify(parsed) };
+    },
+  },
+});
+
+mock.module(import.meta.resolve('../../wiki_searcher/index.js'), {
+  namedExports: {
+    fetchWiki: async (conspiracy) => ({
+      ...fixture,
+      search_queries: conspiracy.search_queries,
+      search_query_article_titles: Object.fromEntries(
+        conspiracy.search_queries.map((query) => [query, fixture.pages.map((page) => page.title)])
+      ),
+    }),
+  },
+});
+
+const realLinkChecker = await import('../../utils/linkChecker.js');
+mock.module(import.meta.resolve('../../utils/linkChecker.js'), {
+  namedExports: {
+    ...realLinkChecker,
+    checkUrl: async () => ({ linkStatus: 'probably_valid', issueType: null, detail: '' }),
+  },
+});
+
+const realImageCache = await import('../../utils/image-cache.js');
+mock.module(import.meta.resolve('../../utils/image-cache.js'), {
+  namedExports: {
+    ...realImageCache,
+    getCachedImage: async () => null,
+    backfillImageEmbeddings: async () => {},
+    getArticleImagesRoot: () => imagesRoot,
+  },
+});
+
+const { runPipeline } = await import('../index.js');
+
+const savedFilesFor = (slug) => [
+  `conspirator/conspiracies/${slug}.yaml`,
+  `conspirator/raw_output/${slug}.txt`,
+  `conspirator/raw_input/${slug}.json`,
+  `wiki_searcher/wikis-fetched/${slug}.yaml`,
+  `wiki_filterer/wikis-filtered/${slug}.yaml`,
+  `ref_extractor/extracted/${slug}.yaml`,
+  `ref_extractor/link_stats/${slug}.json`,
+  `tabloid_generator/raw_input/${slug}.json`,
+  `tabloid_generator/output_raw/${slug}.txt`,
+  `tabloid_generator/article_data/${slug}.json`,
+  `tabloid_generator/output/${slug}.html`,
+  `tabloid_generator/counterarguments/${slug}.json`,
+  `counterarguer/input/${slug}.json`,
+  `counterarguer/output/${slug}.txt`,
+  `run-stats/${slug}.json`,
+  `imright/debug/${slug}.html`,
+].map((relativePath) => path.join(PROJECT_ROOT, relativePath));
+
+test('a run builds the article and its debug data in memory, writing no files', async () => {
+  const steps = [];
+  let ready = null;
+  const result = await runPipeline('5G towers cause cancer', {
+    onStepComplete: (step, total, name, delta) => steps.push({ step, ...delta }),
+    onPageReady: (slug, articleData) => {
+      ready = { slug, articleData, stepsSoFar: steps.length };
+    },
+  });
+
+  assert.deepEqual(steps.map((s) => s.step), [1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(steps[0].inputTokens, 2000, 'stage 1 makes two LLM calls');
+  assert.equal(steps[1].inputTokens, 0);
+  assert.equal(steps[6].inputTokens, 2000, 'stage 7 makes one call per section');
+  assert.ok(steps[0].totalCost > 0);
+
+  assert.equal(ready.slug, result.slug);
+  assert.equal(ready.stepsSoFar, 6, 'the page is ready before Bunky runs');
+  assert.equal(ready.articleData.headline, 'The 5G Files');
+  assert.ok(ready.articleData.citations.length > 0);
+
+  assert.equal(result.html, null);
+  assert.equal(result.counterarguments.length, 2);
+
+  const debug = result.debugData;
+  for (const [key, value] of Object.entries(debug)) assert.notEqual(value, null, `debugData.${key}`);
+  assert.equal(debug.slug, result.slug);
+  assert.deepEqual(debug.conspiracy.search_queries, ['5G cancer', 'mobile phone radiation']);
+  assert.ok(debug.conspiratorRawOutput.startsWith('=== ANGLES ==='));
+  assert.ok(Object.keys(debug.extracted).length > 0);
+  assert.ok(debug.linkStats.results.length > 0);
+  assert.deepEqual(debug.runStats.stages.map((s) => s.stage), [1, 2, 3, 4, 5, 6, 7]);
+  assert.ok(debug.tabloidRawOutput.includes('The 5G Files'));
+  assert.match(debug.counterarguerRawOutput, /^--- Section 0: Towers Everywhere ---/m);
+
+  for (const filePath of savedFilesFor(result.slug)) assert.equal(fs.existsSync(filePath), false, filePath);
+});
+
+test('a CLI run (saveFiles) also writes the files --regenerate and the debug page use', async () => {
+  const result = await runPipeline('5G towers cause cancer', { saveFiles: true });
+  const files = savedFilesFor(result.slug);
+  try {
+    assert.ok(result.html.includes('The 5G Files'));
+    for (const filePath of files) assert.equal(fs.existsSync(filePath), true, filePath);
+    const debugHtml = fs.readFileSync(files.at(-1), 'utf8');
+    assert.ok(debugHtml.includes('5G cancer'));
+  } finally {
+    for (const filePath of files) fs.rmSync(filePath, { force: true });
+  }
+});

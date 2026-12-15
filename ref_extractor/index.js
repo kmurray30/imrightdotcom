@@ -5,6 +5,7 @@ import yaml from 'yaml';
 import { extractCitationsFromArticleForTerm } from './searchThenExtract.js';
 import { citationsFromSpans } from './fromSpans.js';
 import { checkUrl, LinkStatus } from '../utils/linkChecker.js';
+import { getTrustedResults, recordResults, recordArchiveUrls } from '../imright/scripts/link-cache.js';
 import { recordExternalCallMetric } from '../imright/scripts/observability.js';
 import { recordExternalCallAttempt, addTraceEvent } from '../imright/scripts/interaction-context.js';
 
@@ -36,11 +37,17 @@ function uniqueCitationKey(citation) {
 
 /**
  * Check multiple URLs concurrently (no delay). Whitelisted URLs skip HEAD (handled inside checkUrl).
- * Returns array of { url, linkStatus, issueType, detail, timeMs }.
+ * URLs with a trusted result in the shared link cache (imright/scripts/link-cache.js) aren't
+ * checked again; fresh results are stored there for later articles, with each URL's archive copy.
+ * Returns array of { url, linkStatus, issueType, detail, timeMs, cached }.
  */
-async function checkUrlsConcurrent(urls, options) {
+async function checkUrlsConcurrent(urls, options, archiveUrlFor) {
+  const trusted = await getTrustedResults(urls);
   const results = await Promise.all(
     urls.map(async (url) => {
+      const cachedResult = trusted.get(url);
+      if (cachedResult) return { url, ...cachedResult, timeMs: 0 };
+
       const start = performance.now();
       const result = await checkUrl(url, options);
       const timeMs = performance.now() - start;
@@ -56,9 +63,10 @@ async function checkUrlsConcurrent(urls, options) {
       recordExternalCallAttempt('link_checker', { success: isSuccess, isRetry: false, rateLimited: isRateLimited, timedOut: isTimeout });
       addTraceEvent('external_call', { service: 'link_checker', operation: 'head_check', pipelineStep: 'ref_extraction', status, latencyMs: Math.round(timeMs) });
 
-      return { url, ...result, timeMs };
+      return { url, ...result, timeMs, cached: false };
     })
   );
+  await recordResults(results.filter((result) => !result.cached).map((result) => ({ ...result, archiveUrl: archiveUrlFor(result.url) })));
   return results;
 }
 
@@ -69,6 +77,10 @@ function median(values) {
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
+
+// Read once: config changes ship with a deploy, which restarts the process.
+const CONFIG_PATH = path.join(__dirname, 'config.yaml');
+const config = fs.existsSync(CONFIG_PATH) ? yaml.parse(fs.readFileSync(CONFIG_PATH, 'utf8')) : {};
 
 /**
  * Extracts relevant citations from filtered wiki articles.
@@ -81,10 +93,6 @@ function median(values) {
  * @returns {Promise<{ extracted, stats: { extractedCount, linkStats } }>}
  */
 export async function extract(conspiracyData, wikiFilteredData, options = {}) {
-  const configPath = path.join(__dirname, 'config.yaml');
-  const config = fs.existsSync(configPath)
-    ? yaml.parse(fs.readFileSync(configPath, 'utf8'))
-    : {};
 
   const citationTypes = new Set(
     (options.citation_types ?? config.citation_types ?? []).map((type) => type.toLowerCase())
@@ -218,9 +226,9 @@ export async function extract(conspiracyData, wikiFilteredData, options = {}) {
   if (checkLinks) {
     const allUrlsRound1 = [...new Set(round1Candidates.flatMap(({ batch }) => batch.map((c) => c.link).filter(Boolean)))];
     if (allUrlsRound1.length > 0) {
-      const results = await checkUrlsConcurrent(allUrlsRound1, linkCheckOptions);
+      const results = await checkUrlsConcurrent(allUrlsRound1, linkCheckOptions, (url) => urlToCitation.get(url)?.archiveLink ?? null);
       for (const result of results) {
-        linkAssessments.push({ url: result.url, linkStatus: result.linkStatus, issueType: result.issueType, detail: result.detail, timeMs: result.timeMs, round: 1 });
+        linkAssessments.push({ url: result.url, linkStatus: result.linkStatus, issueType: result.issueType, detail: result.detail, timeMs: result.timeMs, cached: result.cached, round: 1 });
         const isIncluded = result.linkStatus === LinkStatus.PROBABLY_VALID || result.linkStatus === LinkStatus.WHITELISTED;
         validityCache.set(result.url, isIncluded);
         if (!isIncluded) {
@@ -298,9 +306,9 @@ export async function extract(conspiracyData, wikiFilteredData, options = {}) {
     }
     const allUrlsRound2 = [...new Set(round2Candidates.flatMap(({ batch }) => batch.map((c) => c.link).filter(Boolean)))];
     if (allUrlsRound2.length > 0) {
-      const results = await checkUrlsConcurrent(allUrlsRound2, linkCheckOptions);
+      const results = await checkUrlsConcurrent(allUrlsRound2, linkCheckOptions, (url) => round2UrlToCitation.get(url)?.archiveLink ?? null);
       for (const result of results) {
-        linkAssessments.push({ url: result.url, linkStatus: result.linkStatus, issueType: result.issueType, detail: result.detail, timeMs: result.timeMs, round: 2 });
+        linkAssessments.push({ url: result.url, linkStatus: result.linkStatus, issueType: result.issueType, detail: result.detail, timeMs: result.timeMs, cached: result.cached, round: 2 });
         const isIncluded = result.linkStatus === LinkStatus.PROBABLY_VALID || result.linkStatus === LinkStatus.WHITELISTED;
         validityCache.set(result.url, isIncluded);
         if (!isIncluded) {
@@ -336,6 +344,14 @@ export async function extract(conspiracyData, wikiFilteredData, options = {}) {
     }
   }
 
+  // Live links kept with an archive copy: remember the copy, so a reader's page can switch to it
+  // if the link dies later (see link-cache.js). Not awaited: never slows the run.
+  const archivePairs = Object.values(byTerm)
+    .flat()
+    .filter((citation) => citation.link && citation.archiveLink)
+    .map((citation) => ({ url: citation.link, archiveUrl: citation.archiveLink }));
+  recordArchiveUrls(archivePairs);
+
   const extractedCount = Object.values(byTerm).reduce((sum, items) => sum + items.length, 0);
   const rawExtractedCount = termToCitations.reduce((sum, { citations }) => sum + citations.length, 0);
 
@@ -343,8 +359,10 @@ export async function extract(conspiracyData, wikiFilteredData, options = {}) {
     ? { retries: retriesUsed, deadLinks, deadLinksCount: deadLinks.length, archiveFallbacks, archiveFallbacksCount: archiveFallbacks.length }
     : { retries: 0, deadLinks: [], deadLinksCount: 0, archiveFallbacks: [], archiveFallbacksCount: 0 };
 
-  // Write link_stats when slug provided and we have assessments
-  if (slug && linkAssessments.length > 0) {
+  // Per-link timing report for the debug page: returned always, and written to disk too when a
+  // slug is given (CLI runs).
+  let linkReport = null;
+  if (linkAssessments.length > 0) {
     const totalTimeMs = linkAssessments.reduce((sum, a) => sum + (a.timeMs ?? 0), 0);
     const times = linkAssessments.map((a) => a.timeMs ?? 0).filter((t) => t > 0);
     const validTimes = linkAssessments
@@ -359,32 +377,27 @@ export async function extract(conspiracyData, wikiFilteredData, options = {}) {
     const round2Times = linkAssessments.filter((a) => a.round === 2).map((a) => a.timeMs ?? 0).filter((t) => t > 0);
     const effectiveTimeMs = (round1Times.length ? Math.max(...round1Times) : 0) + (round2Times.length ? Math.max(...round2Times) : 0);
     const maxValidTimeMs = validTimes.length ? Math.max(...validTimes) : 0;
-    const linkStatsPath = path.join(__dirname, 'link_stats', `${slug}.json`);
-    fs.mkdirSync(path.dirname(linkStatsPath), { recursive: true });
-    fs.writeFileSync(
-      linkStatsPath,
-      JSON.stringify(
-        {
-          slug,
-          rawExtractedCount,
-          totalTimeMs,
-          effectiveTimeMs,
-          averageTimeMs: times.length ? totalTimeMs / times.length : 0,
-          medianTimeMs: median(times),
-          maxTimeMs: nonTimeoutTimes.length ? Math.max(...nonTimeoutTimes) : 0,
-          maxValidTimeMs,
-          linkCount: linkAssessments.length,
-          results: linkAssessments,
-        },
-        null,
-        2
-      ),
-      'utf8'
-    );
+    linkReport = {
+      slug,
+      rawExtractedCount,
+      totalTimeMs,
+      effectiveTimeMs,
+      averageTimeMs: times.length ? totalTimeMs / times.length : 0,
+      medianTimeMs: median(times),
+      maxTimeMs: nonTimeoutTimes.length ? Math.max(...nonTimeoutTimes) : 0,
+      maxValidTimeMs,
+      linkCount: linkAssessments.length,
+      results: linkAssessments,
+    };
+    if (slug) {
+      const linkStatsPath = path.join(__dirname, 'link_stats', `${slug}.json`);
+      fs.mkdirSync(path.dirname(linkStatsPath), { recursive: true });
+      fs.writeFileSync(linkStatsPath, JSON.stringify(linkReport, null, 2), 'utf8');
+    }
   }
 
   return {
     extracted: byTerm,
-    stats: { extractedCount, linkStats },
+    stats: { extractedCount, linkStats, linkReport },
   };
 }
