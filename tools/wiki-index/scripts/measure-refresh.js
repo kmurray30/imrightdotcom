@@ -19,6 +19,18 @@
  *      model at a few settings, and how close the quantized model's vectors
  *      are to the full-precision ones.
  *
+ * Measured on Railway, 2026-12-15 (50 sampled edits per window):
+ *   - ~87k distinct articles edited a day (Wikimedia, Nov 2026; median 80k,
+ *     max 153k), 129k edits a day, 537 new articles; 1.67M distinct a month.
+ *   - Spans to re-embed per edited article: 0.3 over 1 day (79% need none),
+ *     1.3 over 30 days (69% need none). 86% of edited articles are indexed.
+ *   - Extraction: 0.1–0.2 CPU s per article. Embedding (fp32, 2 threads,
+ *     batch 32): 0.16 CPU s per span; ORT's default thread count burns 4×
+ *     that. q8: 0.10 CPU s per span, cosine to fp32 0.987 (min 0.948).
+ *   - Wikipedia allowed this anonymous client ~10 requests a minute in all
+ *     (~2 article downloads a minute) from Railway, so a daily refresh
+ *     through the public API isn't possible from there.
+ *
  *   node tools/wiki-index/scripts/measure-refresh.js [--sample 50] [--embed 1500] [--windows 1,7,15,30]
  */
 import os from 'os';
