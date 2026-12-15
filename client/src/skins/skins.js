@@ -143,7 +143,7 @@ export const SKINS = [
     blurb: 'Red String with a calmer title card: just the headline and the circled punchline, with the kicker torn out and pinned beside it.',
     swatches: ['#a87a4f', '#f6f1e3', '#d7261e', '#ffd400'],
     fonts:
-      'https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Permanent+Marker&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap',
+      'https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Permanent+Marker&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Newsreader:opsz,wght@6..72,800&display=swap',
   },
   {
     id: 'bbs',
