@@ -19,7 +19,7 @@
  *      model at a few settings, and how close the quantized model's vectors
  *      are to the full-precision ones.
  *
- *   node tools/wiki-index/scripts/measure-refresh.js [--sample 50] [--embed 1500]
+ *   node tools/wiki-index/scripts/measure-refresh.js [--sample 50] [--embed 1500] [--windows 1,7,15,30]
  */
 import os from 'os';
 import { extractSpans } from '../spanExtractor.js';
@@ -35,7 +35,7 @@ const option = (name, fallback) => {
 };
 const SAMPLE = option('sample', 50);
 const EMBED_TEXTS = option('embed', 1500);
-const WINDOWS = [1, 7, 15, 30];
+const WINDOWS = (args.includes('--windows') ? args[args.indexOf('--windows') + 1] : '1,7,15,30').split(',').map(Number);
 const FETCH_CONCURRENCY = 2;
 
 const API = 'https://en.wikipedia.org/w/api.php';
@@ -220,7 +220,7 @@ function diff(before, after) {
   return { added, removed };
 }
 
-async function spanChanges(days, editsPerDay, collected) {
+async function spanChanges(days, editsPerDay) {
   const now = Date.now();
   const windowStart = new Date(now - days * DAY_MS).toISOString();
   const times = Array.from({ length: SAMPLE }, () => new Date(now - Math.random() * days * DAY_MS));
@@ -237,7 +237,6 @@ async function spanChanges(days, editsPerDay, collected) {
       if (newHtml == null) return null;
       const before = oldHtml == null ? { texts: [] } : embedTexts(revs.title, oldHtml);
       const after = embedTexts(revs.title, newHtml);
-      if (collected.length < EMBED_TEXTS * 2) collected.push(...after.texts.slice(0, 20));
       return {
         title: revs.title, weight: 1 / revs.edits, edits: revs.edits, isNew: revs.old == null,
         before: before.texts.length, after: after.texts.length, ...diff(before.texts, after.texts),
@@ -272,12 +271,12 @@ async function spanChanges(days, editsPerDay, collected) {
 async function inIndexShare(rows) {
   const pool = getPool();
   if (!pool || rows.length === 0) return;
+  // (the pool stays open: main ends the process)
   const { rows: found } = await pool.query('SELECT DISTINCT title FROM wiki_citation_spans WHERE title = ANY($1::text[])', [[...new Set(rows.map((r) => r.title))]]);
   const indexed = new Set(found.map((r) => r.title));
   const total = rows.reduce((sum, r) => sum + r.weight, 0);
   const inIndex = rows.reduce((sum, r) => sum + (indexed.has(r.title) ? r.weight : 0), 0);
   log(`Sampled edited articles (all windows, weighted) already in the span index: ${round((100 * inIndex) / total)}%`);
-  await pool.end();
 }
 
 // ---------------------------------------------------------------- 4. Embedding cost
@@ -308,8 +307,18 @@ async function benchmark(texts, { dtype, threads, batchSize }) {
   return vectors;
 }
 
+/** Real embedded span texts from the index, in the form they were embedded. */
+async function indexedSpanTexts() {
+  const pool = getPool();
+  if (!pool) return [];
+  const { rows } = await pool.query(
+    `SELECT title, section, span_text FROM wiki_citation_spans TABLESAMPLE SYSTEM (0.01) LIMIT ${Number(EMBED_TEXTS)}`
+  );
+  return rows.map((r) => `${r.title} — ${r.section}: ${r.span_text}`);
+}
+
 async function embeddingCost(texts) {
-  if (texts.length === 0) return log('No span texts collected; skipping the embedding benchmark.');
+  if (texts.length === 0) return log('No span texts; skipping the embedding benchmark.');
   const sample = texts.sort(() => Math.random() - 0.5).slice(0, EMBED_TEXTS);
   const mean = sample.reduce((sum, t) => sum + t.length, 0) / sample.length;
   log(`Embedding benchmark on ${sample.length} real span texts (mean ${Math.round(mean)} chars); ${os.availableParallelism()} CPUs visible.`);
@@ -331,15 +340,20 @@ async function main() {
   } catch (error) {
     log(`Wikimedia counts failed: ${error.message}`);
   }
-  const collected = [];
-  const allRows = [];
-  for (const days of WINDOWS) allRows.push(...(await spanChanges(days, editsPerDay, collected)));
   try {
-    await inIndexShare(allRows);
+    await embeddingCost(await indexedSpanTexts());
   } catch (error) {
-    log(`Index lookup failed: ${error.message}`);
+    log(`Embedding benchmark failed: ${error.stack}`);
   }
-  await embeddingCost(collected);
+  const allRows = [];
+  for (const days of WINDOWS) {
+    allRows.push(...(await spanChanges(days, editsPerDay)));
+    try {
+      await inIndexShare(allRows);
+    } catch (error) {
+      log(`Index lookup failed: ${error.message}`);
+    }
+  }
   log('Done.');
 }
 
