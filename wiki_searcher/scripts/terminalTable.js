@@ -1,6 +1,6 @@
 /**
  * Shared helpers for the one-row, redraw-in-place progress tables printed by
- * build-index-from-wikimedia.js and create-ann-index.js.
+ * build-index-from-wikimedia.js.
  */
 
 /** "3d14h" / "23h5m" / "5m32s" / "45s" — the two largest non-zero units only, not every unit down to seconds. */

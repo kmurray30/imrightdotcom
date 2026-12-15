@@ -178,26 +178,6 @@ function parseTabloidArticle(rawOutput) {
   };
 }
 
-/** Parse conspirator raw output: angles (argument + search_queries). When keep is absent, treat as kept. */
-function parseConspiratorOutput(rawOutput) {
-  if (!rawOutput || typeof rawOutput !== 'string') return null;
-  let content = rawOutput.trim();
-  const codeBlockMatch = content.match(/^```(?:json)?\s*([\s\S]*?)```\s*$/);
-  if (codeBlockMatch) content = codeBlockMatch[1].trim();
-  try {
-    const parsed = JSON.parse(content);
-    const arr = Array.isArray(parsed) ? parsed : parsed?.angles ?? [];
-    return arr.map((item) => ({
-      argument: item.argument ?? '',
-      search_queries: item.search_queries ?? [],
-      keep: item.keep !== false,
-      filtering_thought: item.filtering_thought ?? null,
-    }));
-  } catch {
-    return null;
-  }
-}
-
 /** Get deduped article titles from search_query_article_titles. */
 function dedupedArticles(searchQueryArticleTitles) {
   const seen = new Set();
@@ -582,7 +562,7 @@ export function buildHtml(data) {
 `;
 
   // Section: Overview (two-pane waterfall)
-  const overviewArgs = parseConspiratorOutput(conspiratorRawOutput) ?? angles.map((a) => ({
+  const overviewArgs = angles.map((a) => ({
     argument: a.argument ?? '',
     search_queries: a.search_queries ?? [],
     keep: true,

@@ -12,7 +12,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  * @param {any} parsed - Parsed JSON from Grok
  * @returns {Array} - The extracted array of angle objects
  */
-function extractAnglesArray(parsed) {
+export function extractAnglesArray(parsed) {
   if (Array.isArray(parsed)) {
     return parsed;
   }

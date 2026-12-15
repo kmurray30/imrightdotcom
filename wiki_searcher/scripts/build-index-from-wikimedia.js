@@ -167,7 +167,7 @@ process.env.DB_IDLE_TIMEOUT_MS ??= '0';
 // reported at the end; the run goes on with the others.
 const CHUNK_MAX_ATTEMPTS = 6;
 const CHUNK_RETRY_BASE_DELAY_MS = 30_000;
-const CHUNK_RETRY_MAX_DELAY_MS = 10 * 60_000; // one connection per chunk in flight (see ARTICLE_CONCURRENCY above) + 2 headroom for other occasional queries (refresh-daily.js, etc. sharing the same Postgres); only takes effect if the user hasn't already set this themselves
+const CHUNK_RETRY_MAX_DELAY_MS = 10 * 60_000; // one connection per chunk in flight (see ARTICLE_CONCURRENCY above) + 2 headroom for other occasional queries (e.g. the site, sharing the same Postgres); only takes effect if the user hasn't already set this themselves
 const METADATA_TIMEOUT_MS = 15_000; // HEAD/info calls should be fast; don't hang forever if one stalls
 const STALL_TIMEOUT_MS = 30_000; // abort a chunk download if no bytes arrive for this long
 // Wikimedia answers too many parallel snapshot downloads with 429. On a 429
