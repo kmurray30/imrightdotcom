@@ -17,6 +17,7 @@ import {
   integer,
   timestamp,
   jsonb,
+  real,
   index,
   uniqueIndex,
   primaryKey,
@@ -432,3 +433,38 @@ export const promptVersionsBackfill = pgTable('prompt_versions_backfill', {
   lastArticleId: uuid('last_article_id'),
   done: boolean('done').notNull().default(false),
 });
+
+/**
+ * An article as it was before a bulk re-run replaced it (server/data/rerun.js): its article data,
+ * debug data and listing verdict, kept in case the new version is worse. One row per article per
+ * re-run (`batch`); the row also tracks that article's re-run: 'running' until its new version is
+ * saved ('done'), or 'failed' (tried again at the next start, up to a few attempts).
+ * No foreign key: the old version is kept even if the article is deleted.
+ */
+export const articleArchives = pgTable(
+  'article_archives',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    batch: text('batch').notNull(),
+    articleId: uuid('article_id').notNull(),
+    claimText: text('claim_text').notNull(),
+    articleData: jsonb('article_data').notNull(),
+    debugData: jsonb('debug_data'),
+    listingStatus: text('listing_status'),
+    listingReason: text('listing_reason'),
+    listingDecidedBy: text('listing_decided_by'),
+    listingRulesVersion: text('listing_rules_version'),
+    articleUpdatedAt: timestamp('article_updated_at', { withTimezone: true }),
+    archivedAt: timestamp('archived_at', { withTimezone: true }).notNull().defaultNow(),
+    status: text('status').notNull().default('running'),
+    attempts: integer('attempts').notNull().default(0),
+    error: text('error'),
+    // The re-run's cost in US dollars, and when its new version was saved.
+    costUsd: real('cost_usd'),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex('article_archives_batch_article_idx').on(table.batch, table.articleId),
+    check('article_archives_status_check', sql`${table.status} in ('running', 'done', 'failed')`),
+  ]
+);

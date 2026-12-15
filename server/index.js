@@ -34,6 +34,7 @@ import { workshopRouter } from './routes/workshop.js';
 import { failInterruptedRuns as failInterruptedWorkshopRuns } from './data/workshop.js';
 import { recordPromptVersions, backfillPromptVersions } from './data/prompt-versions.js';
 import { backfillListings, rerunCostEstimate } from './data/listing.js';
+import { rerunListedArticles, rerunsInFlight, stopReruns } from './data/rerun.js';
 import { currentSystemPrompts } from '../pipeline/workshop/prompts.js';
 import { workshopRunsInFlight } from '../pipeline/workshop/run-workshop.js';
 import { HttpError } from './http-error.js';
@@ -180,18 +181,28 @@ const server = app.listen(PORT, SERVE_HOST, () => {
   backfillPromptVersions().catch((error) =>
     console.error('[serve-site] prompt history backfill failed (resumes at the next start):', error?.message ?? error)
   );
+  // Span search embeds each query and searches an index held in RAM: load both now, not on the first run
+  // (runs before the index is in fall back to MediaWiki, see pipeline/stages/wiki_searcher/index.js).
+  const spanSearchReady =
+    process.env.WIKI_SEARCH_PROVIDER === 'spans'
+      ? Promise.all([
+          warmUpSpanSearchModel().catch((error) => {
+            console.error(`[serve-site] span search model failed to load: ${error.message}`);
+            throw error;
+          }),
+          startLoadingSpanIndex(),
+        ])
+      : null;
+  spanSearchReady?.catch(() => {}); // handled below, once the listing pass is done
   // The editor's verdict on articles that have none yet (server/data/listing.js), then what
-  // re-running the listed ones would cost.
+  // re-running the listed ones would cost. Then, once span search is up, the listed articles are
+  // re-run with today's pipeline (server/data/rerun.js; it resumes at each start until all are done).
   backfillListings()
     .then(() => rerunCostEstimate())
     .then((estimate) => console.log('[listing] re-run estimate:', JSON.stringify(estimate)))
-    .catch((error) => console.error('[serve-site] listing pass failed (resumes at the next start):', error?.message ?? error));
-  // Span search embeds each query and searches an index held in RAM: load both now, not on the first run
-  // (runs before the index is in fall back to MediaWiki, see pipeline/stages/wiki_searcher/index.js).
-  if (process.env.WIKI_SEARCH_PROVIDER === 'spans') {
-    warmUpSpanSearchModel().catch((error) => console.error(`[serve-site] span search model failed to load: ${error.message}`));
-    startLoadingSpanIndex();
-  }
+    .catch((error) => console.error('[serve-site] listing pass failed (resumes at the next start):', error?.message ?? error))
+    .then(() => spanSearchReady && spanSearchReady.then(() => rerunListedArticles()))
+    .catch((error) => console.error('[rerun] stopped (resumes at the next start):', error?.message ?? error));
 });
 
 // Paired with railway.toml's drainingSeconds and startCommand (invoking node
@@ -209,7 +220,8 @@ async function gracefulShutdown(signal) {
   if (isShuttingDown) return;
   isShuttingDown = true;
 
-  const runsInFlight = () => pipelineRunsInFlight() + workshopRunsInFlight();
+  stopReruns();
+  const runsInFlight = () => pipelineRunsInFlight() + workshopRunsInFlight() + rerunsInFlight();
   console.error(`[serve-site] ${signal} received; draining ${runsInFlight()} in-flight run(s)...`);
   server.close(); // stop accepting new connections; open sockets (incl. SSE) are left alone
 
