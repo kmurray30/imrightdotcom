@@ -85,6 +85,13 @@
       "when": 1797332883385,
       "tag": "0011_drop_old_span_ann_index",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797336130349,
+      "tag": "0012_prompt_versions",
+      "breakpoints": true
     }
   ]
 }

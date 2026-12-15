@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
 import { StageComparison } from '../components/workshop/StageComparison.jsx';
+import { PromptDiff } from '../components/workshop/PromptDiff.jsx';
+import { versionLabel } from '../components/workshop/promptDiff.js';
 
 const STAGE_NAMES = { 1: 'Conspirator', 5: 'Tabloid Generator', 7: 'Counterarguer' };
 
@@ -81,6 +83,13 @@ export function WorkshopRunPage() {
             ))}
           </div>
 
+          {outputs?.prompts?.original && (
+            <>
+              <h2>Prompts vs the original</h2>
+              <RunPromptComparisons stages={stages.map(([stage]) => stage)} prompts={outputs.prompts} />
+            </>
+          )}
+
           <h2>Compare by stage</h2>
           {outputsError ? (
             <p className="form-error">Couldn't load the stage outputs.</p>
@@ -107,6 +116,36 @@ export function WorkshopRunPage() {
           </details>
         </>
       )}
+    </div>
+  );
+}
+
+/** For each stage this run re-ran: its prompt against the one the original article was made with. */
+function RunPromptComparisons({ stages, prompts }) {
+  return (
+    <div className="workshop-prompt-comparisons">
+      {stages.map((stage) => {
+        const original = prompts.original?.[stage];
+        const used = prompts.run?.[stage];
+        if (!original || !used) return null;
+        const originalVersion = prompts.originalVersions?.[stage];
+        const runVersion = prompts.runVersions?.[stage];
+        return (
+          <section key={stage}>
+            <p className="workshop-config-card-title">
+              <span className="workshop-stage-number">Stage {stage}</span>
+              {STAGE_NAMES[stage] ?? `Stage ${stage}`}
+            </p>
+            <PromptDiff
+              before={original}
+              after={used}
+              beforeLabel={`Original article's prompt${originalVersion ? ` (${versionLabel(originalVersion)})` : ''}`}
+              afterLabel={runVersion ? `this run's (${versionLabel(runVersion)})` : "this run's edited prompt"}
+              sameHint="This run used the same prompt as the original article, so any difference in its output comes from the model or from chance."
+            />
+          </section>
+        );
+      })}
     </div>
   );
 }

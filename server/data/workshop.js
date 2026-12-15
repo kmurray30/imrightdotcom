@@ -5,6 +5,7 @@
 
 import { eq, desc, sql } from 'drizzle-orm';
 import { getDb, schema } from '../db/index.js';
+import { PROMPT_STAGES, systemPromptOf } from '../../pipeline/workshop/prompts.js';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -73,18 +74,6 @@ export async function getDebugDataForRun(id) {
   return row?.resultData ?? null;
 }
 
-/** Whether an article has saved debug data, without loading it. */
-export async function articleHasDebugData(articleId) {
-  if (!UUID_PATTERN.test(articleId)) return false;
-  const db = getDb();
-  const [row] = await db
-    .select({ one: sql`1` })
-    .from(schema.pipelineDebug)
-    .where(eq(schema.pipelineDebug.articleId, articleId))
-    .limit(1);
-  return Boolean(row);
-}
-
 /**
  * Marks runs left "running" by a previous server process as failed: a restart or deploy ends them,
  * and nothing else would. Call at startup. (During a deploy the old process may still finish a
@@ -111,4 +100,26 @@ export async function getKnownModels(provider) {
 export async function rememberKnownModel(provider, modelName) {
   const db = getDb();
   await db.insert(schema.workshopKnownModels).values({ provider, modelName }).onConflictDoNothing();
+}
+
+/**
+ * The system prompts an article was made with, read from just the first message of each LLM
+ * stage's raw input (the same fields as systemPromptsFromDebugData, without loading the whole
+ * debug blob). Null when the article has no debug data.
+ */
+export async function getSystemPromptsForArticle(articleId) {
+  if (!UUID_PATTERN.test(articleId)) return null;
+  const db = getDb();
+  const debug = schema.pipelineDebug.debugData;
+  const [row] = await db
+    .select({
+      1: sql`${debug}->'conspiratorRawInput'->'anglesMessages'->0`,
+      5: sql`${debug}->'tabloidRawInput'->'messages'->0`,
+      7: sql`${debug}->'counterarguerRawInput'->'sections'->0->'messages'->0`,
+    })
+    .from(schema.pipelineDebug)
+    .where(eq(schema.pipelineDebug.articleId, articleId))
+    .limit(1);
+  if (!row) return null;
+  return Object.fromEntries(PROMPT_STAGES.map((stage) => [stage, systemPromptOf(row[stage])]));
 }

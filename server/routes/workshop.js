@@ -6,9 +6,6 @@
  * that module's docstring for why a non-admin gets 404, not 403.
  */
 
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import { Router } from 'express';
 import { requireAdmin } from '../auth/require-admin.js';
 import { HttpError } from '../http-error.js';
@@ -19,28 +16,21 @@ import { listProviders, getProviderAdapter } from '../../pipeline/workshop/provi
 import { runWorkshopPipeline } from '../../pipeline/workshop/run-workshop.js';
 import { stageOutputs } from '../../pipeline/workshop/outputs.js';
 import { runWithInteractionContext } from '../../lib/interaction-context.js';
+import { currentSystemPrompts, systemPromptsFromDebugData, PROMPT_STAGES } from '../../pipeline/workshop/prompts.js';
+import { lookupPromptVersions } from '../data/prompt-versions.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PROJECT_ROOT = path.resolve(__dirname, '../..');
-
-const STAGE_PROMPT_FILES = {
-  1: path.join(PROJECT_ROOT, 'pipeline', 'stages', 'conspirator', 'system_prompt.txt'),
-  5: path.join(PROJECT_ROOT, 'pipeline', 'stages', 'tabloid_generator', 'system_prompt.txt'),
-  7: path.join(PROJECT_ROOT, 'pipeline', 'stages', 'counterarguer', 'system_prompt.txt'),
-};
-const START_STAGES = [1, 5, 7];
+const START_STAGES = PROMPT_STAGES;
 
 // Read once: prompt changes ship with a deploy, which restarts the process.
-const DEFAULT_SYSTEM_PROMPTS = Object.fromEntries(
-  START_STAGES.map((stage) => [stage, fs.readFileSync(STAGE_PROMPT_FILES[stage], 'utf8').trim()])
-);
+const DEFAULT_SYSTEM_PROMPTS = currentSystemPrompts();
 
 export const workshopRouter = Router();
 
 workshopRouter.get('/defaults', requireAdmin, async (req, res, next) => {
   try {
     const sourceArticleId = typeof req.query.sourceArticleId === 'string' ? req.query.sourceArticleId : null;
-    const hasDebugData = sourceArticleId ? await Workshop.articleHasDebugData(sourceArticleId) : false;
+    // The prompts the source article was made with, to compare with the latest (null: no debug data).
+    const sourcePrompts = sourceArticleId ? await Workshop.getSystemPromptsForArticle(sourceArticleId) : null;
 
     const knownModels = {};
     for (const { id } of listProviders()) {
@@ -51,7 +41,10 @@ workshopRouter.get('/defaults', requireAdmin, async (req, res, next) => {
       providers: listProviders(),
       knownModels,
       systemPrompts: DEFAULT_SYSTEM_PROMPTS,
-      hasDebugData,
+      systemPromptVersions: await lookupPromptVersions(DEFAULT_SYSTEM_PROMPTS),
+      hasDebugData: Boolean(sourcePrompts),
+      sourcePrompts,
+      sourcePromptVersions: sourcePrompts ? await lookupPromptVersions(sourcePrompts) : null,
     });
   } catch (error) {
     next(error);
@@ -95,10 +88,18 @@ workshopRouter.get('/runs/:id/outputs', requireAdmin, async (req, res, next) => 
     const run = await Workshop.getRun(req.params.id);
     if (!run) throw new HttpError(404, 'run_not_found');
     const originalDebugData = run.sourceArticleId ? await Articles.getDebugDataForArticle(run.sourceArticleId) : null;
+    const runPrompts = systemPromptsFromDebugData(run.resultData);
+    const originalPrompts = originalDebugData ? systemPromptsFromDebugData(originalDebugData) : null;
     res.json({
       startStage: run.startStage,
       run: stageOutputs(run.resultData),
       original: stageOutputs(originalDebugData),
+      prompts: {
+        run: runPrompts,
+        original: originalPrompts,
+        runVersions: await lookupPromptVersions(runPrompts),
+        originalVersions: originalPrompts ? await lookupPromptVersions(originalPrompts) : null,
+      },
     });
   } catch (error) {
     next(error);

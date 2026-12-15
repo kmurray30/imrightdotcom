@@ -8,6 +8,7 @@ import { test, expect } from '@playwright/test';
 import { seedGuestUser, seedArticle, seedDebugData, seedWorkshopRun, makeAdmin } from './helpers/db.js';
 import { signupViaApi } from './helpers/auth.js';
 import { openMenu } from './helpers/nav.js';
+import { currentSystemPrompts } from '../../pipeline/workshop/prompts.js';
 
 const VALID_STAGE_CONFIG = {
   5: { provider: 'xai', model: 'grok-4-1-fast-non-reasoning', systemPrompt: 'fixture prompt' },
@@ -177,5 +178,34 @@ test.describe('Workshop (admin-only)', () => {
     const response = await page.request.get(`/api/workshop/runs/${run.id}/debug`);
     // resultData was explicitly null here, so this must 404, not 200 with "null".
     expect(response.status()).toBe(404);
+  });
+
+  test("opens on what changed in the prompts since the article was made, and greys out unchanged ones until edited", async ({ page }) => {
+    const latest = currentSystemPrompts();
+    const owner = await seedGuestUser();
+    const article = await seedArticle({ ownerUserId: owner.id });
+    await seedDebugData(article.id, {
+      slug: article.articleData.slug,
+      tabloidRawInput: { messages: [{ role: 'system', content: `An older article prompt.\n\n${latest[5]}` }] },
+      counterarguerRawInput: { sections: [{ messages: [{ role: 'system', content: latest[7] }] }] },
+    });
+    const { user: admin } = await signupViaApi(page);
+    await makeAdmin(admin.id);
+
+    await page.goto(`/workshop?sourceArticleId=${article.id}`);
+    await expect(page.locator('input[name="startStage"][value="5"]')).toBeChecked();
+    const tabloid = page.locator('.workshop-stage-config').nth(0).getByTestId('prompt-diff');
+    const counterarguer = page.locator('.workshop-stage-config').nth(1).getByTestId('prompt-diff');
+    await expect(tabloid).not.toHaveClass(/is-same/);
+    await expect(tabloid.locator('.prompt-diff-body del')).toContainText('An older article prompt.');
+    await expect(counterarguer).toHaveClass(/is-same/);
+    await expect(counterarguer).toContainText('Change something in it to see the differences.');
+
+    const prompt = page.locator('.workshop-stage-config').nth(1).locator('textarea');
+    await prompt.fill(`${latest[7]}\nA new rule.`);
+    await expect(counterarguer).not.toHaveClass(/is-same/);
+    await expect(counterarguer.locator('.prompt-diff-body ins')).toContainText('A new rule.');
+    await page.getByRole('button', { name: 'Reset to the latest prompt' }).click();
+    await expect(counterarguer).toHaveClass(/is-same/);
   });
 });

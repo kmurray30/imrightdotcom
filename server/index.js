@@ -32,6 +32,8 @@ import { accountRouter } from './routes/account.js';
 import { socialRouter } from './routes/social.js';
 import { workshopRouter } from './routes/workshop.js';
 import { failInterruptedRuns as failInterruptedWorkshopRuns } from './data/workshop.js';
+import { recordPromptVersions } from './data/prompt-versions.js';
+import { currentSystemPrompts } from '../pipeline/workshop/prompts.js';
 import { workshopRunsInFlight } from '../pipeline/workshop/run-workshop.js';
 import { HttpError } from './http-error.js';
 import { runMigrations } from './db/migrate.js';
@@ -162,6 +164,10 @@ await runMigrations();
 await sweepExpiredSessions();
 await failInterruptedWorkshopRuns().catch((error) =>
   console.error('[serve-site] could not mark interrupted workshop runs:', error?.message ?? error)
+);
+// The prompt history (Workshop): the prompts this deploy runs with get a version before any article uses them.
+await recordPromptVersions(currentSystemPrompts()).catch((error) =>
+  console.error('[serve-site] could not record the prompt versions:', error?.message ?? error)
 );
 
 const server = app.listen(PORT, SERVE_HOST, () => {
