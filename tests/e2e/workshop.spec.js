@@ -188,6 +188,48 @@ test.describe('Workshop (admin-only)', () => {
     await expect(current.locator('.is-writing')).toHaveCount(4);
   });
 
+  test('rebuttals the model wrote as lists, not text, still show (they used to blank the page)', async ({ page }) => {
+    const owner = await seedGuestUser();
+    const article = await seedArticle({ ownerUserId: owner.id });
+    await seedDebugData(article.id, {
+      slug: article.articleData.slug,
+      tabloidRawOutput: JSON.stringify({ article: { headline: 'H', sections: [{ heading: 'A section', paragraphs: ['p'] }] } }),
+    });
+    const admin = await asAdmin(page);
+    const run = await seedWorkshopRun({
+      createdByUserId: admin.id,
+      sourceArticleId: article.id,
+      claimText: article.claimText,
+      startStage: null,
+      stageConfig: {},
+      resultData: {
+        slug: 'workshop-fixture-run',
+        counterarguerRawOutput: '--- Section 0: A section ---\n{"blurb":"Nope.","analysis":["First paragraph.","Second paragraph."]}',
+      },
+      stageState: { seq: 1, stages: { counterarguer: { status: 'done', output: { seq: 1, inputFrom: 'original', inputSeq: 0, model: 'grok-test', provider: 'xai', systemPrompt: 'edited' } } } },
+    });
+
+    await page.goto(`/workshop/${run.id}`);
+    const current = stageSection(page, 'counterarguer').locator('.workshop-compare-cell.is-current');
+    await expect(current.filter({ hasText: 'Second paragraph.' })).toBeVisible();
+    await expect(page.locator('h1')).toHaveText('Workshop');
+  });
+
+  test('a stage whose output cannot be shown says so, and the rest of the page still works', async ({ page }) => {
+    const admin = await asAdmin(page);
+    const run = await seedWorkshopRun({ createdByUserId: admin.id, startStage: null, stageConfig: {}, resultData: null });
+    await markWorkshopStageRunning(run.id, 'conspirator');
+    // A live output of the wrong shape (no server sends this; it stands for any render failure).
+    await page.route(`**/api/workshop/runs/${run.id}`, async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      await route.fulfill({ response, json: { ...body, live: { stage: 'conspirator', output: { angles: 'not a list' } } } });
+    });
+    await page.goto(`/workshop/${run.id}`);
+    await expect(stageSection(page, 'conspirator')).toContainText("This stage couldn't be shown");
+    await expect(stageSection(page, 'tabloid').locator('h2')).toHaveText('Tabloid Generator');
+  });
+
   test("a workbench shows each stage's output beside the original's, and flags output made from a replaced input", async ({ page }) => {
     const owner = await seedGuestUser();
     const article = await seedArticle({ ownerUserId: owner.id });
