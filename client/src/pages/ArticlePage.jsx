@@ -77,6 +77,11 @@ export function ArticlePage() {
             <span>🔖 {article.bookmarkCount}</span>
           </div>
         </div>
+        {article.claimText && (
+          <p className="article-claim">
+            Claim: “{article.claimText}”
+          </p>
+        )}
         <div className="article-actions">
           {isOwner && (
             <VisibilityToggle
