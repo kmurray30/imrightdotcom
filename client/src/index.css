@@ -1171,15 +1171,20 @@ textarea:focus {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   border: var(--surface-border);
-  padding: 1.75rem 2rem;
+  padding: 1.75rem 2rem 2rem;
   margin-top: 0.5rem;
-  max-width: 1100px;
 }
 
 .workshop-page h1 {
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   letter-spacing: -0.01em;
-  margin-bottom: 0.25rem;
+  margin: 0 0 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.workshop-page h2 {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.75rem;
 }
 
 select {
@@ -1192,93 +1197,287 @@ select {
   color: var(--text);
 }
 
+.workshop-page select {
+  width: 100%;
+  min-width: 0;
+}
+
+.workshop-page select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
 .workshop-form {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  margin: 1.5rem 0 2.5rem;
+  margin: 1.5rem 0 0;
 }
 
-.workshop-form > label {
+.workshop-form label {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  font-size: 0.9rem;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.workshop-field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
   color: var(--text-secondary);
+}
+
+.workshop-field-hint {
+  font-weight: 400;
+  color: var(--muted);
 }
 
 .workshop-start-stage,
 .workshop-stage-config {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 1rem 1.25rem;
+  padding: 1rem 1.25rem 1.25rem;
+  margin: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
-.workshop-start-stage label,
-.workshop-stage-config label {
+.workshop-start-stage legend,
+.workshop-stage-config legend {
+  padding: 0 0.4rem;
+  margin-left: -0.4rem;
+  font-weight: 700;
+  color: var(--text);
   display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-}
-
-.workshop-start-stage label {
-  flex-direction: row;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.5rem;
 }
 
-.workshop-start-stage label.is-disabled {
-  color: var(--muted);
+.workshop-stage-number {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* "Start from": one selectable card per stage. The global input rule makes
+ * every input full-width, which used to stretch these radios across the row. */
+.workshop-stage-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem;
+}
+
+.workshop-form .workshop-stage-option {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.workshop-stage-option:hover {
+  border-color: var(--muted);
+}
+
+.workshop-form .workshop-stage-option.is-selected {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.workshop-stage-option.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.workshop-stage-option.is-disabled:hover {
+  border-color: var(--border);
+}
+
+.workshop-stage-option input[type='radio'] {
+  width: auto;
+  flex: none;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  box-shadow: none;
+  accent-color: var(--accent);
+}
+
+.workshop-stage-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.workshop-stage-option-text strong {
+  color: var(--text);
+}
+
+.workshop-stage-option-hint {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.workshop-field-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.75rem;
+}
+
+.workshop-prompt {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.workshop-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.workshop-actions .form-error {
+  margin: 0 auto 0 0;
+}
+
+.workshop-actions .button-primary {
+  min-width: 9rem;
+}
+
+.workshop-runs-title {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
 }
 
 .workshop-run-list {
   list-style: none;
   padding: 0;
+  margin: 0;
 }
 
 .workshop-run-list li {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 0.75rem;
-  border-top: 1px solid var(--border);
-  padding: 0.75rem 0;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.workshop-run-list li:last-child {
+  border-bottom: none;
+}
+
+.workshop-run-claim {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
 }
 
 .workshop-status {
-  font-size: 0.8rem;
+  justify-self: start;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
-  background: var(--border);
+  background: var(--track-bg);
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .workshop-status-done {
-  background: #e6f4ea;
-  color: #1e7e34;
+  background: var(--success-bg);
+  color: var(--success-text);
 }
 
 .workshop-status-error {
-  background: #fdecea;
+  background: var(--danger-bg);
   color: var(--danger);
 }
 
 .workshop-run-meta {
   color: var(--muted);
   font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* Run page */
+.workshop-back {
+  display: inline-block;
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.workshop-run-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0 0;
+}
+
+.workshop-config-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+
+.workshop-config-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  min-width: 0;
+}
+
+.workshop-config-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  margin: 0 0 0.3rem;
+}
+
+.workshop-config-model {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.workshop-config-card details {
+  margin-top: 0.6rem;
+}
+
+.workshop-config-card summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--link);
 }
 
 .workshop-stage-config-dump {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 1rem;
-  overflow-x: auto;
-  font-size: 0.85rem;
+  padding: 0.75rem;
+  margin: 0.5rem 0 0;
+  max-height: 20rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 0.8rem;
 }
 
 .workshop-run-compare {
@@ -1292,8 +1491,10 @@ select {
 }
 
 .workshop-compare-label {
-  color: var(--muted);
-  margin: 0 0 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 0 0 0.4rem;
 }
 
 .workshop-run-compare iframe {
@@ -1301,6 +1502,40 @@ select {
   height: 80vh;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+@media (max-width: 600px) {
+  .workshop-page {
+    padding: 1.25rem 1rem 1.5rem;
+  }
+
+  .workshop-start-stage,
+  .workshop-stage-config {
+    padding: 0.75rem 0.9rem 1rem;
+  }
+
+  .workshop-field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .workshop-run-list li {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0.3rem;
+  }
+
+  .workshop-run-claim {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+
+  .workshop-run-meta {
+    white-space: normal;
+  }
+
+  .workshop-actions .button-primary {
+    width: 100%;
+  }
 }
 
 /* Mobile: the belief-form's input/button were close to a 50/50 split (the
