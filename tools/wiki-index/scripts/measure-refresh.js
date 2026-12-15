@@ -27,9 +27,11 @@
  *   - Extraction: 0.1–0.2 CPU s per article. Embedding (fp32, 2 threads,
  *     batch 32): 0.16 CPU s per span; ORT's default thread count burns 4×
  *     that. q8: 0.10 CPU s per span, cosine to fp32 0.987 (min 0.948).
- *   - Wikipedia allowed this anonymous client ~10 requests a minute in all
- *     (~2 article downloads a minute) from Railway, so a daily refresh
- *     through the public API isn't possible from there.
+ *   - With a User-Agent carrying no contact details, Wikipedia treated this
+ *     script as anonymous: ~10 requests a minute in all (~2 article
+ *     downloads a minute). Wikimedia's published limits (2026) give 200 a
+ *     minute to a User-Agent with contact details (an email or full URL),
+ *     and exempt logged-in bot accounts. Set WIKIMEDIA_USER_AGENT to one.
  *
  *   node tools/wiki-index/scripts/measure-refresh.js [--sample 50] [--embed 1500] [--windows 1,7,15,30]
  */
@@ -53,7 +55,10 @@ const FETCH_CONCURRENCY = 2;
 const API = 'https://en.wikipedia.org/w/api.php';
 const REST = 'https://en.wikipedia.org/w/rest.php/v1';
 const METRICS = 'https://wikimedia.org/api/rest_v1/metrics';
-const HEADERS = { 'User-Agent': 'span-index-refresh-measure/1.0 (one-off measurement script)', 'Api-User-Agent': 'span-index-refresh-measure/1.0' };
+// Wikimedia rate-limits by how a client identifies itself: give a User-Agent
+// with contact details, e.g. "name/1.0 (https://example.org/; me@example.org)".
+const USER_AGENT = process.env.WIKIMEDIA_USER_AGENT || 'span-index-refresh-measure/1.0 (one-off measurement script)';
+const HEADERS = { 'User-Agent': USER_AGENT, 'Api-User-Agent': USER_AGENT };
 const DAY_MS = 86_400_000;
 const startedAt = Date.now();
 
