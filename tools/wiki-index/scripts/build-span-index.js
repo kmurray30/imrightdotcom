@@ -11,7 +11,9 @@
  *    code of its residual. The same pass computes the exact top 10 of the
  *    evaluation queries (evalQueries.js), saved with the index.
  * 3. Write it as a new version of wiki_span_index_meta / _lists, mark it
- *    complete, and delete older versions.
+ *    complete, and delete older versions, and the part of the refresher's
+ *    delta log (wiki_span_index_delta) the pass already saw. Restart the
+ *    app to load it.
  *
  * Measure (also alone, with --measure-only): load the index from Postgres as
  * the site does, then through the site's own searchSpans():
@@ -143,7 +145,7 @@ async function build({ connectionString, log }) {
   const { shouldUseSsl } = await import('../../../server/db/pool.js');
   const { createCopyReader, eachRow } = await import('../../../pipeline/stages/wiki_searcher/spanCopy.js');
   const { embedQueries } = await import('../../../pipeline/stages/wiki_searcher/arcticEmbeddings.js');
-  const { INDEX_TABLES_SQL, INDEX_META_TABLE, INDEX_LISTS_TABLE } = await import('../../../pipeline/stages/wiki_searcher/spanIndex.js');
+  const { INDEX_TABLES_SQL, INDEX_META_TABLE, INDEX_LISTS_TABLE, INDEX_DELTA_TABLE, DELTA_WRITE_LOCK } = await import('../../../pipeline/stages/wiki_searcher/spanIndex.js');
   const { binaryCopyRows, encodeInt4 } = await import('../vectorCopy.js');
   const { EVAL_QUERIES } = await import('./evalQueries.js');
 
@@ -301,6 +303,20 @@ async function build({ connectionString, log }) {
       sizes[l]++;
     }
   };
+  // The delta log up to here is in the table the pass reads: every change logged at or below this
+  // seq has committed (each write holds DELTA_WRITE_LOCK until it does), so the pass sees it.
+  const deltaCut = await reader.withRetry('delta cut', async (client) => {
+    const { rows: [{ table }] } = await client.query('SELECT to_regclass($1)::text AS table', [INDEX_DELTA_TABLE]);
+    if (!table) return 0;
+    await client.query('BEGIN');
+    try {
+      await client.query('SELECT pg_advisory_xact_lock($1)', [DELTA_WRITE_LOCK]);
+      const { rows: [{ seq }] } = await client.query(`SELECT COALESCE(max(seq), 0) AS seq FROM ${INDEX_DELTA_TABLE}`);
+      return Number(seq);
+    } finally {
+      await client.query('COMMIT');
+    }
+  });
   const { rows: [range] } = await reader.query(
     `SELECT min(id)::bigint AS lo, max(id)::bigint AS hi, (SELECT reltuples::bigint FROM pg_class WHERE relname = 'wiki_citation_spans') AS estimate FROM wiki_citation_spans`
   );
@@ -384,6 +400,7 @@ async function build({ connectionString, log }) {
   await writer.query(`UPDATE ${INDEX_META_TABLE} SET status = 'complete' WHERE version = $1`, [version]);
   await writer.query(`DELETE FROM ${INDEX_LISTS_TABLE} WHERE version < $1`, [version]);
   await writer.query(`DELETE FROM ${INDEX_META_TABLE} WHERE version < $1`, [version]);
+  if (deltaCut > 0) await writer.query(`DELETE FROM ${INDEX_DELTA_TABLE} WHERE seq <= $1`, [deltaCut]);
   const { rows: [size] } = await writer.query(`SELECT pg_size_pretty(pg_total_relation_size('${INDEX_LISTS_TABLE}')) AS size`);
   await writer.end();
   log(`Version ${version} complete (${size.size} in ${INDEX_LISTS_TABLE}).`);

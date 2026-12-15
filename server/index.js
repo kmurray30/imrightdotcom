@@ -164,6 +164,7 @@ await failInterruptedWorkshopRuns().catch((error) =>
   console.error('[serve-site] could not mark interrupted workshop runs:', error?.message ?? error)
 );
 
+let wikiRefresh = null; // the refresher module, once started
 const server = app.listen(PORT, SERVE_HOST, () => {
   const url = `http://127.0.0.1:${PORT}`;
   process.stdout.write(`${url}\n`);
@@ -174,6 +175,13 @@ const server = app.listen(PORT, SERVE_HOST, () => {
   if (process.env.WIKI_SEARCH_PROVIDER === 'spans') {
     warmUpSpanSearchModel().catch((error) => console.error(`[serve-site] span search model failed to load: ${error.message}`));
     startLoadingSpanIndex();
+    // Keeps the index current with Wikipedia's edits (server/wiki-refresh/refresher.js).
+    if (process.env.WIKI_REFRESH === 'on') {
+      wikiRefresh = import('./wiki-refresh/refresher.js').then((refresher) => {
+        refresher.startWikiRefresh();
+        return refresher;
+      });
+    }
   }
 });
 
@@ -195,6 +203,7 @@ async function gracefulShutdown(signal) {
   const runsInFlight = () => pipelineRunsInFlight() + workshopRunsInFlight();
   console.error(`[serve-site] ${signal} received; draining ${runsInFlight()} in-flight run(s)...`);
   server.close(); // stop accepting new connections; open sockets (incl. SSE) are left alone
+  const refreshStopped = wikiRefresh?.then((refresher) => refresher.stopWikiRefresh()).catch(() => {});
 
   const deadline = Date.now() + GRACEFUL_SHUTDOWN_MAX_WAIT_MS;
   while (runsInFlight() > 0 && Date.now() < deadline) {
@@ -204,6 +213,7 @@ async function gracefulShutdown(signal) {
     console.error(`[serve-site] shutdown wait exhausted with ${runsInFlight()} run(s) still active; exiting anyway.`);
   }
 
+  await refreshStopped;
   await shutdownObservability();
   process.exit(0);
 }

@@ -9,7 +9,7 @@ import { Worker } from 'node:worker_threads';
 import { extractSpans } from './spanExtractor.js';
 
 const WORKER_URL = new URL('./spanWorker.js', import.meta.url);
-const size = process.env.EXTRACT_WORKERS !== undefined ? Number(process.env.EXTRACT_WORKERS) : Math.max(1, Math.min(6, os.cpus().length - 2));
+let size = process.env.EXTRACT_WORKERS !== undefined ? Number(process.env.EXTRACT_WORKERS) : Math.max(1, Math.min(6, os.cpus().length - 2));
 
 let workers = null;
 let nextId = 1;
@@ -75,6 +75,12 @@ export function extractSpansParallel(articles, options) {
     );
   }
   return Promise.all(articles.map((article) => extractInWorker(article, options)));
+}
+
+/** Sets the pool size for a process that wants another than EXTRACT_WORKERS (the web server's refresher uses 1). Before first use only. */
+export function configureSpanWorkers(count) {
+  if (workers) throw new Error('the span worker pool is already running');
+  size = count;
 }
 
 /** Stops the workers (they are unref'd, so this is only needed to exit promptly). */

@@ -16,6 +16,12 @@
  *
  * Arrays are stored as raw little-endian bytes (what typed arrays hold on
  * every platform Node runs on here).
+ *
+ * Between builds, server/wiki-refresh/ keeps the index current: spans it
+ * adds and removes are logged in wiki_span_index_delta, applied to the
+ * loaded index as they happen (addToIndex, removeFromIndex), and replayed
+ * on top of the built index at every load (syncDelta). A build folds the
+ * log in and deletes the part it covered.
  */
 import { encode, centroidNorms, buildLut, TopK } from './pq.js';
 import { createCopyReader, eachRow } from './spanCopy.js';
@@ -49,7 +55,29 @@ export const INDEX_TABLES_SQL = [
   `ALTER TABLE ${INDEX_LISTS_TABLE} ALTER COLUMN codes SET STORAGE EXTERNAL`,
 ];
 
+export const INDEX_DELTA_TABLE = 'wiki_span_index_delta';
+
+/** An append-only log, replayed in seq order. */
+export const INDEX_DELTA_SQL = [
+  `CREATE TABLE IF NOT EXISTS ${INDEX_DELTA_TABLE} (
+    seq         BIGSERIAL PRIMARY KEY,
+    span_id     BIGINT NOT NULL,
+    version     INT NOT NULL,             -- the index version list_id and codes were computed for
+    list_id     INT,                      -- NULL: the span was removed
+    codes       BYTEA,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+];
+
+/**
+ * Advisory lock taken by every transaction that writes the delta log, so a
+ * build can take it briefly and read a seq that no uncommitted write is
+ * below.
+ */
+export const DELTA_WRITE_LOCK = 72_011_301;
+
 const LOAD_BATCH_LISTS = 64;
+const DELTA_PAGE = 50_000;
 
 /** Typed-array view of a byte slice (copied, so it is aligned and owns its memory). */
 function typed(Type, bytes) {
@@ -103,7 +131,57 @@ export function makeIndex({ version = 0, lists, dims, m, centroids, codebooks, l
     codeNorms: centroidNorms(codebooks, dims, m),
     listNorms: listNorms(centroids, lists, dims),
     spans: listOffsets[lists],
+    // Changes since the build: spans added per list, and a bitmap of removed span ids.
+    delta: { buckets: new Array(lists).fill(null), removed: new Uint8Array(0), lastSeq: 0, added: 0, removedCount: 0 },
   };
+}
+
+/** The list and PQ code a unit vector is filed under in `index`. */
+export function encodeSpan(index, vector) {
+  const list = nearestList(index.centroids, index.listNorms, index.lists, index.dims, vector, 0);
+  const codes = new Uint8Array(index.m);
+  encodeResidual(index, vector, 0, list, new Float32Array(index.dims), codes, 0);
+  return { list, codes };
+}
+
+/** Adds span `id` to `list` of the loaded index. */
+export function addToIndex(index, id, list, codes) {
+  const { delta, m } = index;
+  let bucket = delta.buckets[list];
+  if (!bucket) bucket = delta.buckets[list] = { ids: new Uint32Array(8), codes: new Uint8Array(8 * m), size: 0 };
+  if (bucket.size === bucket.ids.length) {
+    const grownIds = new Uint32Array(bucket.size * 2);
+    grownIds.set(bucket.ids);
+    const grownCodes = new Uint8Array(bucket.size * 2 * m);
+    grownCodes.set(bucket.codes);
+    bucket.ids = grownIds;
+    bucket.codes = grownCodes;
+  }
+  bucket.ids[bucket.size] = id;
+  bucket.codes.set(codes, bucket.size * m);
+  bucket.size++;
+  delta.added++;
+}
+
+/** Drops span `id` from search results (it stays in its list, skipped). */
+export function removeFromIndex(index, id) {
+  const { delta } = index;
+  const byte = id >>> 3;
+  if (byte >= delta.removed.length) {
+    const grown = new Uint8Array(Math.max(byte + 1, Math.ceil(delta.removed.length * 1.5)));
+    grown.set(delta.removed);
+    delta.removed = grown;
+  }
+  const bit = 1 << (id & 7);
+  if (!(delta.removed[byte] & bit)) {
+    delta.removed[byte] |= bit;
+    delta.removedCount++;
+  }
+}
+
+function isRemoved(removed, id) {
+  const byte = id >>> 3;
+  return byte < removed.length && (removed[byte] & (1 << (id & 7))) !== 0;
 }
 
 /**
@@ -131,20 +209,109 @@ export function probeOrder(index, query) {
  */
 export function searchIndex(index, query, { probes, candidates }) {
   const { lists, dims, m, listOffsets, ids, codes } = index;
+  const { buckets, removed } = index.delta;
   const { order, dots: listScores } = probeOrder(index, query);
   const lut = buildLut(query, index.codebooks, dims, m);
   const top = new TopK(candidates);
-  for (let p = 0; p < Math.min(probes, lists); p++) {
-    const list = order[p];
-    const base = listScores[list];
-    for (let i = listOffsets[list]; i < listOffsets[list + 1]; i++) {
+  const scan = (listIds, listCodes, from, to, base) => {
+    for (let i = from; i < to; i++) {
       let score = base;
       const c = i * m;
-      for (let s = 0; s < m; s++) score += lut[s * 256 + codes[c + s]];
-      if (score > top.floor) top.push(score, ids[i]);
+      for (let s = 0; s < m; s++) score += lut[s * 256 + listCodes[c + s]];
+      if (score > top.floor && !isRemoved(removed, listIds[i])) top.push(score, listIds[i]);
     }
+  };
+  for (let p = 0; p < Math.min(probes, lists); p++) {
+    const list = order[p];
+    scan(ids, codes, listOffsets[list], listOffsets[list + 1], listScores[list]);
+    const bucket = buckets[list];
+    if (bucket) scan(bucket.ids, bucket.codes, 0, bucket.size, listScores[list]);
   }
-  return top.sorted().map(({ score, id }) => ({ id, score }));
+  // A span added after a build that already had it is in both the built lists and the delta.
+  const seen = new Set();
+  const results = [];
+  for (const { score, id } of top.sorted()) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    results.push({ id, score });
+  }
+  return results;
+}
+
+/** Unit vectors of stored spans by id (a span deleted since is missing from the map). */
+async function storedVectors(query, spanIds) {
+  const vectors = new Map();
+  for (let start = 0; start < spanIds.length; start += 1000) {
+    const { rows } = await query(
+      'SELECT id, embedding::text AS embedding FROM wiki_citation_spans WHERE id = ANY($1::bigint[])',
+      [spanIds.slice(start, start + 1000)]
+    );
+    for (const row of rows) vectors.set(Number(row.id), Float32Array.from(JSON.parse(row.embedding)));
+  }
+  return vectors;
+}
+
+/**
+ * Applies the delta log's rows past index.delta.lastSeq to the index. Adds
+ * computed for another index version (logged while a build ran) are encoded
+ * again from the stored vector. `query(sql, params)` resolves to { rows }.
+ * Returns how many rows were applied.
+ */
+export async function syncDelta(index, query) {
+  const { rows: [{ table }] } = await query('SELECT to_regclass($1)::text AS table', [INDEX_DELTA_TABLE]);
+  if (!table) return 0;
+  let applied = 0;
+  for (;;) {
+    const { rows } = await query(
+      `SELECT seq, span_id, version, list_id, codes FROM ${INDEX_DELTA_TABLE} WHERE seq > $1 ORDER BY seq LIMIT ${DELTA_PAGE}`,
+      [index.delta.lastSeq]
+    );
+    if (rows.length === 0) return applied;
+    const stale = rows.filter((row) => row.list_id !== null && row.version !== index.version).map((row) => row.span_id);
+    const vectors = stale.length > 0 ? await storedVectors(query, stale) : null;
+    for (const row of rows) {
+      const id = Number(row.span_id);
+      if (row.list_id === null) removeFromIndex(index, id);
+      else if (row.version === index.version) addToIndex(index, id, row.list_id, row.codes);
+      else if (vectors.has(id)) {
+        const { list, codes } = encodeSpan(index, vectors.get(id));
+        addToIndex(index, id, list, codes);
+      }
+      index.delta.lastSeq = Number(row.seq);
+    }
+    applied += rows.length;
+  }
+}
+
+/**
+ * Logs spans added ([{ id, list, codes }] from encodeSpan) and removed (ids)
+ * inside the caller's open transaction. After it commits, apply them with
+ * applyDelta(index, change, the returned seq).
+ */
+export async function writeDelta(client, index, { added = [], removed = [] }) {
+  if (added.length + removed.length === 0) return null;
+  await client.query('SELECT pg_advisory_xact_lock($1)', [DELTA_WRITE_LOCK]);
+  const { rows: [{ seq }] } = await client.query(
+    `WITH written AS (
+       INSERT INTO ${INDEX_DELTA_TABLE} (span_id, version, list_id, codes)
+       SELECT span_id, $2, list_id, codes FROM unnest($1::bigint[], $3::int[], $4::bytea[]) AS t(span_id, list_id, codes)
+       RETURNING seq
+     ) SELECT max(seq) AS seq FROM written`,
+    [
+      [...added.map((span) => span.id), ...removed],
+      index.version,
+      [...added.map((span) => span.list), ...removed.map(() => null)],
+      [...added.map((span) => Buffer.from(span.codes)), ...removed.map(() => null)],
+    ]
+  );
+  return Number(seq);
+}
+
+/** Applies a committed writeDelta() change to the loaded index. */
+export function applyDelta(index, { added = [], removed = [] }, seq) {
+  for (const span of added) addToIndex(index, span.id, span.list, span.codes);
+  for (const id of removed) removeFromIndex(index, id);
+  if (seq > index.delta.lastSeq) index.delta.lastSeq = seq;
 }
 
 /**
@@ -178,7 +345,9 @@ export async function loadSpanIndex({ connectionString = process.env.DATABASE_UR
         codes.set(buffer.subarray(codesOffset, codesOffset + codesLength), listOffsets[list] * m);
       });
     }
-    return makeIndex({ version, lists, dims, m, centroids: typed(Float32Array, meta.centroids), codebooks: typed(Float32Array, meta.codebooks), listOffsets, ids, codes });
+    const index = makeIndex({ version, lists, dims, m, centroids: typed(Float32Array, meta.centroids), codebooks: typed(Float32Array, meta.codebooks), listOffsets, ids, codes });
+    await syncDelta(index, reader.query);
+    return index;
   } finally {
     await reader.end();
   }
@@ -198,7 +367,8 @@ export function startLoadingSpanIndex({ log = console.error } = {}) {
         try {
           log('[span-index] loading...');
           loaded = await loadSpanIndex({ log });
-          log(`[span-index] loaded version ${loaded.version}: ${loaded.spans.toLocaleString()} spans, ${loaded.lists} lists, in ${((Date.now() - start) / 1000).toFixed(0)} s`);
+          const { added, removedCount } = loaded.delta;
+          log(`[span-index] loaded version ${loaded.version}: ${loaded.spans.toLocaleString()} spans (+${added.toLocaleString()} −${removedCount.toLocaleString()} since), ${loaded.lists} lists, in ${((Date.now() - start) / 1000).toFixed(0)} s`);
           return loaded;
         } catch (error) {
           log(`[span-index] load failed (${error.message}); retrying in ${RETRY_MS / 1000}s`);
