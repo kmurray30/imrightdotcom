@@ -101,8 +101,9 @@ export function WorkshopPage() {
   }, [runId, outputsVersion]);
 
   // --- Defaults: models, latest prompts, and the source article's original prompts and outputs ---
+  const sourceKnown = !runId || Boolean(run);
   useEffect(() => {
-    if (runId && !run) return undefined; // wait to learn the workbench's source
+    if (!sourceKnown) return undefined; // wait to learn the workbench's source
     let cancelled = false;
     const query = sourceArticleId ? `?sourceArticleId=${encodeURIComponent(sourceArticleId)}` : '';
     api
@@ -112,8 +113,7 @@ export function WorkshopPage() {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sourceArticleId, runId && Boolean(run)]);
+  }, [sourceArticleId, sourceKnown]);
 
   // Editors start as the latest prompt and the first known model, unless this workbench already
   // ran the stage: then as what it ran with. Edits are never overwritten.
@@ -170,6 +170,9 @@ export function WorkshopPage() {
           claimText: sourceArticleId ? undefined : claimText.trim(),
         });
         id = created.run.id;
+        // The page already has the new workbench: show it as is, with no loading step in between.
+        runRef.current = created.run;
+        setRun(created.run);
         navigate(`/workshop/${id}`);
       }
       let body = {};
@@ -197,42 +200,57 @@ export function WorkshopPage() {
 
   return (
     <div className="workshop-page">
-      {runId && (
-        <Link to="/workshop" className="workshop-back">
-          ← Workshop
-        </Link>
-      )}
-      <h1>{runId ? run.claimText : 'Workshop'}</h1>
+      <div className="workshop-title-row">
+        <h1>Workshop</h1>
+        {runId && (
+          <Link to="/workshop" className="workshop-back">
+            ← All workbenches
+          </Link>
+        )}
+      </div>
       <p className="page-subtitle">
         Run each stage on its own with a different model or prompt. Each stage feeds the next: it uses this
         workbench&apos;s output from the stage before once that has run, and the original article&apos;s until then.
       </p>
 
-      {runId ? (
-        <p className="workshop-run-summary">
-          {run.sourceArticleId ? (
-            <Link to={`/a/${run.sourceArticleId}`}>Source article</Link>
-          ) : (
-            <span className="workshop-run-meta">From a new claim</span>
-          )}
-        </p>
-      ) : (
-        <div className="workshop-form">
-          <label>
-            <span className="workshop-field-label">
-              Source article <span className="workshop-field-hint">optional: leave blank to start from a new claim</span>
+      {/* The same fields before and after the workbench is saved (read-only after), so its first Run
+          doesn't shift the page. */}
+      <div className="workshop-form">
+        <label>
+          <span className="workshop-field-label">
+            Source article{' '}
+            <span className="workshop-field-hint">
+              {!runId ? (
+                'optional: leave blank to start from a new claim'
+              ) : run.sourceArticleId ? (
+                <Link to={`/a/${run.sourceArticleId}`}>open the article</Link>
+              ) : (
+                'none: this workbench started from a new claim'
+              )}
             </span>
-            <input type="text" value={sourceInput} onChange={(e) => setSourceInput(e.target.value.trim())} placeholder="Article id" />
+          </span>
+          <input
+            type="text"
+            value={runId ? run.sourceArticleId ?? '' : sourceInput}
+            readOnly={Boolean(runId)}
+            onChange={(e) => setSourceInput(e.target.value.trim())}
+            placeholder="Article id"
+          />
+        </label>
+        {(runId ? run.sourceArticleId : defaults?.sourceArticle) && claim && <p className="workshop-source-claim">“{claim}”</p>}
+        {!(runId ? run.sourceArticleId : sourceInput) && (
+          <label>
+            <span className="workshop-field-label">Claim</span>
+            <textarea
+              rows={2}
+              value={runId ? run.claimText : claimText}
+              readOnly={Boolean(runId)}
+              onChange={(e) => setClaimText(e.target.value)}
+              placeholder="e.g. birds aren't real"
+            />
           </label>
-          {defaults?.sourceArticle && <p className="workshop-source-claim">“{defaults.sourceArticle.claimText}”</p>}
-          {!sourceInput && (
-            <label>
-              <span className="workshop-field-label">Claim</span>
-              <textarea rows={2} value={claimText} onChange={(e) => setClaimText(e.target.value)} placeholder="e.g. birds aren't real" />
-            </label>
-          )}
-        </div>
-      )}
+        )}
+      </div>
 
       {sourceArticleId && defaults && !defaults.hasDebugData && (
         <p className="form-error">This article has no saved pipeline data, so there is no original to compare with: start at the Conspirator.</p>

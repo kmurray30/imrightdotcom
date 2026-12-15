@@ -248,7 +248,9 @@ test.describe('Workshop (admin-only)', () => {
     expect(await debugResponse.text()).toContain('Pipeline debug: workshop-fixture-run');
 
     await page.goto(`/workshop/${run.id}`);
-    await expect(page.locator('h1')).toHaveText('a workshop fixture claim');
+    await expect(page.locator('.workshop-source-claim')).toHaveText('“a workshop fixture claim”');
+    await expect(page.getByLabel(/Source article/)).toHaveValue(article.id);
+    await expect(page.getByLabel(/Source article/)).not.toBeEditable();
     await expect(page.locator('.workshop-run-compare iframe')).toHaveCount(2);
   });
 

@@ -1500,6 +1500,17 @@ select {
   cursor: pointer;
 }
 
+.workshop-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.workshop-title-row .workshop-back {
+  margin: 0;
+}
+
 /* Workshop workbench (pages/WorkshopPage.jsx): per stage, the original article on the left and
  * this workbench on the right, row by row: prompts, controls, then each piece of output. */
 .workshop-source-claim {
