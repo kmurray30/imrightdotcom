@@ -33,6 +33,7 @@ import { socialRouter } from './routes/social.js';
 import { workshopRouter } from './routes/workshop.js';
 import { failInterruptedRuns as failInterruptedWorkshopRuns } from './data/workshop.js';
 import { recordPromptVersions, backfillPromptVersions } from './data/prompt-versions.js';
+import { backfillListings, rerunCostEstimate } from './data/listing.js';
 import { currentSystemPrompts } from '../pipeline/workshop/prompts.js';
 import { workshopRunsInFlight } from '../pipeline/workshop/run-workshop.js';
 import { HttpError } from './http-error.js';
@@ -175,12 +176,18 @@ const server = app.listen(PORT, SERVE_HOST, () => {
   process.stdout.write(`${url}\n`);
   const reachability = SERVE_HOST === '0.0.0.0' ? 'reachable on the local network' : 'local machine only';
   console.error(`[serve-site] mode=${SERVE_MODE} listening on ${SERVE_HOST}:${PORT} (${reachability}); open ${url}`);
-  // Span search embeds each query and searches an index held in RAM: load both now, not on the first run
-  // (runs before the index is in fall back to MediaWiki, see pipeline/stages/wiki_searcher/index.js).
   // The prompts older articles were made with, added to the prompt history in small batches.
   backfillPromptVersions().catch((error) =>
     console.error('[serve-site] prompt history backfill failed (resumes at the next start):', error?.message ?? error)
   );
+  // The editor's verdict on articles that have none yet (server/data/listing.js), then what
+  // re-running the listed ones would cost.
+  backfillListings()
+    .then(() => rerunCostEstimate())
+    .then((estimate) => console.log('[listing] re-run estimate:', JSON.stringify(estimate)))
+    .catch((error) => console.error('[serve-site] listing pass failed (resumes at the next start):', error?.message ?? error));
+  // Span search embeds each query and searches an index held in RAM: load both now, not on the first run
+  // (runs before the index is in fall back to MediaWiki, see pipeline/stages/wiki_searcher/index.js).
   if (process.env.WIKI_SEARCH_PROVIDER === 'spans') {
     warmUpSpanSearchModel().catch((error) => console.error(`[serve-site] span search model failed to load: ${error.message}`));
     startLoadingSpanIndex();

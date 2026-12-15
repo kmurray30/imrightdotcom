@@ -12,6 +12,7 @@ import { ensureOwner } from '../auth/accounts.js';
 import { HttpError } from '../http-error.js';
 import { buildHtml as buildDebugHtml } from '../../pipeline/debug-view/index.js';
 import * as Articles from '../data/articles.js';
+import { setListing } from '../data/listing.js';
 import * as Feedback from '../data/feedback.js';
 
 export const socialRouter = Router();
@@ -43,7 +44,9 @@ socialRouter.get('/articles/:id', async (req, res, next) => {
     // No visibility check here on purpose: any article, public or private, is
     // reachable via its direct link (requirement 4). Visibility only gates
     // Discover listing, handled separately below.
-    res.json({ article });
+    // Whether the site lists it, and why, is for admins only.
+    const { listingStatus, listingReason, listingDecidedBy, ...rest } = article;
+    res.json({ article: req.user?.isAdmin ? article : rest });
   } catch (error) {
     next(error);
   }
@@ -230,8 +233,22 @@ socialRouter.get('/users/by-username/:username', async (req, res, next) => {
 
 socialRouter.get('/users/:userId/articles', async (req, res, next) => {
   try {
-    const page = await Articles.listPublicArticlesByUser(req.params.userId, { cursor: parseCursor(req) });
+    const page = await Articles.listPublicArticlesByUser(req.params.userId, { cursor: parseCursor(req), viewerId: req.user?.id ?? null });
     res.json({ articles: page.items, nextCursor: page.nextCursor });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/** Admin: list an article on the public feeds, or hide it from them (the editor won't override this). */
+socialRouter.patch('/articles/:id/listing', requireAdmin, async (req, res, next) => {
+  try {
+    const { listed } = req.body ?? {};
+    if (typeof listed !== 'boolean') throw new HttpError(400, 'invalid_body');
+    const article = await Articles.getArticleById(req.params.id);
+    if (!article) throw new HttpError(404, 'article_not_found');
+    const listing = await setListing(article.id, { listed, reason: listed ? 'Listed by an admin.' : 'Hidden by an admin.', decidedBy: 'admin' });
+    res.json({ listing });
   } catch (error) {
     next(error);
   }

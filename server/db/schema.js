@@ -97,10 +97,22 @@ export const articles = pgTable(
     commentCount: integer('comment_count').notNull().default(0),
     bookmarkCount: integer('bookmark_count').notNull().default(0),
     viewCount: integer('view_count').notNull().default(0),
+    // Whether the site lists it on its public feeds (Discover, search, following, others' view of
+    // profiles), the site's call on top of the owner's isPublic: 'pending' until the editor
+    // (pipeline/curation) judges the claim, then 'listed' or 'hidden'. It opens by its link either way.
+    listingStatus: text('listing_status').notNull().default('pending'),
+    listingReason: text('listing_reason'),
+    // 'editor' (the model) or 'admin' (set by hand, and then never re-judged).
+    listingDecidedBy: text('listing_decided_by'),
+    listingDecidedAt: timestamp('listing_decided_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    check('articles_listing_status_check', sql`${table.listingStatus} in ('pending', 'listed', 'hidden')`),
+    index('articles_listed_idx')
+      .on(table.createdAt.desc())
+      .where(sql`${table.isPublic} = true and ${table.listingStatus} = 'listed'`),
     index('articles_owner_user_id_idx').on(table.ownerUserId, table.createdAt.desc()),
     index('articles_is_public_idx').on(table.isPublic, table.createdAt.desc()).where(sql`${table.isPublic} = true`),
     index('articles_claim_text_trgm_idx').using('gin', sql`${table.claimText} gin_trgm_ops`),

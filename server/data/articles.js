@@ -89,6 +89,9 @@ export async function getArticleById(id, viewerId) {
       claimText: schema.articles.claimText,
       isPublic: schema.articles.isPublic,
       articleData: schema.articles.articleData,
+      listingStatus: schema.articles.listingStatus,
+      listingReason: schema.articles.listingReason,
+      listingDecidedBy: schema.articles.listingDecidedBy,
       likeCount: schema.articles.likeCount,
       commentCount: schema.articles.commentCount,
       bookmarkCount: schema.articles.bookmarkCount,
@@ -571,6 +574,9 @@ export async function unlikeComment({ userId, commentId }) {
 
 const DISCOVER_SORTS = new Set(['new', 'popular', 'algo']);
 
+/** On the site's public feeds: public (the owner's call) and listed (the site's, server/data/listing.js). */
+const isListed = and(eq(schema.articles.isPublic, true), eq(schema.articles.listingStatus, 'listed'));
+
 // Date defaults to newest-first per a real request: with so few articles
 // total and most starting at zero engagement, "Algo"'s ranking used to be
 // the only option and could place a brand-new article anywhere on the page
@@ -612,7 +618,7 @@ export async function discoverFeed({ seed, cursor = 0, limit = 30, sort = 'new' 
            u.username, u.display_name AS "displayName"
     FROM articles a
     JOIN users u ON u.id = a.owner_user_id
-    WHERE a.is_public = true
+    WHERE a.is_public = true AND a.listing_status = 'listed'
     ${discoverOrderBy(safeSort, safeSeed)}
     LIMIT ${limit} OFFSET ${cursor}
   `);
@@ -626,7 +632,7 @@ export async function followingFeed({ userId, cursor = 0, limit = 30 }) {
     .from(schema.articles)
     .innerJoin(schema.users, eq(schema.users.id, schema.articles.ownerUserId))
     .innerJoin(schema.follows, eq(schema.follows.followeeId, schema.articles.ownerUserId))
-    .where(and(eq(schema.follows.followerId, userId), eq(schema.articles.isPublic, true)))
+    .where(and(eq(schema.follows.followerId, userId), isListed))
     .orderBy(desc(schema.articles.createdAt))
     .limit(limit)
     .offset(cursor);
@@ -643,13 +649,15 @@ export async function getUserByUsername(username) {
   return row ?? null;
 }
 
-export async function listPublicArticlesByUser(userId, { cursor = 0, limit = 30 } = {}) {
+/** A profile's articles: its public ones, of which others see only the listed ones (its owner sees
+ * every public one). */
+export async function listPublicArticlesByUser(userId, { cursor = 0, limit = 30, viewerId = null } = {}) {
   if (!UUID_PATTERN.test(userId)) return toPage([], cursor, limit);
   const db = getDb();
   const rows = await db
     .select(listCardColumns)
     .from(schema.articles)
-    .where(and(eq(schema.articles.ownerUserId, userId), eq(schema.articles.isPublic, true)))
+    .where(and(eq(schema.articles.ownerUserId, userId), viewerId === userId ? eq(schema.articles.isPublic, true) : isListed))
     .orderBy(desc(schema.articles.createdAt), desc(schema.articles.id))
     .limit(limit + 1)
     .offset(cursor);
@@ -664,7 +672,7 @@ export async function searchArticles({ query, cursor = 0, limit = 30 }) {
     .select(listCardWithOwnerColumns)
     .from(schema.articles)
     .innerJoin(schema.users, eq(schema.users.id, schema.articles.ownerUserId))
-    .where(and(eq(schema.articles.isPublic, true), sql`${schema.articles.claimText} ILIKE ${'%' + term + '%'}`))
+    .where(and(isListed, sql`${schema.articles.claimText} ILIKE ${'%' + term + '%'}`))
     .orderBy(desc(schema.articles.createdAt))
     .limit(limit)
     .offset(cursor);
