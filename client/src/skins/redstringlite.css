@@ -1,12 +1,11 @@
-/* Red String Lite — Red String (redstring.css) with the same wall of
- * effects (torn clippings, index cards, polaroids, coloured pins, red string)
- * but the flavor text organised instead of piled on. The title card loses
- * the shouty rotated kicker, the WAKE UP!! sticky and the header scrawl; its
- * kicker becomes a tidy newspaper section strip, and the card instead hangs
- * from a sagging red string with a coffee ring on the paper. Card photos
- * develop from grayscale into colour on hover.
+/* Red String Lite — Red String (redstring.css) exactly, except the title
+ * card. There, Red String stacks a red kicker, the headline, the circled
+ * punchline and a sticky note on one clipping. Here the card keeps just the
+ * headline and the circled punchline, and the two flavor lines are pinned
+ * around it as a matching pair: the kicker torn out of a newspaper on the
+ * left, a bigger, square WAKE UP!! post-it on the right.
  *
- * Red String: a conspiracy wall. A cork board crowded with torn
+ * Red String skin — a conspiracy wall. A cork board crowded with torn
  * tabloid clippings and index cards, pinned up and joined by taut red
  * string, with frantic marker notes and sticky notes everywhere.
  * A hybrid of Case File (cork, pins, typewriter), Tabloid (shouty Anton
@@ -35,16 +34,16 @@
   --sticky: #fff27a;
   --rs-col-gap: 1.5rem;
   --rs-row-gap: 2.3rem;
-  --pin-red: radial-gradient(circle at 35% 30%, #ff8a7c 0%, #d7261e 42%, #7a0f0b 68%, transparent 71%);
-  --pin-yellow: radial-gradient(circle at 35% 30%, #fff6b0 0%, #e8b81c 42%, #7d5f04 68%, transparent 71%);
-  --pin-blue: radial-gradient(circle at 35% 30%, #b4dcff 0%, #2f6fb7 42%, #142f55 68%, transparent 71%);
-  --pin-green: radial-gradient(circle at 35% 30%, #c6f5b5 0%, #3b9b3a 42%, #154a14 68%, transparent 71%);
+  /* Pushpins: a round head with its highlight up and to the left, drawn as
+   * SVG so the whole circle stays inside its box. */
+  --pin-red: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cdefs%3E%3CradialGradient id='p' cx='.38' cy='.34' r='.72'%3E%3Cstop offset='0' stop-color='%23ff8a7c'/%3E%3Cstop offset='.5' stop-color='%23d7261e'/%3E%3Cstop offset='1' stop-color='%237a0f0b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='10' cy='10' r='9.4' fill='url(%23p)'/%3E%3C/svg%3E");
+  --pin-yellow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cdefs%3E%3CradialGradient id='p' cx='.38' cy='.34' r='.72'%3E%3Cstop offset='0' stop-color='%23fff6b0'/%3E%3Cstop offset='.5' stop-color='%23e8b81c'/%3E%3Cstop offset='1' stop-color='%237d5f04'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='10' cy='10' r='9.4' fill='url(%23p)'/%3E%3C/svg%3E");
+  --pin-blue: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cdefs%3E%3CradialGradient id='p' cx='.38' cy='.34' r='.72'%3E%3Cstop offset='0' stop-color='%23b4dcff'/%3E%3Cstop offset='.5' stop-color='%232f6fb7'/%3E%3Cstop offset='1' stop-color='%23142f55'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='10' cy='10' r='9.4' fill='url(%23p)'/%3E%3C/svg%3E");
+  --pin-green: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cdefs%3E%3CradialGradient id='p' cx='.38' cy='.34' r='.72'%3E%3Cstop offset='0' stop-color='%23c6f5b5'/%3E%3Cstop offset='.5' stop-color='%233b9b3a'/%3E%3Cstop offset='1' stop-color='%23154a14'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='10' cy='10' r='9.4' fill='url(%23p)'/%3E%3C/svg%3E");
   /* Torn newsprint edges, as tiles: paper below a ragged top edge, and
    * paper above a ragged bottom edge. */
   --torn-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='10' viewBox='0 0 240 10'%3E%3Cpath d='M0 10H240V6L232 3L224 7L216 2L207 6L199 1L190 5L181 3L172 7L164 2L155 5L147 1L138 6L130 3L121 7L113 2L104 5L96 1L87 6L79 4L70 8L62 2L53 5L45 1L36 6L28 3L19 7L11 2L0 6Z' fill='%23f2eddf'/%3E%3C/svg%3E");
   --torn-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='10' viewBox='0 0 240 10'%3E%3Cpath d='M0 0H240V4L232 7L224 3L216 8L207 4L199 9L190 5L181 7L172 3L164 8L155 5L147 9L138 4L130 7L121 3L113 8L104 5L96 9L87 4L79 6L70 2L62 8L53 5L45 9L36 4L28 7L19 3L11 8L0 4Z' fill='%23f2eddf'/%3E%3C/svg%3E");
-  /* A red string sagging between two pins (stretched to fit). */
-  --draped-string: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M0 1Q50 22 100 1' fill='none' stroke='%237a0d10' stroke-width='3.4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 1Q50 22 100 1' fill='none' stroke='%23d9302a' stroke-width='1.8' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --newsprint-bg: var(--torn-top) left top / 240px 10px repeat-x, var(--torn-bottom) left bottom / 240px 10px repeat-x,
     linear-gradient(var(--newsprint), var(--newsprint)) center / 100% calc(100% - 18px) no-repeat;
   --bg: #f2eddf;
@@ -210,6 +209,24 @@
   color: var(--marker);
 }
 
+/* The dateline slot (hidden in Classic) becomes a scrawl on the frame. */
+:root[data-skin='redstringlite'] .site-dateline {
+  display: block;
+  font-family: var(--font-marker);
+  font-size: 1.05rem;
+  color: #f4d9a8;
+  opacity: 0.85;
+  transform: rotate(-2deg);
+}
+
+:root[data-skin='redstringlite'] .site-dateline span {
+  display: none;
+}
+
+:root[data-skin='redstringlite'] .site-dateline::before {
+  content: 'DAY 47 — they’re onto me';
+}
+
 /* The menu button is a big red pushpin head. */
 :root[data-skin='redstringlite'] .site-nav-toggle {
   border: none;
@@ -258,9 +275,9 @@
   padding-top: 2.2rem;
 }
 
-/* Hero: the big front-page clipping, hung from a sagging red string between
- * its two corner pins, with a coffee ring on the paper and the punchline
- * circled in red marker. */
+/* Hero: the big front-page clipping, pinned at both corners, with the
+ * punchline circled in red marker, flanked by the torn-out kicker (left,
+ * .tagline::before below) and a WAKE UP!! post-it (right). */
 :root[data-skin='redstringlite'] .hero {
   position: relative;
   max-width: 740px;
@@ -279,31 +296,36 @@
 :root[data-skin='redstringlite'] .hero::before {
   content: '';
   position: absolute;
-  z-index: 2;
   top: -4px;
   left: 18px;
   right: 18px;
-  height: 34px;
-  background: var(--pin-red) left top / 22px 22px no-repeat, var(--pin-yellow) right top / 22px 22px no-repeat,
-    var(--draped-string) center 9px / calc(100% - 22px) 25px no-repeat;
+  height: 22px;
+  background: var(--pin-red) left top / 22px 22px no-repeat, var(--pin-yellow) right top / 22px 22px no-repeat;
   filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.45));
-  pointer-events: none;
 }
 
-/* A coffee ring, half under the input. */
+/* The WAKE UP!! post-it: square, stuck over the right edge. */
 :root[data-skin='redstringlite'] .hero::after {
-  content: '';
+  content: 'WAKE UP!!';
   position: absolute;
-  z-index: -1;
-  left: 4px;
-  bottom: 6px;
-  width: 118px;
-  height: 118px;
-  border-radius: 50%;
-  background: radial-gradient(circle, transparent 57%, rgba(118, 70, 24, 0.07) 59%, rgba(118, 70, 24, 0.26) 62%, rgba(118, 70, 24, 0.1) 65%, transparent 68%),
-    radial-gradient(circle at 46% 54%, transparent 60%, rgba(118, 70, 24, 0.12) 63%, transparent 66%);
-  transform: rotate(-12deg) scaleX(1.04);
-  pointer-events: none;
+  z-index: 3;
+  top: 26px;
+  right: -72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 140px;
+  height: 140px;
+  padding: 0.8rem;
+  background: linear-gradient(180deg, #fff59a 0%, var(--sticky) 30%, #f6e358 100%);
+  font-family: var(--font-marker);
+  font-size: 1.8rem;
+  line-height: 1.05;
+  text-align: center;
+  color: var(--marker);
+  box-shadow: 0 10px 14px -5px rgba(35, 18, 6, 0.5);
+  transform: rotate(7deg);
 }
 
 :root[data-skin='redstringlite'] .tagline {
@@ -312,18 +334,32 @@
   color: var(--ink);
 }
 
-/* The kicker over the headline: a newspaper section strip between rules. */
+/* The kicker: a headline torn out of a newspaper and pinned over the card's
+ * left edge, mirroring the post-it on the right. The background draws the
+ * pin, then the torn scrap below it (paper starts 18px down so the pin's
+ * head sits above the ragged top edge). */
 :root[data-skin='redstringlite'] .tagline::before {
-  content: '★  They don’t want you to know  ★';
-  display: block;
-  margin: 0 0 1rem;
-  padding: 0.34rem 0 0.26rem;
-  border-top: 3px double var(--ink);
-  border-bottom: 1px solid var(--ink);
-  font-size: 0.95rem;
-  letter-spacing: 0.28em;
+  content: 'They don’t want you to know';
+  position: absolute;
+  z-index: 3;
+  top: 32px;
+  left: -70px;
+  box-sizing: border-box;
+  width: 138px;
+  padding: 1.75rem 0.75rem 1rem;
+  background: var(--pin-red) center 0 / 22px 22px no-repeat,
+    var(--torn-top) 30px 9px / 240px 10px repeat-x,
+    var(--torn-bottom) 110px bottom / 240px 10px repeat-x,
+    linear-gradient(var(--newsprint), var(--newsprint)) center 18px / 100% calc(100% - 26px) no-repeat;
+  font-family: var(--font-display);
+  font-size: 1.42rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
-  color: var(--marker);
+  text-align: center;
+  color: var(--ink);
+  filter: drop-shadow(1px 6px 5px rgba(35, 18, 6, 0.45));
+  transform: rotate(-6deg);
 }
 
 :root[data-skin='redstringlite'] .tagline-lead {
@@ -518,14 +554,8 @@
   width: 100%;
   height: 140px;
   margin: 0 0 0.75rem;
-  filter: grayscale(1) contrast(1.18) brightness(1.04);
+  filter: saturate(1.1) contrast(1.08) brightness(1.04);
   mix-blend-mode: multiply;
-  transition: filter 0.6s ease;
-}
-
-/* Hovering develops the evidence: the photo comes up in colour. */
-:root[data-skin='redstringlite'] .article-card:hover .article-card-thumbnail {
-  filter: grayscale(0) contrast(1.04) saturate(1.05);
 }
 
 :root[data-skin='redstringlite'] .article-card h3 {
@@ -567,8 +597,7 @@
     var(--index);
 }
 
-:root[data-skin='redstringlite'] .article-card:nth-child(4n + 3) .article-card-thumbnail,
-:root[data-skin='redstringlite'] .article-card:nth-child(4n + 3):hover .article-card-thumbnail {
+:root[data-skin='redstringlite'] .article-card:nth-child(4n + 3) .article-card-thumbnail {
   filter: sepia(0.45) saturate(0.85) contrast(1.05);
   mix-blend-mode: normal;
   border: 6px solid #fff;
@@ -834,9 +863,9 @@
   transform: rotate(-1.5deg);
 }
 
-/* Photos: printed halftone on the newsprint. */
+/* Photos: printed in color, pressed into the newsprint. */
 :root[data-skin='redstringlite'] .article-hero-image {
-  filter: grayscale(1) contrast(1.15) brightness(1.04);
+  filter: saturate(1.1) contrast(1.06) brightness(1.04);
   mix-blend-mode: multiply;
   border-radius: 0;
 }
@@ -1159,6 +1188,25 @@
 }
 
 @media (max-width: 900px) {
+  :root[data-skin='redstringlite'] .hero {
+    margin-top: 2.8rem;
+  }
+
+  :root[data-skin='redstringlite'] .hero::after {
+    top: -30px;
+    right: 4px;
+    width: 116px;
+    height: 116px;
+    font-size: 1.5rem;
+  }
+
+  :root[data-skin='redstringlite'] .tagline::before {
+    top: -34px;
+    left: 2px;
+    width: 120px;
+    font-size: 1.22rem;
+  }
+
   :root[data-skin='redstringlite'] .site-dateline {
     display: none;
   }
@@ -1184,16 +1232,26 @@
     padding: 2rem 1.1rem 2rem;
   }
 
+  :root[data-skin='redstringlite'] .hero {
+    margin-top: 2.6rem;
+    padding-top: 4.4rem;
+  }
+
   :root[data-skin='redstringlite'] .hero::after {
-    left: 6px;
-    bottom: 8px;
+    top: -24px;
+    right: -6px;
     width: 92px;
     height: 92px;
+    padding: 0.5rem;
+    font-size: 1.2rem;
   }
 
   :root[data-skin='redstringlite'] .tagline::before {
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
+    top: -30px;
+    left: -8px;
+    width: 104px;
+    padding: 1.6rem 0.5rem 0.8rem;
+    font-size: 1rem;
   }
 
   :root[data-skin='redstringlite'] .tagline-lead {
