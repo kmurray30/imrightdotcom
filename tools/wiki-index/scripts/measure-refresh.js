@@ -50,7 +50,7 @@ const option = (name, fallback) => {
 const SAMPLE = option('sample', 50);
 const EMBED_TEXTS = option('embed', 1500);
 const WINDOWS = (args.includes('--windows') ? args[args.indexOf('--windows') + 1] : '1,7,15,30').split(',').map(Number);
-const FETCH_CONCURRENCY = 2;
+const FETCH_CONCURRENCY = 3; // Wikimedia asks for at most 3 requests in flight
 
 const API = 'https://en.wikipedia.org/w/api.php';
 const REST = 'https://en.wikipedia.org/w/rest.php/v1';
@@ -67,35 +67,35 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const ymd = (date) => date.toISOString().slice(0, 10).replaceAll('-', '');
 const round = (value, digits = 1) => Number(value.toFixed(digits));
 
-// Wikipedia rate-limits anonymous clients (HTTP 429). Each kind of request
-// ('api', 'html-latest', 'html-old') has its own throttle, so the summary
-// shows which kind is limited: requests start at least `gapMs` apart, a 429
-// pauses that kind for its Retry-After and widens its gap, successes narrow it.
-const throttles = {};
-function throttleFor(kind) {
-  throttles[kind] ??= { nextSlot: 0, gapMs: 300, ok: 0, limited: 0 };
-  return throttles[kind];
-}
+// Wikimedia limits each client per minute across all its API requests (200
+// a minute for a User-Agent with contact details), so every request goes
+// through one shared throttle: starts at least `gapMs` apart (320 ms ≈ 187 a
+// minute), a 429 pauses everything for its Retry-After and widens the gap,
+// successes narrow it back. Counts are kept per kind ('api', 'html-latest',
+// 'html-old') for the summary.
+const MIN_GAP_MS = 320;
+const throttle = { nextSlot: 0, gapMs: MIN_GAP_MS };
+const counts = {};
 function throttleSummary() {
   const elapsedMin = (Date.now() - startedAt) / 60_000;
-  return Object.entries(throttles)
-    .map(([kind, t]) => `${kind}: ${t.ok} ok, ${t.limited} rate-limited (${round(t.ok / elapsedMin)}/min overall), gap now ${t.gapMs} ms`)
-    .join('; ');
+  const total = Object.values(counts).reduce((sum, c) => sum + c.ok, 0);
+  return `${round(total / elapsedMin)} ok requests/min overall, gap now ${throttle.gapMs} ms; ` +
+    Object.entries(counts).map(([kind, c]) => `${kind}: ${c.ok} ok, ${c.limited} rate-limited`).join('; ');
 }
 
 async function fetchWithRetry(url, { json = true, attempts = 10, kind = 'api' } = {}) {
-  const t = throttleFor(kind);
+  const c = (counts[kind] ??= { ok: 0, limited: 0 });
   for (let attempt = 1; ; attempt++) {
-    const wait = t.nextSlot - Date.now();
-    t.nextSlot = Math.max(Date.now(), t.nextSlot) + t.gapMs;
+    const wait = throttle.nextSlot - Date.now();
+    throttle.nextSlot = Math.max(Date.now(), throttle.nextSlot) + throttle.gapMs;
     if (wait > 0) await sleep(wait);
     let retryAfterS = 2 ** Math.min(attempt, 5);
     try {
       const response = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(60_000) });
       if (response.status === 404) return null;
       if (response.ok) {
-        t.ok++;
-        t.gapMs = Math.max(300, Math.round(t.gapMs * 0.97));
+        c.ok++;
+        throttle.gapMs = Math.max(MIN_GAP_MS, Math.round(throttle.gapMs * 0.97));
         if (!json) return await response.text();
         const body = await response.json();
         if (body?.error?.code === 'maxlag') throw new Error('maxlag');
@@ -104,9 +104,9 @@ async function fetchWithRetry(url, { json = true, attempts = 10, kind = 'api' } 
       }
       if (response.status === 429) {
         retryAfterS = Number(response.headers.get('retry-after')) || 30;
-        t.gapMs = Math.min(Math.round(t.gapMs * 1.5), 10_000);
-        t.nextSlot = Date.now() + retryAfterS * 1000;
-        if (++t.limited % 10 === 1) log(`  ${kind} rate-limited (${t.limited} so far): Retry-After ${retryAfterS} s, then one request per ${t.gapMs} ms`);
+        throttle.gapMs = Math.min(Math.round(throttle.gapMs * 1.5), 10_000);
+        throttle.nextSlot = Date.now() + retryAfterS * 1000;
+        if (++c.limited % 10 === 1) log(`  ${kind} rate-limited (${c.limited} so far): Retry-After ${retryAfterS} s, then one request per ${throttle.gapMs} ms`);
       }
       if (attempt >= attempts || (response.status < 500 && response.status !== 429)) {
         throw new Error(`HTTP ${response.status} for ${url}`);
