@@ -176,6 +176,19 @@ socialRouter.get('/bookmark-folders', requireAccount, async (req, res, next) => 
   }
 });
 
+socialRouter.get('/bookmark-folders/:folderId/articles', requireAccount, async (req, res, next) => {
+  try {
+    const page = await Articles.listBookmarkFolderArticles({
+      userId: req.user.id,
+      folderId: req.params.folderId,
+      cursor: parseCursor(req),
+    });
+    res.json({ articles: page.items, nextCursor: page.nextCursor });
+  } catch (error) {
+    next(error);
+  }
+});
+
 socialRouter.post('/bookmark-folders', requireAccount, async (req, res, next) => {
   try {
     const folder = await Articles.createBookmarkFolder({ userId: req.user.id, name: req.body?.name });

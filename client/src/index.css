@@ -1056,6 +1056,21 @@ textarea:focus {
   padding: 0.75rem 0;
 }
 
+/* Bookmarks: each folder's name, then its saved articles. */
+.folder-summary-list .article-grid {
+  margin-top: 0.75rem;
+}
+
+.bookmark-folder-name {
+  font-weight: 600;
+}
+
+.bookmark-folder-note {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .profile-header {
   margin-bottom: 1.5rem;
   padding-bottom: 1.5rem;

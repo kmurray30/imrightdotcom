@@ -3,7 +3,7 @@
  * one module per concern, same pattern as site-lock.js/backup-links.js.
  */
 
-import { eq, and, desc, sql } from 'drizzle-orm';
+import { eq, and, asc, desc, sql } from 'drizzle-orm';
 import { getDb, schema } from './db/index.js';
 import { HttpError } from './http-error.js';
 
@@ -15,10 +15,10 @@ function isUniqueViolation(error, constraintName) {
 }
 
 /** The columns a list card renders (Discover, Following, search, History,
- * Profile): counts, dates, and three fields pulled out of article_data in
- * Postgres (`headline`; `imageSlug` + `heroImage`, which make the thumbnail
- * URL), so a list never ships each article's whole body, citations and
- * counterarguments. */
+ * Profile, Bookmarks): counts, dates, and three fields pulled out of
+ * article_data in Postgres (`headline`; `imageSlug` + `heroImage`, which
+ * make the thumbnail URL), so a list never ships each article's whole
+ * body, citations and counterarguments. */
 const listCardColumns = {
   id: schema.articles.id,
   ownerUserId: schema.articles.ownerUserId,
@@ -376,9 +376,38 @@ export async function setBookmarkFolderMembership({ userId, articleId, folderId,
   });
 }
 
+/** "Unsorted" first, then the rest in the order they were made. */
 export async function listBookmarkFolders(userId) {
   const db = getDb();
-  return db.select().from(schema.bookmarkFolders).where(eq(schema.bookmarkFolders.userId, userId));
+  return db
+    .select()
+    .from(schema.bookmarkFolders)
+    .where(eq(schema.bookmarkFolders.userId, userId))
+    .orderBy(desc(schema.bookmarkFolders.isDefault), asc(schema.bookmarkFolders.createdAt), asc(schema.bookmarkFolders.id));
+}
+
+/** One of your folders' articles, most recently saved first. Private
+ * articles stay listed: they're still reachable by link, which is how they
+ * got bookmarked. 404 for a folder that isn't yours. */
+export async function listBookmarkFolderArticles({ userId, folderId, cursor = 0, limit = 30 }) {
+  if (!UUID_PATTERN.test(folderId)) throw new HttpError(404, 'folder_not_found');
+  const db = getDb();
+  const [folder] = await db
+    .select({ id: schema.bookmarkFolders.id })
+    .from(schema.bookmarkFolders)
+    .where(and(eq(schema.bookmarkFolders.id, folderId), eq(schema.bookmarkFolders.userId, userId)))
+    .limit(1);
+  if (!folder) throw new HttpError(404, 'folder_not_found');
+  const rows = await db
+    .select(listCardWithOwnerColumns)
+    .from(schema.bookmarkFolderItems)
+    .innerJoin(schema.articles, eq(schema.articles.id, schema.bookmarkFolderItems.articleId))
+    .innerJoin(schema.users, eq(schema.users.id, schema.articles.ownerUserId))
+    .where(eq(schema.bookmarkFolderItems.folderId, folderId))
+    .orderBy(desc(schema.bookmarkFolderItems.createdAt), desc(schema.articles.id))
+    .limit(limit + 1)
+    .offset(cursor);
+  return toPage(rows, cursor, limit);
 }
 
 export async function createBookmarkFolder({ userId, name }) {
