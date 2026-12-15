@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { api } from '../../api/client.js';
+import { Modal } from '../ui/Modal.jsx';
 
 /** A public article that already has activity on it needs a stronger
  * confirmation than a plain "are you sure" — typing out the account's own
@@ -35,34 +36,32 @@ export function DeleteArticleModal({ article, onClose, onDeleted }) {
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h3>Delete this article?</h3>
-        <p className="delete-warning">
-          This permanently deletes the article{requiresEmail ? ', including its likes, comments, and bookmarks,' : ''} for
-          everyone. This can't be undone.
-        </p>
-        {requiresEmail && (
-          <label className="delete-confirm-label">
-            This article is public and has activity on it. Type your account email ({user.email}) to confirm.
-            <input
-              type="email"
-              value={emailConfirm}
-              onChange={(e) => setEmailConfirm(e.target.value)}
-              autoComplete="off"
-            />
-          </label>
-        )}
-        {error && <p className="form-error">{error}</p>}
-        <div className="delete-modal-actions">
-          <button type="button" onClick={onClose} disabled={busy}>
-            Cancel
-          </button>
-          <button type="button" className="button-danger" onClick={handleDelete} disabled={busy || !emailMatches}>
-            {busy ? 'Deleting…' : 'Delete permanently'}
-          </button>
-        </div>
+    <Modal onClose={onClose}>
+      <h3>Delete this article?</h3>
+      <p className="delete-warning">
+        This permanently deletes the article{requiresEmail ? ', including its likes, comments, and bookmarks,' : ''} for
+        everyone. This can't be undone.
+      </p>
+      {requiresEmail && (
+        <label className="delete-confirm-label">
+          This article is public and has activity on it. Type your account email ({user.email}) to confirm.
+          <input
+            type="email"
+            value={emailConfirm}
+            onChange={(e) => setEmailConfirm(e.target.value)}
+            autoComplete="off"
+          />
+        </label>
+      )}
+      {error && <p className="form-error">{error}</p>}
+      <div className="delete-modal-actions">
+        <button type="button" onClick={onClose} disabled={busy}>
+          Cancel
+        </button>
+        <button type="button" className="button-danger" onClick={handleDelete} disabled={busy || !emailMatches}>
+          {busy ? 'Deleting…' : 'Delete permanently'}
+        </button>
       </div>
-    </div>
+    </Modal>
   );
 }

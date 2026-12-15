@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client.js';
-import { useAuth } from '../context/AuthContext.jsx';
+import { useApi } from '../hooks/useApi.js';
 
 const START_STAGE_OPTIONS = [
   { value: 1, label: 'Conspirator', hint: 'Regenerate angles — everything downstream re-runs too.' },
@@ -13,8 +13,8 @@ const OTHER_MODEL = '__other__';
 
 const emptyStageConfig = () => ({ provider: 'xai', model: '', customModel: '', systemPrompt: '' });
 
+/** Admin-only (see AdminRoute in App.jsx). */
 export function WorkshopPage() {
-  const { user, isLoading } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialSourceArticleId = searchParams.get('sourceArticleId') ?? '';
@@ -24,12 +24,12 @@ export function WorkshopPage() {
   const [startStage, setStartStage] = useState(initialSourceArticleId ? 5 : 1);
   const [defaults, setDefaults] = useState(null);
   const [stageConfigs, setStageConfigs] = useState({ 1: emptyStageConfig(), 5: emptyStageConfig(), 7: emptyStageConfig() });
-  const [runs, setRuns] = useState(null);
+  const { data: runsData, error: runsError } = useApi('/api/workshop/runs');
+  const runs = runsData?.runs ?? (runsError ? [] : null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!user?.isAdmin) return undefined;
     let cancelled = false;
     const query = sourceArticleId ? `?sourceArticleId=${encodeURIComponent(sourceArticleId)}` : '';
     api
@@ -54,16 +54,7 @@ export function WorkshopPage() {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.isAdmin, sourceArticleId]);
-
-  useEffect(() => {
-    if (!user?.isAdmin) return;
-    api
-      .get('/api/workshop/runs')
-      .then((data) => setRuns(data.runs ?? []))
-      .catch(() => setRuns([]));
-  }, [user?.isAdmin]);
+  }, [sourceArticleId]);
 
   const canUseResumeStages = sourceArticleId && defaults?.hasDebugData;
 
@@ -77,9 +68,6 @@ export function WorkshopPage() {
   }, [defaults, canUseResumeStages]);
 
   const stagesToConfigure = useMemo(() => LLM_STAGES.filter((s) => s >= startStage), [startStage]);
-
-  if (isLoading) return null;
-  if (!user?.isAdmin) return <p className="empty-state">Page not found.</p>;
 
   function updateStageConfig(stage, patch) {
     setStageConfigs((prev) => ({ ...prev, [stage]: { ...prev[stage], ...patch } }));

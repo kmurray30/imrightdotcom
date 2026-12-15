@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../../api/client.js';
+import { Modal } from '../ui/Modal.jsx';
 
 export function BookmarkFolderModal({ articleId, folders, onChange, onClose }) {
   const [newFolderName, setNewFolderName] = useState('');
@@ -45,35 +46,33 @@ export function BookmarkFolderModal({ articleId, folders, onChange, onClose }) {
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h3>Save to...</h3>
-        <ul className="folder-list">
-          {folders.map((folder) => (
-            <li key={folder.id}>
-              <label>
-                <input type="checkbox" checked={folder.checked} disabled={busy} onChange={() => toggleFolder(folder)} />
-                {folder.name}
-              </label>
-            </li>
-          ))}
-        </ul>
-        <form onSubmit={createFolder} className="new-folder-form">
-          <input
-            value={newFolderName}
-            onChange={(e) => setNewFolderName(e.target.value)}
-            placeholder="New folder name"
-            maxLength={60}
-          />
-          <button type="submit" disabled={busy || !newFolderName.trim()}>
-            Add
-          </button>
-        </form>
-        {error && <p className="form-error">{error}</p>}
-        <button type="button" className="modal-close" onClick={onClose}>
-          Done
+    <Modal onClose={onClose}>
+      <h3>Save to...</h3>
+      <ul className="folder-list">
+        {folders.map((folder) => (
+          <li key={folder.id}>
+            <label>
+              <input type="checkbox" checked={folder.checked} disabled={busy} onChange={() => toggleFolder(folder)} />
+              {folder.name}
+            </label>
+          </li>
+        ))}
+      </ul>
+      <form onSubmit={createFolder} className="new-folder-form">
+        <input
+          value={newFolderName}
+          onChange={(e) => setNewFolderName(e.target.value)}
+          placeholder="New folder name"
+          maxLength={60}
+        />
+        <button type="submit" disabled={busy || !newFolderName.trim()}>
+          Add
         </button>
-      </div>
-    </div>
+      </form>
+      {error && <p className="form-error">{error}</p>}
+      <button type="button" className="modal-close" onClick={onClose}>
+        Done
+      </button>
+    </Modal>
   );
 }

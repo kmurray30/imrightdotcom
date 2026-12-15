@@ -1,22 +1,11 @@
-import { useEffect, useState } from 'react';
-import { api } from '../api/client.js';
-import { useAuth } from '../context/AuthContext.jsx';
+import { useApi } from '../hooks/useApi.js';
 
+/** Admin-only (see AdminRoute in App.jsx). */
 export function FeedbackPage() {
-  const { user, isLoading } = useAuth();
-  const [feedback, setFeedback] = useState(null);
+  const { data, error } = useApi('/api/feedback');
 
-  useEffect(() => {
-    if (!user?.isAdmin) return;
-    api
-      .get('/api/feedback')
-      .then((data) => setFeedback(data.feedback ?? []))
-      .catch(() => setFeedback([]));
-  }, [user?.isAdmin]);
-
-  if (isLoading) return null;
-  if (!user?.isAdmin) return <p className="empty-state">Page not found.</p>;
-  if (feedback === null) return <p className="empty-state">Loading…</p>;
+  if (!data && !error) return <p className="empty-state">Loading…</p>;
+  const feedback = data?.feedback ?? [];
 
   return (
     <div className="feedback-page">

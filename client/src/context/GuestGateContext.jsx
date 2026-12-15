@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Modal } from '../components/ui/Modal.jsx';
 
 const GuestGateContext = createContext(null);
 
@@ -26,20 +27,18 @@ export function GuestGateProvider({ children }) {
     <GuestGateContext.Provider value={{ promptSignup }}>
       {children}
       {message && (
-        <div className="modal-backdrop" onClick={close}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h3>Create a free account</h3>
-            <p>{message}</p>
-            <div className="guest-gate-actions">
-              <Link to="/signup" className="button-primary" onClick={close}>
-                Sign up
-              </Link>
-              <button type="button" onClick={close}>
-                Not now
-              </button>
-            </div>
+        <Modal onClose={close}>
+          <h3>Create a free account</h3>
+          <p>{message}</p>
+          <div className="guest-gate-actions">
+            <Link to="/signup" className="button-primary" onClick={close}>
+              Sign up
+            </Link>
+            <button type="button" onClick={close}>
+              Not now
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </GuestGateContext.Provider>
   );

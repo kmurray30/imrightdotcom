@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { api } from '../../api/client.js';
+import { useApi } from '../../hooks/useApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useGuestGate } from '../../context/GuestGateContext.jsx';
 
@@ -48,16 +49,10 @@ export function CommentSection({ articleId }) {
   // plan's Comment Ranking section: reused across pagination of this view,
   // regenerated on a fresh page load, so ordering is stable while reading.
   const seed = useMemo(() => crypto.randomUUID(), [articleId]);
-  const [comments, setComments] = useState([]);
+  const { data, setData } = useApi(`/api/articles/${articleId}/comments?seed=${seed}`);
+  const comments = data?.comments ?? [];
   const [body, setBody] = useState('');
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    api
-      .get(`/api/articles/${articleId}/comments?seed=${seed}`)
-      .then((data) => setComments(data.comments ?? []))
-      .catch(() => setComments([]));
-  }, [articleId, seed]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -70,7 +65,7 @@ export function CommentSection({ articleId }) {
     setSubmitting(true);
     try {
       const { comment } = await api.post(`/api/articles/${articleId}/comments`, { body: trimmed });
-      setComments((prev) => [{ ...comment, likeCount: 0 }, ...prev]);
+      setData((prev) => ({ ...prev, comments: [{ ...comment, likeCount: 0 }, ...(prev?.comments ?? [])] }));
       setBody('');
     } catch {
       // Leave the draft in the box so the user can retry.

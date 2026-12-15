@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api } from '../../api/client.js';
+import { useApi } from '../../hooks/useApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useGuestGate } from '../../context/GuestGateContext.jsx';
 import { BookmarkFolderModal } from './BookmarkFolderModal.jsx';
@@ -12,17 +13,11 @@ import { BookmarkFolderModal } from './BookmarkFolderModal.jsx';
 export function BookmarkButton({ articleId }) {
   const { isGuest } = useAuth();
   const { promptSignup } = useGuestGate();
-  const [folders, setFolders] = useState(null); // null = not loaded yet
+  const { data, setData } = useApi(isGuest ? null : `/api/articles/${articleId}/bookmark-folders`);
+  const folders = data?.folders ?? null; // null = not loaded yet
+  const setFolders = (next) => setData({ folders: next });
   const [showModal, setShowModal] = useState(false);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (isGuest) return;
-    api
-      .get(`/api/articles/${articleId}/bookmark-folders`)
-      .then((data) => setFolders(data.folders))
-      .catch(() => {});
-  }, [articleId, isGuest]);
 
   const isBookmarked = folders?.some((f) => f.checked) ?? false;
 

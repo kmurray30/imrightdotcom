@@ -1,22 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
-import { useAuth } from '../context/AuthContext.jsx';
+import { useApi } from '../hooks/useApi.js';
 import { StageComparison } from '../components/workshop/StageComparison.jsx';
 
 const STAGE_NAMES = { 1: 'Conspirator', 5: 'Tabloid Generator', 7: 'Counterarguer' };
 
+/** Admin-only (see AdminRoute in App.jsx). */
 export function WorkshopRunPage() {
-  const { user, isLoading } = useAuth();
   const { runId } = useParams();
   const [run, setRun] = useState(null);
   const [notFound, setNotFound] = useState(false);
-  const [outputs, setOutputs] = useState(null);
   const intervalRef = useRef(null);
 
   useEffect(() => {
-    if (!user?.isAdmin) return undefined;
-
     function poll() {
       api
         .get(`/api/workshop/runs/${runId}`)
@@ -35,23 +32,11 @@ export function WorkshopRunPage() {
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [user?.isAdmin, runId]);
+  }, [runId]);
 
   const isDone = run?.status === 'done';
-  useEffect(() => {
-    if (!isDone) return undefined;
-    let cancelled = false;
-    api
-      .get(`/api/workshop/runs/${runId}/outputs`)
-      .then((data) => !cancelled && setOutputs(data))
-      .catch(() => !cancelled && setOutputs({ error: true }));
-    return () => {
-      cancelled = true;
-    };
-  }, [isDone, runId]);
+  const { data: outputs, error: outputsError } = useApi(isDone ? `/api/workshop/runs/${runId}/outputs` : null);
 
-  if (isLoading) return null;
-  if (!user?.isAdmin) return <p className="empty-state">Page not found.</p>;
   if (notFound) return <p className="empty-state">Run not found.</p>;
   if (!run) return <p className="empty-state">Loading…</p>;
 
@@ -97,10 +82,10 @@ export function WorkshopRunPage() {
           </div>
 
           <h2>Compare by stage</h2>
-          {outputs === null ? (
-            <p className="empty-state">Loading outputs…</p>
-          ) : outputs.error ? (
+          {outputsError ? (
             <p className="form-error">Couldn't load the stage outputs.</p>
+          ) : !outputs ? (
+            <p className="empty-state">Loading outputs…</p>
           ) : (
             <StageComparison outputs={outputs} />
           )}

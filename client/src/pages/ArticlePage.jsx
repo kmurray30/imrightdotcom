@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
+import { useApi } from '../hooks/useApi.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ArticleBody } from '../components/article/ArticleBody.jsx';
 import { VisibilityToggle } from '../components/article/VisibilityToggle.jsx';
@@ -14,26 +15,10 @@ export function ArticlePage() {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [article, setArticle] = useState(null);
-  const [notFound, setNotFound] = useState(false);
+  const { data, error, setData } = useApi(`/api/articles/${id}`);
+  const article = data?.article ?? null;
+  const setArticle = (update) => setData((prev) => (prev?.article ? { ...prev, article: update(prev.article) } : prev));
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    setArticle(null);
-    setNotFound(false);
-    api
-      .get(`/api/articles/${id}`)
-      .then((data) => {
-        if (!cancelled) setArticle(data.article);
-      })
-      .catch(() => {
-        if (!cancelled) setNotFound(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
 
   // Recorded once the article's loaded, keyed off the same anonymous visitor
   // cookie every page already sets — deduped server-side, so reopening this
@@ -45,9 +30,9 @@ export function ArticlePage() {
     let cancelled = false;
     api
       .post(`/api/articles/${article.id}/view`)
-      .then((data) => {
-        if (!cancelled && typeof data?.viewCount === 'number') {
-          setArticle((a) => (a ? { ...a, viewCount: data.viewCount } : a));
+      .then((result) => {
+        if (!cancelled && typeof result?.viewCount === 'number') {
+          setArticle((a) => ({ ...a, viewCount: result.viewCount }));
         }
       })
       .catch(() => {});
@@ -57,7 +42,7 @@ export function ArticlePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [article?.id]);
 
-  if (notFound) return <p className="empty-state">Article not found.</p>;
+  if (error) return <p className="empty-state">Article not found.</p>;
   if (!article) return <p className="empty-state">Loading…</p>;
 
   const isOwner = user?.id === article.ownerUserId;
