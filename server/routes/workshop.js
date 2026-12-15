@@ -12,7 +12,7 @@ import { buildHtml as buildDebugHtml } from '../../pipeline/debug-view/index.js'
 import * as Workshop from '../data/workshop.js';
 import * as Articles from '../data/articles.js';
 import { listProviders, getProviderAdapter } from '../../pipeline/workshop/providers/index.js';
-import { runWorkshopStage } from '../../pipeline/workshop/run-workshop.js';
+import { runWorkshopStage, workshopLiveOutput } from '../../pipeline/workshop/run-workshop.js';
 import { stageOutputs } from '../../pipeline/workshop/outputs.js';
 import { runWithInteractionContext } from '../../lib/interaction-context.js';
 import { currentSystemPrompts, systemPromptsFromDebugData } from '../../pipeline/workshop/prompts.js';
@@ -62,13 +62,17 @@ workshopRouter.get('/runs', requireAdmin, async (req, res, next) => {
   }
 });
 
-/** Status and stage state, for polling: not the (potentially large) resultData blob. */
+/** Status and stage state, for polling: not the (potentially large) resultData blob. While a stage
+ * runs, `live` is what it has written so far. */
 workshopRouter.get('/runs/:id', requireAdmin, async (req, res, next) => {
   try {
     const run = await Workshop.getRun(req.params.id);
     if (!run) throw new HttpError(404, 'run_not_found');
     const { resultData, stageState, ...rest } = run;
-    res.json({ run: { ...rest, hasResult: Boolean(resultData), stageState: normalizeStageState(run) } });
+    res.json({
+      run: { ...rest, hasResult: Boolean(resultData), stageState: normalizeStageState(run) },
+      live: run.status === 'running' ? workshopLiveOutput(run.id) : null,
+    });
   } catch (error) {
     next(error);
   }

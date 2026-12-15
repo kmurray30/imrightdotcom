@@ -52,7 +52,10 @@ function tabloidOutput(rawOutput) {
     return { unparsed: rawOutput };
   }
   const article = parsed?.article ?? parsed ?? {};
+  const plan = parsed?.chain_of_thought ?? {};
   return {
+    problem: typeof plan.problem === 'string' ? plan.problem : '',
+    thesis: typeof plan.thesis === 'string' ? plan.thesis : '',
     headline: article.headline ?? '',
     intro: paragraphs(article.intro),
     sections: (article.sections ?? []).map((section) => ({

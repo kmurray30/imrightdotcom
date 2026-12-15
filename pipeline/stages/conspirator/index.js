@@ -43,6 +43,7 @@ export function extractAnglesArray(parsed) {
  * @param {string} [options.slug] - Filename-safe slug for saving raw input (e.g. for debug)
  * @param {string} [options.model] - Grok model override (defaults to lib/grok.js's DEFAULT_MODEL)
  * @param {string} [options.systemPrompt] - System prompt override (defaults to system_prompt.txt's contents)
+ * @param {function} [options.onText] - Streams the responses: (textSoFar, 'angles' | 'queries')
  * @param {function} [options.onRawCapture] - Called once with { rawInput: {anglesMessages, consolidationMessages}, rawOutput } — same data the disk-write branch below captures, for callers (e.g. Workshop) that need it without passing a slug
  * @returns {Promise<{ topic: string, generated_at: string, search_queries: string[], angles: Array<{ argument: string, search_queries: string[] }> }>}
  */
@@ -65,6 +66,7 @@ export async function generateAngles(topic, options = {}) {
     callerName: 'conspirator/angles',
     response_format: { type: 'json_object' },
     model: options.model,
+    ...(options.onText && { onText: (text) => options.onText(text, 'angles') }),
   });
 
   const rawAngles = extractAnglesArray(parsed);
@@ -95,7 +97,12 @@ export async function generateAngles(topic, options = {}) {
 
   const { parsed: parsedConsolidated, rawContent: rawConsolidatedContent } = await callGrokJson(
     consolidationMessages,
-    { callerName: 'conspirator/consolidation', response_format: { type: 'json_object' }, model: options.model }
+    {
+      callerName: 'conspirator/consolidation',
+      response_format: { type: 'json_object' },
+      model: options.model,
+      ...(options.onText && { onText: (text) => options.onText(text, 'queries') }),
+    }
   );
 
   let searchQueries;

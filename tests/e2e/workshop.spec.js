@@ -159,6 +159,35 @@ test.describe('Workshop (admin-only)', () => {
     await expect(stageSection(page, 'conspirator').getByRole('button', { name: 'Running…' })).toBeDisabled();
   });
 
+  test('a running stage shows what it has written so far, in order, the rest still to come', async ({ page }) => {
+    const owner = await seedGuestUser();
+    const article = await seedArticle({ ownerUserId: owner.id });
+    const sections = [1, 2, 3].map((n) => ({ heading: `Original section ${n}`, paragraphs: [{ text: 'p' }] }));
+    await seedDebugData(article.id, {
+      slug: article.articleData.slug,
+      tabloidRawOutput: JSON.stringify({ article: { headline: 'Original headline', intro: 'i', sections, conclusion: 'c' } }),
+    });
+    const admin = await asAdmin(page);
+    const run = await seedWorkshopRun({ createdByUserId: admin.id, sourceArticleId: article.id, claimText: article.claimText, startStage: null, stageConfig: {}, resultData: null });
+    await markWorkshopStageRunning(run.id, 'tabloid');
+
+    // No real LLM here: the server's live output (from the streaming response) is stood in for.
+    const live = { problem: '', thesis: 'Birds are drones.', headline: 'Your Bird Feeder Is a Charging Dock', intro: ['First line.'], sections: [{ heading: 'Workbench section 1', paragraphs: ['Half a sen'] }], conclusion: [] };
+    await page.route(`**/api/workshop/runs/${run.id}`, async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      await route.fulfill({ response, json: { ...body, live: { stage: 'tabloid', output: live } } });
+    });
+
+    await page.goto(`/workshop/${run.id}`);
+    const current = stageSection(page, 'tabloid').locator('.workshop-compare-cell.is-current');
+    await expect(current.filter({ hasText: 'Your Bird Feeder Is a Charging Dock' })).toBeVisible();
+    await expect(current.filter({ hasText: 'Birds are drones.' })).toBeVisible();
+    await expect(current.filter({ hasText: 'Half a sen' })).toBeVisible();
+    // Sections 2 and 3 and the conclusion haven't been written yet.
+    await expect(current.locator('.is-writing')).toHaveCount(4);
+  });
+
   test("a workbench shows each stage's output beside the original's, and flags output made from a replaced input", async ({ page }) => {
     const owner = await seedGuestUser();
     const article = await seedArticle({ ownerUserId: owner.id });

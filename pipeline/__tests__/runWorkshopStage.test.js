@@ -11,6 +11,19 @@ import assert from 'node:assert/strict';
 import { addTokenUsage } from '../../lib/interaction-context.js';
 
 const calls = [];
+
+// Holds a streaming call open mid-response until the test lets it finish.
+const streamGate = (() => {
+  let arrive;
+  let release;
+  const arrived = new Promise((resolve) => (arrive = resolve));
+  const released = new Promise((resolve) => (release = resolve));
+  return {
+    reached: () => (arrive(), released),
+    arrived,
+    release: () => release(),
+  };
+})();
 const realGrok = await import('../../lib/grok.js');
 mock.module(import.meta.resolve('../../lib/grok.js'), {
   namedExports: {
@@ -18,6 +31,10 @@ mock.module(import.meta.resolve('../../lib/grok.js'), {
     callGrokJson: async (messages, options = {}) => {
       calls.push({ callerName: options.callerName, model: options.model, messages });
       if (options.model === 'broken-model') throw new Error('model not found');
+      if (options.model === 'streaming-model') {
+        options.onText?.('{"chain_of_thought": {"thesis": "Birds are drones."}, "article": {"headline": "Your Bird Feeder Is a Charging Do');
+        await streamGate.reached();
+      }
       addTokenUsage(1000, 200);
       const parsed = options.callerName.startsWith('counterarguer/')
         ? { blurb: 'Nope.', analysis: 'Not how that works.' }
@@ -41,7 +58,7 @@ mock.module(import.meta.resolve('../../server/data/workshop.js'), {
   },
 });
 
-const { runWorkshopStage } = await import('../workshop/run-workshop.js');
+const { runWorkshopStage, workshopLiveOutput } = await import('../workshop/run-workshop.js');
 const { isStageOutputStale } = await import('../workshop/stages.js');
 
 const sourceDebugData = {
@@ -83,4 +100,19 @@ test('a failed stage keeps its earlier output and says why', async () => {
   assert.match(tabloid.error, /model not found/);
   assert.equal(tabloid.output.seq, 3);
   assert.equal(tabloid.output.systemPrompt, 'PROMPT B');
+});
+
+test('while a stage runs, what it has written so far is shown in its output shape', async () => {
+  assert.equal(workshopLiveOutput('run-1'), null);
+  const running = runWorkshopStage('run-1', 'tabloid', { sourceDebugData, config: llm('PROMPT D', 'streaming-model') });
+  await streamGate.arrived;
+  const live = workshopLiveOutput('run-1');
+  assert.equal(live.stage, 'tabloid');
+  assert.equal(live.output.thesis, 'Birds are drones.');
+  assert.equal(live.output.headline, 'Your Bird Feeder Is a Charging Do');
+  assert.deepEqual(live.output.sections, []);
+  streamGate.release();
+  await running;
+  assert.equal(workshopLiveOutput('run-1'), null);
+  assert.equal(row.stageState.stages.tabloid.status, 'done');
 });

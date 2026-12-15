@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
 import { versionLabel } from '../components/workshop/promptVersion.js';
-import { stageOutputRows } from '../components/workshop/stageOutputRows.jsx';
+import { stageOutputRows, WritingContext } from '../components/workshop/stageOutputRows.jsx';
 
 /* The Workshop workbench: each pipeline stage run on its own, with the source article's original
  * prompt and output on the left and this workbench's on the right. A stage takes its input from
@@ -18,7 +18,7 @@ const STAGES = [
 const stageByKey = Object.fromEntries(STAGES.map((stage) => [stage.key, stage]));
 const OTHER_MODEL = '__other__';
 const ARTICLE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const POLL_MS = 2500;
+const POLL_MS = 1000; // while a stage runs: its output streams in
 
 const emptyConfig = () => ({ provider: 'xai', model: '', customModel: '', systemPrompt: '' });
 
@@ -33,6 +33,9 @@ export function WorkshopPage() {
   const [run, setRun] = useState(null);
   const [runNotFound, setRunNotFound] = useState(false);
   const [runOutputs, setRunOutputs] = useState(null);
+  // What the running stage has written so far ({ stage, output }), kept after it finishes until
+  // its full output has loaded, so the column never blinks back to the old output.
+  const [live, setLive] = useState(null);
   const [defaults, setDefaults] = useState(null);
   const [configs, setConfigs] = useState(() => Object.fromEntries(STAGES.filter((s) => s.llm).map((s) => [s.key, emptyConfig()])));
   const [starting, setStarting] = useState(null);
@@ -51,6 +54,11 @@ export function WorkshopPage() {
       (data) => {
         runRef.current = data.run;
         setRun(data.run);
+        if (data.live) setLive(data.live);
+        else if (data.run.status !== 'running') {
+          // A failed stage has no full output coming.
+          setLive((prev) => (prev && data.run.stageState?.stages?.[prev.stage]?.status === 'error' ? null : prev));
+        }
       },
       () => setRunNotFound(true)
     );
@@ -63,6 +71,7 @@ export function WorkshopPage() {
     if (previousRunId.current && previousRunId.current !== runId) {
       runRef.current = null;
       setRun(null);
+      setLive(null);
       setStageErrors({});
       seededFromRun.current = null;
       setConfigs(Object.fromEntries(STAGES.filter((s) => s.llm).map((s) => [s.key, emptyConfig()])));
@@ -92,7 +101,11 @@ export function WorkshopPage() {
     }
     let cancelled = false;
     api.get(`/api/workshop/runs/${runId}/outputs`).then(
-      (data) => !cancelled && setRunOutputs(data.run),
+      (data) => {
+        if (cancelled) return;
+        setRunOutputs(data.run);
+        if (runRef.current?.status !== 'running') setLive(null);
+      },
       () => {}
     );
     return () => {
@@ -263,6 +276,7 @@ export function WorkshopPage() {
           defaults={defaults}
           original={original}
           runOutput={runOutputs?.[stage.key] ?? null}
+          live={currentRun && live?.stage === stage.key ? live : null}
           stageState={stageState}
           config={configs[stage.key]}
           onConfigChange={(patch) => updateConfig(stage.key, patch)}
@@ -318,13 +332,14 @@ function isStale(stage, stageState) {
   return Boolean(upstreamOutput);
 }
 
-function StageSection({ stage, defaults, original, runOutput, stageState, config, onConfigChange, onRun, canRun, anyRunning, isStarting, startError }) {
+function StageSection({ stage, defaults, original, runOutput, live, stageState, config, onConfigChange, onRun, canRun, anyRunning, isStarting, startError }) {
   const state = stageState.stages?.[stage.key] ?? null;
   const output = state?.output ?? null;
   const hasOriginal = Boolean(original);
   const source = inputSource(stage, stageState, original);
   const upstream = stage.upstream ? stageByKey[stage.upstream] : null;
-  const shownRunOutput = output ? runOutput : null;
+  // While it runs (and until its full output loads), what it has written so far.
+  const shownRunOutput = live ? live.output : output ? runOutput : null;
   const rows = stageOutputRows(stage.key, original?.[stage.key] ?? null, shownRunOutput);
   const isRunning = state?.status === 'running';
 
@@ -366,19 +381,29 @@ function StageSection({ stage, defaults, original, runOutput, stageState, config
         </div>
 
         {rows.map((row) => (
-          <OutputRow key={row.label} label={row.label} hasOriginal={hasOriginal} original={row.original} current={output ? row.current : null} />
+          <OutputRow
+            key={row.label}
+            label={row.label}
+            hasOriginal={hasOriginal}
+            original={row.original}
+            current={live || output ? row.current : null}
+            writing={Boolean(live) && state?.status === 'running'}
+          />
         ))}
       </div>
     </section>
   );
 }
 
-function OutputRow({ label, hasOriginal, original, current }) {
+function OutputRow({ label, hasOriginal, original, current, writing }) {
   return (
     <>
       <p className="bench-row-label">{label}</p>
       {hasOriginal && <div className="bench-cell workshop-compare-cell">{original}</div>}
-      <div className="bench-cell workshop-compare-cell is-current">{current ?? <p className="workshop-compare-empty">Not run yet</p>}</div>
+      <div className="bench-cell workshop-compare-cell is-current">
+        {/* While the stage writes, what it hasn't reached yet reads "Writing…", not "Nothing". */}
+        <WritingContext.Provider value={writing}>{current ?? <p className="workshop-compare-empty">Not run yet</p>}</WritingContext.Provider>
+      </div>
     </>
   );
 }

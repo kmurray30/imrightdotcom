@@ -2,8 +2,14 @@
  * article's version and the workbench's, so the two line up row by row on the Workshop page.
  * Data: stageOutputs() in pipeline/workshop/outputs.js. */
 
+import { createContext, useContext } from 'react';
+
+/** True inside a cell whose stage is still writing: a missing piece is still to come. */
+export const WritingContext = createContext(false);
+
 export function Empty() {
-  return <p className="workshop-compare-empty">Nothing</p>;
+  const writing = useContext(WritingContext);
+  return writing ? <p className="workshop-compare-empty is-writing">Writing…</p> : <p className="workshop-compare-empty">Nothing</p>;
 }
 
 function Paragraphs({ items }) {
@@ -94,7 +100,15 @@ function tabloidRows(original, current) {
       </>
     );
   };
+  const plan = (output, field) => (output?.[field] ? <p>{output[field]}</p> : <Empty />);
+  const hasPlan = [original, current].some((output) => output?.problem || output?.thesis);
   return [
+    ...(hasPlan
+      ? [
+          { label: 'Problem', original: plan(original, 'problem'), current: plan(current, 'problem') },
+          { label: 'Thesis', original: plan(original, 'thesis'), current: plan(current, 'thesis') },
+        ]
+      : []),
     {
       label: 'Headline',
       original: original?.headline ? <p className="workshop-compare-headline">{original.headline}</p> : <Empty />,

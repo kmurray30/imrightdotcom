@@ -200,6 +200,7 @@ export async function fetchAndDownloadImages(article, slug) {
  * @param {object} [options] - Optional config
  * @param {string} [options.model] - Grok model override (defaults to lib/grok.js's DEFAULT_MODEL)
  * @param {string} [options.systemPrompt] - System prompt override (defaults to system_prompt.txt's contents)
+ * @param {function} [options.onText] - Streams the response: called with the text so far
  * @param {function} [options.onRawCapture] - Called once with { rawInput: {messages}, rawOutput } — same data the disk-write branches below capture, for callers (e.g. Workshop) that need it without passing a slug
  * @returns {Promise<{ article, condensed, idToUrl, topic }>} - Data needed for HTML generation
  */
@@ -235,6 +236,7 @@ ${JSON.stringify(candidateArguments, null, 2)}`;
   const { parsed, rawContent } = await callGrokJson(messages, {
     callerName: 'tabloid_generator',
     model: options.model,
+    ...(options.onText && { onText: options.onText }),
   });
 
   options.onRawCapture?.({ rawInput: { messages }, rawOutput: rawContent });

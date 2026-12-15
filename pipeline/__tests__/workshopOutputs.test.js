@@ -17,6 +17,7 @@ const debugData = {
   tabloidRawOutput:
     '```json\n' +
     JSON.stringify({
+      chain_of_thought: { problem: 'Everyone eats sugar.', thesis: 'Sugar is a drug.', claims: [] },
       article: {
         headline: 'Your Sugar Bowl Is Hiding Something',
         intro: 'Scientists [quietly admit](3) it.',
@@ -53,6 +54,8 @@ describe('workshop stage outputs', () => {
 
   test('tabloid article as plain text, citation links reduced to their phrase', () => {
     assert.deepStrictEqual(outputs.tabloid, {
+      problem: 'Everyone eats sugar.',
+      thesis: 'Sugar is a drug.',
       headline: 'Your Sugar Bowl Is Hiding Something',
       intro: ['Scientists quietly admit it.'],
       sections: [{ heading: 'The Brain Scans', paragraphs: ['Sugar hits the same circuits.', 'Second.'] }],

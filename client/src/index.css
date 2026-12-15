@@ -1418,6 +1418,22 @@ select {
   font-style: italic;
 }
 
+.workshop-compare-empty.is-writing {
+  animation: workshop-writing 1.4s ease-in-out infinite;
+}
+
+@keyframes workshop-writing {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workshop-compare-empty.is-writing {
+    animation: none;
+  }
+}
+
 .workshop-compare-headline {
   font-size: 1.05rem;
   font-weight: 700;
