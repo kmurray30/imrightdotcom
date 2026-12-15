@@ -4,6 +4,7 @@
  * whatever this says. Rules: system_prompt.txt.
  */
 
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -12,6 +13,10 @@ import { asText } from '../../lib/as-text.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SYSTEM_PROMPT = fs.readFileSync(path.join(__dirname, 'system_prompt.txt'), 'utf8').trim();
+
+/** Which version of the rules a verdict was made under: verdicts made under older rules are made
+ * again (server/data/listing.js). */
+export const RULES_VERSION = crypto.createHash('sha256').update(SYSTEM_PROMPT, 'utf8').digest('hex').slice(0, 16);
 
 /**
  * @param {string} claim

@@ -5,7 +5,7 @@
 
 import { sql } from 'drizzle-orm';
 import { getDb } from '../db/index.js';
-import { judgeClaim } from '../../pipeline/curation/index.js';
+import { judgeClaim, RULES_VERSION } from '../../pipeline/curation/index.js';
 import { currentSystemPrompts } from '../../pipeline/workshop/prompts.js';
 import { workbenchStage } from '../../pipeline/workshop/stages.js';
 
@@ -23,7 +23,8 @@ export async function setListing(articleId, { listed, reason, decidedBy }) {
   const result = await db.execute(sql`
     UPDATE articles
     SET listing_status = ${listed ? 'listed' : 'hidden'}, listing_reason = ${reason ?? null},
-        listing_decided_by = ${decidedBy}, listing_decided_at = now()
+        listing_decided_by = ${decidedBy}, listing_decided_at = now(),
+        listing_rules_version = ${decidedBy === 'editor' ? RULES_VERSION : null}
     WHERE id = ${articleId} AND (${decidedBy} = 'admin' OR listing_decided_by IS DISTINCT FROM 'admin')
     RETURNING listing_status AS "listingStatus", listing_reason AS "listingReason", listing_decided_by AS "listingDecidedBy"
   `);
@@ -49,8 +50,8 @@ export async function recordVerdict(articleId, verdictPromise) {
 
 /**
  * Judges every article that has no verdict yet (articles from before the editor existed, and any
- * whose judgment failed), a few at a time, in the background after startup. Those stay as they
- * are (listed, or pending) until judged.
+ * whose judgment failed), or the editor's verdict under older rules, a few at a time, in the
+ * background after startup. Those stay as they are until judged. An admin's verdict stays.
  */
 export async function backfillListings() {
   const db = getDb();
@@ -59,8 +60,9 @@ export async function backfillListings() {
   const counts = { listed: 0, hidden: 0, failed: 0 };
   for (;;) {
     const { rows } = await db.execute(sql`
-      SELECT id, claim_text AS "claimText" FROM articles
-      WHERE listing_decided_at IS NULL AND id > ${lastId}
+      SELECT id, claim_text AS "claimText", listing_status AS "was" FROM articles
+      WHERE (listing_decided_at IS NULL OR (listing_decided_by = 'editor' AND listing_rules_version IS DISTINCT FROM ${RULES_VERSION}))
+        AND id > ${lastId}
       ORDER BY id LIMIT ${BACKFILL_BATCH}
     `);
     if (rows.length === 0) break;
@@ -72,7 +74,9 @@ export async function backfillListings() {
             const verdict = await judgeClaim(row.claimText);
             await setListing(row.id, { ...verdict, decidedBy: 'editor' });
             counts[verdict.listed ? 'listed' : 'hidden'] += 1;
-            console.log(`[listing] ${verdict.listed ? 'listed' : 'HIDDEN'}: "${row.claimText}" (${verdict.reason})`);
+            const now = verdict.listed ? 'listed' : 'hidden';
+            const change = row.was === now ? now : `${row.was} -> ${now}`;
+            console.log(`[listing] ${change}: "${row.claimText}" (${verdict.reason})`);
           } catch (error) {
             counts.failed += 1;
             console.error(`[listing] could not judge "${row.claimText}":`, error?.message ?? error);
