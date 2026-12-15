@@ -6,7 +6,7 @@
  *
  *   1. Wikimedia's own daily/monthly counts of edits and of distinct edited
  *      articles (these lag by a few weeks).
- *   2. For each window (1, 7, 30 days): a random sample of the article edits
+ *   2. For each window (1, 7, 15, 30 days): a random sample of the article edits
  *      made in it (the latest edit before a random moment). Each sampled
  *      article's revision at the window's start and its latest revision go
  *      through the index's span extractor, to count how many embedded spans
@@ -19,7 +19,7 @@
  *      model at a few settings, and how close the quantized model's vectors
  *      are to the full-precision ones.
  *
- *   node tools/wiki-index/scripts/measure-refresh.js [--sample 150] [--embed 1500]
+ *   node tools/wiki-index/scripts/measure-refresh.js [--sample 50] [--embed 1500]
  */
 import os from 'os';
 import { extractSpans } from '../spanExtractor.js';
@@ -33,9 +33,9 @@ const option = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i === -1 ? fallback : Number(args[i + 1]);
 };
-const SAMPLE = option('sample', 150);
+const SAMPLE = option('sample', 50);
 const EMBED_TEXTS = option('embed', 1500);
-const WINDOWS = [1, 7, 30];
+const WINDOWS = [1, 7, 15, 30];
 const FETCH_CONCURRENCY = 2;
 
 const API = 'https://en.wikipedia.org/w/api.php';
@@ -50,27 +50,35 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const ymd = (date) => date.toISOString().slice(0, 10).replaceAll('-', '');
 const round = (value, digits = 1) => Number(value.toFixed(digits));
 
-// Wikipedia rate-limits anonymous clients (HTTP 429), so every request goes
-// through one throttle: starts at least `gapMs` apart, and a 429 pauses
-// everything for its Retry-After and widens the gap.
-let nextSlot = 0;
-let gapMs = 400;
-let throttled = 0;
-async function throttle() {
-  const wait = nextSlot - Date.now();
-  nextSlot = Math.max(Date.now(), nextSlot) + gapMs;
-  if (wait > 0) await sleep(wait);
+// Wikipedia rate-limits anonymous clients (HTTP 429). Each kind of request
+// ('api', 'html-latest', 'html-old') has its own throttle, so the summary
+// shows which kind is limited: requests start at least `gapMs` apart, a 429
+// pauses that kind for its Retry-After and widens its gap, successes narrow it.
+const throttles = {};
+function throttleFor(kind) {
+  throttles[kind] ??= { nextSlot: 0, gapMs: 300, ok: 0, limited: 0 };
+  return throttles[kind];
+}
+function throttleSummary() {
+  const elapsedMin = (Date.now() - startedAt) / 60_000;
+  return Object.entries(throttles)
+    .map(([kind, t]) => `${kind}: ${t.ok} ok, ${t.limited} rate-limited (${round(t.ok / elapsedMin)}/min overall), gap now ${t.gapMs} ms`)
+    .join('; ');
 }
 
-async function fetchWithRetry(url, { json = true, attempts = 8 } = {}) {
+async function fetchWithRetry(url, { json = true, attempts = 10, kind = 'api' } = {}) {
+  const t = throttleFor(kind);
   for (let attempt = 1; ; attempt++) {
-    await throttle();
-    let retryAfterS = 2 ** attempt;
+    const wait = t.nextSlot - Date.now();
+    t.nextSlot = Math.max(Date.now(), t.nextSlot) + t.gapMs;
+    if (wait > 0) await sleep(wait);
+    let retryAfterS = 2 ** Math.min(attempt, 5);
     try {
       const response = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(60_000) });
       if (response.status === 404) return null;
       if (response.ok) {
-        gapMs = Math.max(400, Math.round(gapMs * 0.97)); // creep back up to speed while requests succeed
+        t.ok++;
+        t.gapMs = Math.max(300, Math.round(t.gapMs * 0.97));
         if (!json) return await response.text();
         const body = await response.json();
         if (body?.error?.code === 'maxlag') throw new Error('maxlag');
@@ -79,9 +87,9 @@ async function fetchWithRetry(url, { json = true, attempts = 8 } = {}) {
       }
       if (response.status === 429) {
         retryAfterS = Number(response.headers.get('retry-after')) || 30;
-        gapMs = Math.min(Math.round(gapMs * 1.5), 5000);
-        nextSlot = Date.now() + retryAfterS * 1000;
-        if (++throttled % 10 === 1) log(`  rate-limited (${throttled} so far): waiting ${retryAfterS} s, then one request per ${gapMs} ms`);
+        t.gapMs = Math.min(Math.round(t.gapMs * 1.5), 10_000);
+        t.nextSlot = Date.now() + retryAfterS * 1000;
+        if (++t.limited % 10 === 1) log(`  ${kind} rate-limited (${t.limited} so far): Retry-After ${retryAfterS} s, then one request per ${t.gapMs} ms`);
       }
       if (attempt >= attempts || (response.status < 500 && response.status !== 429)) {
         throw new Error(`HTTP ${response.status} for ${url}`);
@@ -186,8 +194,8 @@ async function revisions(pageId, windowStart) {
   return { title: page.title, latest: page.revisions[0].revid, edits: Math.max(1, inWindow.length), old };
 }
 
-async function revisionHtml(revId) {
-  return fetchWithRetry(`${REST}/revision/${revId}/html`, { json: false });
+async function revisionHtml(revId, kind) {
+  return fetchWithRetry(`${REST}/revision/${revId}/html`, { json: false, kind });
 }
 
 function embedTexts(title, html) {
@@ -224,7 +232,7 @@ async function spanChanges(days, editsPerDay, collected) {
       const revs = await revisions(edit.pageId, windowStart);
       if (!revs) return null; // deleted since
       const fetchStart = performance.now();
-      const [oldHtml, newHtml] = await Promise.all([revs.old ? revisionHtml(revs.old) : null, revisionHtml(revs.latest)]);
+      const [oldHtml, newHtml] = await Promise.all([revs.old ? revisionHtml(revs.old, 'html-old') : null, revisionHtml(revs.latest, 'html-latest')]);
       const fetchMs = performance.now() - fetchStart;
       if (newHtml == null) return null;
       const before = oldHtml == null ? { texts: [] } : embedTexts(revs.title, oldHtml);
@@ -255,6 +263,7 @@ async function spanChanges(days, editsPerDay, collected) {
   log(`  HTML size KB:`, JSON.stringify(weighted(rows.map((r) => Math.round(r.htmlKb)), w)));
   log(`  extraction CPU ms per article:`, JSON.stringify(weighted(rows.map((r) => Math.round(r.extractCpuMs)), w)));
   log(`  fetch wall ms per article (both revisions):`, JSON.stringify(weighted(rows.map((r) => Math.round(r.fetchMs)), w)));
+  log(`  requests so far: ${throttleSummary()}`);
   const top = [...rows].sort((a, b) => b.added - a.added).slice(0, 5);
   log(`  biggest:`, top.map((r) => `${r.title} (+${r.added}/-${r.removed}, ${r.edits} edits${r.isNew ? ', new' : ''})`).join('; '));
   return rows;
