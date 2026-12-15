@@ -7,6 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { callGrokJson } from '../../../lib/grok.js';
+import { asText } from '../../../lib/as-text.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -74,8 +75,9 @@ Return JSON: { "blurb": "5-15 word zinger for a thought bubble", "analysis": "2-
       rawOutputs.push({ sectionIndex: index, heading, rawContent });
 
       counterarguments.push({
-        blurb: parsed.blurb || '',
-        analysis: parsed.analysis || '',
+        // Text, whatever shape the model used (a list of paragraphs, say): the article renders strings.
+        blurb: asText(parsed?.blurb),
+        analysis: asText(parsed?.analysis),
       });
     } catch (sectionError) {
       console.error(`Warning: counterarguer failed for section ${index + 1} ("${heading}"): ${sectionError.message}`);

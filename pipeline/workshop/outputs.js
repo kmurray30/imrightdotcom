@@ -6,11 +6,15 @@
  */
 
 import { parseJsonFromLlmResponse } from '../../lib/parse-json.js';
+import { asText } from '../../lib/as-text.js';
 
 /** Paragraph text with the tabloid's citation links, "[phrase](12)", reduced to the phrase. */
 function plainText(paragraph) {
-  const text = typeof paragraph === 'string' ? paragraph : paragraph?.text ?? '';
-  return text.replace(/\[([^\]]*)\]\(\d+\)/g, '$1').trim();
+  return asText(paragraph).replace(/\[([^\]]*)\]\(\d+\)/g, '$1').trim();
+}
+
+function asList(value) {
+  return Array.isArray(value) ? value : [];
 }
 
 function paragraphs(value) {
@@ -21,11 +25,11 @@ function paragraphs(value) {
 function conspiratorOutput(conspiracy) {
   if (!conspiracy) return null;
   return {
-    angles: (conspiracy.angles ?? []).map((angle) => ({
-      argument: angle.argument ?? '',
-      searchQueries: angle.search_queries ?? [],
+    angles: asList(conspiracy.angles).map((angle) => ({
+      argument: asText(angle?.argument),
+      searchQueries: asList(angle?.search_queries).map(asText).filter(Boolean),
     })),
-    searchQueries: conspiracy.search_queries ?? [],
+    searchQueries: asList(conspiracy.search_queries).map(asText).filter(Boolean),
   };
 }
 
@@ -36,7 +40,7 @@ function citationsOutput(extracted) {
   let total = 0;
   for (const [query, items] of Object.entries(extracted)) {
     if (!Array.isArray(items)) continue;
-    const citations = items.map((item) => ({ title: item?.title ?? '', link: item?.link ?? null }));
+    const citations = items.map((item) => ({ title: asText(item?.title), link: typeof item?.link === 'string' ? item.link : null }));
     total += citations.length;
     byQuery.push({ query, citations });
   }
@@ -54,13 +58,13 @@ function tabloidOutput(rawOutput) {
   const article = parsed?.article ?? parsed ?? {};
   const plan = parsed?.chain_of_thought ?? {};
   return {
-    problem: typeof plan.problem === 'string' ? plan.problem : '',
-    thesis: typeof plan.thesis === 'string' ? plan.thesis : '',
-    headline: article.headline ?? '',
+    problem: asText(plan.problem),
+    thesis: asText(plan.thesis),
+    headline: asText(article.headline),
     intro: paragraphs(article.intro),
-    sections: (article.sections ?? []).map((section) => ({
-      heading: section.heading ?? '',
-      paragraphs: paragraphs(section.paragraphs),
+    sections: asList(article.sections).map((section) => ({
+      heading: asText(section?.heading),
+      paragraphs: paragraphs(section?.paragraphs),
     })),
     conclusion: paragraphs(article.conclusion),
   };
@@ -80,7 +84,7 @@ function counterarguerOutput(rawOutput) {
     }
     try {
       const parsed = parseJsonFromLlmResponse(content);
-      sections.push({ heading, blurb: parsed.blurb ?? '', analysis: parsed.analysis ?? '' });
+      sections.push({ heading, blurb: asText(parsed?.blurb), analysis: asText(parsed?.analysis) });
     } catch {
       sections.push({ heading, blurb: '', analysis: content });
     }

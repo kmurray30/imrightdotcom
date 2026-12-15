@@ -141,7 +141,7 @@ function counterarguerRows(original, current) {
         ) : (
           <>
             {s.blurb && <p className="workshop-compare-blurb">“{s.blurb}”</p>}
-            <Paragraphs items={s.analysis.split(/\n\s*\n/).filter(Boolean)} />
+            <Paragraphs items={String(s.analysis ?? '').split(/\n\s*\n/).filter(Boolean)} />
           </>
         )}
       </>

@@ -4,6 +4,7 @@ import { api } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
 import { versionLabel } from '../components/workshop/promptVersion.js';
 import { stageOutputRows, WritingContext } from '../components/workshop/stageOutputRows.jsx';
+import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
 
 /* The Workshop workbench: each pipeline stage run on its own, with the source article's original
  * prompt and output on the left and this workbench's on the right. A stage takes its input from
@@ -271,22 +272,28 @@ export function WorkshopPage() {
       )}
 
       {STAGES.map((stage) => (
-        <StageSection
+        // One stage's output that can't be shown never blanks the page.
+        <ErrorBoundary
           key={stage.key}
-          stage={stage}
-          defaults={defaults}
-          original={original}
-          runOutput={runOutputs?.[stage.key] ?? null}
-          live={currentRun && live?.stage === stage.key ? live : null}
-          stageState={stageState}
-          config={configs[stage.key]}
-          onConfigChange={(patch) => updateConfig(stage.key, patch)}
-          onRun={() => runStage(stage)}
-          canRun={canRun}
-          anyRunning={anyRunning}
-          isStarting={starting === stage.key}
-          startError={stageErrors[stage.key]}
-        />
+          resetKey={`${outputsVersion}|${currentRun?.status}`}
+          fallback={(error) => <StageError stage={stage} error={error} />}
+        >
+          <StageSection
+            stage={stage}
+            defaults={defaults}
+            original={original}
+            runOutput={runOutputs?.[stage.key] ?? null}
+            live={currentRun && live?.stage === stage.key ? live : null}
+            stageState={stageState}
+            config={configs[stage.key]}
+            onConfigChange={(patch) => updateConfig(stage.key, patch)}
+            onRun={() => runStage(stage)}
+            canRun={canRun}
+            anyRunning={anyRunning}
+            isStarting={starting === stage.key}
+            startError={stageErrors[stage.key]}
+          />
+        </ErrorBoundary>
       ))}
 
       {currentRun?.publish && (
@@ -403,6 +410,18 @@ function StageSection({ stage, defaults, original, runOutput, live, stageState, 
           />
         ))}
       </div>
+    </section>
+  );
+}
+
+function StageError({ stage, error }) {
+  return (
+    <section className="bench-stage" data-stage={stage.key}>
+      <header className="bench-stage-header">
+        <span className="workshop-stage-number">Stage {stage.number}</span>
+        <h2>{stage.name}</h2>
+      </header>
+      <p className="form-error">This stage couldn&apos;t be shown: {String(error?.message ?? error)}</p>
     </section>
   );
 }
