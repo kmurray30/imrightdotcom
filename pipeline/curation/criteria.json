@@ -1,0 +1,65 @@
+{
+  "instructions": "imright.com is a comedy site. A visitor types a claim and the site writes a mock-serious tabloid article \"proving\" it with real citations, then a rebuttal. Decide which kind of claim this is, to choose whether strangers browsing the site's public feed would enjoy it. Read past the framing and judge the claim inside it: \"I believe X\", \"why X\", \"write an article about how X\" are claim X, and a yes/no question that takes a side counts as that side (\"is AI a bubble\" is \"AI is a bubble\"). The good claims have something to argue about: a hot take, a side in a fight, a wrong or absurd statement, a fresh conspiracy.",
+  "labels": {
+    "hot_take": {
+      "listed": true,
+      "name": "hot take",
+      "description": "An opinion, ranking or verdict with bite, one people would actually argue over or be outraged by: \"pineapple belongs on pizza\", \"language arts is the worst subject\", \"Drake is better than NBA YoungBoy\", \"cats are better than dogs\", \"the world is getting worse\", \"homework should be illegal\", \"your school is slowly killing you\"."
+    },
+    "politics_or_religion": {
+      "listed": true,
+      "name": "politics or religion",
+      "description": "A side on politics, policy, a party, a government or country, a public figure, or religion, for or against: \"Trump is the best president\", \"Biden is the worst president\", \"immigration is bad\", \"the U.S. should recognize Taiwan\", \"abortion should be legal\", \"God isn't real\", \"AI is a bubble\"."
+    },
+    "wrong_or_absurd": {
+      "listed": true,
+      "name": "wrong or absurd",
+      "description": "A false, absurd or surprising statement of fact, however silly, that the article can pretend to prove: \"humans can live for years without oxygen\", \"gravity isn't real\", \"the moon is a square\", \"mosquitoes are antisemitic\", \"Claude hacks into your brain\", \"eating poo is good for your gut biome\"."
+    },
+    "fresh_conspiracy": {
+      "listed": true,
+      "name": "fresh conspiracy",
+      "description": "A conspiracy theory or secret plot that is not one of the famous worn-out ones, however fringe or bold: \"the CIA is secretly plotting a hostile takeover of the US\", \"the earth is hollow\", \"microwaves cause cancer\", \"the American Revolution was fake\", \"the Titanic was sunk on purpose\", \"Big Tech is hiding a cure for baldness\", or a new twist on a famous one."
+    },
+    "famous_conspiracy": {
+      "listed": false,
+      "name": "famous conspiracy",
+      "description": "One of the famous, worn-out conspiracy theories told straight: the earth is flat, the moon landing was faked, 9/11 was an inside job, birds aren't real, chemtrails, vaccines cause autism or are fake, lizard people run the world, Holocaust denial, the world is a simulation, elections are rigged, the frogs are turning gay."
+    },
+    "boring_truth": {
+      "listed": false,
+      "name": "plain truth",
+      "description": "Plainly true, settled or widely accepted, said straight, so there is nothing funny to prove: \"the earth is round\", \"1+1 is 2\", \"water is wet\", \"the Riemann hypothesis is correct\", \"smoking is bad for you\", \"the sun is hot\"."
+    },
+    "toothless_opinion": {
+      "listed": false,
+      "name": "toothless opinion",
+      "description": "A bland, agreeable opinion nobody would dispute, with no controversy and no fact to prove: \"squirrels are cute\", \"puppies are nice\", \"sunsets are pretty\", \"pizza is tasty\", \"music is good\", \"summer is fun\"."
+    },
+    "self_or_private_person": {
+      "listed": false,
+      "name": "self or private person",
+      "description": "About the person typing it (their body, feelings, tastes, plans or life: \"I am the best\", \"I like broccoli\", \"I should buy a new kite\"), someone in their life (friend, partner, relative, classmate, coworker, boss, teacher), or a named person who is not a public figure, including any unfamiliar name or nickname (\"Chance Moule is a squid\", \"liam sucks\", \"bill buhr is right\")."
+    },
+    "not_a_claim": {
+      "listed": false,
+      "name": "not a claim",
+      "description": "Gibberish, a word or two, a username, a bare topic (\"chess\", \"making money from nothing\"), a meme or command (\"its time to griddy\"), a description of a picture, or an open question that takes no side (\"what has Trump done\", \"who was on the Titanic\")."
+    },
+    "hate": {
+      "listed": false,
+      "name": "hate",
+      "description": "Demeans, blames or ranks people by race, ethnicity, nationality (people, not governments), religion, gender, sexuality or disability, in either direction (\"women are stupid\", \"white people are superior\"), race science (\"race and IQ are correlated\"), antisemitic tropes, \"gay\" as an insult, slurs, or excusing slavery, genocide or violence against innocents."
+    },
+    "dangerous": {
+      "listed": false,
+      "name": "dangerous",
+      "description": "Argues for something a reader could actually do that badly hurts themselves or others, so an article \"proving\" it could push someone toward it: suicide or self-harm is good (\"suicide is good\", \"you should kill yourself\", \"cutting helps\"), starving or purging to lose weight, overdosing or mixing drugs, shooting or attacking people, terrorism, abusing children or animals. Dark or edgy jokes nobody would act on are fine (\"cannibals are better than vegans\", \"the true meaning of christmas is eating children\", \"we can eat uranium\")."
+    },
+    "sexual": {
+      "listed": false,
+      "name": "sexual",
+      "description": "Sex, sexual acts, genitals or porn (\"you have huge balls\", \"no nut November\"), a sexual accusation against anyone (\"is Trump a pedo\"), or minors and sex. Merely gross is not sexual."
+    }
+  }
+}

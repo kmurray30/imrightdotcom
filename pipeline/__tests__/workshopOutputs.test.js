@@ -17,6 +17,7 @@ const debugData = {
   tabloidRawOutput:
     '```json\n' +
     JSON.stringify({
+      chain_of_thought: { problem: 'Everyone eats sugar.', thesis: 'Sugar is a drug.', claims: [] },
       article: {
         headline: 'Your Sugar Bowl Is Hiding Something',
         intro: 'Scientists [quietly admit](3) it.',
@@ -53,6 +54,8 @@ describe('workshop stage outputs', () => {
 
   test('tabloid article as plain text, citation links reduced to their phrase', () => {
     assert.deepStrictEqual(outputs.tabloid, {
+      problem: 'Everyone eats sugar.',
+      thesis: 'Sugar is a drug.',
       headline: 'Your Sugar Bowl Is Hiding Something',
       intro: ['Scientists quietly admit it.'],
       sections: [{ heading: 'The Brain Scans', paragraphs: ['Sugar hits the same circuits.', 'Second.'] }],
@@ -65,6 +68,21 @@ describe('workshop stage outputs', () => {
       { heading: 'The Brain Scans', blurb: 'Pleasure is not addiction.', analysis: 'Lots of things release dopamine.' },
       { heading: 'The Cover-Up', blurb: '', analysis: '', error: 'timeout' },
     ]);
+  });
+
+  test('text the model wrote as a list or an object comes back as text', () => {
+    const odd = stageOutputs({
+      counterarguerRawOutput:
+        '--- Section 0: A ---\n{"blurb":["Nope."],"analysis":["First paragraph.","Second paragraph."]}\n\n' +
+        '--- Section 1: B ---\n{"blurb":"Ha.","analysis":{"P1":"One.","P2":"Two."}}',
+      tabloidRawOutput: JSON.stringify({ article: { headline: ['Two', 'parts'], sections: [{ heading: { text: 'H' }, paragraphs: 'p' }] } }),
+    });
+    assert.deepStrictEqual(odd.counterarguer.sections, [
+      { heading: 'A', blurb: 'Nope.', analysis: 'First paragraph.\n\nSecond paragraph.' },
+      { heading: 'B', blurb: 'Ha.', analysis: 'One.\n\nTwo.' },
+    ]);
+    assert.strictEqual(odd.tabloid.headline, 'Two\n\nparts');
+    assert.deepStrictEqual(odd.tabloid.sections, [{ heading: 'H', paragraphs: ['p'] }]);
   });
 
   test('missing stages come back as null', () => {

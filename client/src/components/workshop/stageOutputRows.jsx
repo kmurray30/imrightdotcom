@@ -1,16 +1,15 @@
-/* Stage-by-stage comparison of a Workshop run with the original article's run:
- * each stage it re-ran, with the original's output beside this run's. Data
- * from GET /api/workshop/runs/:id/outputs (imright/scripts/workshop-outputs.js). */
+/* One stage's output as labelled rows (Angles, Headline, Section 1, ...), each with the original
+ * article's version and the workbench's, so the two line up row by row on the Workshop page.
+ * Data: stageOutputs() in pipeline/workshop/outputs.js. */
 
-const STAGES = [
-  { key: 'conspirator', firstStage: 1, title: 'Conspirator', subtitle: 'Stage 1: angles and search queries' },
-  { key: 'citations', firstStage: 1, title: 'Citations', subtitle: 'Stages 2–4: Wikipedia search, filter, extraction' },
-  { key: 'tabloid', firstStage: 5, title: 'Tabloid Generator', subtitle: 'Stage 5: the article' },
-  { key: 'counterarguer', firstStage: 7, title: 'Counterarguer', subtitle: "Stage 7: Bunky's rebuttals" },
-];
+import { createContext, useContext } from 'react';
 
-function Empty() {
-  return <p className="workshop-compare-empty">Nothing</p>;
+/** True inside a cell whose stage is still writing: a missing piece is still to come. */
+export const WritingContext = createContext(false);
+
+export function Empty() {
+  const writing = useContext(WritingContext);
+  return writing ? <p className="workshop-compare-empty is-writing">Writing…</p> : <p className="workshop-compare-empty">Nothing</p>;
 }
 
 function Paragraphs({ items }) {
@@ -101,7 +100,15 @@ function tabloidRows(original, current) {
       </>
     );
   };
+  const plan = (output, field) => (output?.[field] ? <p>{output[field]}</p> : <Empty />);
+  const hasPlan = [original, current].some((output) => output?.problem || output?.thesis);
   return [
+    ...(hasPlan
+      ? [
+          { label: 'Problem', original: plan(original, 'problem'), current: plan(current, 'problem') },
+          { label: 'Thesis', original: plan(original, 'thesis'), current: plan(current, 'thesis') },
+        ]
+      : []),
     {
       label: 'Headline',
       original: original?.headline ? <p className="workshop-compare-headline">{original.headline}</p> : <Empty />,
@@ -134,7 +141,7 @@ function counterarguerRows(original, current) {
         ) : (
           <>
             {s.blurb && <p className="workshop-compare-blurb">“{s.blurb}”</p>}
-            <Paragraphs items={s.analysis.split(/\n\s*\n/).filter(Boolean)} />
+            <Paragraphs items={String(s.analysis ?? '').split(/\n\s*\n/).filter(Boolean)} />
           </>
         )}
       </>
@@ -149,61 +156,7 @@ function counterarguerRows(original, current) {
 
 const ROWS = { conspirator: conspiratorRows, citations: citationRows, tabloid: tabloidRows, counterarguer: counterarguerRows };
 
-export function StageComparison({ outputs }) {
-  const { startStage, run, original } = outputs;
-  const hasOriginal = Boolean(original);
-  const reran = STAGES.filter((stage) => stage.firstStage >= startStage);
-  const reused = STAGES.filter((stage) => !reran.includes(stage));
-
-  return (
-    <div className={`workshop-compare${hasOriginal ? '' : ' is-single'}`}>
-      {reused.length > 0 && (
-        <p className="workshop-compare-note">
-          {reused.map((stage) => stage.title).join(', ')}: reused from the original article unchanged.
-        </p>
-      )}
-      {!hasOriginal && <p className="workshop-compare-note">This run didn't start from an article, so there is no original to compare with.</p>}
-      {reran.map((stage) => {
-        const rows = ROWS[stage.key](original?.[stage.key], run?.[stage.key]);
-        return (
-          <section key={stage.key} className="workshop-compare-stage">
-            <header className="workshop-compare-stage-header">
-              <h3>{stage.title}</h3>
-              <span className="workshop-run-meta">{stage.subtitle}</span>
-            </header>
-            <div className="workshop-compare-grid" role="table">
-              <div className="workshop-compare-row workshop-compare-columns" role="row">
-                <span role="columnheader" />
-                {hasOriginal && <span role="columnheader">Original</span>}
-                <span role="columnheader">This run</span>
-              </div>
-              {rows.length === 0 ? (
-                <div className="workshop-compare-row" role="row">
-                  <span className="workshop-compare-rowlabel" role="rowheader" />
-                  {hasOriginal && <div role="cell"><Empty /></div>}
-                  <div role="cell"><Empty /></div>
-                </div>
-              ) : (
-                rows.map((row) => (
-                  <div key={row.label} className="workshop-compare-row" role="row">
-                    <span className="workshop-compare-rowlabel" role="rowheader">
-                      {row.label}
-                    </span>
-                    {hasOriginal && (
-                      <div className="workshop-compare-cell" role="cell" data-column="Original">
-                        {row.original ?? <Empty />}
-                      </div>
-                    )}
-                    <div className="workshop-compare-cell is-current" role="cell" data-column="This run">
-                      {row.current ?? <Empty />}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </section>
-        );
-      })}
-    </div>
-  );
+/** @returns {Array<{ label: string, original: React.ReactNode, current: React.ReactNode }>} */
+export function stageOutputRows(key, original, current) {
+  return ROWS[key](original, current);
 }

@@ -85,6 +85,41 @@
       "when": 1797332883385,
       "tag": "0011_drop_old_span_ann_index",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797336756644,
+      "tag": "0012_prompt_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797338467490,
+      "tag": "0013_workshop_workbench",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797342795111,
+      "tag": "0014_article_listing",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797343293390,
+      "tag": "0015_listing_rules_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797345747902,
+      "tag": "0016_article_archives",
+      "breakpoints": true
     }
   ]
 }

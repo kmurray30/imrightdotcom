@@ -284,7 +284,6 @@ textarea:focus {
   margin: 1.25rem auto 0;
 }
 
-
 .belief-input-wrap {
   flex: 1;
   position: relative;
@@ -533,6 +532,14 @@ textarea:focus {
 
 .article-byline a:hover {
   color: var(--accent);
+}
+
+/* What the person typed, word for word, under the byline. */
+.article-claim {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
 }
 
 .article-stats {
@@ -1248,98 +1255,12 @@ select {
   color: var(--muted);
 }
 
-.workshop-start-stage,
-.workshop-stage-config {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1rem 1.25rem 1.25rem;
-  margin: 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.workshop-start-stage legend,
-.workshop-stage-config legend {
-  padding: 0 0.4rem;
-  margin-left: -0.4rem;
-  font-weight: 700;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
 .workshop-stage-number {
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent);
-}
-
-/* "Start from": one selectable card per stage. The global input rule makes
- * every input full-width, which used to stretch these radios across the row. */
-.workshop-stage-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 0.75rem;
-}
-
-.workshop-form .workshop-stage-option {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.8rem 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.workshop-stage-option:hover {
-  border-color: var(--muted);
-}
-
-.workshop-form .workshop-stage-option.is-selected {
-  border-color: var(--accent);
-  box-shadow: var(--focus-ring);
-}
-
-.workshop-stage-option.is-disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.workshop-stage-option.is-disabled:hover {
-  border-color: var(--border);
-}
-
-.workshop-stage-option input[type='radio'] {
-  width: auto;
-  flex: none;
-  margin: 0.2rem 0 0;
-  padding: 0;
-  box-shadow: none;
-  accent-color: var(--accent);
-}
-
-.workshop-stage-option-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  min-width: 0;
-}
-
-.workshop-stage-option-text strong {
-  color: var(--text);
-}
-
-.workshop-stage-option-hint {
-  font-size: 0.85rem;
-  line-height: 1.4;
-  color: var(--text-secondary);
 }
 
 .workshop-field-row {
@@ -1445,44 +1366,6 @@ select {
   margin: 0.5rem 0 0;
 }
 
-.workshop-config-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 0.75rem;
-}
-
-.workshop-config-card {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 0.9rem 1rem;
-  min-width: 0;
-}
-
-.workshop-config-card-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 700;
-  margin: 0 0 0.3rem;
-}
-
-.workshop-config-model {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  overflow-wrap: anywhere;
-}
-
-.workshop-config-card details {
-  margin-top: 0.6rem;
-}
-
-.workshop-config-card summary {
-  cursor: pointer;
-  font-size: 0.85rem;
-  color: var(--link);
-}
-
 .workshop-stage-config-dump {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -1520,82 +1403,6 @@ select {
   background: #fff;
 }
 
-/* Run page: stage-by-stage comparison (components/workshop/StageComparison.jsx) */
-.workshop-compare {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.workshop-compare-note {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-.workshop-compare-stage {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.workshop-compare-stage-header {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  padding: 0.8rem 1rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--track-bg);
-}
-
-.workshop-compare-stage-header h3 {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.workshop-compare-row {
-  display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 1fr);
-  border-bottom: 1px solid var(--border);
-}
-
-.workshop-compare.is-single .workshop-compare-row {
-  grid-template-columns: 7.5rem minmax(0, 1fr);
-}
-
-.workshop-compare-row:last-child {
-  border-bottom: none;
-}
-
-.workshop-compare-row > * {
-  padding: 0.75rem 1rem;
-  min-width: 0;
-}
-
-.workshop-compare-columns {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.workshop-compare-columns > * {
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-}
-
-.workshop-compare-rowlabel {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.workshop-compare-cell + .workshop-compare-cell {
-  border-left: 1px solid var(--border);
-}
-
 .workshop-compare-cell {
   font-size: 0.9rem;
   line-height: 1.5;
@@ -1617,6 +1424,22 @@ select {
 .workshop-compare-empty {
   color: var(--muted);
   font-style: italic;
+}
+
+.workshop-compare-empty.is-writing {
+  animation: workshop-writing 1.4s ease-in-out infinite;
+}
+
+@keyframes workshop-writing {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workshop-compare-empty.is-writing {
+    animation: none;
+  }
 }
 
 .workshop-compare-headline {
@@ -1695,45 +1518,183 @@ select {
   margin-bottom: 0.75rem;
 }
 
-@media (max-width: 700px) {
-  .workshop-compare-row,
-  .workshop-compare.is-single .workshop-compare-row {
+.workshop-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.workshop-title-row .workshop-back {
+  margin: 0;
+}
+
+/* Workshop workbench (pages/WorkshopPage.jsx): per stage, the original article on the left and
+ * this workbench on the right, row by row: prompts, controls, then each piece of output. */
+.workshop-source-claim {
+  margin: -0.5rem 0 0;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.bench-stage {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem 1.25rem;
+  margin-top: 1.5rem;
+  min-width: 0;
+}
+
+.bench-stage-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.workshop-page .bench-stage-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.bench-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem 1.5rem;
+  align-items: start;
+}
+
+.bench-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bench-col-title {
+  margin: 0;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--border);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.bench-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.bench-row-label {
+  grid-column: 1 / -1;
+  margin: 0.75rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.bench-prompt-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.bench-prompt {
+  height: 26rem;
+  resize: vertical;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.bench-cell textarea[readonly] {
+  background: var(--bg);
+}
+
+.bench-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.bench-badge.is-changed {
+  border-color: transparent;
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.workshop-prompt-reset {
+  align-self: flex-start;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.bench-controls {
+  gap: 0.6rem;
+}
+
+.bench-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.bench-run-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.workshop-page .bench-run-row .button-primary {
+  width: auto;
+}
+
+.bench-controls .form-error,
+.bench-controls .workshop-run-meta {
+  margin: 0;
+  white-space: normal;
+}
+
+.bench-stale {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--danger);
+}
+
+/* The Workshop compares things in two columns, so it uses the width a desktop screen has. Skins
+ * that narrow .app-main for reading pages don't apply here. */
+.app-main:has(.workshop-page) {
+  max-width: 1440px !important;
+}
+
+@media (max-width: 900px) {
+  .bench-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .workshop-compare-columns {
-    display: none;
-  }
-
-  .workshop-compare-rowlabel {
-    padding-bottom: 0;
-  }
-
-  .workshop-compare-cell + .workshop-compare-cell {
-    border-left: none;
-    border-top: 1px dashed var(--border);
-  }
-
-  .workshop-compare-cell::before {
-    content: attr(data-column);
-    display: block;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 0.35rem;
+  .bench-prompt {
+    height: 18rem;
   }
 }
 
 @media (max-width: 600px) {
   .workshop-page {
     padding: 1.25rem 1rem 1.5rem;
-  }
-
-  .workshop-start-stage,
-  .workshop-stage-config {
-    padding: 0.75rem 0.9rem 1rem;
   }
 
   .workshop-field-row {
@@ -1810,4 +1771,37 @@ select {
   .article-card-stats {
     font-size: 0.75rem;
   }
+}
+
+.bench-publish {
+  margin-top: 2.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.bench-publish h2 {
+  margin: 0;
+}
+
+.bench-publish p {
+  margin: 0;
+}
+
+.bench-published {
+  color: var(--success-text);
+}
+
+/* Admin: is the article on the public feeds (components/article/ListingToggle.jsx). */
+.listing-toggle {
+  font-size: 0.85rem;
+}
+
+.listing-toggle.is-hidden {
+  border-color: var(--danger, #b3261e);
+  color: var(--danger, #b3261e);
 }

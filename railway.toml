@@ -24,3 +24,9 @@ drainingSeconds = 240
 #     back to the free MediaWiki API.)
 #   EMBED_MODEL_CACHE_DIR = "/data/hf-models" (span search's query model,
 #     ~440 MB, cached on the volume)
+#   WIKI_REFRESH = "on"                       (keeps the span index current with
+#     Wikipedia's edits: server/wiki-refresh/refresher.js; unset to stop it)
+#   WIKIMEDIA_USER_AGENT = "imright-wiki-refresh/1.0 (https://imright.com/)"
+#     (Wikimedia allows an identified client ~200 requests/min, anonymous ~10)
+#   EMBED_THREADS = "2"                       (onnxruntime threads; its default
+#     spins every core and costs ~4x the CPU per embedding)

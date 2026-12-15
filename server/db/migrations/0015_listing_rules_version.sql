@@ -1,0 +1,1 @@
+ALTER TABLE "articles" ADD COLUMN "listing_rules_version" text;

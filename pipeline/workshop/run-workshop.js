@@ -1,208 +1,237 @@
 /**
- * Workshop orchestration: resume the real pipeline from Conspirator (1),
- * Tabloid Generator (5), or Counterarguer (7) — the only LLM stages — reusing
- * an existing article's earlier-stage data unchanged, with a possibly
- * different provider/model/system-prompt for whichever stages re-run.
+ * Runs one Workshop workbench stage (pipeline/workshop/stages.js) with the given provider, model
+ * and system prompt. Its input is the stage before it: the workbench's own output when it has one,
+ * otherwise the source article's. The result is merged into the workbench's resultData (the
+ * debug-data shape) and its stage state.
  *
- * Deliberately a separate function from pipeline/index.js's runPipeline(),
- * not a refactor of it — runPipeline is the live, production idea-submission
- * path and must never be put at risk by this admin-only experimentation
- * tool. This module never touches disk: every stage function is called with
- * no slug, and onRawCapture (the small additive hook added to
- * generateAngles/generateArticle/generateCounterarguments) is used instead
- * to get the same raw input/output data those functions would otherwise
- * only write to disk-cache files.
+ * Deliberately separate from pipeline/index.js's runPipeline() — that is the live, production
+ * idea-submission path and must never be put at risk by this admin-only tool. Nothing here
+ * touches disk: every stage function is called with no slug, and onRawCapture collects the raw
+ * LLM input/output those functions would otherwise only write to files.
  */
 
-import { generateAngles } from '../stages/conspirator/index.js';
+import { generateAngles, extractAnglesArray } from '../stages/conspirator/index.js';
 import { fetchWiki } from '../stages/wiki_searcher/index.js';
 import { filterWiki } from '../stages/wiki_filterer/index.js';
 import { extract } from '../stages/ref_extractor/index.js';
 import { generateArticle } from '../stages/tabloid_generator/index.js';
 import { generateCounterarguments } from '../stages/counterarguer/index.js';
 import { parseJsonFromLlmResponse } from '../../lib/parse-json.js';
+import { parsePartialJson } from '../../lib/partial-json.js';
+import { stageOutputs } from './outputs.js';
 import { getTokenUsage, resetTokenUsage, computeCost } from '../../lib/grok.js';
 import * as Workshop from '../../server/data/workshop.js';
+import { workbenchStage, normalizeStageState } from './stages.js';
 
-/** Runs one freshly-executed stage, tracking its own token usage/cost
- * regardless of what else (reused stages, other freshly-run stages) is
- * happening in the same overall run — resetTokenUsage()/getTokenUsage() are
- * process-wide, so this must bracket exactly one stage's calls at a time. */
-async function trackStage(stage, name, model, fn) {
-  resetTokenUsage();
-  const start = performance.now();
-  const result = await fn();
-  const usage = getTokenUsage();
-  const costs = computeCost(usage, model);
-  const stageRow = {
-    stage,
-    name,
-    model: model ?? null,
-    reused: false,
-    inputTokens: usage.inputTokens,
-    outputTokens: usage.outputTokens,
-    cost: costs.totalCost,
-    timeMs: performance.now() - start,
-  };
-  return { result, stageRow };
-}
-
-function reusedStageRow(stage, name) {
-  return { stage, name, model: null, reused: true, inputTokens: 0, outputTokens: 0, cost: 0, timeMs: 0 };
-}
-
-/** Stages 2/3/4 (wiki search/filter/extract) are deterministic — no model,
- * no cost, but still freshly executed (not reused) whenever startStage=1. */
-function deterministicStageRow(stage, name) {
-  return { stage, name, model: null, reused: false, inputTokens: 0, outputTokens: 0, cost: 0, timeMs: 0 };
-}
-
-/**
- * @param {string} runId - The workshop_runs row id, for status updates.
- * @param {object} params
- * @param {string} params.claimText
- * @param {1|5|7} params.startStage
- * @param {object|null} params.sourceDebugData - pipelineDebug.debugData for
- *   the source article, or null for a from-scratch stage-1 run.
- * @param {object} params.stageConfig - { "1"?: {provider,model,systemPrompt}, "5"?: {...}, "7"?: {...} }
- */
 let runsInFlight = 0;
 
-/** Workshop runs this process is still working on (the server waits for them on shutdown). */
+/** runId → the running stage's output so far: { key, patch: () => debug-data fields }. Built only
+ * when asked for, since the text grows with every streamed token. In memory: a stage runs (and
+ * is polled) on one server process. */
+const liveOutputs = new Map();
+
+/**
+ * What the stage this workbench is running has written so far, shaped like its finished output
+ * (stageOutputs()), or null when nothing is streaming.
+ * @returns {null | { stage: string, output: object|null }}
+ */
+export function workshopLiveOutput(runId) {
+  const live = liveOutputs.get(runId);
+  if (!live) return null;
+  try {
+    return { stage: live.key, output: stageOutputs(live.patch())?.[live.key] ?? null };
+  } catch {
+    return { stage: live.key, output: null };
+  }
+}
+
+const asArray = (value) => (Array.isArray(value) ? value : []);
+const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
+
+/** The conspirator's two responses so far, as a partial `conspiracy`. */
+function partialConspiracy(texts) {
+  const angles = extractAnglesArray(parsePartialJson(texts.angles) ?? []).filter(isObject);
+  const queries = parsePartialJson(texts.queries);
+  const queryList = Array.isArray(queries) ? queries : isObject(queries) ? queries.queries ?? Object.values(queries).find(Array.isArray) : [];
+  return {
+    angles: angles.map((angle) => ({ argument: typeof angle.argument === 'string' ? angle.argument : '', search_queries: asArray(angle.search_queries).filter((q) => typeof q === 'string') })),
+    search_queries: asArray(queryList).filter((q) => typeof q === 'string' && q.trim()),
+  };
+}
+
+/** Workshop stages this process is still running (the server waits for them on shutdown). */
 export function workshopRunsInFlight() {
   return runsInFlight;
 }
 
-export async function runWorkshopPipeline(runId, { claimText, startStage, sourceDebugData, stageConfig }) {
-  runsInFlight += 1;
-  try {
-    const stageRows = [];
+/** Runs one stage's work, measuring its tokens, cost and time. resetTokenUsage()/getTokenUsage()
+ * are process-wide, so this brackets exactly this stage's calls. */
+async function measured(model, fn) {
+  resetTokenUsage();
+  const start = performance.now();
+  const patch = await fn();
+  const usage = getTokenUsage();
+  return {
+    patch,
+    metrics: {
+      inputTokens: usage.inputTokens,
+      outputTokens: usage.outputTokens,
+      cost: model ? computeCost(usage, model).totalCost : 0,
+      timeMs: performance.now() - start,
+    },
+  };
+}
 
-    let conspiracy, wikisFetched, wikisFiltered, extracted, linkStats;
-    let conspiratorRawInput = null, conspiratorRawOutput = null;
-    let tabloidRawInput = null, tabloidRawOutput = null;
-    let counterarguerRawInput = null, counterarguerRawOutput = null;
-
-    if (startStage === 1) {
-      const cfg = stageConfig['1'] ?? {};
-      const { result, stageRow } = await trackStage(1, 'Conspirator', cfg.model, () =>
-        generateAngles(claimText, {
-          model: cfg.model,
-          systemPrompt: cfg.systemPrompt,
-          onRawCapture: ({ rawInput, rawOutput }) => {
-            conspiratorRawInput = rawInput;
-            conspiratorRawOutput = rawOutput;
-          },
-        })
-      );
-      conspiracy = result;
-      stageRows.push(stageRow);
-
-      wikisFetched = await fetchWiki(conspiracy);
-      stageRows.push(deterministicStageRow(2, 'Wiki searcher'));
-
-      wikisFiltered = await filterWiki(conspiracy, wikisFetched);
-      stageRows.push(deterministicStageRow(3, 'Wiki filterer'));
-
-      const extractResult = await extract(conspiracy, wikisFiltered);
-      extracted = extractResult.extracted;
-      linkStats = extractResult.stats?.linkReport ?? null; // same shape as a live run's debug data
-      stageRows.push(deterministicStageRow(4, 'Ref extractor'));
-    } else {
-      if (!sourceDebugData) {
-        throw new Error(`startStage ${startStage} requires sourceDebugData`);
-      }
-      conspiracy = sourceDebugData.conspiracy;
-      wikisFetched = sourceDebugData.wikisFetched;
-      wikisFiltered = sourceDebugData.wikisFiltered;
-      extracted = sourceDebugData.extracted;
-      linkStats = sourceDebugData.linkStats ?? null;
-      conspiratorRawInput = sourceDebugData.conspiratorRawInput ?? null;
-      conspiratorRawOutput = sourceDebugData.conspiratorRawOutput ?? null;
-      stageRows.push(reusedStageRow(1, 'Conspirator'));
-      stageRows.push(reusedStageRow(2, 'Wiki searcher'));
-      stageRows.push(reusedStageRow(3, 'Wiki filterer'));
-      stageRows.push(reusedStageRow(4, 'Ref extractor'));
+/** The stage's work: its input (from `input`, debug-data shaped) in, debug-data fields out. */
+async function runStageWork(key, { claimText, input, config, setLive }) {
+  switch (key) {
+    case 'conspirator': {
+      const raw = {};
+      const texts = {};
+      setLive(() => ({ conspiracy: partialConspiracy(texts) }));
+      const conspiracy = await generateAngles(claimText, {
+        model: config.model,
+        systemPrompt: config.systemPrompt,
+        onText: (text, part) => {
+          texts[part] = text;
+        },
+        onRawCapture: ({ rawInput, rawOutput }) => Object.assign(raw, { rawInput, rawOutput }),
+      });
+      return { conspiracy, conspiratorRawInput: raw.rawInput ?? null, conspiratorRawOutput: raw.rawOutput ?? null };
     }
-
-    let articleResult;
-    if (startStage <= 5) {
-      const cfg = stageConfig['5'] ?? {};
-      const { result, stageRow } = await trackStage(5, 'Tabloid generator', cfg.model, () =>
-        generateArticle(claimText, extracted, null, {
-          model: cfg.model,
-          systemPrompt: cfg.systemPrompt,
-          onRawCapture: ({ rawInput, rawOutput }) => {
-            tabloidRawInput = rawInput;
-            tabloidRawOutput = rawOutput;
-          },
-        })
-      );
-      articleResult = result;
-      stageRows.push(stageRow);
-    } else {
-      if (!sourceDebugData?.tabloidRawOutput) {
-        throw new Error('startStage 7 requires sourceDebugData.tabloidRawOutput');
-      }
-      tabloidRawInput = sourceDebugData.tabloidRawInput ?? null;
-      tabloidRawOutput = sourceDebugData.tabloidRawOutput;
-      const parsed = parseJsonFromLlmResponse(tabloidRawOutput);
-      articleResult = { article: parsed.article ?? parsed, topic: claimText };
-      stageRows.push(reusedStageRow(5, 'Tabloid generator'));
+    case 'citations': {
+      const conspiracy = structuredClone(input.conspiracy);
+      const wikisFetched = await fetchWiki(conspiracy);
+      const fetchedSnapshot = structuredClone(wikisFetched);
+      const wikisFiltered = await filterWiki(conspiracy, wikisFetched);
+      const filteredSnapshot = structuredClone(wikisFiltered);
+      const { extracted, stats } = await extract(conspiracy, wikisFiltered);
+      return {
+        wikisFetched: fetchedSnapshot,
+        wikisFiltered: filteredSnapshot,
+        extracted,
+        linkStats: stats?.linkReport ?? null,
+      };
     }
-
-    const cfg7 = stageConfig['7'] ?? {};
-    const sections = articleResult.article?.sections ?? [];
-    if (sections.length > 0) {
-      const { stageRow } = await trackStage(7, 'Counterarguer', cfg7.model, () =>
-        generateCounterarguments(articleResult.article, articleResult.topic ?? claimText, null, {
-          model: cfg7.model,
-          systemPrompt: cfg7.systemPrompt,
-          onRawCapture: ({ rawInput, rawOutput }) => {
-            counterarguerRawInput = rawInput;
-            counterarguerRawOutput = rawOutput;
-          },
-        })
-      );
-      stageRows.push(stageRow);
+    case 'tabloid': {
+      const raw = {};
+      let text = '';
+      setLive(() => {
+        const parsed = parsePartialJson(text);
+        return { tabloidRawOutput: parsed ? JSON.stringify(parsed) : null };
+      });
+      const { condensed } = await generateArticle(claimText, input.extracted, null, {
+        model: config.model,
+        systemPrompt: config.systemPrompt,
+        onText: (soFar) => {
+          text = soFar;
+        },
+        onRawCapture: ({ rawInput, rawOutput }) => Object.assign(raw, { rawInput, rawOutput }),
+      });
+      return {
+        tabloidRawInput: raw.rawInput ?? null,
+        tabloidRawOutput: raw.rawOutput ?? null,
+        // The citations the article's [phrase](id) links point at, for publishing it.
+        tabloidCitations: condensed.map((c) => ({ link: c.link, archiveLink: c.archiveLink ?? null, title: c.title ?? '' })),
+      };
     }
-
-    const resultData = {
-      slug: `workshop-${runId}`,
-      conspiracy,
-      wikisFetched,
-      wikisFiltered,
-      extracted,
-      runStats: { stages: stageRows },
-      linkStats,
-      conspiratorRawInput,
-      conspiratorRawOutput,
-      tabloidRawInput,
-      tabloidRawOutput,
-      counterarguerRawInput,
-      counterarguerRawOutput,
-    };
-
-    await Workshop.completeRun(runId, resultData);
-    await rememberWorkingModels(stageConfig, startStage);
-  } catch (error) {
-    await Workshop.failRun(runId, error.message).catch(() => {});
-  } finally {
-    runsInFlight -= 1;
+    case 'counterarguer': {
+      const parsed = parseJsonFromLlmResponse(input.tabloidRawOutput);
+      const article = parsed.article ?? parsed;
+      if (!(article?.sections ?? []).length) throw new Error('The article has no sections to rebut.');
+      const raw = {};
+      const sections = [];
+      setLive(() => ({
+        counterarguerRawOutput:
+          sections
+            .map((section, i) => section && `--- Section ${i}: ${section.heading} ---\n${JSON.stringify(parsePartialJson(section.text) ?? {})}`)
+            .filter(Boolean)
+            .join('\n\n') || null,
+      }));
+      await generateCounterarguments(article, claimText, null, {
+        model: config.model,
+        systemPrompt: config.systemPrompt,
+        onText: (text, { index, heading }) => {
+          sections[index] = { heading, text };
+        },
+        onRawCapture: ({ rawInput, rawOutput }) => Object.assign(raw, { rawInput, rawOutput }),
+      });
+      return { counterarguerRawInput: raw.rawInput ?? null, counterarguerRawOutput: raw.rawOutput ?? null };
+    }
+    default:
+      throw new Error(`Unknown stage ${key}`);
   }
 }
 
-/** A model that completed its stage without throwing gets remembered for
- * next time — soft signal for stage 7 specifically, since its per-section
- * loop swallows individual failures rather than throwing (see
- * pipeline/stages/counterarguer/index.js). Not called for a stage that threw (the whole
- * run already failed by then, per runWorkshopPipeline's try/catch above). */
-async function rememberWorkingModels(stageConfig, startStage) {
-  const stagesRun = [1, 5, 7].filter((s) => s >= startStage);
-  for (const stage of stagesRun) {
-    const cfg = stageConfig[String(stage)];
-    if (cfg?.provider && cfg?.model) {
-      await Workshop.rememberKnownModel(cfg.provider, cfg.model).catch(() => {});
+/**
+ * Runs a stage that startStageRun() has already marked running. Never throws: a failure is stored
+ * on the stage.
+ *
+ * @param {string} runId
+ * @param {string} key - A WORKBENCH_STAGES key
+ * @param {object} params
+ * @param {object|null} params.sourceDebugData - The source article's pipeline debug data
+ * @param {{ provider?: string, model?: string, systemPrompt?: string }} params.config - Unused by citations
+ */
+export async function runWorkshopStage(runId, key, { sourceDebugData, config }) {
+  runsInFlight += 1;
+  try {
+    const stage = workbenchStage(key);
+    const run = await Workshop.getRun(runId);
+    const stageState = normalizeStageState(run);
+    const resultData = run.resultData ?? { slug: `workshop-${runId}` };
+
+    const upstreamOutput = stage.upstream ? stageState.stages?.[stage.upstream]?.output : null;
+    const inputFrom = stage.upstream ? (upstreamOutput ? 'run' : 'original') : 'claim';
+    const input = inputFrom === 'run' ? resultData : sourceDebugData;
+    if (stage.upstream && !input) throw new Error(`Nothing to run on: run ${workbenchStage(stage.upstream).name} first.`);
+
+    const model = stage.llm ? config.model : null;
+    const setLive = (patch) => liveOutputs.set(runId, { key, patch });
+    const { patch, metrics } = await measured(model, () =>
+      runStageWork(key, { claimText: run.claimText, input, config, setLive })
+    );
+    liveOutputs.delete(runId);
+
+    const seq = (stageState.seq ?? 0) + 1;
+    const statsRow = { stage: stage.number, name: stage.name, model, ...metrics };
+    const otherStats = (resultData.runStats?.stages ?? []).filter((row) => row.stage !== stage.number);
+    await Workshop.finishStageRun(runId, {
+      resultData: {
+        ...resultData,
+        ...patch,
+        runStats: { stages: [...otherStats, statsRow].sort((a, b) => a.stage - b.stage) },
+      },
+      stageState: {
+        ...stageState,
+        seq,
+        stages: {
+          ...stageState.stages,
+          [key]: {
+            status: 'done',
+            error: null,
+            output: {
+              seq,
+              inputSeq: upstreamOutput?.seq ?? 0,
+              inputFrom,
+              provider: stage.llm ? config.provider : null,
+              model,
+              systemPrompt: stage.llm ? config.systemPrompt : null,
+              ...metrics,
+              finishedAt: new Date().toISOString(),
+            },
+          },
+        },
+      },
+    });
+    if (stage.llm && config.provider && config.model) {
+      // A model that completed its stage is offered in the dropdown from now on.
+      await Workshop.rememberKnownModel(config.provider, config.model).catch(() => {});
     }
+  } catch (error) {
+    await Workshop.failStageRun(runId, key, error?.message ?? String(error)).catch(() => {});
+  } finally {
+    liveOutputs.delete(runId);
+    runsInFlight -= 1;
   }
 }

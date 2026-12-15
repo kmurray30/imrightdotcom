@@ -131,6 +131,8 @@ export async function seedArticle({
   ownerUserId,
   claim = 'the moon landing was staged in a studio',
   isPublic = false,
+  // The site's editor's verdict (server/data/listing.js). Listed unless a test is about that.
+  listingStatus = 'listed',
   withImages = true,
   withCounterarguments = true,
 } = {}) {
@@ -143,8 +145,9 @@ export async function seedArticle({
   // default, which is `true`) — always force it explicitly here so fixtures
   // are correct regardless of what that default happens to be.
   const db = getDb();
-  await db.update(schema.articles).set({ isPublic }).where(eq(schema.articles.id, row.id));
+  await db.update(schema.articles).set({ isPublic, listingStatus }).where(eq(schema.articles.id, row.id));
   row.isPublic = isPublic;
+  row.listingStatus = listingStatus;
   return { ...row, url: `/a/${row.id}` };
 }
 
@@ -201,8 +204,9 @@ export async function seedWorkshopRun({
   startStage = 5,
   stageConfig = { 5: { provider: 'xai', model: 'grok-4-1-fast-non-reasoning', systemPrompt: 'fixture prompt' } },
   resultData = { slug: 'workshop-fixture-run' },
+  stageState = {},
 } = {}) {
-  const run = await Workshop.createRun({ createdByUserId, sourceArticleId, claimText, startStage, stageConfig });
+  const run = await Workshop.createRun({ createdByUserId, sourceArticleId, claimText, startStage, stageConfig, stageState });
   await Workshop.completeRun(run.id, resultData);
   return { ...run, status: 'done', resultData };
 }
@@ -216,4 +220,10 @@ export async function seedWorkshopRun({
 export async function boostEngagement(articleId, { likeCount = 1_000_000 } = {}) {
   const db = getDb();
   await db.update(schema.articles).set({ likeCount }).where(eq(schema.articles.id, articleId));
+}
+
+/** Marks a workbench stage as running, as POST /api/workshop/runs/:id/stages/:stage does, without
+ * starting any work. */
+export async function markWorkshopStageRunning(runId, stageKey) {
+  return Workshop.startStageRun(runId, stageKey);
 }

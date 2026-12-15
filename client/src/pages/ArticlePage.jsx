@@ -5,6 +5,7 @@ import { useApi } from '../hooks/useApi.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ArticleBody } from '../components/article/ArticleBody.jsx';
 import { VisibilityToggle } from '../components/article/VisibilityToggle.jsx';
+import { ListingToggle } from '../components/article/ListingToggle.jsx';
 import { ShareButton } from '../components/article/ShareButton.jsx';
 import { DeleteArticleModal } from '../components/article/DeleteArticleModal.jsx';
 import { LikeButton } from '../components/social/LikeButton.jsx';
@@ -76,6 +77,11 @@ export function ArticlePage() {
             <span>🔖 {article.bookmarkCount}</span>
           </div>
         </div>
+        {article.claimText && (
+          <p className="article-claim">
+            Claim: “{article.claimText}”
+          </p>
+        )}
         <div className="article-actions">
           {isOwner && (
             <VisibilityToggle
@@ -102,6 +108,7 @@ export function ArticlePage() {
               Experiment in Workshop
             </Link>
           )}
+          {user?.isAdmin && <ListingToggle article={article} onChange={(listing) => setArticle((a) => ({ ...a, ...listing }))} />}
         </div>
         <ArticleBody
           articleId={article.id}

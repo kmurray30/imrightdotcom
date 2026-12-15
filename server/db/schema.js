@@ -17,6 +17,7 @@ import {
   integer,
   timestamp,
   jsonb,
+  real,
   index,
   uniqueIndex,
   primaryKey,
@@ -97,10 +98,25 @@ export const articles = pgTable(
     commentCount: integer('comment_count').notNull().default(0),
     bookmarkCount: integer('bookmark_count').notNull().default(0),
     viewCount: integer('view_count').notNull().default(0),
+    // Whether the site lists it on its public feeds (Discover, search, following, others' view of
+    // profiles), the site's call on top of the owner's isPublic: 'pending' until the editor
+    // (pipeline/curation) judges the claim, then 'listed' or 'hidden'. It opens by its link either way.
+    listingStatus: text('listing_status').notNull().default('pending'),
+    listingReason: text('listing_reason'),
+    // 'editor' (the model) or 'admin' (set by hand, and then never re-judged).
+    listingDecidedBy: text('listing_decided_by'),
+    listingDecidedAt: timestamp('listing_decided_at', { withTimezone: true }),
+    // The editor's rules a verdict was made under (pipeline/curation RULES_VERSION): new rules
+    // mean its verdicts are made again.
+    listingRulesVersion: text('listing_rules_version'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    check('articles_listing_status_check', sql`${table.listingStatus} in ('pending', 'listed', 'hidden')`),
+    index('articles_listed_idx')
+      .on(table.createdAt.desc())
+      .where(sql`${table.isPublic} = true and ${table.listingStatus} = 'listed'`),
     index('articles_owner_user_id_idx').on(table.ownerUserId, table.createdAt.desc()),
     index('articles_is_public_idx').on(table.isPublic, table.createdAt.desc()).where(sql`${table.isPublic} = true`),
     index('articles_claim_text_trgm_idx').using('gin', sql`${table.claimText} gin_trgm_ops`),
@@ -312,10 +328,9 @@ export const feedback = pgTable('feedback', {
 });
 
 /**
- * Admin-only Workshop experiments: resume the pipeline from Conspirator (1),
- * Tabloid Generator (5), or Counterarguer (7) — the only LLM stages — reusing
- * an existing article's earlier-stage data (from pipelineDebug) unchanged,
- * with a different provider/model/system-prompt for the stages that re-run.
+ * Admin-only Workshop workbenches: a claim (and usually the article it came from) whose LLM and
+ * search stages an admin runs one at a time, each fed by the previous stage's workbench output or,
+ * until that exists, by the source article's (from pipelineDebug). See pipeline/workshop/stages.js.
  * Deliberately NOT a view/branch of `articles`/`pipelineDebug` — a Workshop
  * run must never be reachable from Discover/search/profile/any public
  * listing, so it lives in its own table with no code path that ever joins
@@ -328,26 +343,30 @@ export const workshopRuns = pgTable(
     createdByUserId: uuid('created_by_user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    // Nullable: null for a from-scratch stage-1 run with no source article.
+    // Nullable: null for a workbench started from a typed claim.
     sourceArticleId: uuid('source_article_id').references(() => articles.id, { onDelete: 'set null' }),
     claimText: text('claim_text').notNull(),
-    startStage: integer('start_stage').notNull(),
-    // { "1": {provider, model, systemPrompt}, "5": {...}, "7": {...} } — only
-    // keys for LLM stages at or after startStage.
-    stageConfig: jsonb('stage_config').notNull(),
-    status: text('status').notNull().default('running'), // running | done | error
+    // Runs from before the stage-by-stage workbench only: the stage they started from, and
+    // { "1": {provider, model, systemPrompt}, "5": {...}, "7": {...} } for the stages they ran.
+    // A workbench keeps both per stage in stageState instead.
+    startStage: integer('start_stage'),
+    stageConfig: jsonb('stage_config').notNull().default({}),
+    // idle (nothing running) | running (one stage is) | done | error (the last stage run failed)
+    status: text('status').notNull().default('idle'),
     errorMessage: text('error_message'),
-    // Populated once done: the same 13-key shape generate-debug.js's
-    // buildHtml() consumes, plus a stageRows array (model/cost/time per
-    // stage actually run, see run-workshop.js).
+    // What each stage produced, in the shape debug-view's buildHtml() consumes (conspiracy,
+    // extracted, tabloidRawOutput, ...), merged in as stages finish.
     resultData: jsonb('result_data'),
+    // { seq, stages: { [stageKey]: { status, error, startedAt, output: { seq, inputSeq, inputFrom,
+    //   provider, model, systemPrompt, cost, timeMs, inputTokens, outputTokens, finishedAt } } } }
+    stageState: jsonb('stage_state').notNull().default({}),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index('workshop_runs_created_by_user_id_idx').on(table.createdByUserId, table.createdAt.desc()),
     index('workshop_runs_source_article_id_idx').on(table.sourceArticleId),
-    check('workshop_runs_status_check', sql`${table.status} IN ('running', 'done', 'error')`),
+    check('workshop_runs_status_check', sql`${table.status} IN ('idle', 'running', 'done', 'error')`),
     check('workshop_runs_start_stage_check', sql`${table.startStage} IN (1, 5, 7)`),
   ]
 );
@@ -384,3 +403,68 @@ export const linkChecks = pgTable('link_checks', {
   archiveUrl: text('archive_url'),
   checkedAt: timestamp('checked_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Every system prompt the live pipeline has used, per LLM stage (1 Conspirator, 5 Tabloid
+ * generator, 7 Counterarguer), deduped by hash. The prompt files are recorded at server startup
+ * (server/data/prompt-versions.js), and the prompts older articles were made with are backfilled
+ * from their pipeline_debug raw inputs in the background (promptVersionsBackfill tracks that). A version's number is its rank by first_seen_at
+ * within its stage. Workshop runs with an edited prompt are not recorded here: those live in
+ * workshop_runs.stage_config.
+ */
+export const promptVersions = pgTable(
+  'prompt_versions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    stage: integer('stage').notNull(),
+    promptHash: text('prompt_hash').notNull(),
+    systemPrompt: text('system_prompt').notNull(),
+    firstSeenAt: timestamp('first_seen_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('prompt_versions_stage_hash_key').on(table.stage, table.promptHash),
+    check('prompt_versions_stage_check', sql`${table.stage} IN (1, 5, 7)`),
+  ]
+);
+
+/** Progress of the one-time prompt_versions backfill from pipeline_debug: one row, id 1. */
+export const promptVersionsBackfill = pgTable('prompt_versions_backfill', {
+  id: integer('id').primaryKey(),
+  lastArticleId: uuid('last_article_id'),
+  done: boolean('done').notNull().default(false),
+});
+
+/**
+ * An article as it was before a bulk re-run replaced it (server/data/rerun.js): its article data,
+ * debug data and listing verdict, kept in case the new version is worse. One row per article per
+ * re-run (`batch`); the row also tracks that article's re-run: 'running' until its new version is
+ * saved ('done'), or 'failed' (tried again at the next start, up to a few attempts).
+ * No foreign key: the old version is kept even if the article is deleted.
+ */
+export const articleArchives = pgTable(
+  'article_archives',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    batch: text('batch').notNull(),
+    articleId: uuid('article_id').notNull(),
+    claimText: text('claim_text').notNull(),
+    articleData: jsonb('article_data').notNull(),
+    debugData: jsonb('debug_data'),
+    listingStatus: text('listing_status'),
+    listingReason: text('listing_reason'),
+    listingDecidedBy: text('listing_decided_by'),
+    listingRulesVersion: text('listing_rules_version'),
+    articleUpdatedAt: timestamp('article_updated_at', { withTimezone: true }),
+    archivedAt: timestamp('archived_at', { withTimezone: true }).notNull().defaultNow(),
+    status: text('status').notNull().default('running'),
+    attempts: integer('attempts').notNull().default(0),
+    error: text('error'),
+    // The re-run's cost in US dollars, and when its new version was saved.
+    costUsd: real('cost_usd'),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex('article_archives_batch_article_idx').on(table.batch, table.articleId),
+    check('article_archives_status_check', sql`${table.status} in ('running', 'done', 'failed')`),
+  ]
+);

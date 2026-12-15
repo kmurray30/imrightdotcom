@@ -32,6 +32,10 @@ import { accountRouter } from './routes/account.js';
 import { socialRouter } from './routes/social.js';
 import { workshopRouter } from './routes/workshop.js';
 import { failInterruptedRuns as failInterruptedWorkshopRuns } from './data/workshop.js';
+import { recordPromptVersions, backfillPromptVersions } from './data/prompt-versions.js';
+import { backfillListings, rerunCostEstimate } from './data/listing.js';
+import { rerunListedArticles, rerunsInFlight, stopReruns } from './data/rerun.js';
+import { currentSystemPrompts } from '../pipeline/workshop/prompts.js';
 import { workshopRunsInFlight } from '../pipeline/workshop/run-workshop.js';
 import { HttpError } from './http-error.js';
 import { runMigrations } from './db/migrate.js';
@@ -163,6 +167,10 @@ await sweepExpiredSessions();
 await failInterruptedWorkshopRuns().catch((error) =>
   console.error('[serve-site] could not mark interrupted workshop runs:', error?.message ?? error)
 );
+// The prompt history (Workshop): the prompts this deploy runs with get a version before any article uses them.
+await recordPromptVersions(currentSystemPrompts()).catch((error) =>
+  console.error('[serve-site] could not record the prompt versions:', error?.message ?? error)
+);
 
 let wikiRefresh = null; // the refresher module, once started
 const server = app.listen(PORT, SERVE_HOST, () => {
@@ -170,19 +178,39 @@ const server = app.listen(PORT, SERVE_HOST, () => {
   process.stdout.write(`${url}\n`);
   const reachability = SERVE_HOST === '0.0.0.0' ? 'reachable on the local network' : 'local machine only';
   console.error(`[serve-site] mode=${SERVE_MODE} listening on ${SERVE_HOST}:${PORT} (${reachability}); open ${url}`);
+  // The prompts older articles were made with, added to the prompt history in small batches.
+  backfillPromptVersions().catch((error) =>
+    console.error('[serve-site] prompt history backfill failed (resumes at the next start):', error?.message ?? error)
+  );
   // Span search embeds each query and searches an index held in RAM: load both now, not on the first run
   // (runs before the index is in fall back to MediaWiki, see pipeline/stages/wiki_searcher/index.js).
-  if (process.env.WIKI_SEARCH_PROVIDER === 'spans') {
-    warmUpSpanSearchModel().catch((error) => console.error(`[serve-site] span search model failed to load: ${error.message}`));
-    startLoadingSpanIndex();
-    // Keeps the index current with Wikipedia's edits (server/wiki-refresh/refresher.js).
-    if (process.env.WIKI_REFRESH === 'on') {
-      wikiRefresh = import('./wiki-refresh/refresher.js').then((refresher) => {
-        refresher.startWikiRefresh();
-        return refresher;
-      });
-    }
+  const spanSearchReady =
+    process.env.WIKI_SEARCH_PROVIDER === 'spans'
+      ? Promise.all([
+          warmUpSpanSearchModel().catch((error) => {
+            console.error(`[serve-site] span search model failed to load: ${error.message}`);
+            throw error;
+          }),
+          startLoadingSpanIndex(),
+        ])
+      : null;
+  spanSearchReady?.catch(() => {}); // handled below, once the listing pass is done
+  // Keeps the span index current with Wikipedia's edits (server/wiki-refresh/refresher.js).
+  if (process.env.WIKI_SEARCH_PROVIDER === 'spans' && process.env.WIKI_REFRESH === 'on') {
+    wikiRefresh = import('./wiki-refresh/refresher.js').then((refresher) => {
+      refresher.startWikiRefresh();
+      return refresher;
+    });
   }
+  // The editor's verdict on articles that have none yet (server/data/listing.js), then what
+  // re-running the listed ones would cost. Then, once span search is up, the listed articles are
+  // re-run with today's pipeline (server/data/rerun.js; it resumes at each start until all are done).
+  backfillListings()
+    .then(() => rerunCostEstimate())
+    .then((estimate) => console.log('[listing] re-run estimate:', JSON.stringify(estimate)))
+    .catch((error) => console.error('[serve-site] listing pass failed (resumes at the next start):', error?.message ?? error))
+    .then(() => spanSearchReady && spanSearchReady.then(() => rerunListedArticles()))
+    .catch((error) => console.error('[rerun] stopped (resumes at the next start):', error?.message ?? error));
 });
 
 // Paired with railway.toml's drainingSeconds and startCommand (invoking node
@@ -200,7 +228,8 @@ async function gracefulShutdown(signal) {
   if (isShuttingDown) return;
   isShuttingDown = true;
 
-  const runsInFlight = () => pipelineRunsInFlight() + workshopRunsInFlight();
+  stopReruns();
+  const runsInFlight = () => pipelineRunsInFlight() + workshopRunsInFlight() + rerunsInFlight();
   console.error(`[serve-site] ${signal} received; draining ${runsInFlight()} in-flight run(s)...`);
   server.close(); // stop accepting new connections; open sockets (incl. SSE) are left alone
   const refreshStopped = wikiRefresh?.then((refresher) => refresher.stopWikiRefresh()).catch(() => {});
