@@ -1696,7 +1696,7 @@ select {
 }
 
 /* Prompt history: a stage's prompt against the one an article was made with
- * (components/workshop/PromptDiff.jsx). */
+ * (components/workshop/PromptColumns.jsx). */
 .workshop-prompt-tag {
   align-self: flex-start;
   margin-top: 0.35rem;
@@ -1736,34 +1736,24 @@ select {
   min-width: 0;
 }
 
-.prompt-diff {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 0.75rem 0.9rem;
-  min-width: 0;
+.prompt-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.6rem 1rem;
 }
 
-.prompt-diff.is-same {
-  background: var(--track-bg);
-  color: var(--muted);
-}
-
-.prompt-diff-header {
+.prompt-columns-status {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin: 0;
   font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.prompt-diff.is-same .prompt-diff-header {
   color: var(--muted);
 }
 
-.prompt-diff-badge {
+.prompt-columns-badge {
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -1773,77 +1763,61 @@ select {
   border: 1px solid var(--border);
 }
 
-.prompt-diff-badge.is-changed {
+.prompt-columns-badge.is-changed {
   border-color: transparent;
   background: var(--success-bg);
   color: var(--success-text);
 }
 
-.prompt-diff-counts {
-  margin-left: auto;
-  font-weight: 400;
-  color: var(--muted);
+.prompt-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
 }
 
-.prompt-diff-hint {
-  margin: 0.4rem 0 0;
-  font-size: 0.85rem;
+.prompt-column-label {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
-.prompt-diff-body {
-  margin-top: 0.6rem;
-  max-height: 28rem;
-  overflow: auto;
+.prompt-column-text {
+  height: 32rem;
+  resize: vertical;
   font-size: 0.82rem;
   line-height: 1.5;
 }
 
-.prompt-diff-same,
-.prompt-diff-change {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin: 0.4rem 0;
+.prompt-column.is-baseline .prompt-column-text {
+  background: var(--bg);
 }
 
-.prompt-diff-same {
+/* Identical prompts: the left column fades back until the right one is edited. */
+.prompt-columns.is-same .prompt-column.is-baseline {
+  opacity: 0.5;
+}
+
+.prompt-columns.is-same .prompt-column.is-baseline .prompt-column-text {
+  background: var(--track-bg);
   color: var(--muted);
 }
 
-.prompt-diff-fold summary {
-  cursor: pointer;
-  font-size: 0.78rem;
-  color: var(--muted);
-  margin: 0.4rem 0;
+/* The Workshop compares things in two columns, so it uses the width a desktop screen has. Skins
+ * that narrow .app-main for reading pages don't apply here. */
+.app-main:has(.workshop-page) {
+  max-width: 1440px !important;
 }
 
-.prompt-diff ins,
-.prompt-diff del {
-  text-decoration: none;
-  border-radius: 3px;
-}
+@media (max-width: 900px) {
+  .prompt-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-.prompt-diff-body ins {
-  background: var(--success-bg);
-  color: var(--success-text);
-}
-
-.prompt-diff-body del {
-  background: var(--danger-bg);
-  color: var(--danger);
-  text-decoration: line-through;
-}
-
-.prompt-diff-counts ins {
-  color: var(--success-text);
-}
-
-.prompt-diff-counts del {
-  color: var(--danger);
-}
-
-.prompt-diff-lines {
-  display: block;
-  white-space: pre-wrap;
+  .prompt-column-text {
+    height: 20rem;
+  }
 }
 
 @media (max-width: 700px) {

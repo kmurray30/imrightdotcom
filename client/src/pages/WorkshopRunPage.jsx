@@ -3,8 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
 import { StageComparison } from '../components/workshop/StageComparison.jsx';
-import { PromptDiff } from '../components/workshop/PromptDiff.jsx';
-import { versionLabel } from '../components/workshop/promptDiff.js';
+import { PromptColumns } from '../components/workshop/PromptColumns.jsx';
+import { versionLabel } from '../components/workshop/promptVersion.js';
 
 const STAGE_NAMES = { 1: 'Conspirator', 5: 'Tabloid Generator', 7: 'Counterarguer' };
 
@@ -136,12 +136,13 @@ function RunPromptComparisons({ stages, prompts }) {
               <span className="workshop-stage-number">Stage {stage}</span>
               {STAGE_NAMES[stage] ?? `Stage ${stage}`}
             </p>
-            <PromptDiff
-              before={original}
-              after={used}
-              beforeLabel={`Original article's prompt${originalVersion ? ` (${versionLabel(originalVersion)})` : ''}`}
-              afterLabel={runVersion ? `this run's (${versionLabel(runVersion)})` : "this run's edited prompt"}
-              sameHint="This run used the same prompt as the original article, so any difference in its output comes from the model or from chance."
+            <PromptColumns
+              left={{
+                label: `Original article's prompt${originalVersion ? ` (${versionLabel(originalVersion)})` : ''}`,
+                text: original,
+              }}
+              right={{ label: runVersion ? `This run's prompt (${versionLabel(runVersion)})` : "This run's edited prompt", text: used }}
+              sameHint="Same prompt as the original article, so any difference in output comes from the model or from chance."
             />
           </section>
         );

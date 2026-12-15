@@ -194,18 +194,20 @@ test.describe('Workshop (admin-only)', () => {
 
     await page.goto(`/workshop?sourceArticleId=${article.id}`);
     await expect(page.locator('input[name="startStage"][value="5"]')).toBeChecked();
-    const tabloid = page.locator('.workshop-stage-config').nth(0).getByTestId('prompt-diff');
-    const counterarguer = page.locator('.workshop-stage-config').nth(1).getByTestId('prompt-diff');
-    await expect(tabloid).not.toHaveClass(/is-same/);
-    await expect(tabloid.locator('.prompt-diff-body del')).toContainText('An older article prompt.');
+    const tabloid = page.locator('.workshop-stage-config').nth(0).getByTestId('prompt-columns');
+    const counterarguer = page.locator('.workshop-stage-config').nth(1).getByTestId('prompt-columns');
+    await expect(tabloid).toHaveClass(/is-changed/);
+    await expect(tabloid.getByLabel('Prompt compared against')).toHaveValue(/^An older article prompt\./);
+    await expect(tabloid.getByLabel('System prompt')).toHaveValue(latest[5]);
     await expect(counterarguer).toHaveClass(/is-same/);
-    await expect(counterarguer).toContainText('Change something in it to see the differences.');
+    await expect(counterarguer).toContainText('Edit it on the right to see the differences.');
 
-    const prompt = page.locator('.workshop-stage-config').nth(1).locator('textarea');
+    const prompt = counterarguer.getByLabel('System prompt');
     await prompt.fill(`${latest[7]}\nA new rule.`);
-    await expect(counterarguer).not.toHaveClass(/is-same/);
-    await expect(counterarguer.locator('.prompt-diff-body ins')).toContainText('A new rule.');
+    await expect(counterarguer).toHaveClass(/is-changed/);
+    await expect(counterarguer.getByLabel('Prompt compared against')).toHaveValue(latest[7]);
     await page.getByRole('button', { name: 'Reset to the latest prompt' }).click();
     await expect(counterarguer).toHaveClass(/is-same/);
+    await expect(prompt).toHaveValue(latest[7]);
   });
 });

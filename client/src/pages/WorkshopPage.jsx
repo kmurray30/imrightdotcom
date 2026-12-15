@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
-import { PromptDiff } from '../components/workshop/PromptDiff.jsx';
-import { versionLabel } from '../components/workshop/promptDiff.js';
+import { PromptColumns } from '../components/workshop/PromptColumns.jsx';
+import { versionLabel } from '../components/workshop/promptVersion.js';
 
 const START_STAGE_OPTIONS = [
   { value: 1, label: 'Conspirator', hint: 'Regenerate angles — everything downstream re-runs too.' },
@@ -221,22 +221,13 @@ export function WorkshopPage() {
                   />
                 </label>
               )}
-              <StagePromptComparison
+              <StagePrompt
                 stage={stage}
                 prompt={cfg.systemPrompt}
                 defaults={defaults}
                 sourcePrompts={sourcePrompts}
-                onReset={() => updateStageConfig(stage, { systemPrompt: defaults.systemPrompts[stage] })}
+                onChange={(systemPrompt) => updateStageConfig(stage, { systemPrompt })}
               />
-              <label>
-                <span className="workshop-field-label">System prompt</span>
-                <textarea
-                  className="workshop-prompt"
-                  rows={12}
-                  value={cfg.systemPrompt}
-                  onChange={(e) => updateStageConfig(stage, { systemPrompt: e.target.value })}
-                />
-              </label>
             </fieldset>
           );
         })}
@@ -283,48 +274,53 @@ function changedStages(defaults) {
 }
 
 /**
- * The prompt in the editor compared with the one the source article was made with (or, with no
- * source article, with the latest prompt). Starts as the latest prompt, so it opens on what
- * changed since the article; once edited, it shows the edit against the same baseline.
+ * The prompt editor, beside the prompt the source article was made with (or, with no source
+ * article, beside the latest prompt). The editor starts as the latest prompt, so it opens on what
+ * changed since the article; once edited, the left column stays as the baseline.
  */
-function StagePromptComparison({ stage, prompt, defaults, sourcePrompts, onReset }) {
+function StagePrompt({ stage, prompt, defaults, sourcePrompts, onChange }) {
   const latest = defaults?.systemPrompts?.[stage];
-  if (!latest) return null;
+  if (!latest) {
+    return (
+      <label>
+        <span className="workshop-field-label">System prompt</span>
+        <textarea className="workshop-prompt" rows={12} value={prompt} onChange={(e) => onChange(e.target.value)} />
+      </label>
+    );
+  }
   const articlePrompt = sourcePrompts?.[stage] ?? null;
   const isLatest = prompt.trim() === latest.trim();
-  const latestLabel = `Latest prompt${defaults.systemPromptVersions?.[stage] ? ` (${versionLabel(defaults.systemPromptVersions[stage])})` : ''}`;
+  const latestVersion = defaults.systemPromptVersions?.[stage];
+  const latestLabel = `Latest prompt${latestVersion ? ` (${versionLabel(latestVersion)})` : ''}`;
 
-  let before;
-  let beforeLabel;
-  let sameHint;
-  if (articlePrompt) {
-    const version = defaults.sourcePromptVersions?.[stage];
-    before = articlePrompt;
-    beforeLabel = `This article's prompt${version ? ` (${versionLabel(version)})` : ''}`;
-    sameHint = 'This article was made with the prompt below. Change something in it to see the differences.';
-  } else {
-    before = latest;
-    beforeLabel = latestLabel;
-    sameHint = 'This is the latest prompt. Change something in it to see the differences.';
-  }
+  const left = articlePrompt
+    ? {
+        label: `This article's prompt${defaults.sourcePromptVersions?.[stage] ? ` (${versionLabel(defaults.sourcePromptVersions[stage])})` : ''}`,
+        text: articlePrompt,
+      }
+    : { label: latestLabel, text: latest };
+  const sameHint = articlePrompt
+    ? 'This article was made with the latest prompt. Edit it on the right to see the differences.'
+    : 'Edit the prompt on the right to compare it with the latest one.';
 
   return (
     <div className="workshop-prompt-comparison">
+      <span className="workshop-field-label">System prompt</span>
       {sourcePrompts && !articlePrompt && (
-        <p className="workshop-field-hint">This article's prompt for this stage wasn't saved, so this compares with the latest prompt.</p>
+        <p className="workshop-field-hint">This article's prompt for this stage wasn't saved, so the left column shows the latest prompt.</p>
       )}
-      <PromptDiff
-        before={before}
-        after={prompt}
-        beforeLabel={beforeLabel}
-        afterLabel={isLatest ? latestLabel : 'your edit'}
+      <PromptColumns
+        left={left}
+        right={{ label: isLatest ? latestLabel : 'Your edit (used for this run)', text: prompt, onChange }}
         sameHint={sameHint}
+        footer={
+          !isLatest && (
+            <button type="button" className="link-button workshop-prompt-reset" onClick={() => onChange(latest)}>
+              Reset to the latest prompt
+            </button>
+          )
+        }
       />
-      {!isLatest && (
-        <button type="button" className="link-button workshop-prompt-reset" onClick={onReset}>
-          Reset to the latest prompt
-        </button>
-      )}
     </div>
   );
 }
