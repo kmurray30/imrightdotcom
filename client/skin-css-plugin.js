@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { RETIRED } from './src/skins/skins.js';
 
 /* Each skin's CSS is its own stylesheet, loaded only while that skin is on,
  * instead of all ~20 being in the main bundle.
@@ -11,11 +12,13 @@ import { fileURLToPath } from 'node:url';
  *   the skin changes.
  * - Before first paint, the early script in index.html looks the remembered
  *   skin up in a skin -> URL map (the SKIN_CSS_URLS placeholder, filled in
- *   here from the build output) and preloads it. A second script, inserted
- *   here right after the main stylesheet, writes the skin's <link>. Written
- *   by the parser, so it blocks rendering like the main stylesheet does
- *   (no flash of Classic), and it sits after the main stylesheet in the
- *   cascade, as the skin files did when they were bundled after index.css.
+ *   here from the build output; a retired skin id is first swapped for its
+ *   replacement, via RETIRED_SKINS) and preloads it. A second script,
+ *   inserted here right after the main stylesheet, writes the skin's
+ *   <link>. Written by the parser, so it blocks rendering like the main
+ *   stylesheet does (no flash of Classic), and it sits after the main
+ *   stylesheet in the cascade, as the skin files did when they were
+ *   bundled after index.css.
  * - skin-ui.css stays in the main bundle (the /skins gallery needs it in
  *   Classic too), and is also appended to the end of every skin file (the
  *   transform below). Some skin-ui.css rules tie on specificity with skin
@@ -25,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 const SKINS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'src/skins');
 const SKIN_UI_FILE = path.join(SKINS_DIR, 'skin-ui.css');
 export const URLS_PLACEHOLDER = '/*SKIN_CSS_URLS*/ {}';
+export const RETIRED_PLACEHOLDER = '/*RETIRED_SKINS*/ {}';
 
 /** The skin id for a skin stylesheet path (query string allowed), or null. */
 export function skinIdForFile(file) {
@@ -43,8 +47,10 @@ const WRITE_LINK_SCRIPT =
  * right after the main stylesheet (or at the end of <head> in dev, where
  * Vite injects CSS from JS instead; skinState.js reorders it there). */
 export function injectSkinCss(html, urls, mainCssHref) {
-  if (!html.includes(URLS_PLACEHOLDER)) throw new Error(`index.html is missing the ${URLS_PLACEHOLDER} placeholder`);
-  let out = html.replace(URLS_PLACEHOLDER, JSON.stringify(urls));
+  for (const placeholder of [URLS_PLACEHOLDER, RETIRED_PLACEHOLDER]) {
+    if (!html.includes(placeholder)) throw new Error(`index.html is missing the ${placeholder} placeholder`);
+  }
+  const out = html.replace(URLS_PLACEHOLDER, JSON.stringify(urls)).replace(RETIRED_PLACEHOLDER, JSON.stringify(RETIRED));
   const mainLink = mainCssHref && out.match(new RegExp(`<link rel="stylesheet"[^>]*href="${escapeRegExp(mainCssHref)}"[^>]*>`));
   if (mainLink) {
     const end = mainLink.index + mainLink[0].length;

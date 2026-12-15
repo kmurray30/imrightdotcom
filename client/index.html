@@ -16,6 +16,8 @@
           var params = new URLSearchParams(location.search);
           var skin = params.get('skin-frame') || params.get('skin') || localStorage.getItem('imright-skin');
           if (!skin || skin === 'classic' || !/^[a-z]+$/.test(skin)) return;
+          var retired = /*RETIRED_SKINS*/ {};
+          if (Object.prototype.hasOwnProperty.call(retired, skin)) skin = retired[skin];
           document.documentElement.setAttribute('data-skin', skin);
           var urls = /*SKIN_CSS_URLS*/ {};
           var href = Object.prototype.hasOwnProperty.call(urls, skin) ? urls[skin] : null;

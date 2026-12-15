@@ -172,8 +172,9 @@ export const SKINS = [
 export const DEFAULT_SKIN = 'classic';
 
 // Skins that were folded into another one: a browser that saved the old id
-// (or a link that names it) gets the skin that replaced it.
-const RETIRED = {
+// (or a link that names it) gets the skin that replaced it. (Also used by
+// index.html's early skin script, via skin-css-plugin.js.)
+export const RETIRED = {
   redstringlite: 'redstring',
 };
 
