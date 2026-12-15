@@ -19,7 +19,7 @@
  *      model at a few settings, and how close the quantized model's vectors
  *      are to the full-precision ones.
  *
- *   node tools/wiki-index/scripts/measure-refresh.js [--sample 200] [--embed 1500]
+ *   node tools/wiki-index/scripts/measure-refresh.js [--sample 150] [--embed 1500]
  */
 import os from 'os';
 import { extractSpans } from '../spanExtractor.js';
@@ -33,10 +33,10 @@ const option = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i === -1 ? fallback : Number(args[i + 1]);
 };
-const SAMPLE = option('sample', 200);
+const SAMPLE = option('sample', 150);
 const EMBED_TEXTS = option('embed', 1500);
 const WINDOWS = [1, 7, 30];
-const FETCH_CONCURRENCY = 4;
+const FETCH_CONCURRENCY = 2;
 
 const API = 'https://en.wikipedia.org/w/api.php';
 const REST = 'https://en.wikipedia.org/w/rest.php/v1';
@@ -50,17 +50,38 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const ymd = (date) => date.toISOString().slice(0, 10).replaceAll('-', '');
 const round = (value, digits = 1) => Number(value.toFixed(digits));
 
-async function fetchWithRetry(url, { json = true, attempts = 5 } = {}) {
+// Wikipedia rate-limits anonymous clients (HTTP 429), so every request goes
+// through one throttle: starts at least `gapMs` apart, and a 429 pauses
+// everything for its Retry-After and widens the gap.
+let nextSlot = 0;
+let gapMs = 400;
+let throttled = 0;
+async function throttle() {
+  const wait = nextSlot - Date.now();
+  nextSlot = Math.max(Date.now(), nextSlot) + gapMs;
+  if (wait > 0) await sleep(wait);
+}
+
+async function fetchWithRetry(url, { json = true, attempts = 8 } = {}) {
   for (let attempt = 1; ; attempt++) {
+    await throttle();
+    let retryAfterS = 2 ** attempt;
     try {
       const response = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(60_000) });
       if (response.status === 404) return null;
       if (response.ok) {
+        gapMs = Math.max(400, Math.round(gapMs * 0.97)); // creep back up to speed while requests succeed
         if (!json) return await response.text();
         const body = await response.json();
         if (body?.error?.code === 'maxlag') throw new Error('maxlag');
         if (body?.error) throw new Error(`API error ${body.error.code}: ${body.error.info}`);
         return body;
+      }
+      if (response.status === 429) {
+        retryAfterS = Number(response.headers.get('retry-after')) || 30;
+        gapMs = Math.min(Math.round(gapMs * 1.5), 5000);
+        nextSlot = Date.now() + retryAfterS * 1000;
+        if (++throttled % 10 === 1) log(`  rate-limited (${throttled} so far): waiting ${retryAfterS} s, then one request per ${gapMs} ms`);
       }
       if (attempt >= attempts || (response.status < 500 && response.status !== 429)) {
         throw new Error(`HTTP ${response.status} for ${url}`);
@@ -68,7 +89,7 @@ async function fetchWithRetry(url, { json = true, attempts = 5 } = {}) {
     } catch (error) {
       if (attempt >= attempts) throw error;
     }
-    await sleep(1000 * 2 ** attempt);
+    await sleep(retryAfterS * 1000);
   }
 }
 
@@ -151,20 +172,18 @@ async function editAt(time) {
   return change ? { title: change.title, pageId: change.pageid } : null;
 }
 
-/** The page's latest revision, how many edits it got since `windowStart` (capped at 500), and its revision at `windowStart` (null if it didn't exist yet). */
+/** The page's latest revision, how many edits it got since `windowStart`, and its revision at `windowStart` (null if it didn't exist yet). */
 async function revisions(pageId, windowStart) {
-  const [inWindow, before] = await Promise.all([
-    api({ action: 'query', prop: 'revisions', pageids: String(pageId), rvlimit: 'max', rvend: windowStart, rvprop: 'ids' }),
-    api({ action: 'query', prop: 'revisions', pageids: String(pageId), rvlimit: '1', rvstart: windowStart, rvdir: 'older', rvprop: 'ids' }),
-  ]);
-  const page = inWindow.query?.pages?.[0];
+  const query = (extra) => api({ action: 'query', prop: 'revisions', pageids: String(pageId), rvprop: 'ids|timestamp', ...extra });
+  const page = (await query({ rvlimit: 'max' })).query?.pages?.[0];
   if (!page || page.missing || !page.revisions?.length) return null;
-  return {
-    title: page.title,
-    latest: page.revisions[0].revid,
-    edits: page.revisions.length,
-    old: before.query?.pages?.[0]?.revisions?.[0]?.revid ?? null,
-  };
+  const inWindow = page.revisions.filter((r) => r.timestamp >= windowStart);
+  let old = page.revisions.find((r) => r.timestamp < windowStart)?.revid ?? null;
+  // More edits in the window than one response holds (rare): ask for the one before it directly.
+  if (old == null && inWindow.length === page.revisions.length && page.revisions.length >= 500) {
+    old = (await query({ rvlimit: '1', rvstart: windowStart, rvdir: 'older' })).query?.pages?.[0]?.revisions?.[0]?.revid ?? null;
+  }
+  return { title: page.title, latest: page.revisions[0].revid, edits: Math.max(1, inWindow.length), old };
 }
 
 async function revisionHtml(revId) {
