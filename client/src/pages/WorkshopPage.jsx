@@ -12,6 +12,7 @@ const LLM_STAGES = [1, 5, 7];
 const OTHER_MODEL = '__other__';
 
 const emptyStageConfig = () => ({ provider: 'xai', model: '', customModel: '', systemPrompt: '' });
+const ARTICLE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Admin-only (see AdminRoute in App.jsx). */
 export function WorkshopPage() {
@@ -29,9 +30,12 @@ export function WorkshopPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
+  // Looked up only once the field holds a whole article id, not on every keystroke while one is typed.
+  const lookupArticleId = ARTICLE_ID_PATTERN.test(sourceArticleId) ? sourceArticleId : '';
+
   useEffect(() => {
     let cancelled = false;
-    const query = sourceArticleId ? `?sourceArticleId=${encodeURIComponent(sourceArticleId)}` : '';
+    const query = lookupArticleId ? `?sourceArticleId=${encodeURIComponent(lookupArticleId)}` : '';
     api
       .get(`/api/workshop/defaults${query}`)
       .then((data) => {
@@ -54,9 +58,9 @@ export function WorkshopPage() {
     return () => {
       cancelled = true;
     };
-  }, [sourceArticleId]);
+  }, [lookupArticleId]);
 
-  const canUseResumeStages = sourceArticleId && defaults?.hasDebugData;
+  const canUseResumeStages = lookupArticleId && defaults?.hasDebugData;
 
   // Falls back to stage 1 if the preselected 5 (the common "experiment with
   // this article" entry point) turns out unusable — e.g. the source article

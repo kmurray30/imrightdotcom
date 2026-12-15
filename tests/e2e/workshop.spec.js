@@ -15,6 +15,25 @@ const VALID_STAGE_CONFIG = {
 };
 
 test.describe('Workshop (admin-only)', () => {
+  test('typing a source article id looks it up once, when the id is complete', async ({ page }) => {
+    const owner = await seedGuestUser();
+    const article = await seedArticle({ ownerUserId: owner.id });
+    await seedDebugData(article.id);
+    const { user: admin } = await signupViaApi(page);
+    await makeAdmin(admin.id);
+
+    const lookups = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/workshop/defaults')) lookups.push(new URL(request.url()).search);
+    });
+    await page.goto('/workshop');
+    await expect.poll(() => lookups.length).toBe(1);
+
+    await page.getByPlaceholder('Article id').pressSequentially(article.id);
+    await expect(page.locator('.workshop-stage-option').nth(1)).not.toHaveClass(/is-disabled/);
+    expect(lookups).toEqual(['', `?sourceArticleId=${article.id}`]);
+  });
+
   test('a guest gets the generic not-found treatment for the page and the API', async ({ page }) => {
     await page.goto('/workshop');
     await expect(page.locator('.empty-state')).toHaveText('Page not found.');
