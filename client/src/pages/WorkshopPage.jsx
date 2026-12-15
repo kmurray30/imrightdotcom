@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
+import { PromptDiff } from '../components/workshop/PromptDiff.jsx';
+import { versionLabel } from '../components/workshop/promptDiff.js';
 
 const START_STAGE_OPTIONS = [
   { value: 1, label: 'Conspirator', hint: 'Regenerate angles — everything downstream re-runs too.' },
@@ -41,6 +43,10 @@ export function WorkshopPage() {
       .then((data) => {
         if (cancelled) return;
         setDefaults(data);
+        // Start where the prompts changed since this article was made, so the run shows what the
+        // latest prompts do differently.
+        const changed = changedStages(data);
+        if (changed.length > 0) setStartStage(changed[0]);
         setStageConfigs((prev) => {
           const next = { ...prev };
           for (const stage of LLM_STAGES) {
@@ -72,6 +78,9 @@ export function WorkshopPage() {
   }, [defaults, canUseResumeStages]);
 
   const stagesToConfigure = useMemo(() => LLM_STAGES.filter((s) => s >= startStage), [startStage]);
+
+  const sourcePrompts = lookupArticleId ? defaults?.sourcePrompts ?? null : null;
+  const changedSinceArticle = defaults && sourcePrompts ? changedStages(defaults) : [];
 
   function updateStageConfig(stage, patch) {
     setStageConfigs((prev) => ({ ...prev, [stage]: { ...prev[stage], ...patch } }));
@@ -151,6 +160,12 @@ export function WorkshopPage() {
                     <span className="workshop-stage-number">Stage {option.value}</span>
                     <strong>{option.label}</strong>
                     <span className="workshop-stage-option-hint">{option.hint}</span>
+                    {sourcePrompts?.[option.value] &&
+                      (changedSinceArticle.includes(option.value) ? (
+                        <span className="workshop-prompt-tag is-changed">Prompt changed since this article</span>
+                      ) : (
+                        <span className="workshop-prompt-tag">Same prompt as this article</span>
+                      ))}
                   </span>
                 </label>
               );
@@ -206,6 +221,13 @@ export function WorkshopPage() {
                   />
                 </label>
               )}
+              <StagePromptComparison
+                stage={stage}
+                prompt={cfg.systemPrompt}
+                defaults={defaults}
+                sourcePrompts={sourcePrompts}
+                onReset={() => updateStageConfig(stage, { systemPrompt: defaults.systemPrompts[stage] })}
+              />
               <label>
                 <span className="workshop-field-label">System prompt</span>
                 <textarea
@@ -246,6 +268,62 @@ export function WorkshopPage() {
             </li>
           ))}
         </ul>
+      )}
+    </div>
+  );
+}
+
+/** LLM stages whose latest prompt differs from the one the source article was made with. */
+function changedStages(defaults) {
+  return LLM_STAGES.filter((stage) => {
+    const used = defaults.sourcePrompts?.[stage];
+    const latest = defaults.systemPrompts?.[stage];
+    return used && latest && used.trim() !== latest.trim();
+  });
+}
+
+/**
+ * The prompt in the editor compared with the one the source article was made with (or, with no
+ * source article, with the latest prompt). Starts as the latest prompt, so it opens on what
+ * changed since the article; once edited, it shows the edit against the same baseline.
+ */
+function StagePromptComparison({ stage, prompt, defaults, sourcePrompts, onReset }) {
+  const latest = defaults?.systemPrompts?.[stage];
+  if (!latest) return null;
+  const articlePrompt = sourcePrompts?.[stage] ?? null;
+  const isLatest = prompt.trim() === latest.trim();
+  const latestLabel = `Latest prompt${defaults.systemPromptVersions?.[stage] ? ` (${versionLabel(defaults.systemPromptVersions[stage])})` : ''}`;
+
+  let before;
+  let beforeLabel;
+  let sameHint;
+  if (articlePrompt) {
+    const version = defaults.sourcePromptVersions?.[stage];
+    before = articlePrompt;
+    beforeLabel = `This article's prompt${version ? ` (${versionLabel(version)})` : ''}`;
+    sameHint = 'This article was made with the prompt below. Change something in it to see the differences.';
+  } else {
+    before = latest;
+    beforeLabel = latestLabel;
+    sameHint = 'This is the latest prompt. Change something in it to see the differences.';
+  }
+
+  return (
+    <div className="workshop-prompt-comparison">
+      {sourcePrompts && !articlePrompt && (
+        <p className="workshop-field-hint">This article's prompt for this stage wasn't saved, so this compares with the latest prompt.</p>
+      )}
+      <PromptDiff
+        before={before}
+        after={prompt}
+        beforeLabel={beforeLabel}
+        afterLabel={isLatest ? latestLabel : 'your edit'}
+        sameHint={sameHint}
+      />
+      {!isLatest && (
+        <button type="button" className="link-button workshop-prompt-reset" onClick={onReset}>
+          Reset to the latest prompt
+        </button>
       )}
     </div>
   );

@@ -1695,6 +1695,157 @@ select {
   margin-bottom: 0.75rem;
 }
 
+/* Prompt history: a stage's prompt against the one an article was made with
+ * (components/workshop/PromptDiff.jsx). */
+.workshop-prompt-tag {
+  align-self: flex-start;
+  margin-top: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--track-bg);
+  color: var(--muted);
+}
+
+.workshop-prompt-tag.is-changed {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.workshop-prompt-comparison {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.workshop-prompt-reset {
+  align-self: flex-start;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.workshop-prompt-comparisons {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.workshop-prompt-comparisons section {
+  min-width: 0;
+}
+
+.prompt-diff {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.9rem;
+  min-width: 0;
+}
+
+.prompt-diff.is-same {
+  background: var(--track-bg);
+  color: var(--muted);
+}
+
+.prompt-diff-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.prompt-diff.is-same .prompt-diff-header {
+  color: var(--muted);
+}
+
+.prompt-diff-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.prompt-diff-badge.is-changed {
+  border-color: transparent;
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.prompt-diff-counts {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.prompt-diff-hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+}
+
+.prompt-diff-body {
+  margin-top: 0.6rem;
+  max-height: 28rem;
+  overflow: auto;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.prompt-diff-same,
+.prompt-diff-change {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0.4rem 0;
+}
+
+.prompt-diff-same {
+  color: var(--muted);
+}
+
+.prompt-diff-fold summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin: 0.4rem 0;
+}
+
+.prompt-diff ins,
+.prompt-diff del {
+  text-decoration: none;
+  border-radius: 3px;
+}
+
+.prompt-diff-body ins {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.prompt-diff-body del {
+  background: var(--danger-bg);
+  color: var(--danger);
+  text-decoration: line-through;
+}
+
+.prompt-diff-counts ins {
+  color: var(--success-text);
+}
+
+.prompt-diff-counts del {
+  color: var(--danger);
+}
+
+.prompt-diff-lines {
+  display: block;
+  white-space: pre-wrap;
+}
+
 @media (max-width: 700px) {
   .workshop-compare-row,
   .workshop-compare.is-single .workshop-compare-row {
