@@ -424,29 +424,141 @@
   position: relative;
 }
 
-/* Scratched faintly into the cork, easy to miss: in the left margin on wide
- * screens, in the gap above the feed on narrower ones. */
-:root[data-skin='redstring'] .discover-feed::after {
-  content: 'day 47 —\A they’re onto me';
+/* Notes to self, scratched faintly into the cork: easy to miss. They live in
+ * the page margins, so most only appear on screens wide enough to have
+ * margins (1240px+). Two also show on narrower screens: Day 47 in the gap
+ * above the feed, and "if found" at the foot of every page.
+ *
+ *   .app-main::before      every page, right, beside the WAKE UP!! note
+ *   .app-main::after       every page, right, near the bottom
+ *   .home-page::before     home, right
+ *   .home-page::after      home, left
+ *   .discover-feed::after  home, left, beside the first clipping
+ *   .article-grid::before  feeds, right
+ *   .article-grid::after   feeds, left
+ *   .article-page::before  article, left
+ *   .article-page::after   article, left, further down
+ */
+:root[data-skin='redstring'] .app-main,
+:root[data-skin='redstring'] .home-page,
+:root[data-skin='redstring'] .article-page {
+  position: relative;
+}
+
+:root[data-skin='redstring'] .app-main::before,
+:root[data-skin='redstring'] .app-main::after,
+:root[data-skin='redstring'] .home-page::before,
+:root[data-skin='redstring'] .home-page::after,
+:root[data-skin='redstring'] .discover-feed::after,
+:root[data-skin='redstring'] .article-grid::before,
+:root[data-skin='redstring'] .article-grid::after,
+:root[data-skin='redstring'] .article-page::before,
+:root[data-skin='redstring'] .article-page::after {
   position: absolute;
-  top: -2.3rem;
-  left: 0.5rem;
   white-space: pre;
   font-family: var(--font-marker);
   font-size: 0.9rem;
   line-height: 1.15;
   color: rgba(46, 22, 6, 0.34);
-  transform: rotate(-3deg);
   pointer-events: none;
 }
 
+:root[data-skin='redstring'] .discover-feed::after {
+  content: 'day 47 —\A they’re onto me';
+  top: -2.3rem;
+  left: 0.5rem;
+  transform: rotate(-3deg);
+}
+
+:root[data-skin='redstring'] .app-main::after {
+  content: 'if found: I WAS RIGHT';
+  bottom: 0.9rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  transform: rotate(-1deg);
+}
+
 @media (min-width: 1240px) {
-  :root[data-skin='redstring'] .discover-feed::after {
-    top: 9rem;
+  /* Left margin: right-aligned against the content column. */
+  :root[data-skin='redstring'] .home-page::after,
+  :root[data-skin='redstring'] .discover-feed::after,
+  :root[data-skin='redstring'] .article-grid::after,
+  :root[data-skin='redstring'] .article-page::before,
+  :root[data-skin='redstring'] .article-page::after {
     left: auto;
     right: calc(100% + 1.6rem);
     text-align: right;
+  }
+
+  /* Right margin. (.app-main's box includes its 1rem side padding.) */
+  :root[data-skin='redstring'] .home-page::before,
+  :root[data-skin='redstring'] .article-grid::before {
+    left: calc(100% + 1.6rem);
+  }
+
+  :root[data-skin='redstring'] .app-main::before,
+  :root[data-skin='redstring'] .app-main::after {
+    left: calc(100% + 0.6rem);
+    right: auto;
+    text-align: left;
+  }
+
+  :root[data-skin='redstring'] .app-main::before {
+    content: 'i AM awake.\A haven’t slept\A since tuesday';
+    top: 10.5rem;
+    transform: rotate(5deg);
+  }
+
+  :root[data-skin='redstring'] .app-main::after {
+    content: 'if found:\A I WAS RIGHT';
+    bottom: 5rem;
+    transform: rotate(-4deg);
+  }
+
+  :root[data-skin='redstring'] .home-page::before {
+    content: 'string budget:\A EXCEEDED';
+    top: 38%;
+    transform: rotate(-6deg);
+  }
+
+  :root[data-skin='redstring'] .home-page::after {
+    content: 'the pigeons\A report to\A SOMEONE';
+    top: 62%;
+    transform: rotate(4deg);
+  }
+
+  :root[data-skin='redstring'] .discover-feed::after {
+    top: 9rem;
     transform: rotate(-7deg);
+  }
+
+  :root[data-skin='redstring'] .article-grid {
+    position: relative;
+  }
+
+  :root[data-skin='redstring'] .article-grid::before {
+    content: 'why is it\A ALWAYS 7:42??';
+    top: 50%;
+    transform: rotate(3deg);
+  }
+
+  :root[data-skin='redstring'] .article-grid::after {
+    content: 'landlord asking\A about “the wall”\A again';
+    top: 85%;
+    transform: rotate(-5deg);
+  }
+
+  :root[data-skin='redstring'] .article-page::before {
+    content: 'they replaced\A gary. new gary\A blinks wrong';
+    top: 22%;
+    transform: rotate(-5deg);
+  }
+
+  :root[data-skin='redstring'] .article-page::after {
+    content: 'mom says this\A is “a lot”';
+    top: 60%;
+    transform: rotate(4deg);
   }
 }
 
