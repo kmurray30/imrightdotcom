@@ -11,7 +11,6 @@ import { HistoryPage } from './pages/HistoryPage.jsx';
 import { BookmarksPage } from './pages/BookmarksPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
 import { WorkshopPage } from './pages/WorkshopPage.jsx';
-import { WorkshopRunPage } from './pages/WorkshopRunPage.jsx';
 import { FeedbackPage } from './pages/FeedbackPage.jsx';
 import { BunkyLabPage } from './pages/BunkyLabPage.jsx';
 import { SkinsPage } from './skins/SkinsPage.jsx';
@@ -31,19 +30,12 @@ export default function App() {
             <Route path="/bookmarks" element={<BookmarksPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+            {/* One route for both, so starting a workbench (its first Run) keeps the page and its edits. */}
             <Route
-              path="/workshop"
+              path="/workshop/:runId?"
               element={
                 <AdminRoute>
                   <WorkshopPage />
-                </AdminRoute>
-              }
-            />
-            <Route
-              path="/workshop/:runId"
-              element={
-                <AdminRoute>
-                  <WorkshopRunPage />
                 </AdminRoute>
               }
             />

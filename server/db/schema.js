@@ -312,10 +312,9 @@ export const feedback = pgTable('feedback', {
 });
 
 /**
- * Admin-only Workshop experiments: resume the pipeline from Conspirator (1),
- * Tabloid Generator (5), or Counterarguer (7) — the only LLM stages — reusing
- * an existing article's earlier-stage data (from pipelineDebug) unchanged,
- * with a different provider/model/system-prompt for the stages that re-run.
+ * Admin-only Workshop workbenches: a claim (and usually the article it came from) whose LLM and
+ * search stages an admin runs one at a time, each fed by the previous stage's workbench output or,
+ * until that exists, by the source article's (from pipelineDebug). See pipeline/workshop/stages.js.
  * Deliberately NOT a view/branch of `articles`/`pipelineDebug` — a Workshop
  * run must never be reachable from Discover/search/profile/any public
  * listing, so it lives in its own table with no code path that ever joins
@@ -328,26 +327,30 @@ export const workshopRuns = pgTable(
     createdByUserId: uuid('created_by_user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    // Nullable: null for a from-scratch stage-1 run with no source article.
+    // Nullable: null for a workbench started from a typed claim.
     sourceArticleId: uuid('source_article_id').references(() => articles.id, { onDelete: 'set null' }),
     claimText: text('claim_text').notNull(),
-    startStage: integer('start_stage').notNull(),
-    // { "1": {provider, model, systemPrompt}, "5": {...}, "7": {...} } — only
-    // keys for LLM stages at or after startStage.
-    stageConfig: jsonb('stage_config').notNull(),
-    status: text('status').notNull().default('running'), // running | done | error
+    // Runs from before the stage-by-stage workbench only: the stage they started from, and
+    // { "1": {provider, model, systemPrompt}, "5": {...}, "7": {...} } for the stages they ran.
+    // A workbench keeps both per stage in stageState instead.
+    startStage: integer('start_stage'),
+    stageConfig: jsonb('stage_config').notNull().default({}),
+    // idle (nothing running) | running (one stage is) | done | error (the last stage run failed)
+    status: text('status').notNull().default('idle'),
     errorMessage: text('error_message'),
-    // Populated once done: the same 13-key shape generate-debug.js's
-    // buildHtml() consumes, plus a stageRows array (model/cost/time per
-    // stage actually run, see run-workshop.js).
+    // What each stage produced, in the shape debug-view's buildHtml() consumes (conspiracy,
+    // extracted, tabloidRawOutput, ...), merged in as stages finish.
     resultData: jsonb('result_data'),
+    // { seq, stages: { [stageKey]: { status, error, startedAt, output: { seq, inputSeq, inputFrom,
+    //   provider, model, systemPrompt, cost, timeMs, inputTokens, outputTokens, finishedAt } } } }
+    stageState: jsonb('stage_state').notNull().default({}),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index('workshop_runs_created_by_user_id_idx').on(table.createdByUserId, table.createdAt.desc()),
     index('workshop_runs_source_article_id_idx').on(table.sourceArticleId),
-    check('workshop_runs_status_check', sql`${table.status} IN ('running', 'done', 'error')`),
+    check('workshop_runs_status_check', sql`${table.status} IN ('idle', 'running', 'done', 'error')`),
     check('workshop_runs_start_stage_check', sql`${table.startStage} IN (1, 5, 7)`),
   ]
 );

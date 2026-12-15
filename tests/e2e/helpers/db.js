@@ -201,8 +201,9 @@ export async function seedWorkshopRun({
   startStage = 5,
   stageConfig = { 5: { provider: 'xai', model: 'grok-4-1-fast-non-reasoning', systemPrompt: 'fixture prompt' } },
   resultData = { slug: 'workshop-fixture-run' },
+  stageState = {},
 } = {}) {
-  const run = await Workshop.createRun({ createdByUserId, sourceArticleId, claimText, startStage, stageConfig });
+  const run = await Workshop.createRun({ createdByUserId, sourceArticleId, claimText, startStage, stageConfig, stageState });
   await Workshop.completeRun(run.id, resultData);
   return { ...run, status: 'done', resultData };
 }
@@ -216,4 +217,10 @@ export async function seedWorkshopRun({
 export async function boostEngagement(articleId, { likeCount = 1_000_000 } = {}) {
   const db = getDb();
   await db.update(schema.articles).set({ likeCount }).where(eq(schema.articles.id, articleId));
+}
+
+/** Marks a workbench stage as running, as POST /api/workshop/runs/:id/stages/:stage does, without
+ * starting any work. */
+export async function markWorkshopStageRunning(runId, stageKey) {
+  return Workshop.startStageRun(runId, stageKey);
 }

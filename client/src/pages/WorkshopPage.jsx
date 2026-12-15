@@ -1,250 +1,504 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
-import { PromptColumns } from '../components/workshop/PromptColumns.jsx';
 import { versionLabel } from '../components/workshop/promptVersion.js';
+import { stageOutputRows } from '../components/workshop/stageOutputRows.jsx';
 
-const START_STAGE_OPTIONS = [
-  { value: 1, label: 'Conspirator', hint: 'Regenerate angles — everything downstream re-runs too.' },
-  { value: 5, label: 'Tabloid Generator', hint: "Reuse the source article's citations; regenerate just the article text." },
-  { value: 7, label: 'Counterarguer', hint: "Reuse the source article's finished text; regenerate just Bunky's rebuttals." },
+/* The Workshop workbench: each pipeline stage run on its own, with the source article's original
+ * prompt and output on the left and this workbench's on the right. A stage takes its input from
+ * the stage before it: the workbench's output once that has run, the original's until then.
+ * Same list as pipeline/workshop/stages.js. */
+const STAGES = [
+  { key: 'conspirator', number: 1, name: 'Conspirator', subtitle: 'Angles and search queries', llm: true, upstream: null, outputName: 'angles' },
+  { key: 'citations', number: 2, name: 'Citations', subtitle: 'Stages 2–4: Wikipedia search, filter, extraction', llm: false, upstream: 'conspirator', outputName: 'citations' },
+  { key: 'tabloid', number: 5, name: 'Tabloid Generator', subtitle: 'The article', llm: true, upstream: 'citations', outputName: 'article' },
+  { key: 'counterarguer', number: 7, name: 'Counterarguer', subtitle: "Bunky's rebuttals", llm: true, upstream: 'tabloid', outputName: 'rebuttals' },
 ];
-const LLM_STAGES = [1, 5, 7];
+const stageByKey = Object.fromEntries(STAGES.map((stage) => [stage.key, stage]));
 const OTHER_MODEL = '__other__';
-
-const emptyStageConfig = () => ({ provider: 'xai', model: '', customModel: '', systemPrompt: '' });
 const ARTICLE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const POLL_MS = 2500;
 
-/** Admin-only (see AdminRoute in App.jsx). */
+const emptyConfig = () => ({ provider: 'xai', model: '', customModel: '', systemPrompt: '' });
+
+/** Admin-only (see AdminRoute in App.jsx). /workshop starts a workbench, /workshop/:runId is one. */
 export function WorkshopPage() {
+  const { runId } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const initialSourceArticleId = searchParams.get('sourceArticleId') ?? '';
 
-  const [sourceArticleId, setSourceArticleId] = useState(initialSourceArticleId);
+  const [sourceInput, setSourceInput] = useState(searchParams.get('sourceArticleId') ?? '');
   const [claimText, setClaimText] = useState('');
-  const [startStage, setStartStage] = useState(initialSourceArticleId ? 5 : 1);
+  const [run, setRun] = useState(null);
+  const [runNotFound, setRunNotFound] = useState(false);
+  const [runOutputs, setRunOutputs] = useState(null);
   const [defaults, setDefaults] = useState(null);
-  const [stageConfigs, setStageConfigs] = useState({ 1: emptyStageConfig(), 5: emptyStageConfig(), 7: emptyStageConfig() });
-  const { data: runsData, error: runsError } = useApi('/api/workshop/runs');
-  const runs = runsData?.runs ?? (runsError ? [] : null);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState(null);
+  const [configs, setConfigs] = useState(() => Object.fromEntries(STAGES.filter((s) => s.llm).map((s) => [s.key, emptyConfig()])));
+  const [starting, setStarting] = useState(null);
+  const [stageErrors, setStageErrors] = useState({});
+  const { data: runsData, error: runsError } = useApi(runId ? null : '/api/workshop/runs');
 
-  // Looked up only once the field holds a whole article id, not on every keystroke while one is typed.
-  const lookupArticleId = ARTICLE_ID_PATTERN.test(sourceArticleId) ? sourceArticleId : '';
+  // A workbench's source is fixed; before one exists it's whatever was typed (looked up only once
+  // the field holds a whole article id, not on every keystroke).
+  const sourceArticleId = runId ? run?.sourceArticleId ?? '' : ARTICLE_ID_PATTERN.test(sourceInput) ? sourceInput : '';
+
+  // --- The workbench: polled while a stage runs ---
+  const runRef = useRef(null);
+  const seededFromRun = useRef(null);
+  const loadRun = useCallback((id) => {
+    return api.get(`/api/workshop/runs/${id}`).then(
+      (data) => {
+        runRef.current = data.run;
+        setRun(data.run);
+      },
+      () => setRunNotFound(true)
+    );
+  }, []);
+
+  // Leaving a workbench (for another, or for a new one) starts over; becoming one — its first Run
+  // created it — keeps everything.
+  const previousRunId = useRef(runId);
+  useEffect(() => {
+    if (previousRunId.current && previousRunId.current !== runId) {
+      runRef.current = null;
+      setRun(null);
+      setStageErrors({});
+      seededFromRun.current = null;
+      setConfigs(Object.fromEntries(STAGES.filter((s) => s.llm).map((s) => [s.key, emptyConfig()])));
+    }
+    previousRunId.current = runId;
+  }, [runId]);
 
   useEffect(() => {
+    if (!runId) return undefined;
+    setRunNotFound(false);
+    loadRun(runId);
+    const interval = setInterval(() => {
+      if (runRef.current?.status === 'running') loadRun(runId);
+    }, POLL_MS);
+    return () => clearInterval(interval);
+  }, [runId, loadRun]);
+
+  // Refetch the workbench's outputs whenever a stage produces a new one (keeping the old ones on
+  // screen meanwhile).
+  const currentRun = runId && run?.id === runId ? run : null;
+  const stageState = currentRun?.stageState ?? { stages: {} };
+  const outputsVersion = STAGES.map((s) => stageState.stages?.[s.key]?.output?.seq ?? '-').join(',');
+  useEffect(() => {
+    if (!runId) {
+      setRunOutputs(null);
+      return undefined;
+    }
     let cancelled = false;
-    const query = lookupArticleId ? `?sourceArticleId=${encodeURIComponent(lookupArticleId)}` : '';
-    api
-      .get(`/api/workshop/defaults${query}`)
-      .then((data) => {
-        if (cancelled) return;
-        setDefaults(data);
-        // Start where the prompts changed since this article was made, so the run shows what the
-        // latest prompts do differently.
-        const changed = changedStages(data);
-        if (changed.length > 0) setStartStage(changed[0]);
-        setStageConfigs((prev) => {
-          const next = { ...prev };
-          for (const stage of LLM_STAGES) {
-            const known = data.knownModels?.xai ?? [];
-            next[stage] = {
-              ...next[stage],
-              model: next[stage].model || known[0] || '',
-              systemPrompt: next[stage].systemPrompt || data.systemPrompts?.[stage] || '',
-            };
-          }
-          return next;
-        });
-      })
-      .catch(() => setDefaults(null));
+    api.get(`/api/workshop/runs/${runId}/outputs`).then(
+      (data) => !cancelled && setRunOutputs(data.run),
+      () => {}
+    );
     return () => {
       cancelled = true;
     };
-  }, [lookupArticleId]);
+  }, [runId, outputsVersion]);
 
-  const canUseResumeStages = lookupArticleId && defaults?.hasDebugData;
-
-  // Falls back to stage 1 if the preselected 5 (the common "experiment with
-  // this article" entry point) turns out unusable — e.g. the source article
-  // predates the pipeline-debug-persistence feature and has no data to
-  // resume from.
+  // --- Defaults: models, latest prompts, and the source article's original prompts and outputs ---
   useEffect(() => {
-    if (defaults && startStage !== 1 && !canUseResumeStages) setStartStage(1);
+    if (runId && !run) return undefined; // wait to learn the workbench's source
+    let cancelled = false;
+    const query = sourceArticleId ? `?sourceArticleId=${encodeURIComponent(sourceArticleId)}` : '';
+    api
+      .get(`/api/workshop/defaults${query}`)
+      .then((data) => !cancelled && setDefaults(data))
+      .catch(() => !cancelled && setDefaults(null));
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defaults, canUseResumeStages]);
+  }, [sourceArticleId, runId && Boolean(run)]);
 
-  const stagesToConfigure = useMemo(() => LLM_STAGES.filter((s) => s >= startStage), [startStage]);
+  // Editors start as the latest prompt and the first known model, unless this workbench already
+  // ran the stage: then as what it ran with. Edits are never overwritten.
+  useEffect(() => {
+    if (!defaults) return;
+    setConfigs((prev) => {
+      const next = { ...prev };
+      for (const stage of STAGES.filter((s) => s.llm)) {
+        const cfg = next[stage.key];
+        next[stage.key] = {
+          ...cfg,
+          model: cfg.model || defaults.knownModels?.[cfg.provider]?.[0] || '',
+          systemPrompt: cfg.systemPrompt || defaults.systemPrompts?.[stage.number] || '',
+        };
+      }
+      return next;
+    });
+  }, [defaults]);
+  useEffect(() => {
+    if (!run || run.id !== runId || seededFromRun.current === runId) return;
+    seededFromRun.current = runId;
+    setConfigs((prev) => {
+      const next = { ...prev };
+      for (const stage of STAGES.filter((s) => s.llm)) {
+        const output = run.stageState?.stages?.[stage.key]?.output;
+        if (!output) continue;
+        next[stage.key] = {
+          ...next[stage.key],
+          ...(output.provider ? { provider: output.provider } : {}),
+          ...(output.model ? { model: output.model } : {}),
+          ...(output.systemPrompt ? { systemPrompt: output.systemPrompt } : {}),
+        };
+      }
+      return next;
+    });
+  }, [run, runId]);
 
-  const sourcePrompts = lookupArticleId ? defaults?.sourcePrompts ?? null : null;
-  const changedSinceArticle = defaults && sourcePrompts ? changedStages(defaults) : [];
+  const original = sourceArticleId && defaults?.hasDebugData ? defaults.original : null;
+  const anyRunning = currentRun?.status === 'running';
+  const claim = runId ? run?.claimText : defaults?.sourceArticle?.claimText ?? claimText.trim();
 
-  function updateStageConfig(stage, patch) {
-    setStageConfigs((prev) => ({ ...prev, [stage]: { ...prev[stage], ...patch } }));
+  function updateConfig(key, patch) {
+    setConfigs((prev) => ({ ...prev, [key]: { ...prev[key], ...patch } }));
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    if (submitting) return;
-    setSubmitting(true);
-    setError(null);
+  async function runStage(stage) {
+    setStageErrors((prev) => ({ ...prev, [stage.key]: null }));
+    setStarting(stage.key);
     try {
-      const stageConfig = {};
-      for (const stage of stagesToConfigure) {
-        const cfg = stageConfigs[stage];
-        const model = cfg.model === OTHER_MODEL ? cfg.customModel.trim() : cfg.model;
-        stageConfig[String(stage)] = { provider: cfg.provider, model, systemPrompt: cfg.systemPrompt };
+      let id = runId;
+      if (!id) {
+        const created = await api.post('/api/workshop/runs', {
+          sourceArticleId: sourceArticleId || undefined,
+          claimText: sourceArticleId ? undefined : claimText.trim(),
+        });
+        id = created.run.id;
+        navigate(`/workshop/${id}`);
       }
-      const run = await api.post('/api/workshop/runs', {
-        sourceArticleId: sourceArticleId || undefined,
-        claimText: claimText.trim() || undefined,
-        startStage,
-        stageConfig,
-      });
-      navigate(`/workshop/${run.run.id}`);
+      let body = {};
+      if (stage.llm) {
+        const cfg = configs[stage.key];
+        body = {
+          provider: cfg.provider,
+          model: cfg.model === OTHER_MODEL ? cfg.customModel.trim() : cfg.model,
+          systemPrompt: cfg.systemPrompt,
+        };
+      }
+      await api.post(`/api/workshop/runs/${id}/stages/${stage.key}`, body);
+      await loadRun(id);
     } catch (err) {
-      setError(err.code ?? 'Could not start the run.');
-      setSubmitting(false);
+      setStageErrors((prev) => ({ ...prev, [stage.key]: err.code ?? 'Could not start it.' }));
+    } finally {
+      setStarting(null);
     }
   }
 
+  if (runId && runNotFound) return <p className="empty-state">Run not found.</p>;
+  if (runId && !run) return <p className="empty-state">Loading…</p>;
+
+  const canRun = Boolean(claim) && !(runId === undefined && sourceInput && !sourceArticleId);
+
   return (
     <div className="workshop-page">
-      <h1>Workshop</h1>
+      {runId && (
+        <Link to="/workshop" className="workshop-back">
+          ← Workshop
+        </Link>
+      )}
+      <h1>{runId ? run.claimText : 'Workshop'}</h1>
       <p className="page-subtitle">
-        Re-run the pipeline with a different model or system prompt, then compare the result with the original.
+        Run each stage on its own with a different model or prompt. Each stage feeds the next: it uses this
+        workbench&apos;s output from the stage before once that has run, and the original article&apos;s until then.
       </p>
 
-      <form className="workshop-form" onSubmit={handleSubmit}>
-        <label>
-          <span className="workshop-field-label">
-            Source article <span className="workshop-field-hint">optional: leave blank to start from a new claim</span>
-          </span>
-          <input
-            type="text"
-            value={sourceArticleId}
-            onChange={(e) => setSourceArticleId(e.target.value.trim())}
-            placeholder="Article id"
-          />
-        </label>
-        {!sourceArticleId && (
+      {runId ? (
+        <p className="workshop-run-summary">
+          {run.sourceArticleId ? (
+            <Link to={`/a/${run.sourceArticleId}`}>Source article</Link>
+          ) : (
+            <span className="workshop-run-meta">From a new claim</span>
+          )}
+        </p>
+      ) : (
+        <div className="workshop-form">
           <label>
-            <span className="workshop-field-label">Claim</span>
-            <textarea rows={2} value={claimText} onChange={(e) => setClaimText(e.target.value)} placeholder="e.g. birds aren't real" />
+            <span className="workshop-field-label">
+              Source article <span className="workshop-field-hint">optional: leave blank to start from a new claim</span>
+            </span>
+            <input type="text" value={sourceInput} onChange={(e) => setSourceInput(e.target.value.trim())} placeholder="Article id" />
           </label>
+          {defaults?.sourceArticle && <p className="workshop-source-claim">“{defaults.sourceArticle.claimText}”</p>}
+          {!sourceInput && (
+            <label>
+              <span className="workshop-field-label">Claim</span>
+              <textarea rows={2} value={claimText} onChange={(e) => setClaimText(e.target.value)} placeholder="e.g. birds aren't real" />
+            </label>
+          )}
+        </div>
+      )}
+
+      {sourceArticleId && defaults && !defaults.hasDebugData && (
+        <p className="form-error">This article has no saved pipeline data, so there is no original to compare with: start at the Conspirator.</p>
+      )}
+
+      {STAGES.map((stage) => (
+        <StageSection
+          key={stage.key}
+          stage={stage}
+          defaults={defaults}
+          original={original}
+          runOutput={runOutputs?.[stage.key] ?? null}
+          stageState={stageState}
+          config={configs[stage.key]}
+          onConfigChange={(patch) => updateConfig(stage.key, patch)}
+          onRun={() => runStage(stage)}
+          canRun={canRun}
+          anyRunning={anyRunning}
+          isStarting={starting === stage.key}
+          startError={stageErrors[stage.key]}
+        />
+      ))}
+
+      {runId ? (
+        <details className="workshop-debug-views">
+          <summary>Full debug views</summary>
+          <div className="workshop-run-compare">
+            <div>
+              <p className="workshop-compare-label">This workbench</p>
+              {run.hasResult ? (
+                <iframe src={`/api/workshop/runs/${run.id}/debug`} title="This workbench's debug view" />
+              ) : (
+                <p className="empty-state">Nothing has run yet.</p>
+              )}
+            </div>
+            {run.sourceArticleId && (
+              <div>
+                <p className="workshop-compare-label">Original article</p>
+                <iframe src={`/api/articles/${run.sourceArticleId}/debug`} title="Original article's debug view" />
+              </div>
+            )}
+          </div>
+        </details>
+      ) : (
+        <PastRuns runs={runsData?.runs ?? (runsError ? [] : null)} />
+      )}
+    </div>
+  );
+}
+
+/** Where a stage would take its input from now (pipeline/workshop/stages.js's stageInputSource). */
+function inputSource(stage, stageState, original) {
+  if (!stage.upstream) return 'claim';
+  if (stageState.stages?.[stage.upstream]?.output) return 'run';
+  if (original?.[stage.upstream]) return 'original';
+  return null;
+}
+
+/** Whether the stage's output was made from an upstream output that has since changed. */
+function isStale(stage, stageState) {
+  const output = stageState.stages?.[stage.key]?.output;
+  if (!stage.upstream || !output) return false;
+  const upstreamOutput = stageState.stages?.[stage.upstream]?.output;
+  if (output.inputFrom === 'run') return output.inputSeq !== upstreamOutput?.seq;
+  return Boolean(upstreamOutput);
+}
+
+function StageSection({ stage, defaults, original, runOutput, stageState, config, onConfigChange, onRun, canRun, anyRunning, isStarting, startError }) {
+  const state = stageState.stages?.[stage.key] ?? null;
+  const output = state?.output ?? null;
+  const hasOriginal = Boolean(original);
+  const source = inputSource(stage, stageState, original);
+  const upstream = stage.upstream ? stageByKey[stage.upstream] : null;
+  const shownRunOutput = output ? runOutput : null;
+  const rows = stageOutputRows(stage.key, original?.[stage.key] ?? null, shownRunOutput);
+  const isRunning = state?.status === 'running';
+
+  const inputNote = !upstream
+    ? null
+    : source === 'run'
+      ? `Runs on this workbench's ${upstream.outputName}.`
+      : source === 'original'
+        ? `Runs on the original article's ${upstream.outputName}.`
+        : `Run ${upstream.name} first.`;
+  const disabled = !canRun || anyRunning || isStarting || !source || (stage.llm && !(config.model === OTHER_MODEL ? config.customModel.trim() : config.model));
+
+  return (
+    <section className="bench-stage" data-stage={stage.key}>
+      <header className="bench-stage-header">
+        <span className="workshop-stage-number">Stage {stage.number}</span>
+        <h2>{stage.name}</h2>
+        <span className="workshop-run-meta">{stage.subtitle}</span>
+      </header>
+      <div className={`bench-grid${hasOriginal ? '' : ' is-single'}`}>
+        {hasOriginal && <p className="bench-col-title">Original article</p>}
+        <p className="bench-col-title">This workbench</p>
+
+        {stage.llm && (
+          <StagePrompts stage={stage} defaults={defaults} hasOriginal={hasOriginal} config={config} onConfigChange={onConfigChange} />
         )}
 
-        <fieldset className="workshop-start-stage">
-          <legend>Start from</legend>
-          <div className="workshop-stage-options">
-            {START_STAGE_OPTIONS.map((option) => {
-              const disabled = option.value !== 1 && !canUseResumeStages;
-              const selected = startStage === option.value;
-              return (
-                <label
-                  key={option.value}
-                  className={`workshop-stage-option${selected ? ' is-selected' : ''}${disabled ? ' is-disabled' : ''}`}
-                >
-                  <input
-                    type="radio"
-                    name="startStage"
-                    value={option.value}
-                    checked={selected}
-                    disabled={disabled}
-                    onChange={() => setStartStage(option.value)}
-                  />
-                  <span className="workshop-stage-option-text">
-                    <span className="workshop-stage-number">Stage {option.value}</span>
-                    <strong>{option.label}</strong>
-                    <span className="workshop-stage-option-hint">{option.hint}</span>
-                    {sourcePrompts?.[option.value] &&
-                      (changedSinceArticle.includes(option.value) ? (
-                        <span className="workshop-prompt-tag is-changed">Prompt changed since this article</span>
-                      ) : (
-                        <span className="workshop-prompt-tag">Same prompt as this article</span>
-                      ))}
-                  </span>
-                </label>
-              );
-            })}
+        {hasOriginal && <div className="bench-cell" />}
+        <div className="bench-cell bench-controls">
+          {stage.llm && <ModelPicker defaults={defaults} config={config} onConfigChange={onConfigChange} />}
+          <div className="bench-run-row">
+            <button type="button" className="button-primary" disabled={disabled} onClick={onRun}>
+              {isRunning || isStarting ? 'Running…' : output ? `Run ${stage.name} again` : `Run ${stage.name}`}
+            </button>
+            {inputNote && <span className="workshop-run-meta bench-input-note">{inputNote}</span>}
           </div>
-          {sourceArticleId && defaults && !defaults.hasDebugData && (
-            <p className="form-error">
-              This article has no saved pipeline data, so a run from it can only start at the Conspirator.
-            </p>
-          )}
-        </fieldset>
-
-        {stagesToConfigure.map((stage) => {
-          const cfg = stageConfigs[stage];
-          const known = defaults?.knownModels?.[cfg.provider] ?? [];
-          return (
-            <fieldset key={stage} className="workshop-stage-config">
-              <legend>
-                <span className="workshop-stage-number">Stage {stage}</span>
-                {START_STAGE_OPTIONS.find((o) => o.value === stage).label}
-              </legend>
-              <div className="workshop-field-row">
-                <label>
-                  <span className="workshop-field-label">Provider</span>
-                  <select value={cfg.provider} onChange={(e) => updateStageConfig(stage, { provider: e.target.value })}>
-                    {(defaults?.providers ?? []).map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  <span className="workshop-field-label">Model</span>
-                  <select value={cfg.model} onChange={(e) => updateStageConfig(stage, { model: e.target.value })}>
-                    {known.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                    <option value={OTHER_MODEL}>Other…</option>
-                  </select>
-                </label>
-              </div>
-              {cfg.model === OTHER_MODEL && (
-                <label>
-                  <span className="workshop-field-label">Custom model name</span>
-                  <input
-                    type="text"
-                    value={cfg.customModel}
-                    onChange={(e) => updateStageConfig(stage, { customModel: e.target.value })}
-                    placeholder="e.g. grok-4-1-fast-reasoning"
-                  />
-                </label>
-              )}
-              <StagePrompt
-                stage={stage}
-                prompt={cfg.systemPrompt}
-                defaults={defaults}
-                sourcePrompts={sourcePrompts}
-                onChange={(systemPrompt) => updateStageConfig(stage, { systemPrompt })}
-              />
-            </fieldset>
-          );
-        })}
-
-        <div className="workshop-actions">
-          {error && <p className="form-error">{error}</p>}
-          <button type="submit" className="button-primary" disabled={submitting}>
-            {submitting ? 'Starting…' : 'Start run'}
-          </button>
+          {startError && <p className="form-error">{startError}</p>}
+          <StageStatus stage={stage} state={state} stale={isStale(stage, stageState)} hasOriginal={hasOriginal} defaults={defaults} />
         </div>
-      </form>
 
-      <h2 className="workshop-runs-title">Past runs</h2>
+        {rows.map((row) => (
+          <OutputRow key={row.label} label={row.label} hasOriginal={hasOriginal} original={row.original} current={output ? row.current : null} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function OutputRow({ label, hasOriginal, original, current }) {
+  return (
+    <>
+      <p className="bench-row-label">{label}</p>
+      {hasOriginal && <div className="bench-cell workshop-compare-cell">{original}</div>}
+      <div className="bench-cell workshop-compare-cell is-current">{current ?? <p className="workshop-compare-empty">Not run yet</p>}</div>
+    </>
+  );
+}
+
+function StagePrompts({ stage, defaults, hasOriginal, config, onConfigChange }) {
+  const latest = defaults?.systemPrompts?.[stage.number] ?? '';
+  const originalPrompt = defaults?.sourcePrompts?.[stage.number] ?? null;
+  const isLatest = config.systemPrompt.trim() === latest.trim();
+  const latestVersion = defaults?.systemPromptVersions?.[stage.number];
+  const originalVersion = defaults?.sourcePromptVersions?.[stage.number];
+  const same = originalPrompt !== null && originalPrompt.trim() === config.systemPrompt.trim();
+
+  return (
+    <>
+      {hasOriginal && (
+        <div className="bench-cell">
+          <p className="bench-prompt-label">Prompt{originalVersion ? ` (${versionLabel(originalVersion)})` : ''}</p>
+          {originalPrompt ? (
+            <textarea className="bench-prompt" value={originalPrompt} readOnly aria-label={`${stage.name} original prompt`} />
+          ) : (
+            <p className="workshop-compare-empty">This article&apos;s prompt for this stage wasn&apos;t saved.</p>
+          )}
+        </div>
+      )}
+      <div className="bench-cell">
+        <p className="bench-prompt-label">
+          {isLatest ? `Latest prompt${latestVersion ? ` (${versionLabel(latestVersion)})` : ''}` : 'Your edit'}
+          {originalPrompt !== null && (
+            <span className={`bench-badge${same ? '' : ' is-changed'}`}>{same ? 'No change' : 'Changed'}</span>
+          )}
+        </p>
+        <textarea
+          className="bench-prompt"
+          value={config.systemPrompt}
+          onChange={(e) => onConfigChange({ systemPrompt: e.target.value })}
+          aria-label={`${stage.name} prompt`}
+        />
+        {!isLatest && latest && (
+          <button type="button" className="link-button workshop-prompt-reset" onClick={() => onConfigChange({ systemPrompt: latest })}>
+            Reset to the latest prompt
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
+function ModelPicker({ defaults, config, onConfigChange }) {
+  const known = defaults?.knownModels?.[config.provider] ?? [];
+  const models = config.model && config.model !== OTHER_MODEL && !known.includes(config.model) ? [config.model, ...known] : known;
+  return (
+    <>
+      <div className="workshop-field-row">
+        <label>
+          <span className="workshop-field-label">Provider</span>
+          <select value={config.provider} onChange={(e) => onConfigChange({ provider: e.target.value })}>
+            {(defaults?.providers ?? []).map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="workshop-field-label">Model</span>
+          <select value={config.model} onChange={(e) => onConfigChange({ model: e.target.value })}>
+            {models.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+            <option value={OTHER_MODEL}>Other…</option>
+          </select>
+        </label>
+      </div>
+      {config.model === OTHER_MODEL && (
+        <label>
+          <span className="workshop-field-label">Custom model name</span>
+          <input
+            type="text"
+            value={config.customModel}
+            onChange={(e) => onConfigChange({ customModel: e.target.value })}
+            placeholder="e.g. grok-4-1-fast-reasoning"
+          />
+        </label>
+      )}
+    </>
+  );
+}
+
+function StageStatus({ stage, state, stale, hasOriginal, defaults }) {
+  if (state?.status === 'running') return <p className="workshop-run-meta">Running. This can take a minute or two…</p>;
+  const output = state?.output;
+  return (
+    <>
+      {state?.status === 'error' && <p className="form-error">Failed: {state.error}</p>}
+      {output ? (
+        <p className="workshop-run-meta bench-output-meta">
+          Last run: {[output.model, promptName(stage, output, defaults), formatCost(output.cost), formatTime(output.timeMs)].filter(Boolean).join(' · ')}
+        </p>
+      ) : (
+        <p className="workshop-run-meta">
+          Not run yet.{hasOriginal && stage.key !== 'counterarguer' ? " Until it runs, the next stage uses the original's output." : ''}
+        </p>
+      )}
+      {stale && (
+        <p className="bench-stale">
+          Made from an earlier {stageByKey[stage.upstream].outputName} output. Run it again to use the current one.
+        </p>
+      )}
+    </>
+  );
+}
+
+function promptName(stage, output, defaults) {
+  if (!stage.llm || !output.systemPrompt) return null;
+  const prompt = output.systemPrompt.trim();
+  if (prompt === defaults?.systemPrompts?.[stage.number]?.trim()) return 'latest prompt';
+  if (prompt === defaults?.sourcePrompts?.[stage.number]?.trim()) return "the original's prompt";
+  return 'edited prompt';
+}
+
+function formatCost(cost) {
+  return typeof cost === 'number' && cost > 0 ? `$${cost.toFixed(4)}` : null;
+}
+
+function formatTime(ms) {
+  return typeof ms === 'number' && ms > 0 ? `${(ms / 1000).toFixed(1)}s` : null;
+}
+
+function PastRuns({ runs }) {
+  return (
+    <>
+      <h2 className="workshop-runs-title">Past workbenches</h2>
       {runs === null ? (
         <p className="empty-state">Loading…</p>
       ) : runs.length === 0 ? (
-        <p className="empty-state">No runs yet.</p>
+        <p className="empty-state">No workbenches yet.</p>
       ) : (
         <ul className="workshop-run-list">
           {runs.map((run) => (
@@ -254,74 +508,13 @@ export function WorkshopPage() {
               </Link>
               <span className={`workshop-status workshop-status-${run.status}`}>{run.status}</span>
               <span className="workshop-run-meta">
-                From stage {run.startStage} · {formatDate(run.createdAt)}
+                {run.sourceArticleId ? 'From an article' : 'New claim'} · {formatDate(run.createdAt)}
               </span>
             </li>
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-/** LLM stages whose latest prompt differs from the one the source article was made with. */
-function changedStages(defaults) {
-  return LLM_STAGES.filter((stage) => {
-    const used = defaults.sourcePrompts?.[stage];
-    const latest = defaults.systemPrompts?.[stage];
-    return used && latest && used.trim() !== latest.trim();
-  });
-}
-
-/**
- * The prompt editor, beside the prompt the source article was made with (or, with no source
- * article, beside the latest prompt). The editor starts as the latest prompt, so it opens on what
- * changed since the article; once edited, the left column stays as the baseline.
- */
-function StagePrompt({ stage, prompt, defaults, sourcePrompts, onChange }) {
-  const latest = defaults?.systemPrompts?.[stage];
-  if (!latest) {
-    return (
-      <label>
-        <span className="workshop-field-label">System prompt</span>
-        <textarea className="workshop-prompt" rows={12} value={prompt} onChange={(e) => onChange(e.target.value)} />
-      </label>
-    );
-  }
-  const articlePrompt = sourcePrompts?.[stage] ?? null;
-  const isLatest = prompt.trim() === latest.trim();
-  const latestVersion = defaults.systemPromptVersions?.[stage];
-  const latestLabel = `Latest prompt${latestVersion ? ` (${versionLabel(latestVersion)})` : ''}`;
-
-  const left = articlePrompt
-    ? {
-        label: `This article's prompt${defaults.sourcePromptVersions?.[stage] ? ` (${versionLabel(defaults.sourcePromptVersions[stage])})` : ''}`,
-        text: articlePrompt,
-      }
-    : { label: latestLabel, text: latest };
-  const sameHint = articlePrompt
-    ? 'This article was made with the latest prompt. Edit it on the right to see the differences.'
-    : 'Edit the prompt on the right to compare it with the latest one.';
-
-  return (
-    <div className="workshop-prompt-comparison">
-      <span className="workshop-field-label">System prompt</span>
-      {sourcePrompts && !articlePrompt && (
-        <p className="workshop-field-hint">This article's prompt for this stage wasn't saved, so the left column shows the latest prompt.</p>
-      )}
-      <PromptColumns
-        left={left}
-        right={{ label: isLatest ? latestLabel : 'Your edit (used for this run)', text: prompt, onChange }}
-        sameHint={sameHint}
-        footer={
-          !isLatest && (
-            <button type="button" className="link-button workshop-prompt-reset" onClick={() => onChange(latest)}>
-              Reset to the latest prompt
-            </button>
-          )
-        }
-      />
-    </div>
+    </>
   );
 }
 

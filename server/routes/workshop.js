@@ -1,9 +1,8 @@
 /**
- * Admin-only Workshop API: resume the pipeline from an existing article at
- * Conspirator/Tabloid Generator/Counterarguer with a different provider,
- * model, or system prompt, to compare against the original. Mounted at
- * /api/workshop in server/index.js. Every route behind requireAdmin — see
- * that module's docstring for why a non-admin gets 404, not 403.
+ * Admin-only Workshop API: workbenches where each pipeline stage (pipeline/workshop/stages.js) is
+ * run on its own, with a chosen provider, model and system prompt, beside the source article's
+ * original output. Mounted at /api/workshop in server/index.js. Every route behind requireAdmin —
+ * see that module's docstring for why a non-admin gets 404, not 403.
  */
 
 import { Router } from 'express';
@@ -13,24 +12,26 @@ import { buildHtml as buildDebugHtml } from '../../pipeline/debug-view/index.js'
 import * as Workshop from '../data/workshop.js';
 import * as Articles from '../data/articles.js';
 import { listProviders, getProviderAdapter } from '../../pipeline/workshop/providers/index.js';
-import { runWorkshopPipeline } from '../../pipeline/workshop/run-workshop.js';
+import { runWorkshopStage } from '../../pipeline/workshop/run-workshop.js';
 import { stageOutputs } from '../../pipeline/workshop/outputs.js';
 import { runWithInteractionContext } from '../../lib/interaction-context.js';
-import { currentSystemPrompts, systemPromptsFromDebugData, PROMPT_STAGES } from '../../pipeline/workshop/prompts.js';
+import { currentSystemPrompts, systemPromptsFromDebugData } from '../../pipeline/workshop/prompts.js';
+import { workbenchStage, normalizeStageState, stageInputSource } from '../../pipeline/workshop/stages.js';
 import { lookupPromptVersions } from '../data/prompt-versions.js';
-
-const START_STAGES = PROMPT_STAGES;
 
 // Read once: prompt changes ship with a deploy, which restarts the process.
 const DEFAULT_SYSTEM_PROMPTS = currentSystemPrompts();
 
 export const workshopRouter = Router();
 
+/** The page's starting point: providers, models and the latest prompts, plus — for a source
+ * article — its claim, the prompts it was made with and what each of its stages produced. */
 workshopRouter.get('/defaults', requireAdmin, async (req, res, next) => {
   try {
     const sourceArticleId = typeof req.query.sourceArticleId === 'string' ? req.query.sourceArticleId : null;
-    // The prompts the source article was made with, to compare with the latest (null: no debug data).
-    const sourcePrompts = sourceArticleId ? await Workshop.getSystemPromptsForArticle(sourceArticleId) : null;
+    const sourceArticle = sourceArticleId ? await Articles.getArticleById(sourceArticleId) : null;
+    const sourceDebugData = sourceArticle ? await Articles.getDebugDataForArticle(sourceArticle.id) : null;
+    const sourcePrompts = sourceDebugData ? systemPromptsFromDebugData(sourceDebugData) : null;
 
     const knownModels = {};
     for (const { id } of listProviders()) {
@@ -42,9 +43,11 @@ workshopRouter.get('/defaults', requireAdmin, async (req, res, next) => {
       knownModels,
       systemPrompts: DEFAULT_SYSTEM_PROMPTS,
       systemPromptVersions: await lookupPromptVersions(DEFAULT_SYSTEM_PROMPTS),
-      hasDebugData: Boolean(sourcePrompts),
+      sourceArticle: sourceArticle ? { id: sourceArticle.id, claimText: sourceArticle.claimText } : null,
+      hasDebugData: Boolean(sourceDebugData),
       sourcePrompts,
       sourcePromptVersions: sourcePrompts ? await lookupPromptVersions(sourcePrompts) : null,
+      original: stageOutputs(sourceDebugData),
     });
   } catch (error) {
     next(error);
@@ -59,14 +62,13 @@ workshopRouter.get('/runs', requireAdmin, async (req, res, next) => {
   }
 });
 
+/** Status and stage state, for polling: not the (potentially large) resultData blob. */
 workshopRouter.get('/runs/:id', requireAdmin, async (req, res, next) => {
   try {
     const run = await Workshop.getRun(req.params.id);
     if (!run) throw new HttpError(404, 'run_not_found');
-    // Status polling doesn't need the (potentially large) resultData blob —
-    // just whether there is one yet.
-    const { resultData, ...rest } = run;
-    res.json({ run: { ...rest, hasResult: Boolean(resultData) } });
+    const { resultData, stageState, ...rest } = run;
+    res.json({ run: { ...rest, hasResult: Boolean(resultData), stageState: normalizeStageState(run) } });
   } catch (error) {
     next(error);
   }
@@ -82,86 +84,75 @@ workshopRouter.get('/runs/:id/debug', requireAdmin, async (req, res, next) => {
   }
 });
 
-/** Each stage's output for this run and, when it started from an article, for that article's original run. */
+/** What each stage of this workbench produced (only stages its stageState says it ran count). */
 workshopRouter.get('/runs/:id/outputs', requireAdmin, async (req, res, next) => {
   try {
     const run = await Workshop.getRun(req.params.id);
     if (!run) throw new HttpError(404, 'run_not_found');
-    const originalDebugData = run.sourceArticleId ? await Articles.getDebugDataForArticle(run.sourceArticleId) : null;
-    const runPrompts = systemPromptsFromDebugData(run.resultData);
-    const originalPrompts = originalDebugData ? systemPromptsFromDebugData(originalDebugData) : null;
-    res.json({
-      startStage: run.startStage,
-      run: stageOutputs(run.resultData),
-      original: stageOutputs(originalDebugData),
-      prompts: {
-        run: runPrompts,
-        original: originalPrompts,
-        runVersions: await lookupPromptVersions(runPrompts),
-        originalVersions: originalPrompts ? await lookupPromptVersions(originalPrompts) : null,
-      },
-    });
+    res.json({ run: stageOutputs(run.resultData) });
   } catch (error) {
     next(error);
   }
 });
 
+/** Creates a workbench for a source article or a typed claim. Nothing runs until a stage is asked for. */
 workshopRouter.post('/runs', requireAdmin, async (req, res, next) => {
   try {
-    const { sourceArticleId, claimText: claimTextInput, startStage, stageConfig } = req.body ?? {};
-
-    if (!START_STAGES.includes(startStage)) {
-      throw new HttpError(400, 'invalid_start_stage');
-    }
-    if (typeof stageConfig !== 'object' || stageConfig === null) {
-      throw new HttpError(400, 'invalid_stage_config');
-    }
-    for (const stage of START_STAGES.filter((s) => s >= startStage)) {
-      const cfg = stageConfig[String(stage)];
-      if (!cfg?.provider || !cfg?.model) {
-        throw new HttpError(400, `missing_stage_config_${stage}`);
-      }
-      try {
-        getProviderAdapter(cfg.provider);
-      } catch {
-        throw new HttpError(400, 'unknown_provider');
-      }
-    }
-
-    let sourceDebugData = null;
+    const { sourceArticleId, claimText: claimTextInput } = req.body ?? {};
     let claimText = typeof claimTextInput === 'string' ? claimTextInput.trim() : '';
     if (sourceArticleId) {
       const sourceArticle = await Articles.getArticleById(sourceArticleId);
       if (!sourceArticle) throw new HttpError(404, 'source_article_not_found');
-      if (!claimText) claimText = sourceArticle.claimText;
-      if (startStage > 1) {
-        sourceDebugData = await Articles.getDebugDataForArticle(sourceArticleId);
-        if (!sourceDebugData) throw new HttpError(400, 'source_debug_missing');
-      }
+      claimText = sourceArticle.claimText;
     }
-    if (!claimText) throw new HttpError(400, 'missing_claim'); // from-scratch run with no sourceArticleId needs a typed claim
+    if (!claimText) throw new HttpError(400, 'missing_claim');
 
-    const run = await Workshop.createRun({
-      createdByUserId: req.user.id,
-      sourceArticleId: sourceArticleId ?? null,
-      claimText,
-      startStage,
-      stageConfig,
-    });
-
-    // Fire-and-forget: the HTTP response doesn't wait for the (potentially
-    // minutes-long) pipeline run to finish — the frontend polls GET
-    // /runs/:id for status instead.
-    // Its own interaction context, so its token counts (and so its costs) are its own even when
-    // other runs are going at the same time.
-    runWithInteractionContext(
-      { interactionId: run.id, visitorId: null, sessionId: null, trafficClass: 'workshop' },
-      () => runWorkshopPipeline(run.id, { claimText, startStage, sourceDebugData, stageConfig })
-    ).catch((error) => {
-      console.error('[workshop] run failed unexpectedly:', error?.message ?? error);
-    });
-
+    const run = await Workshop.createRun({ createdByUserId: req.user.id, sourceArticleId: sourceArticleId ?? null, claimText });
     res.status(201).json({ run });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * Runs one stage, in the background: answers 202 at once, and the page polls GET /runs/:id. One
+ * stage at a time per workbench (409 stage_running otherwise).
+ */
+workshopRouter.post('/runs/:id/stages/:stage', requireAdmin, async (req, res, next) => {
+  try {
+    const stage = workbenchStage(req.params.stage);
+    if (!stage) throw new HttpError(404, 'unknown_stage');
+    const run = await Workshop.getRun(req.params.id);
+    if (!run) throw new HttpError(404, 'run_not_found');
+
+    let config = {};
+    if (stage.llm) {
+      const { provider, model, systemPrompt } = req.body ?? {};
+      if (!provider || !model) throw new HttpError(400, 'missing_model');
+      try {
+        getProviderAdapter(provider);
+      } catch {
+        throw new HttpError(400, 'unknown_provider');
+      }
+      if (typeof systemPrompt !== 'string' || !systemPrompt.trim()) throw new HttpError(400, 'missing_system_prompt');
+      config = { provider, model, systemPrompt };
+    }
+
+    const sourceDebugData = run.sourceArticleId ? await Articles.getDebugDataForArticle(run.sourceArticleId) : null;
+    if (!stageInputSource(stage.key, normalizeStageState(run), sourceDebugData)) throw new HttpError(400, 'missing_input');
+
+    const started = await Workshop.startStageRun(run.id, stage.key);
+    if (!started) throw new HttpError(409, 'stage_running');
+
+    // Fire-and-forget: a stage can take minutes. Its own interaction context, so its token counts
+    // (and so its costs) are its own even when other runs are going at the same time.
+    runWithInteractionContext({ interactionId: run.id, visitorId: null, sessionId: null, trafficClass: 'workshop' }, () =>
+      runWorkshopStage(run.id, stage.key, { sourceDebugData, config })
+    ).catch((error) => {
+      console.error('[workshop] stage failed unexpectedly:', error?.message ?? error);
+    });
+
+    res.status(202).json({ run: { id: run.id, status: 'running' } });
   } catch (error) {
     next(error);
   }
