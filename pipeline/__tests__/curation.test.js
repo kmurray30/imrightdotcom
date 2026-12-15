@@ -30,7 +30,7 @@ const probabilities = (top, p, rest = {}) => {
 
 test('a hidden verdict names the label it was hidden for', async () => {
   answer = { type: 'choice', choice: 'toothless_opinion', confidence: 0.8, probabilities: probabilities('toothless_opinion', 0.8) };
-  assert.deepEqual(await judgeClaim('Squirrels are cute'), { listed: false, reason: 'toothless opinion (92% hidden); next: hot take 2%' });
+  assert.deepEqual(await judgeClaim('Squirrels are cute'), { listed: false, reason: 'toothless or petty opinion (92% hidden); next: hot take 2%' });
   const { request, config } = calls.at(-1);
   assert.deepEqual(request.state, { claim: 'Squirrels are cute' });
   assert.equal(request.questions.kind.type, 'choice');
