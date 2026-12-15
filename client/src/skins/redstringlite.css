@@ -1,0 +1,1072 @@
+/* Red String Lite: Red String, calmed down. The same cork board, red pins
+ * and red string between clippings, but one consistent system instead of a
+ * crowded wall:
+ *   - one palette: cork, cream paper, ink, red (yellow only for the
+ *     conclusion's sticky note)
+ *   - one paper: torn-edged newsprint clippings with grayscale photos
+ *   - one pin colour, and strings only along each row of the feed and down
+ *     the article's margin
+ *   - one labelling system: typed "EXHIBIT A, B, C…" on cards and
+ *     "EVIDENCE #1, #2…" on sections
+ *   - handwriting kept for two moments: the circled punchline and the
+ *     "I knew it." note at the end of an article.
+ *
+ * The string mechanics follow Red String (see redstring.css): each card's
+ * ::after is its pin and its ::before a taut string running left to the pin
+ * of the card before it; the feed is fixed at three columns (two on phones)
+ * so the distances are known. */
+
+:root[data-skin='redstringlite'] {
+  --font-body: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --font-type: 'Courier Prime', 'Courier New', Courier, monospace;
+  --font-marker: 'Permanent Marker', 'Comic Sans MS', 'Segoe Print', cursive;
+  --ink: #1b1815;
+  --paper: #f6f1e4;
+  --paper-light: #fbf8ef;
+  --red: #c8161d;
+  --red-dark: #9c1015;
+  --sticky: #fbeb8c;
+  --rsl-col-gap: 1.6rem;
+  --rsl-row-gap: 2.4rem;
+  --pin: radial-gradient(circle at 35% 30%, #ff8f84 0%, #d02a23 44%, #7a0f0b 68%, transparent 71%);
+  --pin-shadow: drop-shadow(1px 2px 1.5px rgba(30, 14, 4, 0.45));
+  --string: linear-gradient(180deg, #8e0e12 0%, #d9302a 50%, #8e0e12 100%);
+  /* Torn newsprint edges, as tiles: paper below a ragged top edge and above
+   * a ragged bottom edge (shallower than Red String's). */
+  --torn-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='8' viewBox='0 0 240 8'%3E%3Cpath d='M0 8H240V5L231 3L222 5L213 2L204 4L195 2L186 4L177 3L168 5L159 2L150 4L141 2L132 5L123 3L114 5L105 2L96 4L87 3L78 5L69 2L60 4L51 2L42 5L33 3L24 5L15 2L0 4Z' fill='%23f6f1e4'/%3E%3C/svg%3E");
+  --torn-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='8' viewBox='0 0 240 8'%3E%3Cpath d='M0 0H240V3L231 5L222 3L213 6L204 4L195 6L186 4L177 5L168 3L159 6L150 4L141 6L132 3L123 5L114 3L105 6L96 4L87 5L78 3L69 6L60 4L51 6L42 3L33 5L24 3L15 6L0 4Z' fill='%23f6f1e4'/%3E%3C/svg%3E");
+  --clipping-bg: var(--torn-top) left top / 240px 8px repeat-x, var(--torn-bottom) left bottom / 240px 8px repeat-x,
+    linear-gradient(var(--paper), var(--paper)) center / 100% calc(100% - 14px) no-repeat;
+  --clipping-shadow: drop-shadow(0 4px 6px rgba(40, 20, 6, 0.32));
+  --bg: #f6f1e4;
+  --card-bg: #f6f1e4;
+  --text: #1b1815;
+  --text-secondary: #4a4339;
+  --muted: #7b7162;
+  --accent: #c8161d;
+  --accent-dark: #9c1015;
+  --accent-contrast: #ffffff;
+  --link: #1b1815;
+  --link-dark: #c8161d;
+  --border: #1b1815;
+  --radius-sm: 1px;
+  --radius-md: 1px;
+  --radius-lg: 2px;
+  --shadow-card: 0 4px 10px rgba(40, 20, 6, 0.3);
+  --shadow-float: 0 10px 24px rgba(40, 20, 6, 0.38);
+  --shadow-dropdown: 0 10px 22px rgba(40, 20, 6, 0.35);
+  --hover-shadow: 0 2px 6px rgba(40, 20, 6, 0.25);
+  --surface-border: none;
+  /* Cork: a soft, even grain rather than Red String's busier speckle. */
+  --page-bg: radial-gradient(circle at 30% 30%, rgba(70, 40, 14, 0.24) 1px, transparent 1.6px) 0 0 / 8px 8px,
+    radial-gradient(rgba(255, 232, 196, 0.13) 1.2px, transparent 2px) 3px 5px / 13px 13px,
+    radial-gradient(rgba(60, 33, 12, 0.16) 1.6px, transparent 2.4px) 7px 2px / 23px 23px,
+    linear-gradient(180deg, #b78c5f 0%, #aa7e52 100%);
+  --header-bg: #2a1f16;
+  --focus-ring: 0 0 0 3px rgba(200, 22, 29, 0.3);
+  --danger: #c8161d;
+  --bunky-bg: #fbf8ef;
+  --bunky-border: rgba(27, 24, 21, 0.25);
+  --bunky-hover-bg: #f6f1e4;
+  --bunky-hover-border: #1b1815;
+  --track-bg: #ece4d0;
+  --progress-fill: var(--red);
+}
+
+:root[data-skin='redstringlite'] body {
+  font-size: 17px;
+}
+
+/* Controls: typed labels on cream; the main button is solid red. */
+:root[data-skin='redstringlite'] button,
+:root[data-skin='redstringlite'] .visibility-toggle,
+:root[data-skin='redstringlite'] .admin-debug-link,
+:root[data-skin='redstringlite'] .workshop-debug-link {
+  font-family: var(--font-type);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--paper-light);
+  border: 1.5px solid var(--ink);
+  border-radius: 1px;
+  color: var(--ink);
+}
+
+:root[data-skin='redstringlite'] button:hover:not(:disabled) {
+  background: #fff;
+  border-color: var(--red);
+  color: var(--red);
+  box-shadow: none;
+  transform: none;
+}
+
+:root[data-skin='redstringlite'] .button-primary {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+:root[data-skin='redstringlite'] .button-primary:hover:not(:disabled) {
+  background: var(--red-dark);
+  border-color: var(--red-dark);
+  color: #fff;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+:root[data-skin='redstringlite'] .button-primary:active:not(:disabled) {
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+
+:root[data-skin='redstringlite'] .button-primary:disabled {
+  background: #ddd4c0;
+  border-color: #b5ab97;
+  color: var(--muted);
+  box-shadow: none;
+}
+
+:root[data-skin='redstringlite'] button.link-button {
+  border: none;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+:root[data-skin='redstringlite'] button.link-button:hover:not(:disabled) {
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+:root[data-skin='redstringlite'] input,
+:root[data-skin='redstringlite'] textarea,
+:root[data-skin='redstringlite'] select {
+  font-family: var(--font-type);
+  background: #fffdf7;
+  border: 1.5px solid var(--ink);
+  border-radius: 1px;
+  color: var(--ink);
+}
+
+:root[data-skin='redstringlite'] input:focus,
+:root[data-skin='redstringlite'] textarea:focus {
+  border-color: var(--red);
+}
+
+:root[data-skin='redstringlite'] h1,
+:root[data-skin='redstringlite'] h2,
+:root[data-skin='redstringlite'] h3 {
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* Header: the board's dark wooden frame, the name on a pinned label. */
+:root[data-skin='redstringlite'] .site-header {
+  background: linear-gradient(180deg, #33261b 0%, #261c14 100%);
+  border-bottom: 3px solid #17110b;
+  box-shadow: 0 3px 10px rgba(15, 8, 2, 0.4);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-skin='redstringlite'] .site-logo {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  padding: 0.4rem 0.75rem 0.34rem;
+  background: var(--paper);
+  box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-skin='redstringlite'] .site-logo::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 15px;
+  height: 15px;
+  background: var(--pin);
+  filter: var(--pin-shadow);
+}
+
+:root[data-skin='redstringlite'] .site-logo:hover {
+  color: var(--red);
+}
+
+/* The menu button is a red pushpin head. */
+:root[data-skin='redstringlite'] .site-nav-toggle {
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  background: radial-gradient(circle at 35% 30%, #ff8f84 0%, #d02a23 45%, #7a0f0b 100%);
+  color: #fff;
+  box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-skin='redstringlite'] .site-nav-toggle:hover:not(:disabled) {
+  background: radial-gradient(circle at 35% 30%, #ffa197 0%, #de3a32 45%, #861510 100%);
+  border: none;
+  color: #fff;
+  box-shadow: 1px 3px 5px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-skin='redstringlite'] .nav-toggle-avatar {
+  background: transparent;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.1rem;
+}
+
+/* Menu: a typed card. */
+:root[data-skin='redstringlite'] .site-nav-dropdown {
+  border: none;
+  border-radius: 1px;
+  background: var(--paper-light);
+  font-family: var(--font-type);
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+}
+
+:root[data-skin='redstringlite'] .site-nav-dropdown a,
+:root[data-skin='redstringlite'] .site-nav-dropdown button.link-button {
+  color: var(--ink);
+  font-family: var(--font-type);
+}
+
+:root[data-skin='redstringlite'] .site-nav-dropdown a:hover,
+:root[data-skin='redstringlite'] .site-nav-dropdown button.link-button:hover:not(:disabled) {
+  color: var(--red);
+}
+
+:root[data-skin='redstringlite'] .app-main {
+  padding-top: 2rem;
+}
+
+/* Hero: one clean clipping, pinned at both top corners, the punchline
+ * circled once in red marker. */
+:root[data-skin='redstringlite'] .hero {
+  position: relative;
+  max-width: 720px;
+  margin: 1.2rem auto 3rem;
+  padding: 2.5rem 2.6rem 2.6rem;
+  background: var(--clipping-bg);
+  background-position: 60px top, 140px bottom, center;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 8px 12px rgba(40, 20, 6, 0.38));
+  transform: rotate(-0.4deg);
+}
+
+:root[data-skin='redstringlite'] .hero::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 20px;
+  right: 20px;
+  height: 22px;
+  background: var(--pin) left top / 22px 22px no-repeat, var(--pin) right top / 22px 22px no-repeat;
+  filter: var(--pin-shadow);
+}
+
+:root[data-skin='redstringlite'] .tagline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/* The kicker over the headline, typed. */
+:root[data-skin='redstringlite'] .tagline::before {
+  content: 'They don’t want you to know';
+  display: block;
+  margin: 0 auto 0.85rem;
+  font-family: var(--font-type);
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+:root[data-skin='redstringlite'] .tagline-lead {
+  display: block;
+  font-size: 3.4rem;
+  line-height: 0.98;
+  text-transform: uppercase;
+}
+
+:root[data-skin='redstringlite'] .tagline-punch {
+  position: relative;
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.1rem 0.35rem;
+  font-family: var(--font-marker);
+  font-size: 1.9rem;
+  line-height: 1.15;
+  color: var(--red);
+  transform: rotate(-2deg);
+}
+
+:root[data-skin='redstringlite'] .tagline-punch::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem -1rem -0.45rem -0.95rem;
+  border: 2.5px solid var(--red);
+  border-radius: 48% 52% 46% 54% / 58% 44% 56% 42%;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+:root[data-skin='redstringlite'] .belief-form {
+  margin-top: 1.9rem;
+  gap: 0.7rem;
+}
+
+:root[data-skin='redstringlite'] .belief-input {
+  padding: 0.75rem 0.95rem;
+  font-size: 1rem;
+}
+
+:root[data-skin='redstringlite'] .belief-input-placeholder-overlay {
+  padding: calc(0.75rem + 1.5px) calc(0.95rem + 1.5px);
+  font-family: var(--font-type);
+  font-size: 1rem;
+}
+
+:root[data-skin='redstringlite'] .belief-form button[type='submit'] {
+  padding: 0.5rem 1.2rem;
+  font-size: 1.2rem;
+}
+
+:root[data-skin='redstringlite'] .run-progress-bar-track {
+  height: 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+}
+
+:root[data-skin='redstringlite'] .run-progress-bar-fill {
+  border-radius: 0;
+}
+
+:root[data-skin='redstringlite'] .run-progress-label {
+  font-family: var(--font-type);
+  color: var(--ink);
+}
+
+/* Discover: tabs as small labels, and one marker note on the cork. */
+:root[data-skin='redstringlite'] .discover-feed {
+  position: relative;
+}
+
+:root[data-skin='redstringlite'] .discover-feed::before {
+  content: 'it’s all connected ↓';
+  position: absolute;
+  top: -0.3rem;
+  right: 0.4rem;
+  font-family: var(--font-marker);
+  font-size: 1.3rem;
+  color: #fff3dc;
+  text-shadow: 1px 1px 0 rgba(60, 25, 5, 0.45);
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+:root[data-skin='redstringlite'] .discover-tabs {
+  gap: 0.6rem;
+  border-bottom: none;
+  margin-bottom: 1rem;
+}
+
+:root[data-skin='redstringlite'] .discover-tabs button {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.05rem;
+  letter-spacing: 0.07em;
+  border: none;
+  border-radius: 0;
+  padding: 0.4rem 1rem 0.32rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 2px 4px rgba(40, 20, 6, 0.3);
+}
+
+:root[data-skin='redstringlite'] .discover-tabs button.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+:root[data-skin='redstringlite'] .discover-tabs button:hover:not(:disabled) {
+  background: var(--red);
+  border: none;
+  color: #fff;
+  box-shadow: 0 2px 4px rgba(40, 20, 6, 0.3);
+}
+
+:root[data-skin='redstringlite'] .discover-tabs button:disabled {
+  color: var(--muted);
+}
+
+:root[data-skin='redstringlite'] .discover-sort-menu {
+  background: var(--paper-light);
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+}
+
+:root[data-skin='redstringlite'] .discover-sort-menu button {
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:root[data-skin='redstringlite'] .discover-sort-menu button.is-active {
+  background: var(--red);
+  color: #fff;
+}
+
+/* The feed: clippings pinned up in three even columns, each typed with its
+ * exhibit letter. */
+:root[data-skin='redstringlite'] .article-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--rsl-row-gap) var(--rsl-col-gap);
+  padding-top: 0.7rem;
+  counter-reset: exhibit;
+}
+
+:root[data-skin='redstringlite'] .article-card {
+  position: relative;
+  overflow: visible;
+  padding: 1rem 0.95rem 1.15rem;
+  background: var(--clipping-bg);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  filter: var(--clipping-shadow);
+  counter-increment: exhibit;
+  transform: rotate(-0.5deg);
+  transition: transform 0.2s ease;
+}
+
+:root[data-skin='redstringlite'] .article-card:nth-child(2n) {
+  background-position: 70px top, 150px bottom, center;
+  transform: rotate(0.5deg);
+}
+
+:root[data-skin='redstringlite'] .article-card:hover {
+  z-index: 5;
+  transform: rotate(0deg) translateY(-2px);
+  box-shadow: none;
+}
+
+:root[data-skin='redstringlite'] .article-card-thumbnail {
+  width: 100%;
+  height: 140px;
+  margin: 0 0 0.8rem;
+  filter: grayscale(1) contrast(1.08);
+  mix-blend-mode: multiply;
+}
+
+:root[data-skin='redstringlite'] .article-card h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.24rem;
+  line-height: 1.08;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+:root[data-skin='redstringlite'] .article-card h3::before {
+  content: 'Exhibit ' counter(exhibit, upper-alpha);
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--font-type);
+  font-weight: 700;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+:root[data-skin='redstringlite'] .article-card:hover h3 {
+  color: var(--red);
+}
+
+:root[data-skin='redstringlite'] .article-card-byline {
+  font-family: var(--font-type);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='redstringlite'] .article-card-stats {
+  font-family: var(--font-type);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='redstringlite'] .article-card-stats span {
+  white-space: nowrap;
+}
+
+/* Pins: one red pin per card. */
+:root[data-skin='redstringlite'] .article-card::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  background: var(--pin);
+  filter: var(--pin-shadow);
+}
+
+/* String: a taut red line from this card's pin to the left neighbour's. */
+:root[data-skin='redstringlite'] .article-card::before {
+  position: absolute;
+  top: 1px;
+  right: 50%;
+  z-index: 2;
+  height: 2px;
+  background: var(--string);
+  border-radius: 2px;
+}
+
+/* Desktop: three columns, lead story 2x2. */
+@media (min-width: 601px) {
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    padding: 1.4rem 1.35rem 1.5rem;
+    transform: rotate(-0.3deg);
+  }
+
+  /* The lead is pinned at both top corners. */
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child::after {
+    left: 14px;
+    right: 14px;
+    width: auto;
+    margin-left: 0;
+    background: var(--pin) left top / 18px 18px no-repeat, var(--pin) right top / 18px 18px no-repeat;
+  }
+
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child .article-card-thumbnail {
+    flex: 1;
+    min-height: 240px;
+    height: auto;
+  }
+
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child h3 {
+    font-size: 2.2rem;
+    line-height: 1.02;
+  }
+
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child h3::before {
+    font-size: 0.82rem;
+    margin-bottom: 0.55rem;
+  }
+
+  /* 2 -> the lead's top-right pin. */
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:nth-child(2)::before {
+    content: '';
+    width: calc(50% + var(--rsl-col-gap) + 14px);
+  }
+
+  /* Rows below: each card strung to its left neighbour. */
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:nth-child(3n + 5)::before,
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:nth-child(3n + 6)::before {
+    content: '';
+    width: calc(100% + var(--rsl-col-gap) - 9px);
+  }
+}
+
+:root[data-skin='redstringlite'] .empty-state {
+  color: #fff6e4;
+  font-family: var(--font-type);
+}
+
+:root[data-skin='redstringlite'] .load-more {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.05rem;
+}
+
+/* Article page: one big clipping, pinned at the corners. */
+:root[data-skin='redstringlite'] .article-card-surface {
+  position: relative;
+  margin-top: 1rem;
+  padding: 2.5rem 2.6rem 2.5rem;
+  background: var(--clipping-bg);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 8px 12px rgba(40, 20, 6, 0.38));
+}
+
+:root[data-skin='redstringlite'] .article-card-surface::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 18px;
+  right: 18px;
+  height: 22px;
+  background: var(--pin) left top / 22px 22px no-repeat, var(--pin) right top / 22px 22px no-repeat;
+  filter: var(--pin-shadow);
+}
+
+:root[data-skin='redstringlite'] .article-byline,
+:root[data-skin='redstringlite'] .article-stats {
+  font-family: var(--font-type);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='redstringlite'] .article-byline a {
+  color: var(--red);
+}
+
+:root[data-skin='redstringlite'] .article-actions {
+  border-bottom: 2px solid var(--ink);
+}
+
+:root[data-skin='redstringlite'] .article-headline {
+  font-weight: 400;
+  font-size: 3rem;
+  line-height: 1.02;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+}
+
+:root[data-skin='redstringlite'] .article-headline::before {
+  content: 'Case file · Exhibit A';
+  display: block;
+  margin-bottom: 0.8rem;
+  font-family: var(--font-type);
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+/* Photos: grayscale prints on the newsprint, every one the same. */
+:root[data-skin='redstringlite'] .article-hero-image,
+:root[data-skin='redstringlite'] .article-section-image {
+  filter: grayscale(1) contrast(1.06);
+  mix-blend-mode: multiply;
+  border-radius: 0;
+}
+
+:root[data-skin='redstringlite'] .article-section-image {
+  margin-top: 1.3rem;
+  margin-bottom: 1.5rem;
+}
+
+:root[data-skin='redstringlite'] .article-intro,
+:root[data-skin='redstringlite'] .article-paragraph {
+  color: var(--ink);
+  line-height: 1.7;
+}
+
+:root[data-skin='redstringlite'] .article-intro {
+  font-size: 1.15rem;
+}
+
+:root[data-skin='redstringlite'] .article-paragraph {
+  font-size: 1.05rem;
+}
+
+/* Sections: numbered evidence, joined by one string down the left margin
+ * from pin to pin, ending at the conclusion's pin. */
+:root[data-skin='redstringlite'] .article-body {
+  counter-reset: evidence;
+}
+
+:root[data-skin='redstringlite'] .article-section {
+  position: relative;
+  counter-increment: evidence;
+  border-bottom: none;
+}
+
+:root[data-skin='redstringlite'] .article-section:last-of-type {
+  border-bottom: none;
+}
+
+:root[data-skin='redstringlite'] .article-section h2::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: calc(-1.35rem - 9px);
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  background: var(--pin);
+  filter: var(--pin-shadow);
+}
+
+:root[data-skin='redstringlite'] .article-section::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: calc(-1.35rem - 1px);
+  z-index: 1;
+  width: 2px;
+  height: calc(100% + 2rem);
+  background: linear-gradient(90deg, #8e0e12 0%, #d9302a 50%, #8e0e12 100%);
+  border-radius: 2px;
+}
+
+:root[data-skin='redstringlite'] .article-section h2 {
+  font-weight: 400;
+  font-size: 1.75rem;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+
+:root[data-skin='redstringlite'] .article-section h2::before {
+  content: 'Evidence #' counter(evidence);
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--font-type);
+  font-weight: 700;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+/* The conclusion: a sticky note at the end of the string, with the one
+ * handwritten verdict. */
+:root[data-skin='redstringlite'] .article-conclusion {
+  position: relative;
+  margin-top: 2rem;
+  padding: 2.4rem 1.6rem 1.4rem;
+  border: none;
+  background: var(--sticky);
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--ink);
+  box-shadow: 0 6px 12px -4px rgba(40, 20, 6, 0.35);
+}
+
+:root[data-skin='redstringlite'] .article-conclusion::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: calc(-1.35rem - 9px);
+  width: 18px;
+  height: 18px;
+  background: var(--pin);
+  filter: var(--pin-shadow);
+}
+
+:root[data-skin='redstringlite'] .article-conclusion::before {
+  content: 'I knew it.';
+  position: absolute;
+  top: 0.55rem;
+  left: 1.6rem;
+  font-family: var(--font-marker);
+  font-size: 1.2rem;
+  color: var(--red);
+  transform: rotate(-2deg);
+}
+
+/* Citations: a red underline and a red reference number. */
+:root[data-skin='redstringlite'] .citation-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(200, 22, 29, 0.55);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+:root[data-skin='redstringlite'] .citation-link:hover {
+  color: var(--red);
+  text-decoration-color: var(--red);
+}
+
+:root[data-skin='redstringlite'] .citation-link sup {
+  font-family: var(--font-type);
+  font-weight: 700;
+  color: var(--red);
+}
+
+/* Bunky: a typed index card pinned to the clipping. */
+:root[data-skin='redstringlite'] .bunky-callout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+:root[data-skin='redstringlite'] .bunky-bubble {
+  position: relative;
+  max-width: 92%;
+  margin-top: 1rem;
+  padding: 1.1rem 1.3rem 1rem;
+  border: none;
+  border-top: 2px solid var(--red);
+  border-radius: 1px;
+  background: var(--paper-light);
+  box-shadow: 0 4px 10px rgba(40, 20, 6, 0.22);
+}
+
+:root[data-skin='redstringlite'] .bunky-bubble p {
+  margin: 0;
+}
+
+:root[data-skin='redstringlite'] .bunky-blurb {
+  font-family: var(--font-type);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+:root[data-skin='redstringlite'] .bunky-analysis {
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+:root[data-skin='redstringlite'] .like-button.is-liked,
+:root[data-skin='redstringlite'] .bookmark-button.is-bookmarked,
+:root[data-skin='redstringlite'] .follow-button.is-following,
+:root[data-skin='redstringlite'] .comment-like.is-liked {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* Comments and the plain pages: cream sheets pinned to the board. */
+:root[data-skin='redstringlite'] .comment-section,
+:root[data-skin='redstringlite'] .auth-page,
+:root[data-skin='redstringlite'] .history-page,
+:root[data-skin='redstringlite'] .bookmarks-page,
+:root[data-skin='redstringlite'] .profile-page,
+:root[data-skin='redstringlite'] .feedback-page,
+:root[data-skin='redstringlite'] .workshop-page,
+:root[data-skin='redstringlite'] .skins-page {
+  position: relative;
+  background: var(--paper-light);
+  border: none;
+  border-radius: 1px;
+  box-shadow: 0 8px 18px rgba(40, 20, 6, 0.35);
+}
+
+:root[data-skin='redstringlite'] .comment-section::before,
+:root[data-skin='redstringlite'] .auth-page::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  background: var(--pin);
+  filter: var(--pin-shadow);
+}
+
+:root[data-skin='redstringlite'] .comment-section h2,
+:root[data-skin='redstringlite'] .auth-page h1,
+:root[data-skin='redstringlite'] .history-page h1,
+:root[data-skin='redstringlite'] .bookmarks-page h1,
+:root[data-skin='redstringlite'] .profile-header h1,
+:root[data-skin='redstringlite'] .feedback-page h1,
+:root[data-skin='redstringlite'] .workshop-page h1,
+:root[data-skin='redstringlite'] .skins-page h1,
+:root[data-skin='redstringlite'] .modal h2 {
+  font-weight: 400;
+  font-size: 1.85rem;
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+:root[data-skin='redstringlite'] .auth-subtitle,
+:root[data-skin='redstringlite'] .page-subtitle {
+  font-family: var(--font-type);
+  color: var(--text-secondary);
+}
+
+:root[data-skin='redstringlite'] .comment-item {
+  border-top: 1px solid rgba(27, 24, 21, 0.14);
+}
+
+:root[data-skin='redstringlite'] .comment-author {
+  font-family: var(--font-type);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--red);
+}
+
+:root[data-skin='redstringlite'] .history-list li,
+:root[data-skin='redstringlite'] .folder-summary-list li,
+:root[data-skin='redstringlite'] .feedback-list li {
+  border-top: 1px solid rgba(27, 24, 21, 0.14);
+}
+
+:root[data-skin='redstringlite'] .modal {
+  background: var(--paper-light);
+  border: 1.5px solid var(--ink);
+  border-radius: 1px;
+}
+
+:root[data-skin='redstringlite'] .modal-backdrop {
+  background: rgba(30, 16, 5, 0.5);
+}
+
+:root[data-skin='redstringlite'] .skins-card {
+  border-color: rgba(27, 24, 21, 0.25);
+}
+
+/* Phones: two columns, the lead spans both; strings run across each row. */
+@media (max-width: 600px) {
+  :root[data-skin='redstringlite'] {
+    --rsl-col-gap: 0.9rem;
+    --rsl-row-gap: 1.6rem;
+  }
+
+  :root[data-skin='redstringlite'] .site-logo {
+    font-size: 1.25rem;
+  }
+
+  :root[data-skin='redstringlite'] .app-main {
+    padding-top: 1.5rem;
+  }
+
+  :root[data-skin='redstringlite'] .hero {
+    margin: 1rem 0.2rem 2.4rem;
+    padding: 2.1rem 1.1rem 2rem;
+  }
+
+  :root[data-skin='redstringlite'] .tagline::before {
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+  }
+
+  :root[data-skin='redstringlite'] .tagline-lead {
+    font-size: 2.3rem;
+  }
+
+  :root[data-skin='redstringlite'] .tagline-punch {
+    font-size: 1.4rem;
+  }
+
+  :root[data-skin='redstringlite'] .belief-input {
+    font-size: 0.95rem;
+    padding: 0.7rem 0.7rem;
+  }
+
+  :root[data-skin='redstringlite'] .belief-input-placeholder-overlay {
+    font-size: 0.95rem;
+    padding: calc(0.7rem + 1.5px) calc(0.7rem + 1.5px);
+  }
+
+  :root[data-skin='redstringlite'] .belief-form button[type='submit'] {
+    font-size: 1rem;
+    padding: 0.45rem 0.5rem;
+  }
+
+  :root[data-skin='redstringlite'] .discover-feed::before {
+    top: -2.1rem;
+    left: 0.4rem;
+    right: auto;
+    font-size: 1.05rem;
+  }
+
+  :root[data-skin='redstringlite'] .article-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :root[data-skin='redstringlite'] .article-card {
+    padding: 0.8rem 0.65rem 0.9rem;
+  }
+
+  :root[data-skin='redstringlite'] .article-card-thumbnail {
+    width: 100%;
+    height: 88px;
+    margin: 0 0 0.55rem;
+  }
+
+  :root[data-skin='redstringlite'] .article-card h3 {
+    font-size: 0.98rem;
+  }
+
+  :root[data-skin='redstringlite'] .article-card h3::before {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+  }
+
+  /* The lead spans both columns on its own row. */
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child {
+    grid-column: span 2;
+  }
+
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child .article-card-thumbnail {
+    height: 150px;
+  }
+
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child h3 {
+    font-size: 1.5rem;
+    line-height: 1.04;
+  }
+
+  /* Right-column cards (3, 5, 7…) string to their left neighbour. */
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:nth-child(2n + 3)::before {
+    content: '';
+    width: calc(100% + var(--rsl-col-gap) - 9px);
+  }
+
+  :root[data-skin='redstringlite'] .article-card-surface {
+    padding: 1.9rem 1.1rem 1.6rem;
+  }
+
+  :root[data-skin='redstringlite'] .article-headline {
+    font-size: 2.1rem;
+  }
+
+  :root[data-skin='redstringlite'] .article-section h2 {
+    font-size: 1.4rem;
+  }
+
+  :root[data-skin='redstringlite'] .article-conclusion {
+    padding: 2.2rem 1.1rem 1.2rem;
+    font-size: 1.02rem;
+  }
+
+  /* The evidence string hugs the narrower margin. */
+  :root[data-skin='redstringlite'] .article-section h2::after,
+  :root[data-skin='redstringlite'] .article-conclusion::after {
+    left: calc(-0.6rem - 7px);
+    width: 14px;
+    height: 14px;
+    top: 3px;
+  }
+
+  :root[data-skin='redstringlite'] .article-section::before {
+    left: calc(-0.6rem - 1px);
+    top: 10px;
+  }
+}
