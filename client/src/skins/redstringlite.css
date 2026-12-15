@@ -1,133 +1,138 @@
-/* Red String Lite: Red String, calmed down. The same cork board, red pins
- * and red string between clippings, but one consistent system instead of a
- * crowded wall:
- *   - one palette: cork, cream paper, ink, red (yellow only for the
- *     conclusion's sticky note)
- *   - one paper: torn-edged newsprint clippings with grayscale photos
- *   - one pin colour, and strings only along each row of the feed and down
- *     the article's margin
- *   - one labelling system: typed "EXHIBIT A, B, C…" on cards and
- *     "EVIDENCE #1, #2…" on sections
- *   - handwriting kept for two moments: the circled punchline and the
- *     "I knew it." note at the end of an article.
+/* Red String Lite — Red String (redstring.css) with the same wall of
+ * effects (torn clippings, index cards, polaroids, coloured pins, red string)
+ * but the flavor text organised instead of piled on. The title card loses
+ * the shouty rotated kicker, the WAKE UP!! sticky and the header scrawl; its
+ * kicker becomes a tidy newspaper section strip, and the card instead hangs
+ * from a sagging red string with a coffee ring on the paper. Card photos
+ * develop from grayscale into colour on hover.
  *
- * The string mechanics follow Red String (see redstring.css): each card's
- * ::after is its pin and its ::before a taut string running left to the pin
- * of the card before it; the feed is fixed at three columns (two on phones)
- * so the distances are known. */
+ * Red String: a conspiracy wall. A cork board crowded with torn
+ * tabloid clippings and index cards, pinned up and joined by taut red
+ * string, with frantic marker notes and sticky notes everywhere.
+ * A hybrid of Case File (cork, pins, typewriter), Tabloid (shouty Anton
+ * headlines, red/yellow) and Notebook (marker, highlighter, sticky notes).
+ *
+ * How the string works: every Discover card is position: relative with
+ * overflow visible. Its ::after is its own pushpin; its ::before is a string
+ * running LEFT to the pin of the card before it (a later card paints above
+ * an earlier one, so the string lies on top of the paper it crosses), and
+ * its h3::after can carry a diagonal string with a pin of its own at the far
+ * end, landing in the empty bottom-right corner of the card above-left.
+ * The feed is pinned to three columns (two on phones) so those distances
+ * are known: one column + one gap. */
 
 :root[data-skin='redstringlite'] {
-  --font-body: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-body: 'Courier Prime', 'Courier New', Courier, monospace;
   --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
-  --font-type: 'Courier Prime', 'Courier New', Courier, monospace;
+  --font-type: 'Special Elite', 'Courier New', Courier, monospace;
   --font-marker: 'Permanent Marker', 'Comic Sans MS', 'Segoe Print', cursive;
-  --ink: #1b1815;
-  --paper: #f6f1e4;
-  --paper-light: #fbf8ef;
-  --red: #c8161d;
-  --red-dark: #9c1015;
-  --sticky: #fbeb8c;
-  --rsl-col-gap: 1.6rem;
-  --rsl-row-gap: 2.4rem;
-  --pin: radial-gradient(circle at 35% 30%, #ff8f84 0%, #d02a23 44%, #7a0f0b 68%, transparent 71%);
-  --pin-shadow: drop-shadow(1px 2px 1.5px rgba(30, 14, 4, 0.45));
-  --string: linear-gradient(180deg, #8e0e12 0%, #d9302a 50%, #8e0e12 100%);
-  /* Torn newsprint edges, as tiles: paper below a ragged top edge and above
-   * a ragged bottom edge (shallower than Red String's). */
-  --torn-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='8' viewBox='0 0 240 8'%3E%3Cpath d='M0 8H240V5L231 3L222 5L213 2L204 4L195 2L186 4L177 3L168 5L159 2L150 4L141 2L132 5L123 3L114 5L105 2L96 4L87 3L78 5L69 2L60 4L51 2L42 5L33 3L24 5L15 2L0 4Z' fill='%23f6f1e4'/%3E%3C/svg%3E");
-  --torn-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='8' viewBox='0 0 240 8'%3E%3Cpath d='M0 0H240V3L231 5L222 3L213 6L204 4L195 6L186 4L177 5L168 3L159 6L150 4L141 6L132 3L123 5L114 3L105 6L96 4L87 5L78 3L69 6L60 4L51 6L42 3L33 5L24 3L15 6L0 4Z' fill='%23f6f1e4'/%3E%3C/svg%3E");
-  --clipping-bg: var(--torn-top) left top / 240px 8px repeat-x, var(--torn-bottom) left bottom / 240px 8px repeat-x,
-    linear-gradient(var(--paper), var(--paper)) center / 100% calc(100% - 14px) no-repeat;
-  --clipping-shadow: drop-shadow(0 4px 6px rgba(40, 20, 6, 0.32));
-  --bg: #f6f1e4;
-  --card-bg: #f6f1e4;
-  --text: #1b1815;
-  --text-secondary: #4a4339;
-  --muted: #7b7162;
-  --accent: #c8161d;
-  --accent-dark: #9c1015;
+  --ink: #161412;
+  --newsprint: #f2eddf;
+  --index: #fffdf6;
+  --string: #c8161d;
+  --marker: #d7261e;
+  --yellow: #ffd400;
+  --sticky: #fff27a;
+  --rs-col-gap: 1.5rem;
+  --rs-row-gap: 2.3rem;
+  --pin-red: radial-gradient(circle at 35% 30%, #ff8a7c 0%, #d7261e 42%, #7a0f0b 68%, transparent 71%);
+  --pin-yellow: radial-gradient(circle at 35% 30%, #fff6b0 0%, #e8b81c 42%, #7d5f04 68%, transparent 71%);
+  --pin-blue: radial-gradient(circle at 35% 30%, #b4dcff 0%, #2f6fb7 42%, #142f55 68%, transparent 71%);
+  --pin-green: radial-gradient(circle at 35% 30%, #c6f5b5 0%, #3b9b3a 42%, #154a14 68%, transparent 71%);
+  /* Torn newsprint edges, as tiles: paper below a ragged top edge, and
+   * paper above a ragged bottom edge. */
+  --torn-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='10' viewBox='0 0 240 10'%3E%3Cpath d='M0 10H240V6L232 3L224 7L216 2L207 6L199 1L190 5L181 3L172 7L164 2L155 5L147 1L138 6L130 3L121 7L113 2L104 5L96 1L87 6L79 4L70 8L62 2L53 5L45 1L36 6L28 3L19 7L11 2L0 6Z' fill='%23f2eddf'/%3E%3C/svg%3E");
+  --torn-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='10' viewBox='0 0 240 10'%3E%3Cpath d='M0 0H240V4L232 7L224 3L216 8L207 4L199 9L190 5L181 7L172 3L164 8L155 5L147 9L138 4L130 7L121 3L113 8L104 5L96 9L87 4L79 6L70 2L62 8L53 5L45 9L36 4L28 7L19 3L11 8L0 4Z' fill='%23f2eddf'/%3E%3C/svg%3E");
+  /* A red string sagging between two pins (stretched to fit). */
+  --draped-string: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M0 1Q50 22 100 1' fill='none' stroke='%237a0d10' stroke-width='3.4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 1Q50 22 100 1' fill='none' stroke='%23d9302a' stroke-width='1.8' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --newsprint-bg: var(--torn-top) left top / 240px 10px repeat-x, var(--torn-bottom) left bottom / 240px 10px repeat-x,
+    linear-gradient(var(--newsprint), var(--newsprint)) center / 100% calc(100% - 18px) no-repeat;
+  --bg: #f2eddf;
+  --card-bg: #f2eddf;
+  --text: #161412;
+  --text-secondary: #2c2823;
+  --muted: #6f6656;
+  --accent: #d7261e;
+  --accent-dark: #a5160f;
   --accent-contrast: #ffffff;
-  --link: #1b1815;
-  --link-dark: #c8161d;
-  --border: #1b1815;
+  --link: #161412;
+  --link-dark: #d7261e;
+  --border: #161412;
   --radius-sm: 1px;
   --radius-md: 1px;
   --radius-lg: 2px;
-  --shadow-card: 0 4px 10px rgba(40, 20, 6, 0.3);
-  --shadow-float: 0 10px 24px rgba(40, 20, 6, 0.38);
-  --shadow-dropdown: 0 10px 22px rgba(40, 20, 6, 0.35);
-  --hover-shadow: 0 2px 6px rgba(40, 20, 6, 0.25);
+  --shadow-card: 0 6px 14px rgba(35, 18, 6, 0.4);
+  --shadow-float: 0 14px 30px rgba(35, 18, 6, 0.5);
+  --shadow-dropdown: 0 12px 24px rgba(35, 18, 6, 0.45);
+  --hover-shadow: 0 3px 8px rgba(35, 18, 6, 0.3);
   --surface-border: none;
-  /* Cork: a soft, even grain rather than Red String's busier speckle. */
-  --page-bg: radial-gradient(circle at 30% 30%, rgba(70, 40, 14, 0.24) 1px, transparent 1.6px) 0 0 / 8px 8px,
-    radial-gradient(rgba(255, 232, 196, 0.13) 1.2px, transparent 2px) 3px 5px / 13px 13px,
-    radial-gradient(rgba(60, 33, 12, 0.16) 1.6px, transparent 2.4px) 7px 2px / 23px 23px,
-    linear-gradient(180deg, #b78c5f 0%, #aa7e52 100%);
-  --header-bg: #2a1f16;
-  --focus-ring: 0 0 0 3px rgba(200, 22, 29, 0.3);
-  --danger: #c8161d;
-  --bunky-bg: #fbf8ef;
-  --bunky-border: rgba(27, 24, 21, 0.25);
-  --bunky-hover-bg: #f6f1e4;
-  --bunky-hover-border: #1b1815;
-  --track-bg: #ece4d0;
-  --progress-fill: var(--red);
+  --page-bg: radial-gradient(circle at 30% 30%, rgba(62, 34, 12, 0.42) 1px, transparent 1.6px) 0 0 / 9px 9px,
+    radial-gradient(circle at 60% 70%, rgba(255, 224, 178, 0.2) 1.1px, transparent 1.8px) 2px 4px / 13px 13px,
+    radial-gradient(rgba(55, 30, 10, 0.3) 1.4px, transparent 2px) 5px 1px / 19px 19px,
+    radial-gradient(rgba(255, 230, 190, 0.14) 2px, transparent 3px) 11px 7px / 31px 31px,
+    radial-gradient(ellipse at 50% 35%, #bd8d5b 0%, #a87a4f 55%, #8d6340 100%);
+  --header-bg: #241a12;
+  --focus-ring: 0 0 0 3px rgba(255, 212, 0, 0.55);
+  --danger: #d7261e;
+  --bunky-bg: #fffdf6;
+  --bunky-border: rgba(22, 20, 18, 0.25);
+  --bunky-hover-bg: #fff27a;
+  --bunky-hover-border: #161412;
+  --track-bg: #f2eddf;
+  --progress-fill: repeating-linear-gradient(-55deg, #b5121a 0 5px, #e0322a 5px 10px);
 }
 
 :root[data-skin='redstringlite'] body {
   font-size: 17px;
 }
 
-/* Controls: typed labels on cream; the main button is solid red. */
+/* Controls: typed labels; the main button is a red tabloid splash. */
 :root[data-skin='redstringlite'] button,
 :root[data-skin='redstringlite'] .visibility-toggle,
 :root[data-skin='redstringlite'] .admin-debug-link,
 :root[data-skin='redstringlite'] .workshop-debug-link {
-  font-family: var(--font-type);
+  font-family: var(--font-body);
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  background: var(--paper-light);
-  border: 1.5px solid var(--ink);
+  letter-spacing: 0.05em;
+  background: var(--index);
+  border: 2px solid var(--ink);
   border-radius: 1px;
   color: var(--ink);
 }
 
 :root[data-skin='redstringlite'] button:hover:not(:disabled) {
-  background: #fff;
-  border-color: var(--red);
-  color: var(--red);
+  background: var(--sticky);
+  box-shadow: 2px 2px 0 var(--ink);
+  transform: translate(-1px, -1px);
+}
+
+:root[data-skin='redstringlite'] button:active:not(:disabled) {
   box-shadow: none;
-  transform: none;
+  transform: translate(1px, 1px);
 }
 
 :root[data-skin='redstringlite'] .button-primary {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 1.05rem;
-  letter-spacing: 0.05em;
-  background: var(--red);
-  border-color: var(--red);
+  letter-spacing: 0.04em;
+  background: var(--marker);
+  border-color: var(--ink);
   color: #fff;
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
 }
 
 :root[data-skin='redstringlite'] .button-primary:hover:not(:disabled) {
-  background: var(--red-dark);
-  border-color: var(--red-dark);
-  color: #fff;
-  box-shadow: 2px 2px 0 var(--ink);
-}
-
-:root[data-skin='redstringlite'] .button-primary:active:not(:disabled) {
-  box-shadow: none;
-  transform: translate(2px, 2px);
+  background: var(--accent-dark);
+  border-color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
 }
 
 :root[data-skin='redstringlite'] .button-primary:disabled {
-  background: #ddd4c0;
-  border-color: #b5ab97;
+  background: #ddd5c2;
+  border-color: #8d8473;
   color: var(--muted);
   box-shadow: none;
 }
@@ -152,16 +157,11 @@
 :root[data-skin='redstringlite'] input,
 :root[data-skin='redstringlite'] textarea,
 :root[data-skin='redstringlite'] select {
-  font-family: var(--font-type);
-  background: #fffdf7;
-  border: 1.5px solid var(--ink);
+  font-family: var(--font-body);
+  background: #fffef9;
+  border: 2px solid var(--ink);
   border-radius: 1px;
   color: var(--ink);
-}
-
-:root[data-skin='redstringlite'] input:focus,
-:root[data-skin='redstringlite'] textarea:focus {
-  border-color: var(--red);
 }
 
 :root[data-skin='redstringlite'] h1,
@@ -171,11 +171,11 @@
   letter-spacing: 0.01em;
 }
 
-/* Header: the board's dark wooden frame, the name on a pinned label. */
+/* Header: the board's dark wooden frame, with the name on a pinned scrap. */
 :root[data-skin='redstringlite'] .site-header {
-  background: linear-gradient(180deg, #33261b 0%, #261c14 100%);
-  border-bottom: 3px solid #17110b;
-  box-shadow: 0 3px 10px rgba(15, 8, 2, 0.4);
+  background: linear-gradient(180deg, #33251a 0%, #241a12 60%, #1b130d 100%);
+  border-bottom: 4px solid #140e09;
+  box-shadow: 0 5px 14px rgba(15, 8, 2, 0.55);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -184,106 +184,126 @@
   position: relative;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   line-height: 1;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: var(--ink);
-  padding: 0.4rem 0.75rem 0.34rem;
-  background: var(--paper);
-  box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.45);
+  padding: 0.42rem 0.8rem 0.36rem;
+  background: var(--newsprint-bg);
+  background-size: 240px 5px, 240px 5px, 100% calc(100% - 8px);
+  filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.5));
+  transform: rotate(-2deg);
 }
 
 :root[data-skin='redstringlite'] .site-logo::after {
   content: '';
   position: absolute;
-  top: -6px;
+  top: -5px;
   right: -6px;
   width: 15px;
   height: 15px;
-  background: var(--pin);
-  filter: var(--pin-shadow);
+  background: var(--pin-red);
 }
 
 :root[data-skin='redstringlite'] .site-logo:hover {
-  color: var(--red);
+  color: var(--marker);
 }
 
-/* The menu button is a red pushpin head. */
+/* The menu button is a big red pushpin head. */
 :root[data-skin='redstringlite'] .site-nav-toggle {
   border: none;
   border-radius: 50%;
   padding: 0;
-  background: radial-gradient(circle at 35% 30%, #ff8f84 0%, #d02a23 45%, #7a0f0b 100%);
+  background: radial-gradient(circle at 35% 30%, #ff8a7c 0%, #d7261e 45%, #7a0f0b 100%);
   color: #fff;
-  box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.5);
+  box-shadow: 2px 3px 4px rgba(0, 0, 0, 0.55);
 }
 
 :root[data-skin='redstringlite'] .site-nav-toggle:hover:not(:disabled) {
-  background: radial-gradient(circle at 35% 30%, #ffa197 0%, #de3a32 45%, #861510 100%);
-  border: none;
-  color: #fff;
-  box-shadow: 1px 3px 5px rgba(0, 0, 0, 0.55);
+  background: radial-gradient(circle at 35% 30%, #ff9d91 0%, #e3352c 45%, #861510 100%);
+  box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.6);
+  transform: none;
 }
 
 :root[data-skin='redstringlite'] .nav-toggle-avatar {
   background: transparent;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
 }
 
-/* Menu: a typed card. */
+/* Menu: a sticky note in marker. */
 :root[data-skin='redstringlite'] .site-nav-dropdown {
   border: none;
   border-radius: 1px;
-  background: var(--paper-light);
-  font-family: var(--font-type);
-  font-weight: 700;
-  font-size: 0.92rem;
-  letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #fff59a 0%, var(--sticky) 30%, #f9e95f 100%);
+  font-family: var(--font-marker);
+  font-size: 1.05rem;
+  transform: rotate(1.5deg);
 }
 
 :root[data-skin='redstringlite'] .site-nav-dropdown a,
 :root[data-skin='redstringlite'] .site-nav-dropdown button.link-button {
   color: var(--ink);
-  font-family: var(--font-type);
+  font-family: var(--font-marker);
 }
 
 :root[data-skin='redstringlite'] .site-nav-dropdown a:hover,
 :root[data-skin='redstringlite'] .site-nav-dropdown button.link-button:hover:not(:disabled) {
-  color: var(--red);
+  color: var(--marker);
 }
 
 :root[data-skin='redstringlite'] .app-main {
-  padding-top: 2rem;
+  padding-top: 2.2rem;
 }
 
-/* Hero: one clean clipping, pinned at both top corners, the punchline
- * circled once in red marker. */
+/* Hero: the big front-page clipping, hung from a sagging red string between
+ * its two corner pins, with a coffee ring on the paper and the punchline
+ * circled in red marker. */
 :root[data-skin='redstringlite'] .hero {
   position: relative;
-  max-width: 720px;
-  margin: 1.2rem auto 3rem;
-  padding: 2.5rem 2.6rem 2.6rem;
-  background: var(--clipping-bg);
-  background-position: 60px top, 140px bottom, center;
+  max-width: 740px;
+  margin: 1.4rem auto 3.2rem;
+  padding: 2.4rem 2.6rem 2.6rem;
+  background: radial-gradient(rgba(22, 20, 18, 0.07) 1px, transparent 1.3px) 0 0 / 6px 6px, var(--newsprint-bg);
+  background-size: 6px 6px, 240px 10px, 240px 10px, 100% calc(100% - 18px);
+  background-position: 0 0, 60px top, 140px bottom, center;
   border: none;
   border-radius: 0;
   box-shadow: none;
-  filter: drop-shadow(0 8px 12px rgba(40, 20, 6, 0.38));
-  transform: rotate(-0.4deg);
+  filter: drop-shadow(0 12px 16px rgba(35, 18, 6, 0.5));
+  transform: rotate(-0.8deg);
 }
 
 :root[data-skin='redstringlite'] .hero::before {
   content: '';
   position: absolute;
-  top: -6px;
-  left: 20px;
-  right: 20px;
-  height: 22px;
-  background: var(--pin) left top / 22px 22px no-repeat, var(--pin) right top / 22px 22px no-repeat;
-  filter: var(--pin-shadow);
+  z-index: 2;
+  top: -4px;
+  left: 18px;
+  right: 18px;
+  height: 34px;
+  background: var(--pin-red) left top / 22px 22px no-repeat, var(--pin-yellow) right top / 22px 22px no-repeat,
+    var(--draped-string) center 9px / calc(100% - 22px) 25px no-repeat;
+  filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+/* A coffee ring, half under the input. */
+:root[data-skin='redstringlite'] .hero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 4px;
+  bottom: 6px;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 57%, rgba(118, 70, 24, 0.07) 59%, rgba(118, 70, 24, 0.26) 62%, rgba(118, 70, 24, 0.1) 65%, transparent 68%),
+    radial-gradient(circle at 46% 54%, transparent 60%, rgba(118, 70, 24, 0.12) 63%, transparent 66%);
+  transform: rotate(-12deg) scaleX(1.04);
+  pointer-events: none;
 }
 
 :root[data-skin='redstringlite'] .tagline {
@@ -292,72 +312,83 @@
   color: var(--ink);
 }
 
-/* The kicker over the headline, typed. */
+/* The kicker over the headline: a newspaper section strip between rules. */
 :root[data-skin='redstringlite'] .tagline::before {
-  content: 'They don’t want you to know';
+  content: '★  They don’t want you to know  ★';
   display: block;
-  margin: 0 auto 0.85rem;
-  font-family: var(--font-type);
-  font-weight: 700;
-  font-size: 0.82rem;
-  letter-spacing: 0.2em;
+  margin: 0 0 1rem;
+  padding: 0.34rem 0 0.26rem;
+  border-top: 3px double var(--ink);
+  border-bottom: 1px solid var(--ink);
+  font-size: 0.95rem;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--marker);
 }
 
 :root[data-skin='redstringlite'] .tagline-lead {
   display: block;
-  font-size: 3.4rem;
+  font-size: 3.5rem;
   line-height: 0.98;
   text-transform: uppercase;
 }
 
+/* The punchline, scrawled in marker and circled twice. */
 :root[data-skin='redstringlite'] .tagline-punch {
   position: relative;
   display: inline-block;
-  margin-top: 1rem;
-  padding: 0.1rem 0.35rem;
+  margin-top: 1.1rem;
+  padding: 0.1rem 0.4rem;
   font-family: var(--font-marker);
-  font-size: 1.9rem;
+  font-size: 2.05rem;
   line-height: 1.15;
-  color: var(--red);
-  transform: rotate(-2deg);
+  color: var(--marker);
+  transform: rotate(-2.5deg);
 }
 
+:root[data-skin='redstringlite'] .tagline-punch::before,
 :root[data-skin='redstringlite'] .tagline-punch::after {
   content: '';
   position: absolute;
-  inset: -0.5rem -1rem -0.45rem -0.95rem;
-  border: 2.5px solid var(--red);
+  inset: -0.55rem -1.1rem -0.45rem -1rem;
+  border: 3px solid var(--marker);
   border-radius: 48% 52% 46% 54% / 58% 44% 56% 42%;
-  opacity: 0.8;
+  opacity: 0.85;
   pointer-events: none;
+}
+
+:root[data-skin='redstringlite'] .tagline-punch::after {
+  inset: -0.4rem -0.8rem -0.6rem -1.3rem;
+  border-width: 2px;
+  border-radius: 54% 46% 52% 48% / 44% 58% 42% 56%;
+  transform: rotate(2.5deg);
+  opacity: 0.7;
 }
 
 :root[data-skin='redstringlite'] .belief-form {
   margin-top: 1.9rem;
-  gap: 0.7rem;
+  gap: 0.75rem;
 }
 
 :root[data-skin='redstringlite'] .belief-input {
   padding: 0.75rem 0.95rem;
-  font-size: 1rem;
+  font-size: 1.05rem;
 }
 
 :root[data-skin='redstringlite'] .belief-input-placeholder-overlay {
-  padding: calc(0.75rem + 1.5px) calc(0.95rem + 1.5px);
-  font-family: var(--font-type);
-  font-size: 1rem;
+  padding: calc(0.75rem + 2px) calc(0.95rem + 2px);
+  font-size: 1.05rem;
+  font-style: italic;
 }
 
 :root[data-skin='redstringlite'] .belief-form button[type='submit'] {
   padding: 0.5rem 1.2rem;
-  font-size: 1.2rem;
+  font-size: 1.3rem;
 }
 
 :root[data-skin='redstringlite'] .run-progress-bar-track {
-  height: 10px;
-  border: 1.5px solid var(--ink);
+  height: 14px;
+  border: 2px solid var(--ink);
   border-radius: 0;
 }
 
@@ -370,62 +401,68 @@
   color: var(--ink);
 }
 
-/* Discover: tabs as small labels, and one marker note on the cork. */
+/* Discover: torn paper labels on the cork, and a marker note pointing at
+ * the evidence. */
 :root[data-skin='redstringlite'] .discover-feed {
   position: relative;
 }
 
 :root[data-skin='redstringlite'] .discover-feed::before {
-  content: 'it’s all connected ↓';
+  content: 'it’s ALL connected ↓';
   position: absolute;
-  top: -0.3rem;
+  top: -0.6rem;
   right: 0.4rem;
   font-family: var(--font-marker);
-  font-size: 1.3rem;
-  color: #fff3dc;
-  text-shadow: 1px 1px 0 rgba(60, 25, 5, 0.45);
-  transform: rotate(-3deg);
+  font-size: 1.5rem;
+  color: #fff3d6;
+  text-shadow: 1px 2px 0 rgba(60, 20, 5, 0.55);
+  transform: rotate(-4deg);
   pointer-events: none;
 }
 
 :root[data-skin='redstringlite'] .discover-tabs {
   gap: 0.6rem;
   border-bottom: none;
-  margin-bottom: 1rem;
+  margin-bottom: 0.9rem;
 }
 
 :root[data-skin='redstringlite'] .discover-tabs button {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 1.05rem;
-  letter-spacing: 0.07em;
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
   border: none;
   border-radius: 0;
   padding: 0.4rem 1rem 0.32rem;
-  background: var(--paper);
+  background: var(--newsprint);
   color: var(--ink);
-  box-shadow: 0 2px 4px rgba(40, 20, 6, 0.3);
+  box-shadow: 1px 3px 4px rgba(35, 18, 6, 0.4);
+  transform: rotate(1deg);
 }
 
 :root[data-skin='redstringlite'] .discover-tabs button.is-active {
   background: var(--ink);
-  color: var(--paper);
+  color: var(--yellow);
+  transform: rotate(-1.5deg);
 }
 
 :root[data-skin='redstringlite'] .discover-tabs button:hover:not(:disabled) {
-  background: var(--red);
-  border: none;
-  color: #fff;
-  box-shadow: 0 2px 4px rgba(40, 20, 6, 0.3);
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: 1px 3px 4px rgba(35, 18, 6, 0.4);
 }
 
 :root[data-skin='redstringlite'] .discover-tabs button:disabled {
   color: var(--muted);
 }
 
+:root[data-skin='redstringlite'] .discover-search input {
+  font-family: var(--font-body);
+}
+
 :root[data-skin='redstringlite'] .discover-sort-menu {
-  background: var(--paper-light);
-  border: 1.5px solid var(--ink);
+  background: var(--index);
+  border: 2px solid var(--ink);
   border-radius: 0;
 }
 
@@ -437,88 +474,84 @@
 }
 
 :root[data-skin='redstringlite'] .discover-sort-menu button.is-active {
-  background: var(--red);
+  background: var(--marker);
   color: #fff;
 }
 
-/* The feed: clippings pinned up in three even columns, each typed with its
- * exhibit letter. */
+/* The feed: clippings pinned up in three columns. */
 :root[data-skin='redstringlite'] .article-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--rsl-row-gap) var(--rsl-col-gap);
+  gap: var(--rs-row-gap) var(--rs-col-gap);
   padding-top: 0.7rem;
-  counter-reset: exhibit;
 }
 
 :root[data-skin='redstringlite'] .article-card {
   position: relative;
   overflow: visible;
-  padding: 1rem 0.95rem 1.15rem;
-  background: var(--clipping-bg);
+  padding: 1rem 0.9rem 1.15rem;
+  background: var(--newsprint-bg);
   border: none;
   border-radius: 0;
   box-shadow: none;
-  filter: var(--clipping-shadow);
-  counter-increment: exhibit;
-  transform: rotate(-0.5deg);
+  filter: drop-shadow(1px 5px 5px rgba(35, 18, 6, 0.45));
+  transform: rotate(-1deg);
   transition: transform 0.2s ease;
 }
 
 :root[data-skin='redstringlite'] .article-card:nth-child(2n) {
   background-position: 70px top, 150px bottom, center;
-  transform: rotate(0.5deg);
+  transform: rotate(1.2deg);
+}
+
+:root[data-skin='redstringlite'] .article-card:nth-child(3n) {
+  background-position: 130px top, 30px bottom, center;
+  transform: rotate(-0.4deg);
 }
 
 :root[data-skin='redstringlite'] .article-card:hover {
   z-index: 5;
-  transform: rotate(0deg) translateY(-2px);
+  transform: rotate(0deg) scale(1.03);
   box-shadow: none;
 }
 
 :root[data-skin='redstringlite'] .article-card-thumbnail {
   width: 100%;
   height: 140px;
-  margin: 0 0 0.8rem;
-  filter: grayscale(1) contrast(1.08);
+  margin: 0 0 0.75rem;
+  filter: grayscale(1) contrast(1.18) brightness(1.04);
   mix-blend-mode: multiply;
+  transition: filter 0.6s ease;
+}
+
+/* Hovering develops the evidence: the photo comes up in colour. */
+:root[data-skin='redstringlite'] .article-card:hover .article-card-thumbnail {
+  filter: grayscale(0) contrast(1.04) saturate(1.05);
 }
 
 :root[data-skin='redstringlite'] .article-card h3 {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 1.24rem;
-  line-height: 1.08;
+  font-size: 1.28rem;
+  line-height: 1.07;
   text-transform: uppercase;
   letter-spacing: 0.01em;
   color: var(--ink);
 }
 
-:root[data-skin='redstringlite'] .article-card h3::before {
-  content: 'Exhibit ' counter(exhibit, upper-alpha);
-  display: block;
-  margin-bottom: 0.4rem;
-  font-family: var(--font-type);
-  font-weight: 700;
-  font-size: 0.7rem;
-  line-height: 1.2;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--red);
-}
-
 :root[data-skin='redstringlite'] .article-card:hover h3 {
-  color: var(--red);
+  color: var(--marker);
 }
 
 :root[data-skin='redstringlite'] .article-card-byline {
-  font-family: var(--font-type);
-  font-size: 0.76rem;
-  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--marker);
 }
 
 :root[data-skin='redstringlite'] .article-card-stats {
-  font-family: var(--font-type);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   color: var(--text-secondary);
 }
 
@@ -526,18 +559,54 @@
   white-space: nowrap;
 }
 
-/* Pins: one red pin per card. */
+/* Every few cards: a typed index card instead of a clipping. */
+:root[data-skin='redstringlite'] .article-card:nth-child(4n + 3) {
+  padding-top: 0.9rem;
+  background: linear-gradient(#e2574c, #e2574c) 0 calc(140px + 1.35rem) / 100% 2px no-repeat,
+    repeating-linear-gradient(transparent 0 21px, #b9d1ea 21px 22px) 0 calc(140px + 1.85rem) / 100% 100% no-repeat,
+    var(--index);
+}
+
+:root[data-skin='redstringlite'] .article-card:nth-child(4n + 3) .article-card-thumbnail,
+:root[data-skin='redstringlite'] .article-card:nth-child(4n + 3):hover .article-card-thumbnail {
+  filter: sepia(0.45) saturate(0.85) contrast(1.05);
+  mix-blend-mode: normal;
+  border: 6px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-skin='redstringlite'] .article-card:nth-child(4n + 3) h3 {
+  font-family: var(--font-type);
+  font-size: 1.08rem;
+  line-height: 22px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Pins. */
 :root[data-skin='redstringlite'] .article-card::after {
   content: '';
   position: absolute;
   top: -8px;
   left: 50%;
   z-index: 3;
-  width: 18px;
-  height: 18px;
-  margin-left: -9px;
-  background: var(--pin);
-  filter: var(--pin-shadow);
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  background: var(--pin-red);
+  filter: drop-shadow(2px 3px 1.5px rgba(0, 0, 0, 0.45));
+}
+
+:root[data-skin='redstringlite'] .article-card:nth-child(3n + 2)::after {
+  background: var(--pin-yellow);
+}
+
+:root[data-skin='redstringlite'] .article-card:nth-child(5n)::after {
+  background: var(--pin-blue);
+}
+
+:root[data-skin='redstringlite'] .article-card:nth-child(7n)::after {
+  background: var(--pin-green);
 }
 
 /* String: a taut red line from this card's pin to the left neighbour's. */
@@ -546,29 +615,29 @@
   top: 1px;
   right: 50%;
   z-index: 2;
-  height: 2px;
-  background: var(--string);
+  height: 3px;
+  background: linear-gradient(180deg, #8e0e12 0%, #e0322a 45%, #9c1015 100%);
   border-radius: 2px;
 }
 
-/* Desktop: three columns, lead story 2x2. */
+/* Desktop, three columns, lead story 2x2: */
 @media (min-width: 601px) {
+  /* The lead: the smoking gun, pinned at both top corners. */
   :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child {
     grid-column: span 2;
     grid-row: span 2;
     display: flex;
     flex-direction: column;
-    padding: 1.4rem 1.35rem 1.5rem;
-    transform: rotate(-0.3deg);
+    padding: 1.4rem 1.3rem 1.5rem;
+    transform: rotate(-0.6deg);
   }
 
-  /* The lead is pinned at both top corners. */
   :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child::after {
     left: 14px;
     right: 14px;
     width: auto;
     margin-left: 0;
-    background: var(--pin) left top / 18px 18px no-repeat, var(--pin) right top / 18px 18px no-repeat;
+    background: var(--pin-red) left top / 20px 20px no-repeat, var(--pin-red) right top / 20px 20px no-repeat;
   }
 
   :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child .article-card-thumbnail {
@@ -578,32 +647,121 @@
   }
 
   :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child h3 {
-    font-size: 2.2rem;
-    line-height: 1.02;
+    font-size: 2.3rem;
+    line-height: 1;
   }
 
   :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child h3::before {
-    font-size: 0.82rem;
-    margin-bottom: 0.55rem;
+    content: 'EXHIBIT A';
+    display: table;
+    margin-bottom: 0.5rem;
+    padding: 0.14rem 0.5rem 0.1rem;
+    background: var(--marker);
+    color: #fff;
+    font-size: 0.95rem;
+    letter-spacing: 0.12em;
+    transform: rotate(-1.5deg);
   }
 
   /* 2 -> the lead's top-right pin. */
   :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:nth-child(2)::before {
     content: '';
-    width: calc(50% + var(--rsl-col-gap) + 14px);
+    width: calc(50% + var(--rs-col-gap) + 14px);
+  }
+
+  /* 3 (under 2) -> straight across into the lead, pinned to its photo. */
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:nth-child(3)::before {
+    content: '';
+    top: -9px;
+    width: calc(50% + var(--rs-col-gap) + 64px);
+    height: 20px;
+    background: var(--pin-blue) left center / 20px 20px no-repeat,
+      linear-gradient(180deg, #8e0e12 0%, #e0322a 45%, #9c1015 100%) right center / calc(100% - 10px) 3px no-repeat;
+    border-radius: 0;
   }
 
   /* Rows below: each card strung to its left neighbour. */
   :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:nth-child(3n + 5)::before,
   :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:nth-child(3n + 6)::before {
     content: '';
-    width: calc(100% + var(--rsl-col-gap) - 9px);
+    width: calc(100% + var(--rs-col-gap) - 10px);
+  }
+
+  /* A few diagonals, up and left to a fresh pin in the empty bottom-right
+   * corner of the card above-left. */
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:nth-child(6n) h3::after,
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:nth-child(6n + 2):not(:nth-child(2)) h3::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    top: calc(-1 * (var(--rs-row-gap) + 30px));
+    right: 50%;
+    width: calc(50% + var(--rs-col-gap) + 38px);
+    height: calc(var(--rs-row-gap) + 40px);
+    background: var(--pin-green) left top / 20px 20px no-repeat,
+      linear-gradient(to top right, transparent calc(50% - 1.6px), #9c1015 calc(50% - 1.6px), #e0322a 50%, #9c1015 calc(50% + 1.6px), transparent calc(50% + 1.6px)) right bottom / calc(100% - 10px) calc(100% - 10px) no-repeat;
+    pointer-events: none;
   }
 }
 
+/* Marker notes and stickies on some of the evidence. */
+:root[data-skin='redstringlite'] .article-card-stats {
+  position: static;
+}
+
+:root[data-skin='redstringlite'] .article-card:nth-child(5) .article-card-stats::after,
+:root[data-skin='redstringlite'] .article-card:nth-child(9) .article-card-stats::after,
+:root[data-skin='redstringlite'] .article-card:nth-child(11) .article-card-stats::after {
+  content: 'WHO PAID FOR THIS?';
+  position: absolute;
+  right: -14px;
+  bottom: -18px;
+  z-index: 4;
+  width: 88px;
+  padding: 0.65rem 0.35rem 0.55rem;
+  background: linear-gradient(180deg, #fff59a 0%, var(--sticky) 30%, #f6e358 100%);
+  font-family: var(--font-marker);
+  font-size: 0.86rem;
+  line-height: 1.05;
+  text-align: center;
+  color: var(--ink);
+  box-shadow: 0 6px 10px -3px rgba(35, 18, 6, 0.5);
+  transform: rotate(7deg);
+}
+
+:root[data-skin='redstringlite'] .article-card:nth-child(9) .article-card-stats::after {
+  content: '?!';
+  width: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  right: 0.5rem;
+  bottom: 0.2rem;
+  font-size: 2.1rem;
+  color: var(--marker);
+  transform: rotate(-8deg);
+}
+
+:root[data-skin='redstringlite'] .article-card:nth-child(11) .article-card-stats::after {
+  content: 'FOLLOW THE $$$';
+  background: linear-gradient(180deg, #ffd1e4 0%, #ffbfd8 100%);
+  transform: rotate(-6deg);
+}
+
+:root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child .article-card-stats::after {
+  content: 'THIS!! →';
+  position: absolute;
+  right: 3.4rem;
+  bottom: 0.45rem;
+  font-family: var(--font-marker);
+  font-size: 1.7rem;
+  color: var(--marker);
+  transform: rotate(-5deg);
+}
+
 :root[data-skin='redstringlite'] .empty-state {
-  color: #fff6e4;
-  font-family: var(--font-type);
+  color: #fff3d6;
+  font-family: var(--font-marker);
 }
 
 :root[data-skin='redstringlite'] .load-more {
@@ -616,90 +774,105 @@
 :root[data-skin='redstringlite'] .article-card-surface {
   position: relative;
   margin-top: 1rem;
-  padding: 2.5rem 2.6rem 2.5rem;
-  background: var(--clipping-bg);
+  padding: 2.4rem 2.5rem 2.4rem;
+  background: var(--newsprint-bg);
   border: none;
   border-radius: 0;
   box-shadow: none;
-  filter: drop-shadow(0 8px 12px rgba(40, 20, 6, 0.38));
+  filter: drop-shadow(0 12px 16px rgba(35, 18, 6, 0.5));
 }
 
 :root[data-skin='redstringlite'] .article-card-surface::before {
   content: '';
   position: absolute;
-  top: -6px;
-  left: 18px;
-  right: 18px;
+  top: -5px;
+  left: 16px;
+  right: 16px;
   height: 22px;
-  background: var(--pin) left top / 22px 22px no-repeat, var(--pin) right top / 22px 22px no-repeat;
-  filter: var(--pin-shadow);
+  background: var(--pin-red) left top / 22px 22px no-repeat, var(--pin-red) right top / 22px 22px no-repeat;
+  filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.45));
 }
 
-:root[data-skin='redstringlite'] .article-byline,
-:root[data-skin='redstringlite'] .article-stats {
-  font-family: var(--font-type);
-  font-size: 0.82rem;
+:root[data-skin='redstringlite'] .article-byline {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: var(--text-secondary);
 }
 
 :root[data-skin='redstringlite'] .article-byline a {
-  color: var(--red);
+  color: var(--marker);
+}
+
+:root[data-skin='redstringlite'] .article-stats {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
 }
 
 :root[data-skin='redstringlite'] .article-actions {
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
 }
 
 :root[data-skin='redstringlite'] .article-headline {
   font-weight: 400;
-  font-size: 3rem;
-  line-height: 1.02;
+  font-size: 3.2rem;
+  line-height: 1;
   text-transform: uppercase;
   letter-spacing: 0.005em;
 }
 
 :root[data-skin='redstringlite'] .article-headline::before {
-  content: 'Case file · Exhibit A';
-  display: block;
-  margin-bottom: 0.8rem;
-  font-family: var(--font-type);
-  font-weight: 700;
-  font-size: 0.82rem;
-  line-height: 1.2;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--red);
+  content: 'SMOKING GUN';
+  display: table;
+  margin-bottom: 0.75rem;
+  padding: 0.16rem 0.6rem 0.1rem;
+  background: var(--marker);
+  color: #fff;
+  font-size: 1.05rem;
+  letter-spacing: 0.12em;
+  transform: rotate(-1.5deg);
 }
 
-/* Photos: grayscale prints on the newsprint, every one the same. */
-:root[data-skin='redstringlite'] .article-hero-image,
-:root[data-skin='redstringlite'] .article-section-image {
-  filter: grayscale(1) contrast(1.06);
+/* Photos: printed halftone on the newsprint. */
+:root[data-skin='redstringlite'] .article-hero-image {
+  filter: grayscale(1) contrast(1.15) brightness(1.04);
   mix-blend-mode: multiply;
   border-radius: 0;
 }
 
 :root[data-skin='redstringlite'] .article-section-image {
-  margin-top: 1.3rem;
-  margin-bottom: 1.5rem;
+  display: block;
+  max-width: 88%;
+  margin: 1.5rem auto 1.7rem;
+  border: 10px solid #fff;
+  border-bottom-width: 32px;
+  border-radius: 1px;
+  box-shadow: 0 8px 16px rgba(35, 18, 6, 0.35);
+  filter: sepia(0.3) saturate(0.85) contrast(1.04);
+  transform: rotate(1.2deg);
+}
+
+:root[data-skin='redstringlite'] .article-section:nth-of-type(2n) .article-section-image {
+  transform: rotate(-1.4deg);
 }
 
 :root[data-skin='redstringlite'] .article-intro,
 :root[data-skin='redstringlite'] .article-paragraph {
   color: var(--ink);
-  line-height: 1.7;
+  line-height: 1.72;
 }
 
 :root[data-skin='redstringlite'] .article-intro {
-  font-size: 1.15rem;
+  font-size: 1.12rem;
+  font-weight: 700;
 }
 
 :root[data-skin='redstringlite'] .article-paragraph {
-  font-size: 1.05rem;
+  font-size: 1.02rem;
 }
 
-/* Sections: numbered evidence, joined by one string down the left margin
- * from pin to pin, ending at the conclusion's pin. */
+/* Sections: each one is a numbered piece of evidence, labelled in marker. */
 :root[data-skin='redstringlite'] .article-body {
   counter-reset: evidence;
 }
@@ -707,115 +880,125 @@
 :root[data-skin='redstringlite'] .article-section {
   position: relative;
   counter-increment: evidence;
-  border-bottom: none;
+  border-bottom: 2px dashed rgba(22, 20, 18, 0.35);
+}
+
+/* Each section's pin sits in the left margin by its evidence label; its
+ * string runs down to the next section's pin (one section height plus the
+ * 2rem gap), and the last one runs on to the conclusion's pin. */
+:root[data-skin='redstringlite'] .article-section h2::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: calc(-1.35rem - 10px);
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  background: var(--pin-red);
+  filter: drop-shadow(2px 3px 1.5px rgba(0, 0, 0, 0.45));
+}
+
+:root[data-skin='redstringlite'] .article-section::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: calc(-1.35rem - 1.5px);
+  z-index: 1;
+  width: 3px;
+  height: calc(100% + 2rem);
+  background: linear-gradient(90deg, #8e0e12 0%, #e0322a 45%, #9c1015 100%);
+  border-radius: 2px;
 }
 
 :root[data-skin='redstringlite'] .article-section:last-of-type {
   border-bottom: none;
 }
 
-:root[data-skin='redstringlite'] .article-section h2::after {
-  content: '';
-  position: absolute;
-  top: 1px;
-  left: calc(-1.35rem - 9px);
-  z-index: 2;
-  width: 18px;
-  height: 18px;
-  background: var(--pin);
-  filter: var(--pin-shadow);
-}
-
-:root[data-skin='redstringlite'] .article-section::before {
-  content: '';
-  position: absolute;
-  top: 10px;
-  left: calc(-1.35rem - 1px);
-  z-index: 1;
-  width: 2px;
-  height: calc(100% + 2rem);
-  background: linear-gradient(90deg, #8e0e12 0%, #d9302a 50%, #8e0e12 100%);
-  border-radius: 2px;
-}
-
 :root[data-skin='redstringlite'] .article-section h2 {
   font-weight: 400;
-  font-size: 1.75rem;
-  line-height: 1.08;
+  font-size: 1.85rem;
+  line-height: 1.05;
   text-transform: uppercase;
 }
 
 :root[data-skin='redstringlite'] .article-section h2::before {
-  content: 'Evidence #' counter(evidence);
-  display: block;
-  margin-bottom: 0.4rem;
-  font-family: var(--font-type);
-  font-weight: 700;
-  font-size: 0.78rem;
-  line-height: 1.2;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--red);
+  content: 'evidence #' counter(evidence);
+  display: table;
+  margin-bottom: 0.35rem;
+  font-family: var(--font-marker);
+  font-size: 1.15rem;
+  line-height: 1.1;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--marker);
+  transform: rotate(-2deg);
 }
 
-/* The conclusion: a sticky note at the end of the string, with the one
- * handwritten verdict. */
+/* The conclusion: a sticky note stuck to the bottom of the clipping. */
 :root[data-skin='redstringlite'] .article-conclusion {
   position: relative;
   margin-top: 2rem;
   padding: 2.4rem 1.6rem 1.4rem;
   border: none;
-  background: var(--sticky);
-  font-family: var(--font-body);
-  font-size: 1.1rem;
+  background: linear-gradient(180deg, #fff59a 0%, var(--sticky) 25%, #f6e358 100%);
+  font-family: var(--font-type);
+  font-size: 1.15rem;
   line-height: 1.6;
   color: var(--ink);
-  box-shadow: 0 6px 12px -4px rgba(40, 20, 6, 0.35);
+  box-shadow: 0 10px 16px -6px rgba(35, 18, 6, 0.45);
 }
 
 :root[data-skin='redstringlite'] .article-conclusion::after {
   content: '';
   position: absolute;
-  top: 1px;
-  left: calc(-1.35rem - 9px);
-  width: 18px;
-  height: 18px;
-  background: var(--pin);
-  filter: var(--pin-shadow);
+  top: 2px;
+  left: calc(-1.35rem - 10px);
+  width: 20px;
+  height: 20px;
+  background: var(--pin-yellow);
+  filter: drop-shadow(2px 3px 1.5px rgba(0, 0, 0, 0.45));
 }
 
 :root[data-skin='redstringlite'] .article-conclusion::before {
-  content: 'I knew it.';
+  content: 'SEE?! I KNEW IT.';
   position: absolute;
-  top: 0.55rem;
-  left: 1.6rem;
+  top: 0.6rem;
+  left: 1.5rem;
   font-family: var(--font-marker);
   font-size: 1.2rem;
-  color: var(--red);
+  color: var(--marker);
   transform: rotate(-2deg);
 }
 
-/* Citations: a red underline and a red reference number. */
 :root[data-skin='redstringlite'] .citation-link {
   color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: rgba(200, 22, 29, 0.55);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
+  font-weight: 700;
+  text-decoration: none;
+  background: linear-gradient(100deg, transparent 1%, rgba(255, 230, 40, 0.85) 3%, rgba(255, 230, 40, 0.85) 97%, transparent 99%) 0 62% / 100% 70% no-repeat;
 }
 
 :root[data-skin='redstringlite'] .citation-link:hover {
-  color: var(--red);
-  text-decoration-color: var(--red);
+  color: var(--marker);
+  text-decoration: none;
 }
 
+/* Citation numbers circled in red marker. */
 :root[data-skin='redstringlite'] .citation-link sup {
-  font-family: var(--font-type);
-  font-weight: 700;
-  color: var(--red);
+  display: inline-block;
+  min-width: 1.35em;
+  margin-left: 0.15em;
+  padding: 0.05em 0.2em;
+  border: 2px solid var(--marker);
+  border-radius: 52% 48% 55% 45% / 48% 55% 45% 52%;
+  font-family: var(--font-marker);
+  font-weight: 400;
+  line-height: 1.05;
+  text-align: center;
+  color: var(--marker);
+  transform: rotate(-6deg);
 }
 
-/* Bunky: a typed index card pinned to the clipping. */
+/* Bunky: an informant's typed index card. */
 :root[data-skin='redstringlite'] .bunky-callout-toggle {
   display: inline-flex;
   align-items: center;
@@ -826,38 +1009,50 @@
   position: relative;
   max-width: 92%;
   margin-top: 1rem;
-  padding: 1.1rem 1.3rem 1rem;
+  padding: 22px 1.3rem 14px;
   border: none;
-  border-top: 2px solid var(--red);
   border-radius: 1px;
-  background: var(--paper-light);
-  box-shadow: 0 4px 10px rgba(40, 20, 6, 0.22);
+  background: linear-gradient(#e2574c, #e2574c) 0 18px / 100% 2px no-repeat,
+    repeating-linear-gradient(transparent 0 27px, #b9d1ea 27px 28px) 0 23px / 100% 100% no-repeat, var(--index);
+  box-shadow: 0 7px 14px rgba(35, 18, 6, 0.3);
+  transform: rotate(0.6deg);
+}
+
+:root[data-skin='redstringlite'] .bunky-bubble::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  background: var(--pin-yellow);
+  filter: drop-shadow(2px 3px 1.5px rgba(0, 0, 0, 0.4));
 }
 
 :root[data-skin='redstringlite'] .bunky-bubble p {
   margin: 0;
+  line-height: 28px;
 }
 
 :root[data-skin='redstringlite'] .bunky-blurb {
   font-family: var(--font-type);
-  font-weight: 700;
-  font-size: 1rem;
+  font-weight: 400;
+  font-size: 1.05rem;
 }
 
 :root[data-skin='redstringlite'] .bunky-analysis {
-  font-size: 0.98rem;
-  line-height: 1.6;
+  font-size: 0.95rem;
 }
 
 :root[data-skin='redstringlite'] .like-button.is-liked,
 :root[data-skin='redstringlite'] .bookmark-button.is-bookmarked,
 :root[data-skin='redstringlite'] .follow-button.is-following,
 :root[data-skin='redstringlite'] .comment-like.is-liked {
-  border-color: var(--red);
-  color: var(--red);
+  border-color: var(--ink);
 }
 
-/* Comments and the plain pages: cream sheets pinned to the board. */
+/* Comments and the plain pages: typed sheets pinned to the board. */
 :root[data-skin='redstringlite'] .comment-section,
 :root[data-skin='redstringlite'] .auth-page,
 :root[data-skin='redstringlite'] .history-page,
@@ -867,23 +1062,46 @@
 :root[data-skin='redstringlite'] .workshop-page,
 :root[data-skin='redstringlite'] .skins-page {
   position: relative;
-  background: var(--paper-light);
+  background: var(--index);
   border: none;
   border-radius: 1px;
-  box-shadow: 0 8px 18px rgba(40, 20, 6, 0.35);
+  box-shadow: 0 10px 22px rgba(35, 18, 6, 0.45);
+}
+
+:root[data-skin='redstringlite'] .comment-section {
+  padding-left: 4rem;
+  background: linear-gradient(90deg, transparent 3.1rem, #f2a19a 3.1rem, #f2a19a calc(3.1rem + 2px), transparent calc(3.1rem + 2px)),
+    radial-gradient(circle, #a87a4f 0 7px, transparent 7.5px) 1.05rem 40px / 16px 120px repeat-y,
+    repeating-linear-gradient(transparent 0 27px, #c5d8ec 27px 28px) 0 10px, #fffef8;
+  transform: rotate(0.4deg);
 }
 
 :root[data-skin='redstringlite'] .comment-section::before,
 :root[data-skin='redstringlite'] .auth-page::before {
   content: '';
   position: absolute;
-  top: -8px;
+  top: -9px;
   left: 50%;
-  width: 20px;
-  height: 20px;
-  margin-left: -10px;
-  background: var(--pin);
-  filter: var(--pin-shadow);
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  background: var(--pin-red);
+  filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.45));
+}
+
+:root[data-skin='redstringlite'] .auth-page {
+  transform: rotate(-0.8deg);
+}
+
+:root[data-skin='redstringlite'] .auth-page::after {
+  content: 'trust no one.';
+  position: absolute;
+  top: 1.9rem;
+  right: 1.6rem;
+  font-family: var(--font-marker);
+  font-size: 1.05rem;
+  color: var(--marker);
+  transform: rotate(-6deg);
 }
 
 :root[data-skin='redstringlite'] .comment-section h2,
@@ -896,7 +1114,7 @@
 :root[data-skin='redstringlite'] .skins-page h1,
 :root[data-skin='redstringlite'] .modal h2 {
   font-weight: 400;
-  font-size: 1.85rem;
+  font-size: 1.9rem;
   line-height: 1.05;
   text-transform: uppercase;
   letter-spacing: 0.01em;
@@ -909,69 +1127,81 @@
 }
 
 :root[data-skin='redstringlite'] .comment-item {
-  border-top: 1px solid rgba(27, 24, 21, 0.14);
+  border-top: none;
 }
 
 :root[data-skin='redstringlite'] .comment-author {
-  font-family: var(--font-type);
   font-size: 0.82rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--red);
+  color: var(--marker);
 }
 
 :root[data-skin='redstringlite'] .history-list li,
 :root[data-skin='redstringlite'] .folder-summary-list li,
 :root[data-skin='redstringlite'] .feedback-list li {
-  border-top: 1px solid rgba(27, 24, 21, 0.14);
+  border-top: 2px dashed rgba(22, 20, 18, 0.28);
 }
 
 :root[data-skin='redstringlite'] .modal {
-  background: var(--paper-light);
-  border: 1.5px solid var(--ink);
+  background: var(--index);
+  border: 2px solid var(--ink);
   border-radius: 1px;
 }
 
 :root[data-skin='redstringlite'] .modal-backdrop {
-  background: rgba(30, 16, 5, 0.5);
+  background: rgba(30, 16, 5, 0.55);
 }
 
 :root[data-skin='redstringlite'] .skins-card {
-  border-color: rgba(27, 24, 21, 0.25);
+  border-color: rgba(22, 20, 18, 0.3);
+}
+
+@media (max-width: 900px) {
+  :root[data-skin='redstringlite'] .site-dateline {
+    display: none;
+  }
 }
 
 /* Phones: two columns, the lead spans both; strings run across each row. */
 @media (max-width: 600px) {
   :root[data-skin='redstringlite'] {
-    --rsl-col-gap: 0.9rem;
-    --rsl-row-gap: 1.6rem;
+    --rs-col-gap: 0.9rem;
+    --rs-row-gap: 1.6rem;
   }
 
   :root[data-skin='redstringlite'] .site-logo {
-    font-size: 1.25rem;
+    font-size: 1.3rem;
   }
 
   :root[data-skin='redstringlite'] .app-main {
-    padding-top: 1.5rem;
+    padding-top: 1.6rem;
   }
 
   :root[data-skin='redstringlite'] .hero {
-    margin: 1rem 0.2rem 2.4rem;
-    padding: 2.1rem 1.1rem 2rem;
+    margin: 1rem 0.2rem 2.6rem;
+    padding: 2rem 1.1rem 2rem;
+  }
+
+  :root[data-skin='redstringlite'] .hero::after {
+    left: 6px;
+    bottom: 8px;
+    width: 92px;
+    height: 92px;
   }
 
   :root[data-skin='redstringlite'] .tagline::before {
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     letter-spacing: 0.14em;
   }
 
   :root[data-skin='redstringlite'] .tagline-lead {
-    font-size: 2.3rem;
+    font-size: 2.35rem;
   }
 
   :root[data-skin='redstringlite'] .tagline-punch {
-    font-size: 1.4rem;
+    font-size: 1.45rem;
   }
 
   :root[data-skin='redstringlite'] .belief-input {
@@ -981,19 +1211,19 @@
 
   :root[data-skin='redstringlite'] .belief-input-placeholder-overlay {
     font-size: 0.95rem;
-    padding: calc(0.7rem + 1.5px) calc(0.7rem + 1.5px);
+    padding: calc(0.7rem + 2px) calc(0.7rem + 2px);
   }
 
   :root[data-skin='redstringlite'] .belief-form button[type='submit'] {
-    font-size: 1rem;
-    padding: 0.45rem 0.5rem;
+    font-size: 1.05rem;
+    padding: 0.45rem 0.45rem;
   }
 
   :root[data-skin='redstringlite'] .discover-feed::before {
-    top: -2.1rem;
+    top: -2.25rem;
     left: 0.4rem;
     right: auto;
-    font-size: 1.05rem;
+    font-size: 1.1rem;
   }
 
   :root[data-skin='redstringlite'] .article-grid {
@@ -1010,13 +1240,16 @@
     margin: 0 0 0.55rem;
   }
 
-  :root[data-skin='redstringlite'] .article-card h3 {
-    font-size: 0.98rem;
+  :root[data-skin='redstringlite'] .article-card:nth-child(4n + 3) {
+    background-position: 0 calc(88px + 1.05rem), 0 calc(88px + 1.55rem), 0 0;
   }
 
-  :root[data-skin='redstringlite'] .article-card h3::before {
-    font-size: 0.62rem;
-    letter-spacing: 0.12em;
+  :root[data-skin='redstringlite'] .article-card h3 {
+    font-size: 1rem;
+  }
+
+  :root[data-skin='redstringlite'] .article-card:nth-child(4n + 3) h3 {
+    font-size: 0.86rem;
   }
 
   /* The lead spans both columns on its own row. */
@@ -1029,26 +1262,53 @@
   }
 
   :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child h3 {
-    font-size: 1.5rem;
-    line-height: 1.04;
+    font-size: 1.55rem;
+    line-height: 1.02;
+  }
+
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child h3::before {
+    content: 'EXHIBIT A';
+    display: table;
+    margin-bottom: 0.4rem;
+    padding: 0.1rem 0.4rem 0.06rem;
+    background: var(--marker);
+    color: #fff;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+  }
+
+  :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:first-child .article-card-stats::after {
+    content: '← THIS!!';
+    font-size: 1.2rem;
+    right: 0.8rem;
+    bottom: 0.7rem;
   }
 
   /* Right-column cards (3, 5, 7…) string to their left neighbour. */
   :root[data-skin='redstringlite'] .discover-feed .article-grid > .article-card:nth-child(2n + 3)::before {
     content: '';
-    width: calc(100% + var(--rsl-col-gap) - 9px);
+    width: calc(100% + var(--rs-col-gap) - 10px);
+  }
+
+  :root[data-skin='redstringlite'] .article-card:nth-child(5) .article-card-stats::after,
+  :root[data-skin='redstringlite'] .article-card:nth-child(11) .article-card-stats::after {
+    width: 66px;
+    right: -6px;
+    bottom: -16px;
+    padding: 0.45rem 0.25rem 0.4rem;
+    font-size: 0.68rem;
   }
 
   :root[data-skin='redstringlite'] .article-card-surface {
-    padding: 1.9rem 1.1rem 1.6rem;
+    padding: 1.8rem 1.1rem 1.6rem;
   }
 
   :root[data-skin='redstringlite'] .article-headline {
-    font-size: 2.1rem;
+    font-size: 2.2rem;
   }
 
   :root[data-skin='redstringlite'] .article-section h2 {
-    font-size: 1.4rem;
+    font-size: 1.45rem;
   }
 
   :root[data-skin='redstringlite'] .article-conclusion {
@@ -1062,11 +1322,26 @@
     left: calc(-0.6rem - 7px);
     width: 14px;
     height: 14px;
-    top: 3px;
+    top: 4px;
   }
 
   :root[data-skin='redstringlite'] .article-section::before {
     left: calc(-0.6rem - 1px);
-    top: 10px;
+    width: 2px;
+    top: 11px;
+  }
+
+  :root[data-skin='redstringlite'] .article-section-image {
+    max-width: 94%;
+    border-width: 7px;
+    border-bottom-width: 22px;
+  }
+
+  :root[data-skin='redstringlite'] .comment-section {
+    padding-left: 2.6rem;
+    background-position: 0 0, 0.55rem 40px, 0 10px, 0 0;
+    background: linear-gradient(90deg, transparent 2rem, #f2a19a 2rem, #f2a19a calc(2rem + 2px), transparent calc(2rem + 2px)),
+      radial-gradient(circle, #a87a4f 0 5px, transparent 5.5px) 0.5rem 40px / 12px 110px repeat-y,
+      repeating-linear-gradient(transparent 0 27px, #c5d8ec 27px 28px) 0 10px, #fffef8;
   }
 }

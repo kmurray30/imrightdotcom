@@ -140,10 +140,10 @@ export const SKINS = [
   {
     id: 'redstringlite',
     name: 'Red String Lite',
-    blurb: 'Red String, calmed down: the same cork board, pins and red string, with clean clippings, one red, and typed exhibit labels.',
-    swatches: ['#b08455', '#f6f1e4', '#c8161d', '#1b1815'],
+    blurb: 'Red String with the flavor text tidied: the same wall of clippings, pins and string, a calmer title card hung on a red string.',
+    swatches: ['#a87a4f', '#f6f1e3', '#d7261e', '#ffd400'],
     fonts:
-      'https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Permanent+Marker&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap',
+      'https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Permanent+Marker&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap',
   },
   {
     id: 'bbs',
