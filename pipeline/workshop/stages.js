@@ -71,7 +71,8 @@ export function isStageOutputStale(key, stageState) {
 export function normalizeStageState(run) {
   if (run.stageState?.stages && Object.keys(run.stageState.stages).length > 0) return run.stageState;
   const result = run.resultData;
-  if (!result || !run.startStage) return { seq: 0, stages: {} };
+  const published = run.stageState?.published ? { published: run.stageState.published } : {};
+  if (!result || !run.startStage) return { seq: 0, stages: {}, ...published };
   const prompts = systemPromptsFromDebugData(result);
   const stages = {};
   for (const stage of WORKBENCH_STAGES) {
@@ -90,5 +91,5 @@ export function normalizeStageState(run) {
       },
     };
   }
-  return { seq: 0, stages };
+  return { seq: 0, stages, ...published };
 }

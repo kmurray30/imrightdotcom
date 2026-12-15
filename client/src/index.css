@@ -1510,12 +1510,6 @@ select {
   margin-bottom: 0.75rem;
 }
 
-.workshop-prompt-reset {
-  align-self: flex-start;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
 .workshop-title-row {
   display: flex;
   align-items: baseline;
@@ -1769,4 +1763,27 @@ select {
   .article-card-stats {
     font-size: 0.75rem;
   }
+}
+
+.bench-publish {
+  margin-top: 2.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.bench-publish h2 {
+  margin: 0;
+}
+
+.bench-publish p {
+  margin: 0;
+}
+
+.bench-published {
+  color: var(--success-text);
 }

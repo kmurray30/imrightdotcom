@@ -5,6 +5,7 @@
  * see that module's docstring for why a non-admin gets 404, not 403.
  */
 
+import crypto from 'crypto';
 import { Router } from 'express';
 import { requireAdmin } from '../auth/require-admin.js';
 import { HttpError } from '../http-error.js';
@@ -17,7 +18,16 @@ import { stageOutputs } from '../../pipeline/workshop/outputs.js';
 import { runWithInteractionContext } from '../../lib/interaction-context.js';
 import { currentSystemPrompts, systemPromptsFromDebugData } from '../../pipeline/workshop/prompts.js';
 import { workbenchStage, normalizeStageState, stageInputSource } from '../../pipeline/workshop/stages.js';
-import { lookupPromptVersions } from '../data/prompt-versions.js';
+import { lookupPromptVersions, recordPromptVersions } from '../data/prompt-versions.js';
+import { publishPlan, publishedDebugData } from '../../pipeline/workshop/publish.js';
+import { parseJsonFromLlmResponse } from '../../lib/parse-json.js';
+import { slugify } from '../../pipeline/utils.js';
+import {
+  buildArticleData,
+  condenseForLlm,
+  fetchAndDownloadImages,
+  flattenAndDedupeCitations,
+} from '../../pipeline/stages/tabloid_generator/index.js';
 
 // Read once: prompt changes ship with a deploy, which restarts the process.
 const DEFAULT_SYSTEM_PROMPTS = currentSystemPrompts();
@@ -69,8 +79,15 @@ workshopRouter.get('/runs/:id', requireAdmin, async (req, res, next) => {
     const run = await Workshop.getRun(req.params.id);
     if (!run) throw new HttpError(404, 'run_not_found');
     const { resultData, stageState, ...rest } = run;
+    const normalized = normalizeStageState(run);
     res.json({
-      run: { ...rest, hasResult: Boolean(resultData), stageState: normalizeStageState(run) },
+      run: {
+        ...rest,
+        hasResult: Boolean(resultData),
+        stageState: normalized,
+        // Only a workbench made from an article can replace it.
+        publish: run.sourceArticleId ? publishPlan(normalized) : null,
+      },
       live: run.status === 'running' ? workshopLiveOutput(run.id) : null,
     });
   } catch (error) {
@@ -157,6 +174,69 @@ workshopRouter.post('/runs/:id/stages/:stage', requireAdmin, async (req, res, ne
     });
 
     res.status(202).json({ run: { id: run.id, status: 'running' } });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * Replaces the source article's live content with this workbench's output (rules:
+ * pipeline/workshop/publish.js). The new article gets a fresh slug, so its images (fetched here, as
+ * the pipeline's stage 6 would) never collide with the old ones. Its debug data is updated to
+ * match, so the Workshop's "original" (and the prompt history) is what is live now.
+ */
+workshopRouter.post('/runs/:id/publish', requireAdmin, async (req, res, next) => {
+  try {
+    const run = await Workshop.getRun(req.params.id);
+    if (!run) throw new HttpError(404, 'run_not_found');
+    if (!run.sourceArticleId) throw new HttpError(400, 'no_source_article');
+    if (run.status === 'running') throw new HttpError(409, 'stage_running');
+    const article = await Articles.getArticleById(run.sourceArticleId);
+    if (!article) throw new HttpError(404, 'source_article_not_found');
+
+    const stageState = normalizeStageState(run);
+    const plan = publishPlan(stageState);
+    if (!plan.ok) throw new HttpError(400, 'nothing_to_publish');
+
+    const resultData = run.resultData ?? {};
+    const sourceDebugData = await Articles.getDebugDataForArticle(run.sourceArticleId);
+    const rebuttals = plan.includesRebuttals
+      ? (stageOutputs(resultData).counterarguer?.sections ?? []).map((section) => ({ blurb: section.blurb ?? '', analysis: section.analysis ?? '' }))
+      : null;
+
+    let slug = null;
+    if (plan.replacesArticle) {
+      const parsed = parseJsonFromLlmResponse(resultData.tabloidRawOutput);
+      const content = parsed.article ?? parsed;
+      // Runs from before tabloidCitations was saved: rebuild them from the citations the tabloid
+      // ran on (the plan guarantees they are still that stage's latest).
+      const tabloidInput = stageState.stages.tabloid.output.inputFrom === 'run' ? resultData : sourceDebugData;
+      const citations = resultData.tabloidCitations ?? condenseForLlm(flattenAndDedupeCitations(tabloidInput?.extracted ?? {}));
+      slug = `${slugify(run.claimText)}-${crypto.randomBytes(4).toString('hex')}`;
+      const images = await fetchAndDownloadImages(content, slug).catch((error) => {
+        console.error('[workshop] publish: images failed:', error?.message ?? error);
+        return new Map();
+      });
+      const articleData = buildArticleData({
+        slug,
+        topic: run.claimText,
+        article: content,
+        condensed: citations,
+        images: Object.fromEntries(images),
+      });
+      await Articles.replaceArticleData(article.id, rebuttals ? { ...articleData, counterarguments: rebuttals } : articleData);
+    } else {
+      await Articles.mergeArticleData(article.id, { counterarguments: rebuttals });
+    }
+
+    const debugData = publishedDebugData({ sourceDebugData, resultData, plan, slug });
+    await Articles.saveDebugData(article.id, debugData);
+    await recordPromptVersions(systemPromptsFromDebugData(debugData)).catch((error) =>
+      console.error('[workshop] publish: could not record prompt versions:', error?.message ?? error)
+    );
+    const published = { at: new Date().toISOString(), seqs: plan.seqs };
+    await Workshop.markPublished(run.id, published);
+    res.json({ articleId: article.id, published });
   } catch (error) {
     next(error);
   }

@@ -138,6 +138,12 @@ export async function mergeArticleData(id, patch) {
     .where(eq(schema.articles.id, id));
 }
 
+/** Replaces article_data whole (the Workshop publishing a workbench's article over it). */
+export async function replaceArticleData(id, articleData) {
+  const db = getDb();
+  await db.update(schema.articles).set({ articleData, updatedAt: new Date() }).where(eq(schema.articles.id, id));
+}
+
 export async function listMyArticles(ownerUserId, { cursor = 0, limit = 30 } = {}) {
   const db = getDb();
   const rows = await db

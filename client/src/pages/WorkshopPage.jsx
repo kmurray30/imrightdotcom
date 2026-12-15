@@ -36,6 +36,7 @@ export function WorkshopPage() {
   // What the running stage has written so far ({ stage, output }), kept after it finishes until
   // its full output has loaded, so the column never blinks back to the old output.
   const [live, setLive] = useState(null);
+  const [defaultsVersion, setDefaultsVersion] = useState(0);
   const [defaults, setDefaults] = useState(null);
   const [configs, setConfigs] = useState(() => Object.fromEntries(STAGES.filter((s) => s.llm).map((s) => [s.key, emptyConfig()])));
   const [starting, setStarting] = useState(null);
@@ -126,7 +127,7 @@ export function WorkshopPage() {
     return () => {
       cancelled = true;
     };
-  }, [sourceArticleId, sourceKnown]);
+  }, [sourceArticleId, sourceKnown, defaultsVersion]);
 
   // Editors start as the latest prompt and the first known model, unless this workbench already
   // ran the stage: then as what it ran with. Edits are never overwritten.
@@ -287,6 +288,17 @@ export function WorkshopPage() {
           startError={stageErrors[stage.key]}
         />
       ))}
+
+      {currentRun?.publish && (
+        <PublishSection
+          run={currentRun}
+          disabled={anyRunning || Boolean(starting)}
+          onPublished={() => {
+            loadRun(currentRun.id);
+            setDefaultsVersion((v) => v + 1); // the original is now what was published
+          }}
+        />
+      )}
 
       {runId ? (
         <details className="workshop-debug-views">
@@ -532,6 +544,75 @@ function formatCost(cost) {
 
 function formatTime(ms) {
   return typeof ms === 'number' && ms > 0 ? `${(ms / 1000).toFixed(1)}s` : null;
+}
+
+/** Replaces the source article's live content with this workbench's (pipeline/workshop/publish.js). */
+function PublishSection({ run, disabled, onPublished }) {
+  const plan = run.publish;
+  const [confirming, setConfirming] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [error, setError] = useState(null);
+  const [justPublished, setJustPublished] = useState(false);
+
+  async function publish() {
+    setPublishing(true);
+    setError(null);
+    try {
+      await api.post(`/api/workshop/runs/${run.id}/publish`, {});
+      setJustPublished(true);
+      setConfirming(false);
+      onPublished();
+    } catch (err) {
+      setError(err.code ?? 'Could not publish it.');
+    } finally {
+      setPublishing(false);
+    }
+  }
+
+  const what = !plan.ok
+    ? null
+    : plan.replacesArticle
+      ? plan.includesRebuttals
+        ? 'its article and rebuttals'
+        : 'its article'
+      : 'its rebuttals';
+  const articleLink = <Link to={`/a/${run.sourceArticleId}`}>the live article</Link>;
+
+  return (
+    <section className="bench-publish">
+      <h2>Replace the live article</h2>
+      {plan.ok ? (
+        <p>
+          Puts this workbench&apos;s output ({what}) on {articleLink}, in place of what is there now. Everyone sees it
+          straight away, and this page&apos;s left column becomes the new version.
+        </p>
+      ) : (
+        <p className="workshop-run-meta">{plan.reason}</p>
+      )}
+      {plan.ok && plan.note && <p className="workshop-run-meta">{plan.note}</p>}
+      {plan.ok && plan.published ? (
+        <p className="bench-published">
+          {justPublished ? 'Done: ' : ''}this is what {articleLink} shows
+          {run.stageState?.published?.at ? ` (published ${formatDate(run.stageState.published.at)})` : ''}.
+        </p>
+      ) : confirming ? (
+        <div className="bench-run-row">
+          <span>Replace it for everyone?</span>
+          <button type="button" className="button-primary" disabled={publishing || disabled} onClick={publish}>
+            {publishing ? 'Replacing…' : 'Yes, replace it'}
+          </button>
+          <button type="button" className="link-button" disabled={publishing} onClick={() => setConfirming(false)}>
+            Cancel
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="button-primary" disabled={!plan.ok || disabled} onClick={() => setConfirming(true)}>
+          Replace the live article
+        </button>
+      )}
+      {error && <p className="form-error">{error}</p>}
+    </section>
+  );
 }
 
 function PastRuns({ runs }) {

@@ -49,6 +49,16 @@ export async function finishStageRun(id, { resultData, stageState }) {
     .where(eq(schema.workshopRuns.id, id));
 }
 
+/** Records what of this workbench was last published to its source article. */
+export async function markPublished(id, published) {
+  const db = getDb();
+  const state = schema.workshopRuns.stageState;
+  await db
+    .update(schema.workshopRuns)
+    .set({ stageState: sql`jsonb_set(${state}, '{published}', ${JSON.stringify(published)}::jsonb)`, updatedAt: new Date() })
+    .where(eq(schema.workshopRuns.id, id));
+}
+
 /** Marks a running stage as failed; its earlier output, if any, stays. */
 export async function failStageRun(id, stageKey, errorMessage) {
   const db = getDb();

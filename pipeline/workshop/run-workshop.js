@@ -120,7 +120,7 @@ async function runStageWork(key, { claimText, input, config, setLive }) {
         const parsed = parsePartialJson(text);
         return { tabloidRawOutput: parsed ? JSON.stringify(parsed) : null };
       });
-      await generateArticle(claimText, input.extracted, null, {
+      const { condensed } = await generateArticle(claimText, input.extracted, null, {
         model: config.model,
         systemPrompt: config.systemPrompt,
         onText: (soFar) => {
@@ -128,7 +128,12 @@ async function runStageWork(key, { claimText, input, config, setLive }) {
         },
         onRawCapture: ({ rawInput, rawOutput }) => Object.assign(raw, { rawInput, rawOutput }),
       });
-      return { tabloidRawInput: raw.rawInput ?? null, tabloidRawOutput: raw.rawOutput ?? null };
+      return {
+        tabloidRawInput: raw.rawInput ?? null,
+        tabloidRawOutput: raw.rawOutput ?? null,
+        // The citations the article's [phrase](id) links point at, for publishing it.
+        tabloidCitations: condensed.map((c) => ({ link: c.link, archiveLink: c.archiveLink ?? null, title: c.title ?? '' })),
+      };
     }
     case 'counterarguer': {
       const parsed = parseJsonFromLlmResponse(input.tabloidRawOutput);

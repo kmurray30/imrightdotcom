@@ -230,6 +230,56 @@ test.describe('Workshop (admin-only)', () => {
     await expect(stageSection(page, 'citations').locator('.bench-stale')).toHaveCount(0);
   });
 
+  test("replacing the live article puts the workbench's article on it, and makes it the new original", async ({ page }) => {
+    const owner = await seedGuestUser();
+    const article = await seedArticle({ ownerUserId: owner.id });
+    const articleJson = (headline, heading) =>
+      JSON.stringify({ article: { headline, intro: 'Intro.', sections: [{ heading, paragraphs: ['See [the source](1).'] }], conclusion: 'End.' } });
+    await seedDebugData(article.id, {
+      slug: article.articleData.slug,
+      extracted: { q: [{ link: 'https://example.com/a', title: 'Original citation' }] },
+      tabloidRawOutput: articleJson('Original headline', 'Original section'),
+      counterarguerRawOutput: '--- Section 0: Original section ---\n{"blurb":"Old.","analysis":"Old rebuttal."}',
+    });
+    const admin = await asAdmin(page);
+    const run = await seedWorkshopRun({
+      createdByUserId: admin.id,
+      sourceArticleId: article.id,
+      claimText: article.claimText,
+      startStage: null,
+      stageConfig: {},
+      resultData: {
+        slug: 'workshop-fixture-run',
+        tabloidRawOutput: articleJson('The Workbench Headline Goes Live', 'Workbench section'),
+        tabloidCitations: [{ link: 'https://example.com/new', archiveLink: null, title: 'Workbench citation' }],
+        counterarguerRawOutput: '--- Section 0: Workbench section ---\n{"blurb":"New zinger.","analysis":"New rebuttal."}',
+      },
+      stageState: {
+        seq: 2,
+        stages: {
+          tabloid: { status: 'done', output: { seq: 1, inputFrom: 'original', inputSeq: 0, model: 'grok-test', provider: 'xai', systemPrompt: 'edited' } },
+          counterarguer: { status: 'done', output: { seq: 2, inputFrom: 'run', inputSeq: 1, model: 'grok-test', provider: 'xai', systemPrompt: 'edited' } },
+        },
+      },
+    });
+
+    await page.goto(`/workshop/${run.id}`);
+    const publish = page.locator('.bench-publish');
+    await expect(publish).toContainText('its article and rebuttals');
+    await publish.getByRole('button', { name: 'Replace the live article' }).click();
+    await publish.getByRole('button', { name: 'Yes, replace it' }).click();
+    await expect(publish.locator('.bench-published')).toContainText('Done: this is what the live article shows', { timeout: 30_000 });
+    // The left column is now the published version.
+    await expect(stageSection(page, 'tabloid').locator('.workshop-compare-cell:not(.is-current)').filter({ hasText: 'The Workbench Headline Goes Live' })).toBeVisible();
+
+    const live = await (await page.request.get(`/api/articles/${article.id}`)).json();
+    const data = (live.article ?? live).articleData;
+    expect(data.headline).toBe('The Workbench Headline Goes Live');
+    expect(data.citations).toEqual([{ id: 1, link: 'https://example.com/new', archiveLink: null, title: 'Workbench citation' }]);
+    expect(data.counterarguments).toEqual([{ blurb: 'New zinger.', analysis: 'New rebuttal.' }]);
+    expect(data.slug).not.toBe(article.articleData.slug);
+  });
+
   test("shows each prompt beside the article's, saying whether it changed", async ({ page }) => {
     const latest = currentSystemPrompts();
     const owner = await seedGuestUser();
