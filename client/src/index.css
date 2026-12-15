@@ -1805,3 +1805,131 @@ select {
   border-color: var(--danger, #b3261e);
   color: var(--danger, #b3261e);
 }
+
+/* Skeletons: placeholders shaped like content still loading (components/ui/Skeleton.jsx, and
+ * the static copies in index.html painted before the app's script runs). Tinted from the text
+ * colour, so they suit light and dark skins alike. */
+.skeleton {
+  display: block;
+  background: rgba(127, 127, 127, 0.18);
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  border-radius: 6px;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+.skeleton-line {
+  height: 0.85em;
+  margin: 0.55em 0;
+}
+
+.skeleton-short {
+  width: 45%;
+}
+
+.skeleton-shorter {
+  width: 30%;
+}
+
+.skeleton-card {
+  pointer-events: none;
+  min-height: 15rem;
+}
+
+.skeleton-thumb {
+  width: calc(100% + 2.2rem);
+  height: 140px;
+  margin: -1.1rem -1.1rem 0.9rem;
+  border-radius: 0;
+}
+
+.skeleton-heading {
+  height: 1.05em;
+}
+
+.skeleton-article .skeleton-headline {
+  height: 2rem;
+  margin: 0.8rem 0;
+}
+
+.skeleton-article .skeleton-headline:first-of-type {
+  margin-top: 1.6rem;
+}
+
+.skeleton-buttons {
+  display: flex;
+  gap: 0.75rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.skeleton-button {
+  width: 4.5rem;
+  height: 2.6rem;
+  border-radius: var(--radius-md, 8px);
+}
+
+.skeleton-hero {
+  height: min(22rem, 50vw);
+  margin: 1.25rem 0;
+  border-radius: var(--radius-md, 8px);
+}
+
+.skeleton-heading-block {
+  margin: 1rem 0 1.5rem;
+}
+
+.skeleton-title {
+  width: min(16rem, 60%);
+  height: 2rem;
+}
+
+.history-list.is-skeleton li {
+  pointer-events: none;
+}
+
+/* The hero card's placeholder, before the app's script has drawn the real one (index.html). */
+.skeleton-hero-card .skeleton-line {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.skeleton-hero-card .skeleton-tagline {
+  width: min(24rem, 80%);
+  height: 2.2rem;
+}
+
+.skeleton-hero-card .skeleton-input {
+  height: 3rem;
+  margin: 1.5rem auto 0;
+  max-width: 34rem;
+  border-radius: var(--radius-md, 8px);
+}
+
+/* index.html's static first paint: only the skeleton for this page's shape shows (the early
+ * script sets data-boot on <html>). */
+.boot-home,
+.boot-article,
+.boot-page {
+  display: none;
+}
+
+:root[data-boot='home'] .boot-home,
+:root[data-boot='article'] .boot-article,
+:root[data-boot='page'] .boot-page {
+  display: block;
+}

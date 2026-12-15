@@ -424,25 +424,22 @@
   position: relative;
 }
 
-/* Notes to self, scratched faintly into the cork: easy to miss. They live in
- * the page margins, so most only appear on screens wide enough to have
- * margins (1240px+). Two also show on narrower screens: Day 47 in the gap
- * above the feed, and "if found" at the foot of every page. None sit
+/* Notes to self, scratched faintly into the cork: easy to miss. Home page
+ * only. They live in the page margins, so most only appear on screens wide
+ * enough to have margins (1240px+). Two also show on narrower screens: Day 47
+ * in the gap above the feed, and "if found" at the foot of the page. None sit
  * beside the title card, which has notes of its own.
  *
- *   .app-main::before      every page, left, partway down
- *   .app-main::after       every page, right, near the bottom
- *   .home-page::before     home, right
- *   .home-page::after      home, left
- *   .discover-feed::after  home, left, beside the first clipping
- *   .article-grid::before  feeds, right
- *   .article-grid::after   feeds, left
- *   .article-page::before  article, left
- *   .article-page::after   article, left, further down
+ *   .app-main::before      left, partway down
+ *   .app-main::after       right, near the bottom
+ *   .home-page::before     right
+ *   .home-page::after      left
+ *   .discover-feed::after  left, beside the first clipping
+ *   .article-grid::before  right
+ *   .article-grid::after   left
  */
 :root[data-skin='redstring'] .app-main,
-:root[data-skin='redstring'] .home-page,
-:root[data-skin='redstring'] .article-page {
+:root[data-skin='redstring'] .home-page {
   position: relative;
 }
 
@@ -452,9 +449,7 @@
 :root[data-skin='redstring'] .home-page::after,
 :root[data-skin='redstring'] .discover-feed::after,
 :root[data-skin='redstring'] .article-grid::before,
-:root[data-skin='redstring'] .article-grid::after,
-:root[data-skin='redstring'] .article-page::before,
-:root[data-skin='redstring'] .article-page::after {
+:root[data-skin='redstring'] .article-grid::after {
   position: absolute;
   white-space: pre;
   font-family: var(--font-marker);
@@ -462,6 +457,13 @@
   line-height: 1.15;
   color: rgba(46, 22, 6, 0.34);
   pointer-events: none;
+}
+
+:root[data-skin='redstring'] .app-main:not(:has(.home-page))::before,
+:root[data-skin='redstring'] .app-main:not(:has(.home-page))::after,
+:root[data-skin='redstring'] .app-main:not(:has(.home-page)) .article-grid::before,
+:root[data-skin='redstring'] .app-main:not(:has(.home-page)) .article-grid::after {
+  content: none;
 }
 
 /* Most notes sit a percentage of the way down the page or the feed, so while
@@ -477,12 +479,14 @@
   transition: opacity 0.4s ease;
 }
 
-:root[data-skin='redstring'] .app-main:has(.home-page):not(:has(.article-grid > :nth-child(4)))::before,
-:root[data-skin='redstring'] .app-main:has(.home-page):not(:has(.article-grid > :nth-child(4)))::after,
-:root[data-skin='redstring'] .home-page:not(:has(.article-grid > :nth-child(4)))::before,
-:root[data-skin='redstring'] .home-page:not(:has(.article-grid > :nth-child(4)))::after,
+:root[data-skin='redstring'] .app-main:has(.home-page):not(:has(.article-grid:not(.is-skeleton) > :nth-child(4)))::before,
+:root[data-skin='redstring'] .app-main:has(.home-page):not(:has(.article-grid:not(.is-skeleton) > :nth-child(4)))::after,
+:root[data-skin='redstring'] .home-page:not(:has(.article-grid:not(.is-skeleton) > :nth-child(4)))::before,
+:root[data-skin='redstring'] .home-page:not(:has(.article-grid:not(.is-skeleton) > :nth-child(4)))::after,
 :root[data-skin='redstring'] .article-grid:not(:has(> :nth-child(4)))::before,
-:root[data-skin='redstring'] .article-grid:not(:has(> :nth-child(4)))::after {
+:root[data-skin='redstring'] .article-grid:not(:has(> :nth-child(4)))::after,
+:root[data-skin='redstring'] .article-grid.is-skeleton::before,
+:root[data-skin='redstring'] .article-grid.is-skeleton::after {
   opacity: 0;
 }
 
@@ -506,9 +510,7 @@
   /* Left margin: right-aligned against the content column. */
   :root[data-skin='redstring'] .home-page::after,
   :root[data-skin='redstring'] .discover-feed::after,
-  :root[data-skin='redstring'] .article-grid::after,
-  :root[data-skin='redstring'] .article-page::before,
-  :root[data-skin='redstring'] .article-page::after {
+  :root[data-skin='redstring'] .article-grid::after {
     left: auto;
     right: calc(100% + 1.6rem);
     text-align: right;
@@ -578,17 +580,6 @@
     transform: rotate(-5deg);
   }
 
-  :root[data-skin='redstring'] .article-page::before {
-    content: 'they replaced\A gary. new gary\A blinks wrong';
-    top: 22%;
-    transform: rotate(-5deg);
-  }
-
-  :root[data-skin='redstring'] .article-page::after {
-    content: 'mom says this\A is “a lot”';
-    top: 60%;
-    transform: rotate(4deg);
-  }
 }
 
 :root[data-skin='redstring'] .discover-feed::before {

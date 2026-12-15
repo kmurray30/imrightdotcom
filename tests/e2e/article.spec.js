@@ -544,7 +544,7 @@ test.describe('Article page', () => {
     const article = await seedArticle({ ownerUserId: user.id });
     await page.goto(article.url);
 
-    await expect(page.locator('.article-byline')).toHaveText('by you');
+    await expect(page.locator('.article-byline')).toHaveText(/^by you · /);
     await expect(page.locator('.article-byline a')).toHaveCount(0);
   });
 
@@ -556,7 +556,7 @@ test.describe('Article page', () => {
     const article = await seedArticle({ ownerUserId: me.user.id });
     await page.goto(article.url);
 
-    await expect(page.locator('.article-byline')).toHaveText('by you');
+    await expect(page.locator('.article-byline')).toHaveText(/^by you · /);
   });
 });
 

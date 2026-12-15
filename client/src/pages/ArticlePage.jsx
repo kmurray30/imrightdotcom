@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { ArticleBody } from '../components/article/ArticleBody.jsx';
 import { VisibilityToggle } from '../components/article/VisibilityToggle.jsx';
 import { ListingToggle } from '../components/article/ListingToggle.jsx';
+import { SkeletonArticle } from '../components/ui/Skeleton.jsx';
 import { ShareButton } from '../components/article/ShareButton.jsx';
 import { DeleteArticleModal } from '../components/article/DeleteArticleModal.jsx';
 import { LikeButton } from '../components/social/LikeButton.jsx';
@@ -16,6 +17,20 @@ import { CommentSection } from '../components/social/CommentSection.jsx';
 // only an article this new (or one we just opened from a finished run) is
 // worth polling for them.
 const COUNTERARGUMENT_WAIT_MS = 10 * 60 * 1000;
+
+/** When the claim was made, in the reader's time zone. Rewrites of the article keep it. */
+function GeneratedAt({ createdAt }) {
+  const date = new Date(createdAt);
+  if (!createdAt || Number.isNaN(date.getTime())) return null;
+  return (
+    <>
+      {' · '}
+      <time className="article-generated-at" dateTime={date.toISOString()}>
+        {date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+      </time>
+    </>
+  );
+}
 
 export function ArticlePage() {
   const { id } = useParams();
@@ -50,7 +65,7 @@ export function ArticlePage() {
   }, [article?.id]);
 
   if (error) return <p className="empty-state">Article not found.</p>;
-  if (!article) return <p className="empty-state">Loading…</p>;
+  if (!article) return <SkeletonArticle />;
 
   const isOwner = user?.id === article.ownerUserId;
   const justGenerated = location.state?.justGenerated === true;
@@ -69,6 +84,7 @@ export function ArticlePage() {
             ) : (
               article.ownerDisplayName || 'Anonymous'
             )}
+            <GeneratedAt createdAt={article.createdAt} />
           </p>
           <div className="article-stats">
             <span>♥ {article.likeCount}</span>

@@ -14,6 +14,7 @@
 import fs from 'fs';
 import path from 'path';
 import express from 'express';
+import compression from 'compression';
 import { PROJECT_ROOT, CLIENT_DIST, SERVE_MODE, IS_SECURE, PORT, SERVE_HOST } from './config.js';
 import { parseCookies } from './auth/password-gate.js';
 import {
@@ -118,6 +119,9 @@ if (fs.existsSync(path.join(CLIENT_DIST, 'index.html'))) {
   // browsers may keep them for a year; a missing one is a 404, not index.html (a stale page asking
   // for an asset a deploy removed must not get HTML back as its script). Everything else, above all
   // index.html, is revalidated on every load so a deploy shows up at once.
+  // Gzipped (the app's script is ~350 KB, ~110 KB gzipped). Only the site's files: the API is
+  // registered above this, and its live progress streams must never be held back by compression.
+  app.use(compression({ filter: (req, res) => !req.path.startsWith('/api/') && compression.filter(req, res) }));
   app.use(
     '/assets',
     express.static(path.join(CLIENT_DIST, 'assets'), { immutable: true, maxAge: '1y', fallthrough: true }),

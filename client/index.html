@@ -19,6 +19,16 @@
           var retired = /*RETIRED_SKINS*/ {};
           if (Object.prototype.hasOwnProperty.call(retired, skin)) skin = retired[skin];
           document.documentElement.setAttribute('data-skin', skin);
+          // The skin's web fonts, started now rather than once the app's script has loaded
+          // (skinState.js finds this link by its id and keeps it).
+          var fonts = /*SKIN_FONT_URLS*/ {};
+          if (Object.prototype.hasOwnProperty.call(fonts, skin)) {
+            var fontLink = document.createElement('link');
+            fontLink.id = 'skin-fonts';
+            fontLink.rel = 'stylesheet';
+            fontLink.href = fonts[skin];
+            document.head.appendChild(fontLink);
+          }
           var urls = /*SKIN_CSS_URLS*/ {};
           var href = Object.prototype.hasOwnProperty.call(urls, skin) ? urls[skin] : null;
           if (!href) return;
@@ -31,15 +41,137 @@
         } catch (e) {}
       })();
     </script>
+    <script>
+      // Start the page's first data now, while the app's script is still downloading:
+      // src/api/client.js picks these up instead of asking again. Also tells the static
+      // skeleton below which page shape to show.
+      (function () {
+        try {
+          var path = location.pathname;
+          var article = path.match(/^\/a\/([0-9a-f-]{36})(?:\/|$)/i);
+          var urls = ['/api/account/me'];
+          var boot = 'page';
+          if (path === '/') {
+            boot = 'home';
+            if (window.crypto && crypto.randomUUID) {
+              window.__imrightDiscoverSeed = crypto.randomUUID();
+              urls.push('/api/discover?seed=' + window.__imrightDiscoverSeed + '&sort=new&cursor=0');
+            }
+          } else if (article) {
+            boot = 'article';
+            urls.push('/api/articles/' + article[1]);
+          }
+          document.documentElement.setAttribute('data-boot', boot);
+          var store = (window.__imrightPrefetch = {});
+          urls.forEach(function (url) {
+            store[url] = { at: Date.now(), response: fetch(url, { credentials: 'include' }) };
+          });
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Loaded without holding up the first paint: text shows in a fallback font until it is in. -->
     <link
       href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media = 'all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- What shows before the app's script has run: the real header, and a skeleton of the page
+         (home, article, or any other page), made of the app's own classes so the skin styles it.
+         React replaces all of it on its first render. Keep it in step with Header.jsx, HomePage.jsx,
+         DiscoverFeed.jsx and components/ui/Skeleton.jsx. -->
+    <div id="root">
+      <header class="site-header">
+        <a href="/" class="site-logo">imright.com</a>
+        <div class="site-dateline" aria-hidden="true">
+          <span>Est. 2025</span>
+          <span id="boot-dateline"></span>
+          <span>Every belief, independently confirmed</span>
+        </div>
+        <div class="site-nav-menu">
+          <button type="button" class="site-nav-toggle" aria-label="Menu" tabindex="-1">
+            <span class="nav-toggle-icon" aria-hidden="true">☰</span>
+          </button>
+        </div>
+      </header>
+      <main class="app-main" inert>
+        <div class="home-page boot-home">
+          <section class="hero">
+            <p class="tagline">
+              <span class="tagline-lead">State any belief.</span>
+              <span class="tagline-punch">We'll prove you right.</span>
+            </p>
+            <div class="belief-form-wrapper">
+              <form class="belief-form">
+                <div class="belief-input-wrap"><input class="belief-input" aria-hidden="true" /></div>
+                <button type="button" class="button-primary">Prove me right!</button>
+              </form>
+            </div>
+          </section>
+          <section class="discover-feed">
+            <div class="discover-tabs">
+              <button type="button" class="is-active">Discover</button>
+              <button type="button" disabled>Following</button>
+            </div>
+            <form class="discover-search">
+              <div class="discover-sort"><button type="button" class="discover-sort-toggle">↕</button></div>
+              <input placeholder="Search public articles..." aria-hidden="true" />
+              <button type="button">Search</button>
+            </form>
+            <div class="article-grid is-skeleton" aria-busy="true">
+              <div class="article-card skeleton-card"><span class="skeleton skeleton-thumb"></span><span class="skeleton skeleton-line skeleton-heading" style="width: 92%"></span><span class="skeleton skeleton-line skeleton-heading" style="width: 78%"></span><span class="skeleton skeleton-line skeleton-short"></span></div>
+              <div class="article-card skeleton-card"><span class="skeleton skeleton-thumb"></span><span class="skeleton skeleton-line skeleton-heading" style="width: 78%"></span><span class="skeleton skeleton-line skeleton-heading" style="width: 85%"></span><span class="skeleton skeleton-line skeleton-short"></span></div>
+              <div class="article-card skeleton-card"><span class="skeleton skeleton-thumb"></span><span class="skeleton skeleton-line skeleton-heading" style="width: 85%"></span><span class="skeleton skeleton-line skeleton-heading" style="width: 64%"></span><span class="skeleton skeleton-line skeleton-short"></span></div>
+              <div class="article-card skeleton-card"><span class="skeleton skeleton-thumb"></span><span class="skeleton skeleton-line skeleton-heading" style="width: 64%"></span><span class="skeleton skeleton-line skeleton-heading" style="width: 88%"></span><span class="skeleton skeleton-line skeleton-short"></span></div>
+              <div class="article-card skeleton-card"><span class="skeleton skeleton-thumb"></span><span class="skeleton skeleton-line skeleton-heading" style="width: 88%"></span><span class="skeleton skeleton-line skeleton-heading" style="width: 71%"></span><span class="skeleton skeleton-line skeleton-short"></span></div>
+              <div class="article-card skeleton-card"><span class="skeleton skeleton-thumb"></span><span class="skeleton skeleton-line skeleton-heading" style="width: 71%"></span><span class="skeleton skeleton-line skeleton-heading" style="width: 92%"></span><span class="skeleton skeleton-line skeleton-short"></span></div>
+            </div>
+          </section>
+        </div>
+        <div class="article-page boot-article" aria-busy="true">
+          <div class="article-card-surface skeleton-article">
+            <span class="skeleton skeleton-line skeleton-short"></span>
+            <span class="skeleton skeleton-line skeleton-shorter"></span>
+            <div class="skeleton-buttons"><span class="skeleton skeleton-button"></span><span class="skeleton skeleton-button"></span><span class="skeleton skeleton-button"></span></div>
+            <span class="skeleton skeleton-line skeleton-headline" style="width: 92%"></span>
+            <span class="skeleton skeleton-line skeleton-headline" style="width: 78%"></span>
+            <span class="skeleton skeleton-hero"></span>
+            <span class="skeleton skeleton-line" style="width: 92%"></span>
+            <span class="skeleton skeleton-line" style="width: 78%"></span>
+            <span class="skeleton skeleton-line" style="width: 85%"></span>
+            <span class="skeleton skeleton-line" style="width: 64%"></span>
+            <span class="skeleton skeleton-line" style="width: 88%"></span>
+          </div>
+        </div>
+        <div class="boot-page" aria-busy="true">
+          <div class="skeleton-heading-block"><span class="skeleton skeleton-line skeleton-title"></span><span class="skeleton skeleton-line skeleton-short"></span></div>
+          <span class="skeleton skeleton-line" style="width: 92%"></span>
+          <span class="skeleton skeleton-line" style="width: 78%"></span>
+          <span class="skeleton skeleton-line" style="width: 85%"></span>
+          <span class="skeleton skeleton-line" style="width: 64%"></span>
+        </div>
+      </main>
+      <script>
+        try {
+          document.getElementById('boot-dateline').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'long',
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric',
+          });
+        } catch (e) {}
+      </script>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

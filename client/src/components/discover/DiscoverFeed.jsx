@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../api/client.js';
+import { SkeletonCards } from '../ui/Skeleton.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { ArticleCard } from './ArticleCard.jsx';
 
@@ -12,6 +13,16 @@ const PAGE_SIZE = 30;
  * consistent and only reshuffles between separate loads. */
 function newSeed() {
   return crypto.randomUUID();
+}
+
+/** The first load's seed: the one index.html already fetched the feed with, if it did. */
+function firstSeed() {
+  const seed = typeof window !== 'undefined' ? window.__imrightDiscoverSeed : null;
+  if (seed) {
+    delete window.__imrightDiscoverSeed;
+    return seed;
+  }
+  return newSeed();
 }
 
 const SORT_OPTIONS = [
@@ -28,11 +39,12 @@ export function DiscoverFeed() {
   const sortMenuRef = useRef(null);
   const [query, setQuery] = useState('');
   const [activeQuery, setActiveQuery] = useState('');
-  const [seed, setSeed] = useState(newSeed);
+  const [seed, setSeed] = useState(firstSeed);
   const [articles, setArticles] = useState([]);
   const [cursor, setCursor] = useState(0);
   const [hasMore, setHasMore] = useState(true);
-  const [isLoading, setIsLoading] = useState(false);
+  // True from the start: the first load begins right after the first render.
+  const [isLoading, setIsLoading] = useState(true);
   // Bumped each time the list is replaced (tab, sort, search, reshuffle):
   // a response from an older generation, e.g. the Discover page that
   // arrives after a fast switch to Following, is dropped.
@@ -176,11 +188,15 @@ export function DiscoverFeed() {
         )}
       </form>
 
-      <div className="article-grid">
-        {articles.map((article) => (
-          <ArticleCard key={article.id} article={article} />
-        ))}
-      </div>
+      {isLoading && articles.length === 0 ? (
+        <SkeletonCards />
+      ) : (
+        <div className="article-grid">
+          {articles.map((article) => (
+            <ArticleCard key={article.id} article={article} />
+          ))}
+        </div>
+      )}
       {!isLoading && articles.length === 0 && <p className="empty-state">Nothing here yet.</p>}
       {hasMore && articles.length > 0 && (
         <button type="button" disabled={isLoading} onClick={() => load(cursor, false)} className="load-more">
