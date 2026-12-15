@@ -4,18 +4,22 @@
  * Writes nothing; prints what it finds as it goes. Run it where Wikipedia is
  * reachable (e.g. a temporary Railway service).
  *
- *   1. Wikimedia's own daily/monthly counts of distinct edited articles.
- *   2. Distinct articles edited in the last 1, 7 and 30 days, counted from
- *      recent changes (only each page's latest revision, so one row per page).
- *   3. For a random sample of the articles edited in each window: the
- *      article's revision at the window's start vs its latest revision, both
- *      run through the index's span extractor, to count how many embedded
- *      spans actually changed (new or edited text = would be re-embedded).
- *   4. Embedding cost on this machine: CPU seconds per span for the index's
+ *   1. Wikimedia's own daily/monthly counts of edits and of distinct edited
+ *      articles (these lag by a few weeks).
+ *   2. For each window (1, 7, 30 days): a random sample of the article edits
+ *      made in it (the latest edit before a random moment). Each sampled
+ *      article's revision at the window's start and its latest revision go
+ *      through the index's span extractor, to count how many embedded spans
+ *      actually changed (new or edited text = would be re-embedded). An
+ *      article edited k times in the window is k times as likely to be
+ *      sampled, so every figure weights it by 1/k: the results are per
+ *      distinct article, and edits × mean(1/k) estimates how many distinct
+ *      articles the window holds.
+ *   3. Embedding cost on this machine: CPU seconds per span for the index's
  *      model at a few settings, and how close the quantized model's vectors
  *      are to the full-precision ones.
  *
- *   node tools/wiki-index/scripts/measure-refresh.js [--sample 200] [--embed 1500] [--rc-minutes 40]
+ *   node tools/wiki-index/scripts/measure-refresh.js [--sample 200] [--embed 1500]
  */
 import os from 'os';
 import { extractSpans } from '../spanExtractor.js';
@@ -31,7 +35,6 @@ const option = (name, fallback) => {
 };
 const SAMPLE = option('sample', 200);
 const EMBED_TEXTS = option('embed', 1500);
-const RC_MINUTES = option('rc-minutes', 40);
 const WINDOWS = [1, 7, 30];
 const FETCH_CONCURRENCY = 4;
 
@@ -98,6 +101,16 @@ async function mapLimit(items, limit, fn) {
   return results;
 }
 
+/** Weighted mean and its standard error (ratio estimator), plus the unweighted spread. */
+function weighted(values, weights) {
+  if (values.length === 0) return { n: 0 };
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  const mean = values.reduce((sum, v, i) => sum + v * weights[i], 0) / total;
+  const variance = values.reduce((sum, v, i) => sum + (weights[i] * (v - mean)) ** 2, 0) / total ** 2;
+  const { median, p90, max } = stats(values);
+  return { n: values.length, mean: round(mean, 2), stderr: round(Math.sqrt(variance), 2), median, p90, max };
+}
+
 // ---------------------------------------------------------------- 1. Wikimedia's counts
 
 async function wikimediaCounts() {
@@ -106,103 +119,63 @@ async function wikimediaCounts() {
   const monthlyFrom = ymd(new Date(now - 400 * DAY_MS));
   const to = ymd(now);
   const results = (body) => body?.items?.[0]?.results ?? [];
-  const [edited, created, monthly] = await Promise.all([
+  const [edited, created, edits, monthly] = await Promise.all([
     fetchWithRetry(`${METRICS}/edited-pages/aggregate/en.wikipedia.org/all-editor-types/content/all-activity-levels/daily/${dailyFrom}/${to}`),
     fetchWithRetry(`${METRICS}/edited-pages/new/en.wikipedia.org/all-editor-types/content/daily/${dailyFrom}/${to}`),
+    fetchWithRetry(`${METRICS}/edits/aggregate/en.wikipedia.org/all-editor-types/content/daily/${dailyFrom}/${to}`),
     fetchWithRetry(`${METRICS}/edited-pages/aggregate/en.wikipedia.org/all-editor-types/content/all-activity-levels/monthly/${monthlyFrom}/${to}`),
   ]);
   const daily = results(edited).slice(-30);
-  const dailyNew = results(created).slice(-30);
-  const months = results(monthly).slice(-6);
+  const dailyEdits = results(edits).slice(-30);
   log(`Wikimedia daily distinct edited articles, last ${daily.length} days available (${daily[0]?.timestamp?.slice(0, 10)} … ${daily.at(-1)?.timestamp?.slice(0, 10)}):`,
     JSON.stringify(stats(daily.map((r) => r.edited_pages))));
-  log('Wikimedia daily new articles:', JSON.stringify(stats(dailyNew.map((r) => r.new_pages))));
-  for (const month of months) log(`Wikimedia distinct edited articles in month ${month.timestamp.slice(0, 7)}: ${month.edited_pages}`);
+  log('Wikimedia daily article edits:', JSON.stringify(stats(dailyEdits.map((r) => r.edits))));
+  log('Wikimedia daily new articles:', JSON.stringify(stats(results(created).slice(-30).map((r) => r.new_pages))));
+  for (const month of results(monthly).slice(-6)) log(`Wikimedia distinct edited articles in month ${month.timestamp.slice(0, 7)}: ${month.edited_pages}`);
+  return { editsPerDay: stats(dailyEdits.map((r) => r.edits)).mean };
 }
 
-// ---------------------------------------------------------------- 2. Recent changes
+// ---------------------------------------------------------------- 2. Span changes
 
-/** Keeps a uniform random sample of at most `size` of the items offered to it. */
-function reservoir(size) {
-  const items = [];
-  let seen = 0;
+async function api(params) {
+  return fetchWithRetry(`${API}?${new URLSearchParams({ ...params, format: 'json', formatversion: '2', maxlag: '5' })}`);
+}
+
+/** The latest article edit at or before `time`: a random edit when `time` is random. */
+async function editAt(time) {
+  const body = await api({
+    action: 'query', list: 'recentchanges', rcnamespace: '0', rctype: 'edit|new', rcprop: 'title|ids|timestamp',
+    rclimit: '1', rcstart: time.toISOString(),
+  });
+  const change = body.query.recentchanges[0];
+  return change ? { title: change.title, pageId: change.pageid } : null;
+}
+
+/** The page's latest revision, how many edits it got since `windowStart` (capped at 500), and its revision at `windowStart` (null if it didn't exist yet). */
+async function revisions(pageId, windowStart) {
+  const [inWindow, before] = await Promise.all([
+    api({ action: 'query', prop: 'revisions', pageids: String(pageId), rvlimit: 'max', rvend: windowStart, rvprop: 'ids' }),
+    api({ action: 'query', prop: 'revisions', pageids: String(pageId), rvlimit: '1', rvstart: windowStart, rvdir: 'older', rvprop: 'ids' }),
+  ]);
+  const page = inWindow.query?.pages?.[0];
+  if (!page || page.missing || !page.revisions?.length) return null;
   return {
-    offer(item) {
-      seen++;
-      if (items.length < size) items.push(item);
-      else {
-        const j = Math.floor(Math.random() * seen);
-        if (j < size) items[j] = item;
-      }
-    },
-    items,
+    title: page.title,
+    latest: page.revisions[0].revid,
+    edits: page.revisions.length,
+    old: before.query?.pages?.[0]?.revisions?.[0]?.revid ?? null,
   };
 }
-
-async function recentChanges() {
-  const now = Date.now();
-  const longest = Math.max(...WINDOWS);
-  const counts = Object.fromEntries(WINDOWS.map((days) => [days, 0]));
-  const created = Object.fromEntries(WINDOWS.map((days) => [days, 0]));
-  const samples = Object.fromEntries(WINDOWS.map((days) => [days, reservoir(SAMPLE)]));
-  const params = new URLSearchParams({
-    action: 'query', list: 'recentchanges', rcnamespace: '0', rctype: 'edit|new', rctoponly: '1',
-    rcprop: 'title|ids|timestamp', rclimit: 'max', rcend: new Date(now - longest * DAY_MS).toISOString(),
-    format: 'json', formatversion: '2', maxlag: '5',
-  });
-  let requests = 0;
-  let oldestSeen = null;
-  let complete = false;
-  while (Date.now() - startedAt < RC_MINUTES * 60_000) {
-    const body = await fetchWithRetry(`${API}?${params}`);
-    requests++;
-    for (const change of body.query.recentchanges) {
-      const ageDays = (now - Date.parse(change.timestamp)) / DAY_MS;
-      oldestSeen = change.timestamp;
-      for (const days of WINDOWS) {
-        if (ageDays > days) continue;
-        counts[days]++;
-        if (change.type === 'new') created[days]++;
-        samples[days].offer({ title: change.title, pageId: change.pageid, revId: change.revid });
-      }
-    }
-    if (requests % 100 === 0) log(`  recent changes: ${requests} requests, back to ${oldestSeen}, ${counts[longest]} pages`);
-    if (!body.continue) {
-      complete = true;
-      break;
-    }
-    params.set('rccontinue', body.continue.rccontinue);
-  }
-  const reachedDays = oldestSeen ? (now - Date.parse(oldestSeen)) / DAY_MS : 0;
-  log(`Recent changes: ${requests} requests; ${complete ? 'complete' : `stopped at the time limit, back ${round(reachedDays, 2)} days`}.`);
-  for (const days of WINDOWS) {
-    const covered = complete || reachedDays >= days;
-    log(`Distinct articles edited in the last ${days} day(s): ${counts[days]}${covered ? '' : ' (PARTIAL: window not fully read)'}; created in it: ${created[days]}`);
-  }
-  return { samples, counts, complete, reachedDays };
-}
-
-// ---------------------------------------------------------------- 3. Span changes
 
 async function revisionHtml(revId) {
   return fetchWithRetry(`${REST}/revision/${revId}/html`, { json: false });
 }
 
-/** The page's revision at `isoTime` (the latest one at or before it), or null if the page didn't exist yet. */
-async function revisionAt(pageId, isoTime) {
-  const params = new URLSearchParams({
-    action: 'query', prop: 'revisions', pageids: String(pageId), rvlimit: '1', rvstart: isoTime, rvdir: 'older',
-    rvprop: 'ids|timestamp', format: 'json', formatversion: '2', maxlag: '5',
-  });
-  const body = await fetchWithRetry(`${API}?${params}`);
-  return body.query?.pages?.[0]?.revisions?.[0]?.revid ?? null;
-}
-
 function embedTexts(title, html) {
   const cpu = process.cpuUsage();
-  const { spans, unembedded } = extractSpans(html ?? '', SPAN_OPTIONS);
+  const { spans } = extractSpans(html ?? '', SPAN_OPTIONS);
   const { user, system } = process.cpuUsage(cpu);
-  return { texts: spans.map((s) => `${title} — ${s.section}: ${s.text}`), unembedded: unembedded.length, cpuMs: (user + system) / 1000 };
+  return { texts: spans.map((s) => `${title} — ${s.section}: ${s.text}`), cpuMs: (user + system) / 1000 };
 }
 
 /** How many of `after` aren't in `before` (as a multiset), and the reverse. */
@@ -220,51 +193,62 @@ function diff(before, after) {
   return { added, removed };
 }
 
-async function spanChanges(days, sample, collected) {
-  const windowStart = new Date(Date.now() - days * DAY_MS).toISOString();
+async function spanChanges(days, editsPerDay, collected) {
+  const now = Date.now();
+  const windowStart = new Date(now - days * DAY_MS).toISOString();
+  const times = Array.from({ length: SAMPLE }, () => new Date(now - Math.random() * days * DAY_MS));
   let failures = 0;
-  const rows = (await mapLimit(sample, FETCH_CONCURRENCY, async ({ title, pageId, revId }) => {
+  const rows = (await mapLimit(times, FETCH_CONCURRENCY, async (time) => {
     try {
+      const edit = await editAt(time);
+      if (!edit) return null;
+      const revs = await revisions(edit.pageId, windowStart);
+      if (!revs) return null; // deleted since
       const fetchStart = performance.now();
-      const oldRevId = await revisionAt(pageId, windowStart);
-      const [oldHtml, newHtml] = await Promise.all([oldRevId ? revisionHtml(oldRevId) : null, revisionHtml(revId)]);
+      const [oldHtml, newHtml] = await Promise.all([revs.old ? revisionHtml(revs.old) : null, revisionHtml(revs.latest)]);
       const fetchMs = performance.now() - fetchStart;
-      if (newHtml == null) return null; // deleted since it was listed
-      const before = oldHtml == null ? { texts: [] } : embedTexts(title, oldHtml);
-      const after = embedTexts(title, newHtml);
+      if (newHtml == null) return null;
+      const before = oldHtml == null ? { texts: [] } : embedTexts(revs.title, oldHtml);
+      const after = embedTexts(revs.title, newHtml);
       if (collected.length < EMBED_TEXTS * 2) collected.push(...after.texts.slice(0, 20));
       return {
-        title, isNew: oldRevId == null, before: before.texts.length, after: after.texts.length,
-        ...diff(before.texts, after.texts), htmlKb: newHtml.length / 1024, extractCpuMs: after.cpuMs, fetchMs,
+        title: revs.title, weight: 1 / revs.edits, edits: revs.edits, isNew: revs.old == null,
+        before: before.texts.length, after: after.texts.length, ...diff(before.texts, after.texts),
+        htmlKb: newHtml.length / 1024, extractCpuMs: after.cpuMs, fetchMs,
       };
     } catch (error) {
       failures++;
-      if (failures <= 5) log(`  failed on "${title}": ${error.message}`);
+      if (failures <= 5) log(`  failed: ${error.message}`);
       return null;
     }
   })).filter(Boolean);
 
-  const withSpans = rows.filter((r) => r.before > 0 || r.after > 0);
-  log(`Span changes over ${days} day(s), ${rows.length} sampled articles (${failures} failed):`);
-  log(`  created in the window: ${rows.filter((r) => r.isNew).length}; with any embedded span (before or after): ${withSpans.length} (${round((100 * withSpans.length) / Math.max(1, rows.length))}%)`);
-  log(`  embedded spans per article after:`, JSON.stringify(stats(rows.map((r) => r.after))));
-  log(`  spans to embed per edited article (new or changed text):`, JSON.stringify(stats(rows.map((r) => r.added))));
-  log(`  spans to delete per edited article:`, JSON.stringify(stats(rows.map((r) => r.removed))));
-  log(`  edited articles needing no embedding at all: ${rows.filter((r) => r.added === 0).length}`);
-  log(`  HTML size (KB):`, JSON.stringify(stats(rows.map((r) => Math.round(r.htmlKb)))));
-  log(`  extraction CPU ms per article:`, JSON.stringify(stats(rows.map((r) => Math.round(r.extractCpuMs)))));
-  log(`  fetch wall ms per article (both revisions):`, JSON.stringify(stats(rows.map((r) => Math.round(r.fetchMs)))));
+  const w = rows.map((r) => r.weight);
+  const share = (test) => round((100 * rows.reduce((sum, r) => sum + (test(r) ? r.weight : 0), 0)) / w.reduce((a, b) => a + b, 0));
+  const meanWeight = w.reduce((a, b) => a + b, 0) / Math.max(1, rows.length);
+  log(`Over the last ${days} day(s): ${rows.length} sampled edits (${failures} failed). Per distinct edited article (weighted by 1/edits):`);
+  log(`  edits per article in the window (unweighted):`, JSON.stringify(stats(rows.map((r) => r.edits))));
+  if (editsPerDay) log(`  → estimated distinct articles edited in ${days} day(s): ${Math.round(days * editsPerDay * meanWeight)} (${days} × ${Math.round(editsPerDay)} edits/day × mean 1/edits ${round(meanWeight, 3)})`);
+  log(`  created in the window: ${share((r) => r.isNew)}%; with any embedded span before or after: ${share((r) => r.before > 0 || r.after > 0)}%; needing no embedding: ${share((r) => r.added === 0)}%`);
+  log(`  embedded spans per article now:`, JSON.stringify(weighted(rows.map((r) => r.after), w)));
+  log(`  spans to embed per article (new or changed text):`, JSON.stringify(weighted(rows.map((r) => r.added), w)));
+  log(`  spans to delete per article:`, JSON.stringify(weighted(rows.map((r) => r.removed), w)));
+  log(`  HTML size KB:`, JSON.stringify(weighted(rows.map((r) => Math.round(r.htmlKb)), w)));
+  log(`  extraction CPU ms per article:`, JSON.stringify(weighted(rows.map((r) => Math.round(r.extractCpuMs)), w)));
+  log(`  fetch wall ms per article (both revisions):`, JSON.stringify(weighted(rows.map((r) => Math.round(r.fetchMs)), w)));
   const top = [...rows].sort((a, b) => b.added - a.added).slice(0, 5);
-  log(`  biggest:`, top.map((r) => `${r.title} (+${r.added}/-${r.removed}${r.isNew ? ', new' : ''})`).join('; '));
+  log(`  biggest:`, top.map((r) => `${r.title} (+${r.added}/-${r.removed}, ${r.edits} edits${r.isNew ? ', new' : ''})`).join('; '));
   return rows;
 }
 
 async function inIndexShare(rows) {
   const pool = getPool();
   if (!pool || rows.length === 0) return;
-  const titles = [...new Set(rows.map((r) => r.title))];
-  const { rows: found } = await pool.query('SELECT DISTINCT title FROM wiki_citation_spans WHERE title = ANY($1::text[])', [titles]);
-  log(`Sampled edited articles already in the span index: ${found.length} of ${titles.length} (${round((100 * found.length) / titles.length)}%)`);
+  const { rows: found } = await pool.query('SELECT DISTINCT title FROM wiki_citation_spans WHERE title = ANY($1::text[])', [[...new Set(rows.map((r) => r.title))]]);
+  const indexed = new Set(found.map((r) => r.title));
+  const total = rows.reduce((sum, r) => sum + r.weight, 0);
+  const inIndex = rows.reduce((sum, r) => sum + (indexed.has(r.title) ? r.weight : 0), 0);
+  log(`Sampled edited articles (all windows, weighted) already in the span index: ${round((100 * inIndex) / total)}%`);
   await pool.end();
 }
 
@@ -313,15 +297,15 @@ async function embeddingCost(texts) {
 
 async function main() {
   log(`Start. sample ${SAMPLE} per window, windows ${WINDOWS.join('/')} days, ${os.availableParallelism()} CPUs, ${Math.round(os.totalmem() / 2 ** 30)} GB RAM visible.`);
+  let editsPerDay = null;
   try {
-    await wikimediaCounts();
+    ({ editsPerDay } = await wikimediaCounts());
   } catch (error) {
     log(`Wikimedia counts failed: ${error.message}`);
   }
-  const { samples } = await recentChanges();
   const collected = [];
   const allRows = [];
-  for (const days of WINDOWS) allRows.push(...(await spanChanges(days, samples[days].items, collected)));
+  for (const days of WINDOWS) allRows.push(...(await spanChanges(days, editsPerDay, collected)));
   try {
     await inIndexShare(allRows);
   } catch (error) {
