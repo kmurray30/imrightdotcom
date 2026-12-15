@@ -359,8 +359,9 @@ async function handleApiStream(request, response) {
 
 /**
  * POST /api/link-status { urls: string[] }
- * Best-effort citation-link healing — see link-cache.js. Any failure
- * returns an empty object, leaving the page's links exactly as rendered.
+ * Citation-link healing (see link-cache.js): answers { [url]: archiveUrl | null } for the links
+ * known to be dead, null meaning no archive copy. Any failure returns an empty object, leaving the
+ * page's links exactly as rendered.
  */
 async function handleApiLinkStatus(request, response) {
   const urls = Array.isArray(request.body?.urls)

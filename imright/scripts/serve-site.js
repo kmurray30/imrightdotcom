@@ -42,6 +42,8 @@ startObservability();
 
 const app = express();
 app.disable('x-powered-by');
+// Small JSON bodies everywhere, except an article page's list of its citation links.
+app.use('/api/link-status', express.json({ limit: '100kb' }));
 app.use(express.json({ limit: '10kb' }));
 
 // Identity + traffic classification happen for every request, before

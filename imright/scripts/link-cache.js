@@ -2,16 +2,19 @@
  * Shared cache of citation link checks (table `link_checks`, see db/schema.js), used two ways:
  *
  * 1. While an article is generated (ref_extractor): a link is HEAD-checked only if it isn't in
- *    the cache yet, or if it last passed more than RECHECK_AFTER_MS ago. Results are shared by
- *    every later article that cites the same URL.
- * 2. While an article is read (POST /api/link-status): links on the page that last passed more
- *    than RECHECK_AFTER_MS ago are rechecked in the background, and any link known to be dead is
- *    swapped for its Wikipedia archive copy, when one exists.
+ *    the cache yet, or if it was last checked more than RECHECK_AFTER_MS ago. Results are shared
+ *    by every later article that cites the same URL.
+ * 2. While an article is read (POST /api/link-status): the page's links that were never checked,
+ *    or were last checked more than RECHECK_AFTER_MS ago, are checked in the background, and the
+ *    page learns which of its links are dead.
  *
- * A dead link is final and never checked again: with an archive copy, the archive is used from
- * then on; without one, the link is unusable and citations that need it are skipped. Timeouts,
- * rate limits, server errors and generic connection failures are not verdicts, so they are never
- * cached.
+ * A dead link (404, 410, a domain that no longer resolves: status `invalid`) is final and never
+ * checked again: with an archive copy, the archive is used from then on; without one, the link is
+ * unusable, so new articles skip it and published ones show its text unlinked. A 401/403 is not
+ * final, because bot protection answers that way for pages that work for people: such a link is
+ * not cited in new articles but stays linked in published ones, and is rechecked like a working
+ * link. Timeouts, rate limits, server errors and generic connection failures are not verdicts, so
+ * they are never cached.
  *
  * Everything here is best-effort: without DATABASE_URL, or on a database error, it behaves as if
  * the cache were empty, and article generation and pages work exactly as without it.
@@ -21,6 +24,11 @@ import { getPool } from './db.js';
 import { checkUrl, LinkStatus, IssueType } from '../../utils/linkChecker.js';
 
 export const RECHECK_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
+/** A link a page view checked without getting a verdict (a timeout, say) is tried again after this. */
+const RETRY_UNKNOWN_AFTER_MS = 24 * 60 * 60 * 1000;
+/** Page views check at most this many links at once, to stay gentle with the sites. */
+const BACKGROUND_CONCURRENCY = 6;
+const DEAD = LinkStatus.INVALID;
 
 /** Whether a check result counts as a working link (the citation step's own rule). */
 export function isWorkingLink(result) {
@@ -39,7 +47,7 @@ function logFailure(what, error) {
 }
 
 /**
- * Cached results that are still trusted: every dead link, and working links checked in the last
+ * Cached results that are still trusted: every dead link, and other links checked in the last
  * RECHECK_AFTER_MS. Returns a Map of url -> { linkStatus, issueType: null, detail, cached: true }.
  *
  * @param {string[]} urls
@@ -51,8 +59,8 @@ export async function getTrustedResults(urls) {
   try {
     const { rows } = await pool.query(
       `SELECT url, link_status, detail FROM link_checks
-       WHERE url = ANY($1::text[]) AND (NOT ok OR checked_at > $2)`,
-      [urls, new Date(Date.now() - RECHECK_AFTER_MS)]
+       WHERE url = ANY($1::text[]) AND (link_status = $3 OR checked_at > $2)`,
+      [urls, new Date(Date.now() - RECHECK_AFTER_MS), DEAD]
     );
     for (const row of rows) {
       results.set(row.url, { linkStatus: row.link_status, issueType: null, detail: row.detail ?? '', cached: true });
@@ -118,37 +126,64 @@ export async function recordArchiveUrls(pairs) {
 }
 
 /**
- * For a page being read: returns a Map of url -> archive URL for its links that are known to be
- * dead and have an archive copy. Also starts (never awaited) a recheck of its working links that
- * are due, so a link that has died since is healed for the next reader.
+ * For a page being read: returns a Map of url -> archive URL for its links known to be dead, with
+ * null for a dead link that has no archive copy. Also starts (never awaited) a check of the page's
+ * links that have no verdict yet or are due a recheck, so the next reader gets the result.
  *
  * @param {string[]} urls
- * @returns {Promise<Map<string, string>>}
+ * @returns {Promise<Map<string, string | null>>}
  */
 export async function resolveLinks(urls) {
-  const replacements = new Map();
+  const deadLinks = new Map();
   const uniqueUrls = [...new Set(urls)].filter(Boolean);
   const pool = getPool();
-  if (!pool || uniqueUrls.length === 0) return replacements;
+  if (!pool || uniqueUrls.length === 0) return deadLinks;
 
   try {
     const { rows } = await pool.query(
-      `SELECT url, ok, archive_url, checked_at FROM link_checks WHERE url = ANY($1::text[])`,
+      `SELECT url, link_status, archive_url, checked_at FROM link_checks WHERE url = ANY($1::text[])`,
       [uniqueUrls]
     );
     const dueBefore = Date.now() - RECHECK_AFTER_MS;
     const dueUrls = [];
+    const knownUrls = new Set();
     for (const row of rows) {
-      if (!row.ok && row.archive_url) replacements.set(row.url, row.archive_url);
-      if (row.ok && new Date(row.checked_at).getTime() < dueBefore) dueUrls.push(row.url);
+      knownUrls.add(row.url);
+      if (row.link_status === DEAD) deadLinks.set(row.url, row.archive_url ?? null);
+      else if (new Date(row.checked_at).getTime() < dueBefore) dueUrls.push(row.url);
     }
-    for (const url of dueUrls) {
-      claimAndRecheck(pool, url).catch((error) => logFailure(`recheck of ${url}`, error));
+    const uncheckedUrls = uniqueUrls.filter((url) => !knownUrls.has(url) && claimUnchecked(url));
+    if (dueUrls.length > 0 || uncheckedUrls.length > 0) {
+      checkInBackground(pool, dueUrls, uncheckedUrls).catch((error) => logFailure('background check', error));
     }
   } catch (error) {
     logFailure('page lookup', error);
   }
-  return replacements;
+  return deadLinks;
+}
+
+/** Links a page view started checking without a stored verdict, by when; so readers don't repeat it. */
+const uncheckedAttempts = new Map();
+
+function claimUnchecked(url) {
+  const now = Date.now();
+  if (now - (uncheckedAttempts.get(url) ?? 0) < RETRY_UNKNOWN_AFTER_MS) return false;
+  if (uncheckedAttempts.size > 50_000) uncheckedAttempts.clear();
+  uncheckedAttempts.set(url, now);
+  return true;
+}
+
+async function checkInBackground(pool, dueUrls, uncheckedUrls) {
+  const jobs = [
+    ...dueUrls.map((url) => () => claimAndRecheck(pool, url)),
+    ...uncheckedUrls.map((url) => () => checkAndRecord(url)),
+  ];
+  const runNext = async () => {
+    for (let job = jobs.shift(); job; job = jobs.shift()) {
+      await job().catch((error) => logFailure('link check', error));
+    }
+  };
+  await Promise.all(Array.from({ length: BACKGROUND_CONCURRENCY }, runNext));
 }
 
 /**
@@ -157,10 +192,14 @@ export async function resolveLinks(urls) {
  */
 async function claimAndRecheck(pool, url) {
   const { rowCount } = await pool.query(
-    `UPDATE link_checks SET checked_at = now() WHERE url = $1 AND ok AND checked_at < $2`,
-    [url, new Date(Date.now() - RECHECK_AFTER_MS)]
+    `UPDATE link_checks SET checked_at = now() WHERE url = $1 AND link_status <> $3 AND checked_at < $2`,
+    [url, new Date(Date.now() - RECHECK_AFTER_MS), DEAD]
   );
   if (rowCount === 0) return;
+  await checkAndRecord(url);
+}
+
+async function checkAndRecord(url) {
   const result = await checkUrl(url);
   if (isCacheableResult(result)) await recordResults([{ url, ...result }]);
 }

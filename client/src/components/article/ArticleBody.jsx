@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { HeroImage, SectionImage } from './ArticleImages.jsx';
 import { BunkyCallout } from './BunkyCounterarguments.jsx';
 import { paragraphText, renderParagraphWithCitations } from './renderCitations.jsx';
+import { useHealedCitations } from './useHealedCitations.js';
 import { api } from '../../api/client.js';
 
 function Paragraphs({ paragraphs, citations, className }) {
@@ -49,8 +50,11 @@ function useCounterarguments(articleId, initial) {
   return counterarguments;
 }
 
+const NO_CITATIONS = [];
+
 export function ArticleBody({ articleId, articleData }) {
-  const { headline, intro, conclusion, sections = [], citations = [], images, slug } = articleData ?? {};
+  const { headline, intro, conclusion, sections = [], citations: savedCitations, images, slug } = articleData ?? {};
+  const citations = useHealedCitations(savedCitations ?? NO_CITATIONS);
   const counterarguments = useCounterarguments(articleId, articleData?.counterarguments);
 
   return (
