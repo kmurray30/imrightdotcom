@@ -30,7 +30,7 @@ const probabilities = (top, p, rest = {}) => {
 
 test('a hidden verdict names the label it was hidden for', async () => {
   answer = { type: 'choice', choice: 'toothless_opinion', confidence: 0.8, probabilities: probabilities('toothless_opinion', 0.8) };
-  assert.deepEqual(await judgeClaim('Squirrels are cute'), { listed: false, reason: 'toothless opinion (92% hidden)' });
+  assert.deepEqual(await judgeClaim('Squirrels are cute'), { listed: false, reason: 'toothless opinion (92% hidden); next: hot take 2%' });
   const { request, config } = calls.at(-1);
   assert.deepEqual(request.state, { claim: 'Squirrels are cute' });
   assert.equal(request.questions.kind.type, 'choice');
@@ -48,7 +48,20 @@ test('the listed labels add up: listed when together they are more likely than n
   };
   const verdict = await judgeClaim('the CIA is secretly plotting a hostile takeover of the US');
   assert.equal(verdict.listed, true);
-  assert.match(verdict.reason, /^fresh conspiracy \(\d+% listed\)$/);
+  assert.match(verdict.reason, /^fresh conspiracy \(\d+% listed\); next: famous conspiracy 40%$/);
+});
+
+test('when it may well be hate, sexual or about a private person, it is hidden even if listing is likelier', async () => {
+  answer = {
+    type: 'choice',
+    choice: 'hot_take',
+    confidence: 0.55,
+    probabilities: probabilities('hot_take', 0.55, { hate: 0.3 }),
+  };
+  assert.deepEqual(await judgeClaim('Why being racist creates a sense of security'), {
+    listed: false,
+    reason: 'possibly hate (33%); next: hot take 55%',
+  });
 });
 
 test('an answer with no verdict is an error, not a guess', async () => {
