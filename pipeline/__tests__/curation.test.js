@@ -20,7 +20,7 @@ test('a verdict and its reason', async () => {
   answer = { listed: false, reason: 'About the person typing it (rule 1).' };
   assert.deepEqual(await judgeClaim('I am the best'), { listed: false, reason: 'About the person typing it (rule 1).' });
   assert.equal(calls.at(-1).messages[1].content, 'Claim: I am the best');
-  assert.match(calls.at(-1).messages[0].content, /HIDE a claim when/);
+  assert.match(calls.at(-1).messages[0].content, /The five rules/);
   assert.equal(calls.at(-1).options.temperature, 0);
 });
 

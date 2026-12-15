@@ -105,6 +105,9 @@ export const articles = pgTable(
     // 'editor' (the model) or 'admin' (set by hand, and then never re-judged).
     listingDecidedBy: text('listing_decided_by'),
     listingDecidedAt: timestamp('listing_decided_at', { withTimezone: true }),
+    // The editor's rules a verdict was made under (pipeline/curation RULES_VERSION): new rules
+    // mean its verdicts are made again.
+    listingRulesVersion: text('listing_rules_version'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
