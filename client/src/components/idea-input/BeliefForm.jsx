@@ -33,7 +33,8 @@ export function BeliefForm() {
       setPercent(100);
       eventSourceRef.current?.close();
       eventSourceRef.current = null;
-      navigate(event.url);
+      // Tells the article page to wait for Bunky's counterarguments.
+      navigate(event.url, { state: { justGenerated: true } });
     } else if (event.type === 'error') {
       // Close deliberately, same as the 'ready' branch: the server ends this
       // SSE response shortly after any terminal event (see serve-site.js's

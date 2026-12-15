@@ -14,14 +14,14 @@ function Paragraphs({ paragraphs, citations, className }) {
 }
 
 /** Polls for counterarguments if they aren't attached yet (they're generated
- * async, after the article is already viewable — see the plan). Only
- * relevant right after this exact article was just generated; an
- * already-finished article either has them or never will. */
-function useCounterarguments(articleId, initial) {
+ * async, after the article is already viewable — see the plan). Only when
+ * `shouldPoll` (the article was just generated): an older article either
+ * has them or never will. */
+function useCounterarguments(articleId, initial, shouldPoll) {
   const [counterarguments, setCounterarguments] = useState(initial ?? null);
 
   useEffect(() => {
-    if (counterarguments) return undefined;
+    if (counterarguments || !shouldPoll) return undefined;
     let cancelled = false;
     let attempts = 0;
     const interval = setInterval(async () => {
@@ -44,14 +44,14 @@ function useCounterarguments(articleId, initial) {
       cancelled = true;
       clearInterval(interval);
     };
-  }, [articleId, counterarguments]);
+  }, [articleId, counterarguments, shouldPoll]);
 
   return counterarguments;
 }
 
-export function ArticleBody({ articleId, articleData }) {
+export function ArticleBody({ articleId, articleData, pollForCounterarguments = false }) {
   const { headline, intro, conclusion, sections = [], citations = [], images, slug } = articleData ?? {};
-  const counterarguments = useCounterarguments(articleId, articleData?.counterarguments);
+  const counterarguments = useCounterarguments(articleId, articleData?.counterarguments, pollForCounterarguments);
 
   return (
     <article className="article-body">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -11,8 +11,14 @@ import { LikeButton } from '../components/social/LikeButton.jsx';
 import { BookmarkButton } from '../components/social/BookmarkButton.jsx';
 import { CommentSection } from '../components/social/CommentSection.jsx';
 
+// Bunky's counterarguments arrive a little after a new article opens, so
+// only an article this new (or one we just opened from a finished run) is
+// worth polling for them.
+const COUNTERARGUMENT_WAIT_MS = 10 * 60 * 1000;
+
 export function ArticlePage() {
   const { id } = useParams();
+  const location = useLocation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const { data, error, setData } = useApi(`/api/articles/${id}`);
@@ -46,6 +52,8 @@ export function ArticlePage() {
   if (!article) return <p className="empty-state">Loading…</p>;
 
   const isOwner = user?.id === article.ownerUserId;
+  const justGenerated = location.state?.justGenerated === true;
+  const isNew = Date.now() - new Date(article.createdAt).getTime() < COUNTERARGUMENT_WAIT_MS;
 
   return (
     <div className="article-page">
@@ -95,7 +103,11 @@ export function ArticlePage() {
             </Link>
           )}
         </div>
-        <ArticleBody articleId={article.id} articleData={article.articleData} />
+        <ArticleBody
+          articleId={article.id}
+          articleData={article.articleData}
+          pollForCounterarguments={justGenerated || isNew}
+        />
         {isOwner && (
           <button type="button" className="delete-article-trigger" onClick={() => setShowDeleteModal(true)}>
             Delete this article
