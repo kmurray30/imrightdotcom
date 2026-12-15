@@ -8,15 +8,10 @@ import { generateAngles } from '../conspirator/index.js';
 import { fetchWiki } from '../wiki_searcher/index.js';
 import { filterWiki } from '../wiki_filterer/index.js';
 import { extract } from '../ref_extractor/index.js';
-import {
-  generateArticle,
-  renderWithImages,
-  fetchAndDownloadImages,
-  regenerateFromRaw,
-  buildArticleData,
-} from '../tabloid_generator/index.js';
+import { generateArticle, fetchAndDownloadImages, buildArticleData } from '../tabloid_generator/index.js';
+import { renderWithImages, regenerateFromRaw } from '../tabloid_generator/render-html.js';
 import { generateCounterarguments } from '../counterarguer/index.js';
-import { buildHtml as buildDebugHtml } from './scripts/generate-debug.js';
+import { buildHtml as buildDebugHtml } from './scripts/debug-view/index.js';
 import { slugify } from './utils.js';
 import {
   getTokenUsage,
@@ -226,7 +221,7 @@ export async function runPipeline(claim, options = {}) {
 
   await embeddingBackfillPromise;
 
-  // Everything the admin debug page shows (generate-debug.js's buildHtml), persisted by the
+  // Everything the admin debug page shows (debug-view's buildHtml), persisted by the
   // caller (see schema.js's pipelineDebug table).
   const debugData = {
     slug,

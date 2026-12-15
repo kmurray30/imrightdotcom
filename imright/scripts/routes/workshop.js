@@ -12,7 +12,7 @@ import { fileURLToPath } from 'url';
 import { Router } from 'express';
 import { requireAdmin } from '../require-admin.js';
 import { HttpError } from '../http-error.js';
-import { buildHtml as buildDebugHtml } from '../generate-debug.js';
+import { buildHtml as buildDebugHtml } from '../debug-view/index.js';
 import * as Workshop from '../workshop.js';
 import * as Articles from '../articles.js';
 import { listProviders, getProviderAdapter } from '../workshop-pipeline/providers/index.js';

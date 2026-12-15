@@ -14,7 +14,7 @@ import path from 'path';
 import { exec } from 'child_process';
 import { fileURLToPath } from 'url';
 import yaml from 'yaml';
-import { generate } from './index.js';
+import { generate } from './render-html.js';
 import { findSavedSlug } from '../imright/utils.js';
 
 /** Open file in default browser (macOS: open, Windows: start, Linux: xdg-open). */

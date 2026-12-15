@@ -276,7 +276,7 @@ export const pipelineRuns = pgTable(
 /**
  * Durable copy of the full per-stage pipeline visualization (angles, wiki
  * search/filter, link validation, raw LLM inputs/outputs, counterarguer) —
- * exactly the `data` shape generate-debug.js's buildHtml() renders. Without
+ * exactly the `data` shape debug-view's buildHtml() renders. Without
  * this, that data only ever existed as per-stage YAML/JSON files under the
  * project root, which are wiped on every Railway redeploy; this table is
  * what lets an admin view a given article's debug page at any time, not just
