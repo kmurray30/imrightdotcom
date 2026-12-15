@@ -44,7 +44,7 @@ export function systemPromptsFromDebugData(debugData) {
   };
 }
 
-/** Same value as the migration's backfill: sha256 of the UTF-8 text, hex. */
+/** sha256 of the UTF-8 text, hex: prompt_versions.prompt_hash. */
 export function hashPrompt(text) {
   return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 }

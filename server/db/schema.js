@@ -388,8 +388,8 @@ export const linkChecks = pgTable('link_checks', {
 /**
  * Every system prompt the live pipeline has used, per LLM stage (1 Conspirator, 5 Tabloid
  * generator, 7 Counterarguer), deduped by hash. The prompt files are recorded at server startup
- * (server/data/prompt-versions.js), and migration 0012 backfilled the prompts older articles were
- * made with from their pipeline_debug raw inputs. A version's number is its rank by first_seen_at
+ * (server/data/prompt-versions.js), and the prompts older articles were made with are backfilled
+ * from their pipeline_debug raw inputs in the background (promptVersionsBackfill tracks that). A version's number is its rank by first_seen_at
  * within its stage. Workshop runs with an edited prompt are not recorded here: those live in
  * workshop_runs.stage_config.
  */
@@ -407,3 +407,10 @@ export const promptVersions = pgTable(
     check('prompt_versions_stage_check', sql`${table.stage} IN (1, 5, 7)`),
   ]
 );
+
+/** Progress of the one-time prompt_versions backfill from pipeline_debug: one row, id 1. */
+export const promptVersionsBackfill = pgTable('prompt_versions_backfill', {
+  id: integer('id').primaryKey(),
+  lastArticleId: uuid('last_article_id'),
+  done: boolean('done').notNull().default(false),
+});

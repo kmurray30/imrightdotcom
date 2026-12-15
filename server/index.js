@@ -32,7 +32,7 @@ import { accountRouter } from './routes/account.js';
 import { socialRouter } from './routes/social.js';
 import { workshopRouter } from './routes/workshop.js';
 import { failInterruptedRuns as failInterruptedWorkshopRuns } from './data/workshop.js';
-import { recordPromptVersions } from './data/prompt-versions.js';
+import { recordPromptVersions, backfillPromptVersions } from './data/prompt-versions.js';
 import { currentSystemPrompts } from '../pipeline/workshop/prompts.js';
 import { workshopRunsInFlight } from '../pipeline/workshop/run-workshop.js';
 import { HttpError } from './http-error.js';
@@ -177,6 +177,10 @@ const server = app.listen(PORT, SERVE_HOST, () => {
   console.error(`[serve-site] mode=${SERVE_MODE} listening on ${SERVE_HOST}:${PORT} (${reachability}); open ${url}`);
   // Span search embeds each query and searches an index held in RAM: load both now, not on the first run
   // (runs before the index is in fall back to MediaWiki, see pipeline/stages/wiki_searcher/index.js).
+  // The prompts older articles were made with, added to the prompt history in small batches.
+  backfillPromptVersions().catch((error) =>
+    console.error('[serve-site] prompt history backfill failed (resumes at the next start):', error?.message ?? error)
+  );
   if (process.env.WIKI_SEARCH_PROVIDER === 'spans') {
     warmUpSpanSearchModel().catch((error) => console.error(`[serve-site] span search model failed to load: ${error.message}`));
     startLoadingSpanIndex();

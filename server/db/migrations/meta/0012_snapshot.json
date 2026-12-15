@@ -1,5 +1,5 @@
 {
-  "id": "721c4e18-0f36-4e0b-b9f7-2a7f3fc31ef4",
+  "id": "5b180bbe-b1d6-405c-a76e-3bef59e5b797",
   "prevId": "2d678f3b-94c5-4004-8d61-0c8692c6c79a",
   "version": "7",
   "dialect": "postgresql",
@@ -1099,6 +1099,38 @@
           "value": "\"prompt_versions\".\"stage\" IN (1, 5, 7)"
         }
       },
+      "isRLSEnabled": false
+    },
+    "public.prompt_versions_backfill": {
+      "name": "prompt_versions_backfill",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "last_article_id": {
+          "name": "last_article_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done": {
+          "name": "done",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.sessions": {

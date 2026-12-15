@@ -19,7 +19,7 @@ test('systemPromptsFromDebugData gives null for a stage with no saved system mes
   assert.deepEqual(systemPromptsFromDebugData(null), { 1: null, 5: null, 7: null });
 });
 
-test('hashPrompt is sha256 hex of the UTF-8 text, as the migration backfill computes it', () => {
+test('hashPrompt is sha256 hex of the UTF-8 text', () => {
   const text = 'Prompt — with “unicode”';
   assert.equal(hashPrompt(text), crypto.createHash('sha256').update(Buffer.from(text, 'utf8')).digest('hex'));
 });
