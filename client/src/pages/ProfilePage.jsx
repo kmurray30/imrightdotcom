@@ -1,35 +1,20 @@
-import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { api } from '../api/client.js';
+import { useApi } from '../hooks/useApi.js';
+import { usePagedList } from '../hooks/usePagedList.js';
 import { FollowButton } from '../components/social/FollowButton.jsx';
 import { ArticleCard } from '../components/discover/ArticleCard.jsx';
+import { LoadMoreButton } from '../components/ui/LoadMoreButton.jsx';
 
 export function ProfilePage() {
   const { username } = useParams();
-  const [profileUser, setProfileUser] = useState(null);
-  const [articles, setArticles] = useState([]);
-  const [notFound, setNotFound] = useState(false);
+  // Both keyed by URL, so going from one profile to another starts over at
+  // "Loading…" instead of showing the previous user's page.
+  const { data, error } = useApi(`/api/users/by-username/${encodeURIComponent(username)}`);
+  const profileUser = data?.user ?? null;
+  const list = usePagedList(profileUser ? `/api/users/${profileUser.id}/articles` : null);
+  const articles = list.items;
 
-  useEffect(() => {
-    let cancelled = false;
-    setNotFound(false);
-    api
-      .get(`/api/users/by-username/${encodeURIComponent(username)}`)
-      .then(async ({ user }) => {
-        if (cancelled) return;
-        setProfileUser(user);
-        const data = await api.get(`/api/users/${user.id}/articles`);
-        if (!cancelled) setArticles(data.articles ?? []);
-      })
-      .catch(() => {
-        if (!cancelled) setNotFound(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [username]);
-
-  if (notFound) return <p className="empty-state">No such user.</p>;
+  if (error) return <p className="empty-state">No such user.</p>;
   if (!profileUser) return <p className="empty-state">Loading…</p>;
 
   return (
@@ -44,7 +29,8 @@ export function ProfilePage() {
           <ArticleCard key={article.id} article={{ ...article, displayName: profileUser.displayName }} />
         ))}
       </div>
-      {articles.length === 0 && <p className="empty-state">No public articles yet.</p>}
+      {!list.isLoading && articles.length === 0 && <p className="empty-state">No public articles yet.</p>}
+      <LoadMoreButton list={list} />
     </div>
   );
 }

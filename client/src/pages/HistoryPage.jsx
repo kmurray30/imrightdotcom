@@ -1,22 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../api/client.js';
+import { usePagedList } from '../hooks/usePagedList.js';
 import { DeleteArticleModal } from '../components/article/DeleteArticleModal.jsx';
+import { LoadMoreButton } from '../components/ui/LoadMoreButton.jsx';
 
 /** Guest-ok: a guest's own history is visible to them regardless of
  * visibility, same as a real account's (requirement 2). */
 export function HistoryPage() {
-  const [articles, setArticles] = useState(null);
+  const list = usePagedList('/api/me/articles');
+  const articles = list.items;
   const [deletingArticle, setDeletingArticle] = useState(null);
 
-  useEffect(() => {
-    api
-      .get('/api/me/articles')
-      .then((data) => setArticles(data.articles ?? []))
-      .catch(() => setArticles([]));
-  }, []);
-
-  if (articles === null) return <p className="empty-state">Loading…</p>;
+  if (list.isLoading) return <p className="empty-state">Loading…</p>;
 
   return (
     <div className="history-page">
@@ -38,12 +33,13 @@ export function HistoryPage() {
           </li>
         ))}
       </ul>
+      <LoadMoreButton list={list} />
       {deletingArticle && (
         <DeleteArticleModal
           article={deletingArticle}
           onClose={() => setDeletingArticle(null)}
           onDeleted={() => {
-            setArticles((prev) => prev.filter((a) => a.id !== deletingArticle.id));
+            list.removeItem(deletingArticle.id);
             setDeletingArticle(null);
           }}
         />

@@ -40,6 +40,16 @@ const listCardWithOwnerColumns = {
   displayName: schema.users.displayName,
 };
 
+/** Paged lists fetch one row more than they show: if it's there, another
+ * page exists. Returns the page and the cursor (offset) of the next one, or
+ * null at the end. */
+export function toPage(rows, cursor, limit) {
+  return {
+    items: rows.slice(0, limit),
+    nextCursor: rows.length > limit ? cursor + limit : null,
+  };
+}
+
 async function getArticleRow(dbOrTx, id) {
   if (!UUID_PATTERN.test(id)) return null;
   const rows = await dbOrTx.select().from(schema.articles).where(eq(schema.articles.id, id)).limit(1);
@@ -130,13 +140,14 @@ export async function mergeArticleData(id, patch) {
 
 export async function listMyArticles(ownerUserId, { cursor = 0, limit = 30 } = {}) {
   const db = getDb();
-  return db
+  const rows = await db
     .select(listCardColumns)
     .from(schema.articles)
     .where(eq(schema.articles.ownerUserId, ownerUserId))
-    .orderBy(desc(schema.articles.createdAt))
-    .limit(limit)
+    .orderBy(desc(schema.articles.createdAt), desc(schema.articles.id))
+    .limit(limit + 1)
     .offset(cursor);
+  return toPage(rows, cursor, limit);
 }
 
 export async function setArticleVisibility({ articleId, userId, isPublic }) {
@@ -587,14 +598,16 @@ export async function getUserByUsername(username) {
 }
 
 export async function listPublicArticlesByUser(userId, { cursor = 0, limit = 30 } = {}) {
+  if (!UUID_PATTERN.test(userId)) return toPage([], cursor, limit);
   const db = getDb();
-  return db
+  const rows = await db
     .select(listCardColumns)
     .from(schema.articles)
     .where(and(eq(schema.articles.ownerUserId, userId), eq(schema.articles.isPublic, true)))
-    .orderBy(desc(schema.articles.createdAt))
-    .limit(limit)
+    .orderBy(desc(schema.articles.createdAt), desc(schema.articles.id))
+    .limit(limit + 1)
     .offset(cursor);
+  return toPage(rows, cursor, limit);
 }
 
 export async function searchArticles({ query, cursor = 0, limit = 30 }) {

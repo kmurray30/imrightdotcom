@@ -18,7 +18,7 @@ export const socialRouter = Router();
 
 function parseCursor(req) {
   const cursor = Number(req.query.cursor);
-  return Number.isFinite(cursor) && cursor >= 0 ? cursor : 0;
+  return Number.isInteger(cursor) && cursor >= 0 ? cursor : 0;
 }
 
 // ---- Articles: history + visibility ----
@@ -26,11 +26,11 @@ function parseCursor(req) {
 socialRouter.get('/me/articles', async (req, res, next) => {
   try {
     if (!req.user) {
-      res.json({ articles: [] });
+      res.json({ articles: [], nextCursor: null });
       return;
     }
-    const articles = await Articles.listMyArticles(req.user.id, { cursor: parseCursor(req) });
-    res.json({ articles });
+    const page = await Articles.listMyArticles(req.user.id, { cursor: parseCursor(req) });
+    res.json({ articles: page.items, nextCursor: page.nextCursor });
   } catch (error) {
     next(error);
   }
@@ -215,8 +215,8 @@ socialRouter.get('/users/by-username/:username', async (req, res, next) => {
 
 socialRouter.get('/users/:userId/articles', async (req, res, next) => {
   try {
-    const articles = await Articles.listPublicArticlesByUser(req.params.userId, { cursor: parseCursor(req) });
-    res.json({ articles });
+    const page = await Articles.listPublicArticlesByUser(req.params.userId, { cursor: parseCursor(req) });
+    res.json({ articles: page.items, nextCursor: page.nextCursor });
   } catch (error) {
     next(error);
   }
