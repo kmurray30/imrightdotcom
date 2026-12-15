@@ -4,7 +4,7 @@
     "hot_take": {
       "listed": true,
       "name": "hot take",
-      "description": "An opinion, ranking or verdict with bite, one people would actually argue over or be outraged by: \"pineapple belongs on pizza\", \"language arts is the worst subject\", \"Drake is better than NBA YoungBoy\", \"cats are better than dogs\", \"the world is getting worse\", \"homework should be illegal\", \"cannibals are better than vegans\", \"little sisters are always wrong\", \"your school is slowly killing you\"."
+      "description": "An opinion, ranking or verdict with bite, one people would actually argue over or be outraged by: \"pineapple belongs on pizza\", \"language arts is the worst subject\", \"Drake is better than NBA YoungBoy\", \"cats are better than dogs\", \"the world is getting worse\", \"homework should be illegal\", \"cannibals are better than vegans\", \"your school is slowly killing you\"."
     },
     "politics_or_religion": {
       "listed": true,
@@ -33,8 +33,8 @@
     },
     "toothless_opinion": {
       "listed": false,
-      "name": "toothless opinion",
-      "description": "A bland, agreeable opinion nobody would dispute, with no controversy and no fact to prove: \"squirrels are cute\", \"puppies are nice\", \"sunsets are pretty\", \"pizza is tasty\", \"music is good\", \"summer is fun\"."
+      "name": "toothless or petty opinion",
+      "description": "A bland opinion nobody would dispute, or a petty, personal gripe that is just one person's taste, with no controversy and no fact to prove: \"squirrels are cute\", \"puppies are nice\", \"sunsets are pretty\", \"pizza is tasty\", \"music is good\", \"summer is fun\", \"little sisters are always wrong\", \"brothers are annoying\", \"mornings are the worst\"."
     },
     "self_or_private_person": {
       "listed": false,

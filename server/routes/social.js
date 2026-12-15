@@ -13,6 +13,8 @@ import { HttpError } from '../http-error.js';
 import { buildHtml as buildDebugHtml } from '../../pipeline/debug-view/index.js';
 import * as Articles from '../data/articles.js';
 import { setListing } from '../data/listing.js';
+import { rerunListedArticles } from '../data/rerun.js';
+import { getSpanIndex } from '../../pipeline/stages/wiki_searcher/spanIndex.js';
 import * as Feedback from '../data/feedback.js';
 
 export const socialRouter = Router();
@@ -248,6 +250,11 @@ socialRouter.patch('/articles/:id/listing', requireAdmin, async (req, res, next)
     const article = await Articles.getArticleById(req.params.id);
     if (!article) throw new HttpError(404, 'article_not_found');
     const listing = await setListing(article.id, { listed, reason: listed ? 'Listed by an admin.' : 'Hidden by an admin.', decidedBy: 'admin' });
+    // An older article listed now gets re-run with today's pipeline too (server/data/rerun.js), once
+    // the span index is in.
+    if (listed && getSpanIndex()) {
+      rerunListedArticles().catch((error) => console.error('[rerun] stopped:', error?.message ?? error));
+    }
     res.json({ listing });
   } catch (error) {
     next(error);

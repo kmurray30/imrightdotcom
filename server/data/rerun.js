@@ -14,11 +14,14 @@ import { recordPromptVersions } from './prompt-versions.js';
 
 /** This re-run's name. A new name re-runs the listed articles again (each archived once per name). */
 export const RERUN_BATCH = '2026-12-15-new-prompts-span-search';
+// Articles made from this time on already came from today's pipeline: they aren't re-run.
+const MADE_BEFORE = '2026-12-15T14:45:00Z';
 const CONCURRENCY = 2;
 const MAX_ATTEMPTS = 3;
 
 let stopping = false;
 let inFlight = 0;
+let running = null;
 
 /** Re-runs in progress (the server lets them finish before it exits). */
 export function rerunsInFlight() {
@@ -36,12 +39,12 @@ export function canRerun() {
 }
 
 /** The listed public articles this batch has not re-run yet, most liked first. */
-async function articlesToRerun(db, batch) {
+async function articlesToRerun(db, batch, madeBefore) {
   const { rows } = await db.execute(sql`
     SELECT a.id, a.claim_text AS "claimText"
     FROM articles a
     LEFT JOIN article_archives r ON r.article_id = a.id AND r.batch = ${batch}
-    WHERE a.is_public AND a.listing_status = 'listed'
+    WHERE a.is_public AND a.listing_status = 'listed' AND a.created_at < ${madeBefore}
       AND (r.id IS NULL OR (r.status <> 'done' AND r.attempts < ${MAX_ATTEMPTS}))
     ORDER BY a.like_count DESC, a.created_at DESC
   `);
@@ -114,41 +117,55 @@ async function markFailed(db, batch, articleId, error) {
 }
 
 /**
- * Re-runs every listed public article this batch hasn't yet, a couple at a time, in the background.
- * Call once the span index is loaded, so runs don't fall back to MediaWiki search.
+ * Re-runs every listed public article this batch hasn't yet, a couple at a time, in the background,
+ * until none are left: articles listed while it runs join it. Call once the span index is loaded,
+ * so runs don't fall back to MediaWiki search. A call while it runs returns the running pass.
  */
-export async function rerunListedArticles({ batch = RERUN_BATCH, concurrency = CONCURRENCY, rerun = rerunArticle } = {}) {
+export function rerunListedArticles(options = {}) {
+  running ??= rerunUntilDone(options).finally(() => (running = null));
+  return running;
+}
+
+async function rerunUntilDone({ batch = RERUN_BATCH, concurrency = CONCURRENCY, rerun = rerunArticle, madeBefore = MADE_BEFORE } = {}) {
   const db = getDb();
   if (!db || !canRerun()) return;
-  const queue = await articlesToRerun(db, batch);
-  if (queue.length === 0) return;
-  const total = queue.length;
-  console.log(`[rerun] ${batch}: ${total} article(s) to re-run, ${concurrency} at a time`);
   const counts = { done: 0, failed: 0, cost: 0 };
+  const tried = new Set();
+  let total = 0;
+  while (!stopping) {
+    // Each article is tried once per pass; a failure waits for the next start.
+    const queue = (await articlesToRerun(db, batch, madeBefore)).filter(({ id }) => !tried.has(id));
+    if (queue.length === 0) break;
+    for (const { id } of queue) tried.add(id);
+    total += queue.length;
+    console.log(`[rerun] ${batch}: ${queue.length} article(s) to re-run, ${concurrency} at a time`);
 
-  async function worker() {
-    while (!stopping && queue.length > 0) {
-      const { id, claimText } = queue.shift();
-      inFlight += 1;
-      const start = Date.now();
-      try {
-        const cost = await rerun({ articleId: id, claimText, batch });
-        counts.done += 1;
-        counts.cost += cost;
-        console.log(
-          `[rerun] ${counts.done + counts.failed}/${total} done in ${((Date.now() - start) / 1000).toFixed(0)} s, $${cost.toFixed(4)}: "${claimText}" (${id})`
-        );
-      } catch (error) {
-        counts.failed += 1;
-        await markFailed(db, batch, id, error);
-        console.error(`[rerun] ${counts.done + counts.failed}/${total} failed: "${claimText}" (${id}): ${error?.message ?? error}`);
-      } finally {
-        inFlight -= 1;
+    const worker = async () => {
+      while (!stopping && queue.length > 0) {
+        const { id, claimText } = queue.shift();
+        inFlight += 1;
+        const start = Date.now();
+        try {
+          const cost = await rerun({ articleId: id, claimText, batch });
+          counts.done += 1;
+          counts.cost += cost;
+          console.log(
+            `[rerun] ${counts.done + counts.failed}/${total} done in ${((Date.now() - start) / 1000).toFixed(0)} s, $${cost.toFixed(4)}: "${claimText}" (${id})`
+          );
+        } catch (error) {
+          counts.failed += 1;
+          await markFailed(db, batch, id, error);
+          console.error(`[rerun] ${counts.done + counts.failed}/${total} failed: "${claimText}" (${id}): ${error?.message ?? error}`);
+        } finally {
+          inFlight -= 1;
+        }
       }
-    }
+    };
+    await Promise.all(Array.from({ length: concurrency }, worker));
   }
-  await Promise.all(Array.from({ length: concurrency }, worker));
-  console.log(
-    `[rerun] ${batch} ${stopping ? 'stopped (resumes at the next start)' : 'finished'}: ${counts.done} re-run, ${counts.failed} failed, $${counts.cost.toFixed(2)}`
-  );
+  if (total > 0) {
+    console.log(
+      `[rerun] ${batch} ${stopping ? 'stopped (resumes at the next start)' : 'finished'}: ${counts.done} re-run, ${counts.failed} failed, $${counts.cost.toFixed(2)}`
+    );
+  }
 }
