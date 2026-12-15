@@ -319,7 +319,7 @@
  * --clipping image; the headline is text set over it in a newspaper serif,
  * one line per row so it fits the scrap. */
 :root[data-skin='redstring'] .tagline::before {
-  content: 'They Don’t\A Want You\A to Know';
+  content: 'The Truth\A Is Out\A There';
   position: absolute;
   z-index: 3;
   top: 34px;
@@ -462,6 +462,28 @@
   line-height: 1.15;
   color: rgba(46, 22, 6, 0.34);
   pointer-events: none;
+}
+
+/* Most notes sit a percentage of the way down the page or the feed, so while
+ * the feed is still loading (or holds only a few articles) they would all
+ * land in a pile near the top. On the home page they wait, hidden, until the
+ * feed has at least four articles, then fade in. */
+:root[data-skin='redstring'] .app-main::before,
+:root[data-skin='redstring'] .app-main::after,
+:root[data-skin='redstring'] .home-page::before,
+:root[data-skin='redstring'] .home-page::after,
+:root[data-skin='redstring'] .article-grid::before,
+:root[data-skin='redstring'] .article-grid::after {
+  transition: opacity 0.4s ease;
+}
+
+:root[data-skin='redstring'] .app-main:has(.home-page):not(:has(.article-grid > :nth-child(4)))::before,
+:root[data-skin='redstring'] .app-main:has(.home-page):not(:has(.article-grid > :nth-child(4)))::after,
+:root[data-skin='redstring'] .home-page:not(:has(.article-grid > :nth-child(4)))::before,
+:root[data-skin='redstring'] .home-page:not(:has(.article-grid > :nth-child(4)))::after,
+:root[data-skin='redstring'] .article-grid:not(:has(> :nth-child(4)))::before,
+:root[data-skin='redstring'] .article-grid:not(:has(> :nth-child(4)))::after {
+  opacity: 0;
 }
 
 :root[data-skin='redstring'] .discover-feed::after {
