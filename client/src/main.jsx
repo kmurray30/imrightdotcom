@@ -18,7 +18,6 @@ import './skins/gilded.css';
 import './skins/notebook.css';
 import './skins/dialup.css';
 import './skins/redstring.css';
-import './skins/redstringlite.css';
 import './skins/bbs.css';
 import './skins/arcade.css';
 import './skins/gelpen.css';
