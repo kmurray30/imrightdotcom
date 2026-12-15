@@ -26,7 +26,7 @@ export function HistoryPage() {
       <ul className="history-list">
         {articles.map((article) => (
           <li key={article.id}>
-            <Link to={`/a/${article.id}`}>{article.articleData?.headline || article.claimText}</Link>
+            <Link to={`/a/${article.id}`}>{article.headline || article.claimText}</Link>
             <span className="history-list-right">
               <span className={`visibility-badge ${article.isPublic ? 'is-public' : 'is-private'}`}>
                 {article.isPublic ? 'Public' : 'Private'}

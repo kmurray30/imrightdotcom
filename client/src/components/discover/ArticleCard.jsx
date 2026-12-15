@@ -10,11 +10,14 @@ function slugForUrl(claimText) {
     .slice(0, 60);
 }
 
+/** `article` is a list row from the API (Discover, Following, search,
+ * Profile, Bookmarks): counts plus `headline`, `imageSlug` and `heroImage`,
+ * not the whole article. */
 export function ArticleCard({ article }) {
-  const headline = article.articleData?.headline || article.claimText;
+  const headline = article.headline || article.claimText;
   const slug = slugForUrl(article.claimText);
-  const heroFilename = article.articleData?.images?.hero;
-  const imageSlug = article.articleData?.slug;
+  const heroFilename = article.heroImage;
+  const imageSlug = article.imageSlug;
 
   return (
     <Link to={`/a/${article.id}${slug ? `/${slug}` : ''}`} className="article-card">

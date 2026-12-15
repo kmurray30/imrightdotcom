@@ -14,6 +14,32 @@ function isUniqueViolation(error, constraintName) {
   return pgError?.code === '23505' && (!constraintName || pgError?.constraint === constraintName);
 }
 
+/** The columns a list card renders (Discover, Following, search, History,
+ * Profile): counts, dates, and three fields pulled out of article_data in
+ * Postgres (`headline`; `imageSlug` + `heroImage`, which make the thumbnail
+ * URL), so a list never ships each article's whole body, citations and
+ * counterarguments. */
+const listCardColumns = {
+  id: schema.articles.id,
+  ownerUserId: schema.articles.ownerUserId,
+  claimText: schema.articles.claimText,
+  isPublic: schema.articles.isPublic,
+  headline: sql`${schema.articles.articleData}->>'headline'`,
+  imageSlug: sql`${schema.articles.articleData}->>'slug'`,
+  heroImage: sql`${schema.articles.articleData}#>>'{images,hero}'`,
+  likeCount: schema.articles.likeCount,
+  commentCount: schema.articles.commentCount,
+  bookmarkCount: schema.articles.bookmarkCount,
+  viewCount: schema.articles.viewCount,
+  createdAt: schema.articles.createdAt,
+};
+
+const listCardWithOwnerColumns = {
+  ...listCardColumns,
+  username: schema.users.username,
+  displayName: schema.users.displayName,
+};
+
 async function getArticleRow(dbOrTx, id) {
   if (!UUID_PATTERN.test(id)) return null;
   const rows = await dbOrTx.select().from(schema.articles).where(eq(schema.articles.id, id)).limit(1);
@@ -105,7 +131,7 @@ export async function mergeArticleData(id, patch) {
 export async function listMyArticles(ownerUserId, { cursor = 0, limit = 30 } = {}) {
   const db = getDb();
   return db
-    .select()
+    .select(listCardColumns)
     .from(schema.articles)
     .where(eq(schema.articles.ownerUserId, ownerUserId))
     .orderBy(desc(schema.articles.createdAt))
@@ -522,7 +548,8 @@ export async function discoverFeed({ seed, cursor = 0, limit = 30, sort = 'new' 
   const safeSeed = typeof seed === 'string' && seed ? seed : 'no-seed';
   const result = await db.execute(sql`
     SELECT a.id, a.owner_user_id AS "ownerUserId", a.claim_text AS "claimText",
-           a.is_public AS "isPublic", a.article_data AS "articleData",
+           a.is_public AS "isPublic", a.article_data->>'headline' AS "headline",
+           a.article_data->>'slug' AS "imageSlug", a.article_data#>>'{images,hero}' AS "heroImage",
            a.like_count AS "likeCount", a.comment_count AS "commentCount",
            a.bookmark_count AS "bookmarkCount", a.view_count AS "viewCount", a.created_at AS "createdAt",
            u.username, u.display_name AS "displayName"
@@ -538,20 +565,7 @@ export async function discoverFeed({ seed, cursor = 0, limit = 30, sort = 'new' 
 export async function followingFeed({ userId, cursor = 0, limit = 30 }) {
   const db = getDb();
   return db
-    .select({
-      id: schema.articles.id,
-      ownerUserId: schema.articles.ownerUserId,
-      claimText: schema.articles.claimText,
-      isPublic: schema.articles.isPublic,
-      articleData: schema.articles.articleData,
-      likeCount: schema.articles.likeCount,
-      commentCount: schema.articles.commentCount,
-      bookmarkCount: schema.articles.bookmarkCount,
-      viewCount: schema.articles.viewCount,
-      createdAt: schema.articles.createdAt,
-      username: schema.users.username,
-      displayName: schema.users.displayName,
-    })
+    .select(listCardWithOwnerColumns)
     .from(schema.articles)
     .innerJoin(schema.users, eq(schema.users.id, schema.articles.ownerUserId))
     .innerJoin(schema.follows, eq(schema.follows.followeeId, schema.articles.ownerUserId))
@@ -575,7 +589,7 @@ export async function getUserByUsername(username) {
 export async function listPublicArticlesByUser(userId, { cursor = 0, limit = 30 } = {}) {
   const db = getDb();
   return db
-    .select()
+    .select(listCardColumns)
     .from(schema.articles)
     .where(and(eq(schema.articles.ownerUserId, userId), eq(schema.articles.isPublic, true)))
     .orderBy(desc(schema.articles.createdAt))
@@ -588,20 +602,7 @@ export async function searchArticles({ query, cursor = 0, limit = 30 }) {
   const term = typeof query === 'string' ? query.trim() : '';
   if (!term) return [];
   return db
-    .select({
-      id: schema.articles.id,
-      ownerUserId: schema.articles.ownerUserId,
-      claimText: schema.articles.claimText,
-      isPublic: schema.articles.isPublic,
-      articleData: schema.articles.articleData,
-      likeCount: schema.articles.likeCount,
-      commentCount: schema.articles.commentCount,
-      bookmarkCount: schema.articles.bookmarkCount,
-      viewCount: schema.articles.viewCount,
-      createdAt: schema.articles.createdAt,
-      username: schema.users.username,
-      displayName: schema.users.displayName,
-    })
+    .select(listCardWithOwnerColumns)
     .from(schema.articles)
     .innerJoin(schema.users, eq(schema.users.id, schema.articles.ownerUserId))
     .where(and(eq(schema.articles.isPublic, true), sql`${schema.articles.claimText} ILIKE ${'%' + term + '%'}`))

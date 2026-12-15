@@ -64,7 +64,7 @@ export function SkinsPage() {
       .get(`/api/discover?seed=${crypto.randomUUID()}&sort=popular&cursor=0`)
       .then((data) => {
         const rows = data?.articles ?? [];
-        const pick = rows.find((a) => a.articleData?.images?.hero) ?? rows[0];
+        const pick = rows.find((a) => a.heroImage) ?? rows[0];
         if (pick) setArticlePath(`/a/${pick.id}`);
       })
       .catch(() => {});
