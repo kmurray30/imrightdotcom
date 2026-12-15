@@ -1,6 +1,6 @@
 // Feature area C — Discover feed on the home page (see FEATURE_CHECKLIST.md #15-24).
 import { test, expect } from '@playwright/test';
-import { seedGuestUser, seedArticle, boostEngagement, uniqueSlug } from './helpers/db.js';
+import { seedGuestUser, seedArticle, boostEngagement, uniqueSlug, makeAdmin } from './helpers/db.js';
 import { signupViaApi } from './helpers/auth.js';
 
 /** The sort options collapse into one icon toggle (see DiscoverFeed.jsx) —
@@ -289,5 +289,47 @@ test.describe('Discover feed', () => {
     await expect(async () => {
       expect(await page.locator('.article-card').count()).toBeGreaterThan(30);
     }).toPass();
+  });
+
+  test("the site's editor decides what is on the public feeds: hidden or unjudged articles still open by link", async ({ page }) => {
+    const owner = await seedGuestUser();
+    const tag = uniqueSlug('listing');
+    const listed = await seedArticle({ ownerUserId: owner.id, claim: `${tag} kangaroos cannot jump`, isPublic: true });
+    const hidden = await seedArticle({ ownerUserId: owner.id, claim: `${tag} I am the best`, isPublic: true, listingStatus: 'hidden' });
+    const pending = await seedArticle({ ownerUserId: owner.id, claim: `${tag} still being judged`, isPublic: true, listingStatus: 'pending' });
+
+    const search = await (await page.request.get(`/api/discover/search?q=${encodeURIComponent(tag)}`)).json();
+    expect(search.articles.map((a) => a.id)).toEqual([listed.id]);
+    const feed = await (await page.request.get('/api/discover?sort=new')).json();
+    expect(feed.articles.map((a) => a.id)).not.toContain(hidden.id);
+    expect(feed.articles.map((a) => a.id)).not.toContain(pending.id);
+    const profile = await (await page.request.get(`/api/users/${owner.id}/articles`)).json();
+    expect(profile.articles.map((a) => a.id)).toEqual([listed.id]);
+
+    // Still opens by its link, and the verdict is not shown to a visitor.
+    const direct = await (await page.request.get(`/api/articles/${hidden.id}`)).json();
+    expect(direct.article.claimText).toContain('I am the best');
+    expect(direct.article.listingStatus).toBeUndefined();
+  });
+
+  test('an admin can list a hidden article, or hide a listed one', async ({ page }) => {
+    const owner = await seedGuestUser();
+    const tag = uniqueSlug('listing');
+    const article = await seedArticle({ ownerUserId: owner.id, claim: `${tag} the earth is flat`, isPublic: true, listingStatus: 'hidden' });
+    const { user } = await signupViaApi(page);
+    await makeAdmin(user.id);
+
+    await page.goto(article.url);
+    const toggle = page.locator('.listing-toggle');
+    await expect(toggle).toHaveText('Hidden from Discover');
+    await toggle.click();
+    await expect(toggle).toHaveText('On Discover');
+    const search = await (await page.request.get(`/api/discover/search?q=${encodeURIComponent(tag)}`)).json();
+    expect(search.articles.map((a) => a.id)).toEqual([article.id]);
+
+    await toggle.click();
+    await expect(toggle).toHaveText('Hidden from Discover');
+    const after = await (await page.request.get(`/api/discover/search?q=${encodeURIComponent(tag)}`)).json();
+    expect(after.articles).toEqual([]);
   });
 });

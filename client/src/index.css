@@ -1787,3 +1787,13 @@ select {
 .bench-published {
   color: var(--success-text);
 }
+
+/* Admin: is the article on the public feeds (components/article/ListingToggle.jsx). */
+.listing-toggle {
+  font-size: 0.85rem;
+}
+
+.listing-toggle.is-hidden {
+  border-color: var(--danger, #b3261e);
+  color: var(--danger, #b3261e);
+}

@@ -99,6 +99,13 @@
       "when": 1797338467490,
       "tag": "0013_workshop_workbench",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797342795111,
+      "tag": "0014_article_listing",
+      "breakpoints": true
     }
   ]
 }

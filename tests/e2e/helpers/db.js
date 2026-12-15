@@ -131,6 +131,8 @@ export async function seedArticle({
   ownerUserId,
   claim = 'the moon landing was staged in a studio',
   isPublic = false,
+  // The site's editor's verdict (server/data/listing.js). Listed unless a test is about that.
+  listingStatus = 'listed',
   withImages = true,
   withCounterarguments = true,
 } = {}) {
@@ -143,8 +145,9 @@ export async function seedArticle({
   // default, which is `true`) — always force it explicitly here so fixtures
   // are correct regardless of what that default happens to be.
   const db = getDb();
-  await db.update(schema.articles).set({ isPublic }).where(eq(schema.articles.id, row.id));
+  await db.update(schema.articles).set({ isPublic, listingStatus }).where(eq(schema.articles.id, row.id));
   row.isPublic = isPublic;
+  row.listingStatus = listingStatus;
   return { ...row, url: `/a/${row.id}` };
 }
 

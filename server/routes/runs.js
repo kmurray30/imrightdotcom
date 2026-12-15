@@ -15,6 +15,8 @@ import { computeCost } from '../../lib/grok.js';
 import { resolveLinks } from '../data/link-cache.js';
 import { ensureOwner } from '../auth/accounts.js';
 import { createArticle, mergeArticleData, saveDebugData } from '../data/articles.js';
+import { recordVerdict, hasEditor } from '../data/listing.js';
+import { judgeClaim } from '../../pipeline/curation/index.js';
 import {
   createPipelineRun,
   markPipelineRunReady,
@@ -64,6 +66,15 @@ function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, tra
   recordSubmit(claim);
   recordInteractionStarted();
   const submittedAt = performance.now();
+  // The editor judges the claim while the article is made, so the verdict (listed on the public
+  // feeds or not) is in by the time the article is saved. Outside the run's interaction context: its
+  // tokens aren't a pipeline stage's. Null on failure: the article stays pending (unlisted).
+  const verdictPromise = hasEditor()
+    ? judgeClaim(claim).catch((error) => {
+        console.error('[listing] could not judge the claim:', error?.message ?? error);
+        return null;
+      })
+    : Promise.resolve(null);
   let pipelineResult = null;
   let articleRow = null;
   let articlePersistedPromise = Promise.resolve();
@@ -88,6 +99,7 @@ function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, tra
     articlePersistedPromise = createArticle({ ownerUserId, claimText: claim, articleData })
       .then(async (row) => {
         articleRow = row;
+        recordVerdict(row.id, verdictPromise);
         await markPipelineRunReady({ id: runId, articleId: row.id }).catch((error) =>
           console.error('[serve-site] failed to mark pipeline run ready:', error?.message ?? error)
         );
