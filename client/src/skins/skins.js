@@ -135,15 +135,7 @@ export const SKINS = [
     blurb: 'A conspiracy wall: cork board, red string between pinned tabloid clippings, frantic marker notes. It’s all connected.',
     swatches: ['#a87a4f', '#f6f1e3', '#d7261e', '#ffd400'],
     fonts:
-      'https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Permanent+Marker&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap',
-  },
-  {
-    id: 'redstringlite',
-    name: 'Red String Lite',
-    blurb: 'Red String with a calmer title card: just the headline and the circled punchline, with the kicker torn out and pinned beside it.',
-    swatches: ['#a87a4f', '#f6f1e3', '#d7261e', '#ffd400'],
-    fonts:
-      'https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Permanent+Marker&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap',
+      'https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Permanent+Marker&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Newsreader:opsz,wght@6..72,800&display=swap',
   },
   {
     id: 'bbs',
@@ -179,6 +171,13 @@ export const SKINS = [
 
 export const DEFAULT_SKIN = 'classic';
 
+// Skins that were folded into another one: a browser that saved the old id
+// (or a link that names it) gets the skin that replaced it.
+const RETIRED = {
+  redstringlite: 'redstring',
+};
+
 export function findSkin(id) {
-  return SKINS.find((skin) => skin.id === id);
+  const current = RETIRED[id] ?? id;
+  return SKINS.find((skin) => skin.id === current);
 }

@@ -3,7 +3,7 @@
  * Supervises `railway connect postgres --tunnel-only` so a dropped SSH
  * tunnel gets replaced automatically instead of quietly breaking every
  * script that talks to Postgres through it (build-index-from-wikimedia.js,
- * refresh-daily.js, etc. — anything pointed at DATABASE_URL's 127.0.0.1
+ * build-span-index.js, etc. — anything pointed at DATABASE_URL's 127.0.0.1
  * port).
  *
  * A dead tunnel doesn't always mean a dead PROCESS — the observed fix has

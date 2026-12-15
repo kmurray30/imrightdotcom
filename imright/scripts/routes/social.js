@@ -10,7 +10,7 @@ import { requireAccount } from '../require-account.js';
 import { requireAdmin } from '../require-admin.js';
 import { ensureOwner } from '../auth-accounts.js';
 import { HttpError } from '../http-error.js';
-import { buildHtml as buildDebugHtml } from '../generate-debug.js';
+import { buildHtml as buildDebugHtml } from '../debug-view/index.js';
 import * as Articles from '../articles.js';
 import * as Feedback from '../feedback.js';
 

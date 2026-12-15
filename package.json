@@ -20,7 +20,7 @@
     "db:generate": "drizzle-kit generate",
     "build": "npm --prefix client install && npm --prefix client run build",
     "test:e2e": "playwright test",
-    "test:unit": "node --test wiki_searcher/__tests__/*.test.js imright/__tests__/*.test.js"
+    "test:unit": "node --test --experimental-test-module-mocks wiki_searcher/__tests__/*.test.js imright/__tests__/*.test.js conspirator/__tests__/*.test.js utils/__tests__/*.test.js ref_extractor/__tests__/fromSpans.test.js"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.0.0",
@@ -41,7 +41,6 @@
     "pako": "^2.1.0",
     "pg": "^8.23.0",
     "pg-copy-streams": "^7.0.0",
-    "pgvector": "^0.2.0",
     "sharp": "^0.35.4",
     "yaml": "^2.8.2"
   },

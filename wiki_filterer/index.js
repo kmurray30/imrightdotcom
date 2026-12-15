@@ -18,6 +18,10 @@ function getArgumentForQuery(conspiracyData, searchQuery) {
   return '';
 }
 
+// Read once: config changes ship with a deploy, which restarts the process.
+const CONFIG_PATH = path.join(__dirname, 'config.yaml');
+const config = fs.existsSync(CONFIG_PATH) ? yaml.parse(fs.readFileSync(CONFIG_PATH, 'utf8')) : {};
+
 /**
  * Filters Wikipedia articles for relevance. Each search query is an independent pipeline:
  * filter that query's articles by relevance to its argument, keep top N per query.
@@ -28,10 +32,6 @@ function getArgumentForQuery(conspiracyData, searchQuery) {
  * @returns {Promise<{ query: string, search_queries: string[], search_query_article_titles: object, arguments: string[], fetched_at: string|null, filtered_at: string, page_count: number, pages: object[] }>}
  */
 export async function filterWiki(conspiracyData, wikiFetchedData, options = {}) {
-  const configPath = path.join(__dirname, 'config.yaml');
-  const config = fs.existsSync(configPath)
-    ? yaml.parse(fs.readFileSync(configPath, 'utf8'))
-    : {};
 
   const argumentsList = (conspiracyData.angles ?? []).map((angle) => angle.argument).filter(Boolean);
 

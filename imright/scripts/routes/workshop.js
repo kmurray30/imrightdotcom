@@ -12,12 +12,13 @@ import { fileURLToPath } from 'url';
 import { Router } from 'express';
 import { requireAdmin } from '../require-admin.js';
 import { HttpError } from '../http-error.js';
-import { buildHtml as buildDebugHtml } from '../generate-debug.js';
+import { buildHtml as buildDebugHtml } from '../debug-view/index.js';
 import * as Workshop from '../workshop.js';
 import * as Articles from '../articles.js';
 import { listProviders, getProviderAdapter } from '../workshop-pipeline/providers/index.js';
 import { runWorkshopPipeline } from '../workshop-pipeline/run-workshop.js';
 import { stageOutputs } from '../workshop-outputs.js';
+import { runWithInteractionContext } from '../interaction-context.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '../../..');
@@ -29,20 +30,17 @@ const STAGE_PROMPT_FILES = {
 };
 const START_STAGES = [1, 5, 7];
 
-function readSystemPrompt(stage) {
-  return fs.readFileSync(STAGE_PROMPT_FILES[stage], 'utf8').trim();
-}
+// Read once: prompt changes ship with a deploy, which restarts the process.
+const DEFAULT_SYSTEM_PROMPTS = Object.fromEntries(
+  START_STAGES.map((stage) => [stage, fs.readFileSync(STAGE_PROMPT_FILES[stage], 'utf8').trim()])
+);
 
 export const workshopRouter = Router();
 
 workshopRouter.get('/defaults', requireAdmin, async (req, res, next) => {
   try {
     const sourceArticleId = typeof req.query.sourceArticleId === 'string' ? req.query.sourceArticleId : null;
-    let hasDebugData = false;
-    if (sourceArticleId) {
-      const debugData = await Articles.getDebugDataForArticle(sourceArticleId);
-      hasDebugData = Boolean(debugData);
-    }
+    const hasDebugData = sourceArticleId ? await Workshop.articleHasDebugData(sourceArticleId) : false;
 
     const knownModels = {};
     for (const { id } of listProviders()) {
@@ -52,7 +50,7 @@ workshopRouter.get('/defaults', requireAdmin, async (req, res, next) => {
     res.json({
       providers: listProviders(),
       knownModels,
-      systemPrompts: { 1: readSystemPrompt(1), 5: readSystemPrompt(5), 7: readSystemPrompt(7) },
+      systemPrompts: DEFAULT_SYSTEM_PROMPTS,
       hasDebugData,
     });
   } catch (error) {
@@ -153,7 +151,12 @@ workshopRouter.post('/runs', requireAdmin, async (req, res, next) => {
     // Fire-and-forget: the HTTP response doesn't wait for the (potentially
     // minutes-long) pipeline run to finish — the frontend polls GET
     // /runs/:id for status instead.
-    runWorkshopPipeline(run.id, { claimText, startStage, sourceDebugData, stageConfig }).catch((error) => {
+    // Its own interaction context, so its token counts (and so its costs) are its own even when
+    // other runs are going at the same time.
+    runWithInteractionContext(
+      { interactionId: run.id, visitorId: null, sessionId: null, trafficClass: 'workshop' },
+      () => runWorkshopPipeline(run.id, { claimText, startStage, sourceDebugData, stageConfig })
+    ).catch((error) => {
       console.error('[workshop] run failed unexpectedly:', error?.message ?? error);
     });
 

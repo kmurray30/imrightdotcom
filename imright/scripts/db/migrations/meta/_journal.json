@@ -71,6 +71,20 @@
       "when": 1791107674117,
       "tag": "0009_spotty_raza",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797332300750,
+      "tag": "0010_link_checks",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797332883385,
+      "tag": "0011_drop_old_span_ann_index",
+      "breakpoints": true
     }
   ]
 }

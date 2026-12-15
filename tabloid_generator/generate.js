@@ -14,7 +14,8 @@ import path from 'path';
 import { exec } from 'child_process';
 import { fileURLToPath } from 'url';
 import yaml from 'yaml';
-import { generate } from './index.js';
+import { generate } from './render-html.js';
+import { findSavedSlug } from '../imright/utils.js';
 
 /** Open file in default browser (macOS: open, Windows: start, Linux: xdg-open). */
 function openInBrowser(filePath) {
@@ -56,18 +57,6 @@ function loadEnv() {
 
 loadEnv();
 
-/** Convert query to a safe filename: lowercase, spaces to hyphens, strip non-alphanumeric. */
-function queryToFilename(query) {
-  return query
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9-]/g, '')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
-    || 'untitled';
-}
-
 async function main() {
   const claim = process.argv.slice(2).join(' ').trim();
   if (!claim) {
@@ -75,16 +64,15 @@ async function main() {
     process.exit(1);
   }
 
-  const slug = queryToFilename(claim);
-  const yamlPath = path.join(PROJECT_ROOT, 'ref_extractor', 'extracted', `${slug}.yaml`);
-
-  if (!fs.existsSync(yamlPath)) {
-    console.error(`Extracted YAML not found: ${yamlPath}`);
+  const slug = findSavedSlug(claim, [path.join(PROJECT_ROOT, 'ref_extractor', 'extracted')]);
+  if (!slug) {
+    console.error(`No extracted citations found for "${claim}" in ref_extractor/extracted/. Run the CLI for it first.`);
     process.exit(1);
   }
+  const yamlPath = path.join(PROJECT_ROOT, 'ref_extractor', 'extracted', `${slug}.yaml`);
 
   const parsedYaml = yaml.parse(fs.readFileSync(yamlPath, 'utf8'));
-  const html = await generate(claim, parsedYaml, slug);
+  const { html } = await generate(claim, parsedYaml, slug, PROJECT_ROOT);
 
   const outputDir = path.join(__dirname, 'output');
   const outputPath = path.join(outputDir, `${slug}.html`);

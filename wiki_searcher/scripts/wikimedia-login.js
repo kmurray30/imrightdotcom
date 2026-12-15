@@ -3,8 +3,8 @@
  * Optional: exchange your Wikimedia Enterprise username/password for a
  * refresh token, so the running app never has to store your password.
  *
- * You do NOT need to run this before build-index-from-wikimedia.js or
- * refresh-daily.js — utils/wikimediaAuth.js already logs in automatically
+ * You do NOT need to run this before build-index-from-wikimedia.js —
+ * utils/wikimediaAuth.js already logs in automatically
  * with WIKIMEDIA_USERNAME/WIKIMEDIA_PASSWORD if no refresh token is
  * configured. This script exists purely for people who'd rather not keep
  * their password sitting in an env var long-term: run it once, set the

@@ -6,30 +6,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert';
 
-/**
- * Duplicated from conspirator/index.js for testability.
- * This mirrors the extractAnglesArray function exactly.
- */
-function extractAnglesArray(parsed) {
-  if (Array.isArray(parsed)) {
-    return parsed;
-  }
-
-  if (parsed && typeof parsed === 'object') {
-    if (Array.isArray(parsed.angles) && parsed.angles.length > 0) {
-      return parsed.angles;
-    }
-    if (Array.isArray(parsed.arguments) && parsed.arguments.length > 0) {
-      return parsed.arguments;
-    }
-    const arrayValues = Object.values(parsed).filter(Array.isArray);
-    if (arrayValues.length === 1 && arrayValues[0].length > 0) {
-      return arrayValues[0];
-    }
-  }
-
-  return [];
-}
+import { extractAnglesArray } from '../index.js';
 
 describe('extractAnglesArray', () => {
   test('handles bare array response', () => {

@@ -19,7 +19,7 @@ const MODEL_NAME = 'Xenova/bge-small-en-v1.5';
 export const EMBEDDING_DIMENSIONS = 384;
 
 /**
- * Runtime knobs (pick values with scripts/benchmark-embed-device.js):
+ * Runtime knobs:
  *  - EMBED_DEVICE: ONNX Runtime device — 'cpu' (default); on a Mac 'webgpu'
  *    or 'coreml', on Linux x64 'cuda'. Speed only; vectors are unchanged.
  *  - EMBED_DTYPE: model precision — 'fp32' (default, what the index was built
@@ -51,7 +51,7 @@ let log = console.log;
  * Redirects this module's own progress logging (model download, below) away
  * from the console — e.g. to a log file — without changing what gets logged.
  * Defaults to console.log, so nothing changes for callers that never call
- * this (spanSearch.js at live query time, refresh-daily.js).
+ * this (spanSearch.js at live query time).
  * build-index-from-wikimedia.js uses this to keep its terminal output to
  * just the aggregate progress bar, funneling the one-time model-download
  * detail into its own debug.log instead.
@@ -151,8 +151,7 @@ export async function embedTexts(texts) {
  * of short ones makes most of that call's compute padding. Smaller
  * length-sorted calls keep each call's lengths similar (less padding) at the
  * cost of more per-call overhead; the cap also bounds GPU memory (attention
- * grows with batch × sequence²). The right `batchSize` depends on the device —
- * benchmark-embed-device.js sweeps it, calling this same function.
+ * grows with batch × sequence²). The right `batchSize` depends on the device.
  */
 export async function embedSorted(extractor, texts, batchSize, pooling = 'mean') {
   const order = texts.map((_, i) => i).sort((a, b) => texts[a].length - texts[b].length);

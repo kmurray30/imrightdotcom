@@ -131,13 +131,16 @@ export function initSkin() {
   }
   const fromUrl = params.get('skin');
   if (fromUrl && findSkin(fromUrl)) {
-    writeStorage(SKIN_KEY, fromUrl);
+    writeStorage(SKIN_KEY, findSkin(fromUrl).id);
     writeStorage(UNLOCK_KEY, '1');
   } else if (params.has('skins')) {
     writeStorage(UNLOCK_KEY, '1');
   }
   skinsUnlocked = readStorage(UNLOCK_KEY) === '1';
-  apply(readStorage(SKIN_KEY) ?? DEFAULT_SKIN);
+  const saved = readStorage(SKIN_KEY);
+  const savedSkin = saved && findSkin(saved);
+  if (savedSkin && savedSkin.id !== saved) writeStorage(SKIN_KEY, savedSkin.id);
+  apply(saved ?? DEFAULT_SKIN);
 }
 
 export function setSkin(id) {

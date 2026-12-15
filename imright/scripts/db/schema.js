@@ -4,10 +4,9 @@
  * bookmark_folder_items, comments, comment_likes). `drizzle-kit generate`
  * reads this file to produce the real migration SQL in ./migrations.
  *
- * `site_lock` and `backup_links` (imright/scripts/site-lock.js,
- * backup-links.js) are intentionally NOT declared here — they predate this
- * schema, are unrelated to it, and keep managing their own table via plain
- * `pg` + inline `CREATE TABLE IF NOT EXISTS`, same as today.
+ * `site_lock` (imright/scripts/site-lock.js) is intentionally NOT declared
+ * here: it predates this schema and manages its own table via plain `pg` +
+ * inline `CREATE TABLE IF NOT EXISTS`.
  */
 
 import {
@@ -277,7 +276,7 @@ export const pipelineRuns = pgTable(
 /**
  * Durable copy of the full per-stage pipeline visualization (angles, wiki
  * search/filter, link validation, raw LLM inputs/outputs, counterarguer) —
- * exactly the `data` shape generate-debug.js's buildHtml() renders. Without
+ * exactly the `data` shape debug-view's buildHtml() renders. Without
  * this, that data only ever existed as per-stage YAML/JSON files under the
  * project root, which are wiped on every Railway redeploy; this table is
  * what lets an admin view a given article's debug page at any time, not just
@@ -368,3 +367,20 @@ export const workshopKnownModels = pgTable(
   },
   (table) => [primaryKey({ columns: [table.provider, table.modelName] })]
 );
+
+/**
+ * Shared link-check cache (see imright/scripts/link-cache.js): one row per
+ * citation URL, reused by every article. A working link is trusted for 7 days,
+ * then checked again; a dead one is final and never checked again. When a dead
+ * link has a Wikipedia archive copy, articles use the archive instead.
+ */
+export const linkChecks = pgTable('link_checks', {
+  url: text('url').primaryKey(),
+  ok: boolean('ok').notNull(),
+  // utils/linkChecker.js's LinkStatus, plus the issue detail, of the last check.
+  linkStatus: text('link_status').notNull(),
+  detail: text('detail'),
+  // Wikipedia's archive copy of this URL, when a citation offered one.
+  archiveUrl: text('archive_url'),
+  checkedAt: timestamp('checked_at', { withTimezone: true }).notNull().defaultNow(),
+});

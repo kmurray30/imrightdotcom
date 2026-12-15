@@ -3,7 +3,7 @@
  * as articles.js/feedback.js.
  */
 
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, sql } from 'drizzle-orm';
 import { getDb, schema } from './db/index.js';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -71,6 +71,32 @@ export async function getDebugDataForRun(id) {
     .where(eq(schema.workshopRuns.id, id))
     .limit(1);
   return row?.resultData ?? null;
+}
+
+/** Whether an article has saved debug data, without loading it. */
+export async function articleHasDebugData(articleId) {
+  if (!UUID_PATTERN.test(articleId)) return false;
+  const db = getDb();
+  const [row] = await db
+    .select({ one: sql`1` })
+    .from(schema.pipelineDebug)
+    .where(eq(schema.pipelineDebug.articleId, articleId))
+    .limit(1);
+  return Boolean(row);
+}
+
+/**
+ * Marks runs left "running" by a previous server process as failed: a restart or deploy ends them,
+ * and nothing else would. Call at startup. (During a deploy the old process may still finish a
+ * run; completeRun then sets it to done.)
+ */
+export async function failInterruptedRuns() {
+  const db = getDb();
+  if (!db) return;
+  await db
+    .update(schema.workshopRuns)
+    .set({ status: 'error', errorMessage: 'Interrupted by a server restart. Start it again.', updatedAt: new Date() })
+    .where(eq(schema.workshopRuns.status, 'running'));
 }
 
 export async function getKnownModels(provider) {

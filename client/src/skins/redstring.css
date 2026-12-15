@@ -18,6 +18,7 @@
   --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
   --font-type: 'Special Elite', 'Courier New', Courier, monospace;
   --font-marker: 'Permanent Marker', 'Comic Sans MS', 'Segoe Print', cursive;
+  --font-news: 'Newsreader', Georgia, 'Times New Roman', serif;
   --ink: #161412;
   --newsprint: #f2eddf;
   --index: #fffdf6;
@@ -33,6 +34,10 @@
   --pin-yellow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cdefs%3E%3CradialGradient id='p' cx='.38' cy='.34' r='.72'%3E%3Cstop offset='0' stop-color='%23fff6b0'/%3E%3Cstop offset='.5' stop-color='%23e8b81c'/%3E%3Cstop offset='1' stop-color='%237d5f04'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='10' cy='10' r='9.4' fill='url(%23p)'/%3E%3C/svg%3E");
   --pin-blue: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cdefs%3E%3CradialGradient id='p' cx='.38' cy='.34' r='.72'%3E%3Cstop offset='0' stop-color='%23b4dcff'/%3E%3Cstop offset='.5' stop-color='%232f6fb7'/%3E%3Cstop offset='1' stop-color='%23142f55'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='10' cy='10' r='9.4' fill='url(%23p)'/%3E%3C/svg%3E");
   --pin-green: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cdefs%3E%3CradialGradient id='p' cx='.38' cy='.34' r='.72'%3E%3Cstop offset='0' stop-color='%23c6f5b5'/%3E%3Cstop offset='.5' stop-color='%233b9b3a'/%3E%3Cstop offset='1' stop-color='%23154a14'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='10' cy='10' r='9.4' fill='url(%23p)'/%3E%3C/svg%3E");
+  /* The kicker's newspaper clipping: torn yellowed newsprint with a page rule
+   * torn through at both ends and a faint fold crease. The headline is live
+   * text laid over it (.tagline::before); nothing else is printed on it. */
+  --clipping: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 148 120'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.45' cy='.4' r='.8'%3E%3Cstop offset='0' stop-color='%23f3ebd3'/%3E%3Cstop offset='.7' stop-color='%23ece1c2'/%3E%3Cstop offset='1' stop-color='%23dfcfa6'/%3E%3C/radialGradient%3E%3CclipPath id='c'%3E%3Cpath d='M4.0 15.1L7.2 14.4L10.4 16.4L13.5 17.6L16.7 12.9L19.9 13.7L23.1 13.5L26.3 14.2L29.5 14.5L32.6 14.1L35.8 14.6L39.0 14.9L42.2 15.0L45.4 12.6L48.5 13.2L51.7 11.8L54.9 11.8L58.1 11.8L61.3 11.2L64.5 11.9L67.6 13.5L70.8 13.8L74.0 13.2L77.2 14.1L80.4 14.5L83.5 15.4L86.7 14.8L89.9 15.8L93.1 16.5L96.3 13.3L99.5 16.9L102.6 15.3L105.8 15.7L109.0 15.2L112.2 14.0L115.4 15.5L118.5 15.6L121.7 15.7L124.9 13.3L128.1 15.4L131.3 16.6L134.5 15.7L137.6 14.8L140.8 15.8L144.0 14.3L142.8 15.0L142.5 18.5L143.6 21.9L142.1 25.4L142.5 28.9L142.5 32.3L141.4 35.8L142.6 39.2L141.8 42.7L144.1 46.2L143.1 49.6L145.7 53.1L145.3 56.6L144.1 60.0L144.2 63.5L144.5 67.0L141.7 70.4L143.3 73.9L144.5 77.4L142.8 80.8L142.8 84.3L144.6 87.8L143.6 91.2L146.4 94.7L142.9 98.1L141.7 101.6L138.9 105.1L142.9 108.5L142.2 112.0L144.0 110.6L140.8 112.7L137.6 112.5L134.5 111.3L131.3 110.4L128.1 111.3L124.9 111.5L121.7 110.2L118.5 111.6L115.4 111.1L112.2 110.0L109.0 111.2L105.8 112.8L102.6 113.4L99.5 113.6L96.3 112.8L93.1 113.3L89.9 115.6L86.7 114.4L83.5 115.3L80.4 114.3L77.2 114.3L74.0 112.9L70.8 112.4L67.6 113.1L64.5 113.7L61.3 111.7L58.1 111.8L54.9 112.4L51.7 112.9L48.5 112.9L45.4 113.3L42.2 114.1L39.0 113.3L35.8 113.7L32.6 111.5L29.5 112.7L26.3 112.4L23.1 112.4L19.9 108.4L16.7 112.5L13.5 110.2L10.4 109.9L7.2 110.8L4.0 111.4L5.0 112.0L3.9 108.5L3.9 105.1L3.8 101.6L3.2 98.1L2.5 94.7L3.2 91.2L2.3 87.8L4.7 84.3L2.9 80.8L3.7 77.4L5.8 73.9L6.4 70.4L5.6 67.0L5.0 63.5L5.0 60.0L4.0 56.6L5.1 53.1L4.8 49.6L2.0 46.2L3.4 42.7L3.8 39.2L4.6 35.8L5.8 32.3L4.6 28.9L3.4 25.4L0.2 21.9L3.9 18.5L2.3 15.0Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M4.0 15.1L7.2 14.4L10.4 16.4L13.5 17.6L16.7 12.9L19.9 13.7L23.1 13.5L26.3 14.2L29.5 14.5L32.6 14.1L35.8 14.6L39.0 14.9L42.2 15.0L45.4 12.6L48.5 13.2L51.7 11.8L54.9 11.8L58.1 11.8L61.3 11.2L64.5 11.9L67.6 13.5L70.8 13.8L74.0 13.2L77.2 14.1L80.4 14.5L83.5 15.4L86.7 14.8L89.9 15.8L93.1 16.5L96.3 13.3L99.5 16.9L102.6 15.3L105.8 15.7L109.0 15.2L112.2 14.0L115.4 15.5L118.5 15.6L121.7 15.7L124.9 13.3L128.1 15.4L131.3 16.6L134.5 15.7L137.6 14.8L140.8 15.8L144.0 14.3L142.8 15.0L142.5 18.5L143.6 21.9L142.1 25.4L142.5 28.9L142.5 32.3L141.4 35.8L142.6 39.2L141.8 42.7L144.1 46.2L143.1 49.6L145.7 53.1L145.3 56.6L144.1 60.0L144.2 63.5L144.5 67.0L141.7 70.4L143.3 73.9L144.5 77.4L142.8 80.8L142.8 84.3L144.6 87.8L143.6 91.2L146.4 94.7L142.9 98.1L141.7 101.6L138.9 105.1L142.9 108.5L142.2 112.0L144.0 110.6L140.8 112.7L137.6 112.5L134.5 111.3L131.3 110.4L128.1 111.3L124.9 111.5L121.7 110.2L118.5 111.6L115.4 111.1L112.2 110.0L109.0 111.2L105.8 112.8L102.6 113.4L99.5 113.6L96.3 112.8L93.1 113.3L89.9 115.6L86.7 114.4L83.5 115.3L80.4 114.3L77.2 114.3L74.0 112.9L70.8 112.4L67.6 113.1L64.5 113.7L61.3 111.7L58.1 111.8L54.9 112.4L51.7 112.9L48.5 112.9L45.4 113.3L42.2 114.1L39.0 113.3L35.8 113.7L32.6 111.5L29.5 112.7L26.3 112.4L23.1 112.4L19.9 108.4L16.7 112.5L13.5 110.2L10.4 109.9L7.2 110.8L4.0 111.4L5.0 112.0L3.9 108.5L3.9 105.1L3.8 101.6L3.2 98.1L2.5 94.7L3.2 91.2L2.3 87.8L4.7 84.3L2.9 80.8L3.7 77.4L5.8 73.9L6.4 70.4L5.6 67.0L5.0 63.5L5.0 60.0L4.0 56.6L5.1 53.1L4.8 49.6L2.0 46.2L3.4 42.7L3.8 39.2L4.6 35.8L5.8 32.3L4.6 28.9L3.4 25.4L0.2 21.9L3.9 18.5L2.3 15.0Z' fill='url(%23g)' stroke='%23fbf7ea' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cg clip-path='url(%23c)' fill='%232a2620'%3E%3Crect x='0' y='26.4' width='148' height='1.3'/%3E%3Crect x='0' y='28.7' width='148' height='.45'/%3E%3C/g%3E%3Cpath d='M0 62L148 72' stroke='%23fff' stroke-opacity='.35' stroke-width='.8' clip-path='url(%23c)'/%3E%3Cpath d='M0 63.1L148 73.1' stroke='%237a6a45' stroke-opacity='.12' stroke-width='.8' clip-path='url(%23c)'/%3E%3C/svg%3E");
   /* Torn newsprint edges, as tiles: paper below a ragged top edge, and
    * paper above a ragged bottom edge. */
   --torn-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='10' viewBox='0 0 240 10'%3E%3Cpath d='M0 10H240V6L232 3L224 7L216 2L207 6L199 1L190 5L181 3L172 7L164 2L155 5L147 1L138 6L130 3L121 7L113 2L104 5L96 1L87 6L79 4L70 8L62 2L53 5L45 1L36 6L28 3L19 7L11 2L0 6Z' fill='%23f2eddf'/%3E%3C/svg%3E");
@@ -269,7 +274,8 @@
 }
 
 /* Hero: the big front-page clipping, pinned at both corners, with the
- * punchline circled in red marker and a WAKE UP!! sticky slapped on. */
+ * punchline circled in red marker, flanked by the torn-out kicker (left,
+ * .tagline::before below) and a WAKE UP!! post-it (right). */
 :root[data-skin='redstring'] .hero {
   position: relative;
   max-width: 740px;
@@ -296,21 +302,28 @@
   filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.45));
 }
 
+/* The WAKE UP!! post-it: square, stuck over the right edge. */
 :root[data-skin='redstring'] .hero::after {
   content: 'WAKE UP!!';
   position: absolute;
-  top: 36px;
-  right: -58px;
-  width: 112px;
-  padding: 1.15rem 0.4rem 1rem;
+  z-index: 3;
+  top: 34px;
+  right: -52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 102px;
+  height: 102px;
+  padding: 0.6rem;
   background: linear-gradient(180deg, #fff59a 0%, var(--sticky) 30%, #f6e358 100%);
   font-family: var(--font-marker);
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   line-height: 1.05;
   text-align: center;
   color: var(--marker);
   box-shadow: 0 8px 12px -4px rgba(35, 18, 6, 0.5);
-  transform: rotate(9deg);
+  transform: rotate(8deg);
 }
 
 :root[data-skin='redstring'] .tagline {
@@ -319,17 +332,33 @@
   color: var(--ink);
 }
 
-/* The kicker over the headline. */
+/* The kicker: a headline torn out of a newspaper and pinned over the card's
+ * left edge, mirroring the post-it on the right. The torn paper is the
+ * --clipping image; the headline is text set over it in a newspaper serif,
+ * one line per row so it fits the scrap. */
 :root[data-skin='redstring'] .tagline::before {
-  content: 'THEY DON’T WANT YOU TO KNOW';
-  display: table;
-  margin: 0 auto 0.9rem;
-  padding: 0.22rem 0.7rem 0.16rem;
-  background: var(--marker);
-  color: #fff;
-  font-size: 1rem;
-  letter-spacing: 0.1em;
-  transform: rotate(-1.5deg);
+  content: 'They Don’t\A Want You\A to Know';
+  position: absolute;
+  z-index: 3;
+  top: 34px;
+  left: -78px;
+  box-sizing: border-box;
+  width: 148px;
+  height: 120px;
+  padding: 34px 12px 0;
+  background: var(--pin-red) 50% 9px / 22px 22px no-repeat, var(--clipping) 0 0 / 100% 100% no-repeat;
+  font-family: var(--font-news);
+  font-weight: 800;
+  font-size: 23px;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  white-space: pre;
+  text-align: left;
+  text-transform: none;
+  color: #1b1813;
+  filter: drop-shadow(1px 6px 5px rgba(35, 18, 6, 0.45));
+  transform: rotate(-6deg);
+  transform-origin: 50% 0;
 }
 
 :root[data-skin='redstring'] .tagline-lead {
@@ -1158,8 +1187,22 @@
 }
 
 @media (max-width: 900px) {
+  :root[data-skin='redstring'] .hero {
+    margin-top: 2.8rem;
+  }
+
   :root[data-skin='redstring'] .hero::after {
+    top: -26px;
     right: 6px;
+    width: 92px;
+    height: 92px;
+    font-size: 1.22rem;
+  }
+
+  :root[data-skin='redstring'] .tagline::before {
+    top: -40px;
+    left: -10px;
+    transform: rotate(-6deg) scale(0.8);
   }
 
   :root[data-skin='redstring'] .site-dateline {
@@ -1187,17 +1230,24 @@
     padding: 2rem 1.1rem 2rem;
   }
 
+  :root[data-skin='redstring'] .hero {
+    margin-top: 2.6rem;
+    padding-top: 4.4rem;
+  }
+
   :root[data-skin='redstring'] .hero::after {
-    top: auto;
-    bottom: -26px;
-    right: -6px;
-    width: 76px;
-    padding: 0.7rem 0.3rem 0.6rem;
-    font-size: 0.95rem;
+    top: -22px;
+    right: -4px;
+    width: 78px;
+    height: 78px;
+    padding: 0.4rem;
+    font-size: 1.05rem;
   }
 
   :root[data-skin='redstring'] .tagline::before {
-    font-size: 0.78rem;
+    top: -34px;
+    left: -36px;
+    transform: rotate(-6deg) scale(0.62);
   }
 
   :root[data-skin='redstring'] .tagline-lead {

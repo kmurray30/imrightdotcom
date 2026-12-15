@@ -12,7 +12,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  * @param {any} parsed - Parsed JSON from Grok
  * @returns {Array} - The extracted array of angle objects
  */
-function extractAnglesArray(parsed) {
+export function extractAnglesArray(parsed) {
   if (Array.isArray(parsed)) {
     return parsed;
   }
@@ -46,12 +46,11 @@ function extractAnglesArray(parsed) {
  * @param {function} [options.onRawCapture] - Called once with { rawInput: {anglesMessages, consolidationMessages}, rawOutput } — same data the disk-write branch below captures, for callers (e.g. Workshop) that need it without passing a slug
  * @returns {Promise<{ topic: string, generated_at: string, search_queries: string[], angles: Array<{ argument: string, search_queries: string[] }> }>}
  */
+const DEFAULT_SYSTEM_PROMPT = fs.readFileSync(path.join(__dirname, 'system_prompt.txt'), 'utf8').trim();
+
 export async function generateAngles(topic, options = {}) {
   const slug = options.slug ?? null;
-  const SYSTEM_PROMPT = options.systemPrompt ?? fs.readFileSync(
-    path.join(__dirname, 'system_prompt.txt'),
-    'utf8'
-  ).trim();
+  const SYSTEM_PROMPT = options.systemPrompt ?? DEFAULT_SYSTEM_PROMPT;
 
   // Turn 1: generate angles with per-angle search queries.
   const anglesMessages = [
