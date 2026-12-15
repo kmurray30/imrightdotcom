@@ -207,7 +207,9 @@ socialRouter.get('/users/by-username/:username', async (req, res, next) => {
   try {
     const user = await Articles.getUserByUsername(req.params.username);
     if (!user) throw new HttpError(404, 'user_not_found');
-    res.json({ user });
+    // So the profile's Follow button starts in the right state.
+    const followedByViewer = await Articles.isFollowing({ followerId: req.user?.id, followeeId: user.id });
+    res.json({ user: { ...user, followedByViewer } });
   } catch (error) {
     next(error);
   }

@@ -22,7 +22,7 @@ export function ProfilePage() {
       <div className="profile-header">
         <h1>{profileUser.displayName}</h1>
         <p className="profile-username">@{profileUser.username}</p>
-        <FollowButton userId={profileUser.id} />
+        <FollowButton key={profileUser.id} userId={profileUser.id} initialFollowing={profileUser.followedByViewer} />
       </div>
       <div className="article-grid">
         {articles.map((article) => (

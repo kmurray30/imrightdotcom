@@ -3,6 +3,9 @@ import { api } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useGuestGate } from '../../context/GuestGateContext.jsx';
 
+/** `initialFollowing`: whether the viewer already follows this user (the
+ * profile endpoint's `followedByViewer`). Read once; give the button a
+ * `key` per user so it starts over for another profile. */
 export function FollowButton({ userId, initialFollowing = false }) {
   const { isGuest, user } = useAuth();
   const { promptSignup } = useGuestGate();

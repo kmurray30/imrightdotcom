@@ -413,6 +413,17 @@ export async function unfollowUser({ followerId, followeeId }) {
   return { following: false };
 }
 
+export async function isFollowing({ followerId, followeeId }) {
+  if (!followerId || !UUID_PATTERN.test(followeeId)) return false;
+  const db = getDb();
+  const rows = await db
+    .select({ followerId: schema.follows.followerId })
+    .from(schema.follows)
+    .where(and(eq(schema.follows.followerId, followerId), eq(schema.follows.followeeId, followeeId)))
+    .limit(1);
+  return rows.length > 0;
+}
+
 export async function listFollowers(userId) {
   const db = getDb();
   return db
