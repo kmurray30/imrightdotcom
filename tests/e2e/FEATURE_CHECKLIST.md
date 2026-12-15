@@ -125,7 +125,7 @@ handling and overlapped/ran off-screen at phone width).
 |---|---|---|
 | 55 | Every guest-gated social action shows a sign-up prompt (via the shared modal, see #66), never a raw error | covered per-action across article.spec.js / discover.spec.js |
 | 56 | Direct article links work regardless of visibility | article.spec.js I56 |
-| 71 | One-time backfill: pre-existing guest-owned private articles were retroactively made public (accounts' own deliberate Private choices are left alone) | `imright/scripts/db/migrations/0005_publicize_guest_owned_private_articles.sql`, applied automatically at server startup — not practical to exercise via a fresh-DB e2e test, verified manually against the dev DB |
+| 71 | One-time backfill: pre-existing guest-owned private articles were retroactively made public (accounts' own deliberate Private choices are left alone) | `server/db/migrations/0005_publicize_guest_owned_private_articles.sql`, applied automatically at server startup — not practical to exercise via a fresh-DB e2e test, verified manually against the dev DB |
 
 ## J. Workshop (admin-only)
 | # | Feature | Test |

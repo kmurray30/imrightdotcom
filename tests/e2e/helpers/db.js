@@ -17,11 +17,11 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { eq, desc } from 'drizzle-orm';
-import { getDb, schema } from '../../../imright/scripts/db/index.js';
-import { createArticle, saveDebugData } from '../../../imright/scripts/articles.js';
-import * as Workshop from '../../../imright/scripts/workshop.js';
-import { submitFeedback } from '../../../imright/scripts/feedback.js';
-import { getArticleImagesRoot } from '../../../utils/image-cache.js';
+import { getDb, schema } from '../../../server/db/index.js';
+import { createArticle, saveDebugData } from '../../../server/data/articles.js';
+import * as Workshop from '../../../server/data/workshop.js';
+import { submitFeedback } from '../../../server/data/feedback.js';
+import { getArticleImagesRoot } from '../../../lib/image-cache.js';
 
 // A 1x1 transparent PNG — enough for the <img> to actually resolve (200, a
 // real image body) so the article-images static mount is exercised for
@@ -67,7 +67,7 @@ export async function seedRealUser({ displayName = 'Fixture Person', username } 
   return row;
 }
 
-/** Builds an articleData payload matching tabloid_generator/index.js's
+/** Builds an articleData payload matching pipeline/stages/tabloid_generator/index.js's
  * buildArticleData() shape exactly: headline/intro/sections/conclusion,
  * numbered citations, a `[anchor](N)` inline marker per the plan's citation
  * format, and optionally images + counterarguments per section. */
@@ -149,7 +149,7 @@ export async function seedArticle({
 }
 
 /** Flips an already-created account's is_admin flag directly (same effect as
- * imright/scripts/grant-admin.js), so a test can exercise the admin-gated
+ * cli/grant-admin.js), so a test can exercise the admin-gated
  * debug route without a signup flow that grants it. */
 export async function makeAdmin(userId) {
   const db = getDb();

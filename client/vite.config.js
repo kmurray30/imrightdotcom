@@ -5,7 +5,7 @@ import { skinCssPlugin } from './skin-css-plugin.js';
 // Dev-only: proxy API calls and legacy static asset paths (article images,
 // the shared Pixabay cache, etc.) to the Express server so `npm run dev`
 // here doesn't need its own copy of any of that. Prod serves client/dist
-// directly from Express — see serve-site.js — so this block is inert there.
+// directly from Express — see server/index.js — so this block is inert there.
 export default defineConfig({
   plugins: [react(), skinCssPlugin()],
   server: {

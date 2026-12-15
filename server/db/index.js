@@ -1,0 +1,23 @@
+/**
+ * Drizzle instance wrapping the existing shared `pg` Pool (server/db/pool.js)
+ * rather than opening a second connection pool — site_lock/link_checks's raw
+ * `pg` queries and these Drizzle-based queries share one pool.
+ */
+
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { getPool } from './pool.js';
+import * as schema from './schema.js';
+
+let dbInstance = null;
+
+/** Returns the shared Drizzle instance, or null if DATABASE_URL isn't configured. */
+export function getDb() {
+  const pool = getPool();
+  if (!pool) return null;
+  if (!dbInstance) {
+    dbInstance = drizzle(pool, { schema });
+  }
+  return dbInstance;
+}
+
+export { schema };

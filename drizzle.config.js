@@ -2,8 +2,8 @@ import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
   dialect: 'postgresql',
-  schema: './imright/scripts/db/schema.js',
-  out: './imright/scripts/db/migrations',
+  schema: './server/db/schema.js',
+  out: './server/db/migrations',
   dbCredentials: {
     url: process.env.DATABASE_URL,
   },

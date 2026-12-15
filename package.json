@@ -8,19 +8,19 @@
     "node": ">=22.5.0"
   },
   "scripts": {
-    "dev": "SERVE_MODE=local node imright/scripts/serve-site.js",
-    "dev:lan": "SERVE_MODE=lan node imright/scripts/serve-site.js",
-    "start": "node imright/scripts/serve-site.js",
-    "start:prod": "SERVE_MODE=prod node imright/scripts/serve-site.js",
-    "cli": "node imright/cli.js",
-    "debug": "node imright/scripts/generate-debug.js",
-    "serve-output": "node imright/scripts/serve-output.js",
-    "migrate": "node imright/scripts/db/migrate.js",
-    "grant-admin": "node imright/scripts/grant-admin.js",
+    "dev": "SERVE_MODE=local node server/index.js",
+    "dev:lan": "SERVE_MODE=lan node server/index.js",
+    "start": "node server/index.js",
+    "start:prod": "SERVE_MODE=prod node server/index.js",
+    "cli": "node cli/cli.js",
+    "debug": "node cli/generate-debug.js",
+    "serve-output": "node cli/serve-output.js",
+    "migrate": "node server/db/migrate.js",
+    "grant-admin": "node cli/grant-admin.js",
     "db:generate": "drizzle-kit generate",
     "build": "npm --prefix client install && npm --prefix client run build",
     "test:e2e": "playwright test",
-    "test:unit": "node --test --experimental-test-module-mocks wiki_searcher/__tests__/*.test.js imright/__tests__/*.test.js conspirator/__tests__/*.test.js utils/__tests__/*.test.js ref_extractor/__tests__/fromSpans.test.js"
+    "test:unit": "node --test --experimental-test-module-mocks pipeline/stages/wiki_searcher/__tests__/*.test.js tools/wiki-index/__tests__/*.test.js pipeline/__tests__/*.test.js server/__tests__/*.test.js pipeline/stages/conspirator/__tests__/*.test.js lib/__tests__/*.test.js pipeline/stages/ref_extractor/__tests__/fromSpans.test.js"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.0.0",

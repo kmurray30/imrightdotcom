@@ -1,0 +1,253 @@
+/**
+ * Stage 5 (the article, via Grok) and stage 6 (its images), plus the compact article data the site
+ * stores. The CLI's self-contained HTML page is in render-html.js.
+ */
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { callGrokJson } from '../../../lib/grok.js';
+import { parseJsonFromLlmResponse } from '../../../lib/parse-json.js';
+import { getCachedImage, getArticleImagesRoot } from '../../../lib/image-cache.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const MAX_CITATIONS_FOR_LLM = 80;
+
+/**
+ * Bump only for a non-additive change (a field renamed, removed, or repurposed)—readers of this
+ * data should branch on `version` for those, but a brand new optional field (e.g. future social
+ * features) doesn't need a bump: code should treat its absence as "not set yet," not "old version."
+ */
+const ARTICLE_DATA_VERSION = 1;
+const ARTICLE_DATA_DIR = path.join(__dirname, 'article_data');
+
+const SYSTEM_PROMPT = fs.readFileSync(
+  path.join(__dirname, 'system_prompt.txt'),
+  'utf8'
+).trim();
+
+/** Strip [REF] placeholders and ''italic'' wiki markup for readability. */
+function cleanContent(text) {
+  if (!text || typeof text !== 'string') return '';
+  return text
+    .replace(/\[REF\]/g, '')
+    .replace(/''/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Flatten extracted structure (search term -> citations) into a deduplicated list. */
+export function flattenAndDedupeCitations(extractedByTerm) {
+  const seen = new Set();
+  const citations = [];
+
+  for (const searchTerm of Object.keys(extractedByTerm ?? {})) {
+    const items = extractedByTerm[searchTerm];
+    if (!Array.isArray(items)) continue;
+
+    for (const item of items) {
+      const link = item?.link;
+      const archiveLink = item?.archiveLink ?? null;
+      const title = item?.title ?? '';
+      const content = cleanContent(item?.content ?? '');
+      if (!link || !link.startsWith('http')) continue;
+
+      const key = link + '|' + title;
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      citations.push({ link, archiveLink, title, content, searchTerm });
+    }
+  }
+
+  return citations;
+}
+
+/** Condense citations for LLM: cap count to avoid token overflow. */
+export function condenseForLlm(citations) {
+  return citations.slice(0, MAX_CITATIONS_FOR_LLM);
+}
+
+export function parseJsonResponse(rawContent) {
+  return parseJsonFromLlmResponse(rawContent);
+}
+
+/**
+ * Assemble the durable, versioned "compact JSON" for an article: the LLM's article structure
+ * (headline/intro/sections/conclusion/photo fields—spread through untouched, whatever shape the
+ * LLM produced) plus a frozen, numbered citations list matching the [anchor](id) refs already
+ * embedded in the prose by processParagraphWithLinks. Freezing this here (rather than recomputing
+ * idToUrl from extracted.yaml on every regenerate) is what makes old articles safe to keep
+ * rendering even if extraction logic changes later—the ids an old article's prose points to always
+ * resolve the same way.
+ *
+ * @param {object} params
+ * @param {string} params.slug
+ * @param {string} params.topic
+ * @param {object} params.article - Parsed LLM article object
+ * @param {Array<{link, archiveLink, title}>} params.condensed - Same list idToUrl was built from
+ * @returns {object} - The compact article data, version-tagged
+ */
+export function buildArticleData({ slug, topic, article, condensed, images }) {
+  return {
+    version: ARTICLE_DATA_VERSION,
+    slug,
+    topic,
+    ...article,
+    citations: condensed.map((citation, index) => ({
+      id: index + 1,
+      link: citation.link,
+      archiveLink: citation.archiveLink ?? null,
+      title: citation.title ?? '',
+    })),
+    ...(images ? { images } : {}),
+  };
+}
+
+/** Synchronous, matching how this module already writes its own output_raw/raw_input files. */
+export function saveArticleData(slug, articleData) {
+  fs.mkdirSync(ARTICLE_DATA_DIR, { recursive: true });
+  fs.writeFileSync(path.join(ARTICLE_DATA_DIR, `${slug}.json`), JSON.stringify(articleData, null, 2), 'utf8');
+}
+
+/** Returns the parsed compact article data for a slug, or null if it doesn't exist yet (an
+ * article generated before this format existed—callers should fall back to the legacy
+ * output_raw + extracted.yaml reconstruction). */
+export function loadArticleData(slug) {
+  const filePath = path.join(ARTICLE_DATA_DIR, `${slug}.json`);
+  if (!fs.existsSync(filePath)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch (error) {
+    console.error(`[article-data] failed to parse ${filePath}, falling back to legacy reconstruction:`, error.message);
+    return null;
+  }
+}
+
+/**
+ * Resolve images for article photo_queries via the shared Pixabay cache
+ * (lib/image-cache.js) and copy them into this article's local images dir.
+ * Runs lookups concurrently. Returns Map of key -> filename for successful ones.
+ *
+ * @param {object} article - Parsed article with photo_query/photo_description
+ *   (top-level) and sections[].photo_query/photo_description
+ * @param {string} slug - Filename-safe slug
+ * @returns {Promise<Map<string, string>>} - Map of 'hero'|'section-0'|... -> filename (e.g. 'hero.webp')
+ */
+export async function fetchAndDownloadImages(article, slug) {
+  const imagePaths = new Map();
+  // Permanent, per-article location — a sibling of the shared Pixabay cache
+  // on the same mounted volume in prod (IMAGE_CACHE_DIR), not the ephemeral
+  // container filesystem, and never a path the cache's own 90-day sweep
+  // (runMaintenanceIfDue in lib/image-cache.js) walks. See getArticleImagesRoot().
+  const imagesDir = path.join(getArticleImagesRoot(), slug);
+
+  const queries = [];
+
+  const heroQuery = article?.photo_query;
+  if (heroQuery && typeof heroQuery === 'string' && heroQuery.trim()) {
+    queries.push({ key: 'hero', simpleQuery: heroQuery.trim(), richDescription: article?.photo_description });
+  }
+
+  const sections = article?.sections ?? [];
+  sections.forEach((section, index) => {
+    const sectionQuery = section?.photo_query;
+    if (sectionQuery && typeof sectionQuery === 'string' && sectionQuery.trim()) {
+      queries.push({
+        key: `section-${index}`,
+        simpleQuery: sectionQuery.trim(),
+        richDescription: section?.photo_description,
+      });
+    }
+  });
+
+  if (queries.length === 0) return imagePaths;
+
+  // Resolve each query through the shared Pixabay cache (embedding search +
+  // simple-term search + metadata + download/compress are all deduped by
+  // image ID there), then copy the cached file into this article's own
+  // images dir.
+  const results = await Promise.all(
+    queries.map(async ({ key, simpleQuery, richDescription }) => {
+      try {
+        const cached = await getCachedImage({ richDescription, simpleQuery });
+        if (!cached) return null;
+        const filename = `${key}.webp`;
+        const destPath = path.join(imagesDir, filename);
+        fs.mkdirSync(imagesDir, { recursive: true });
+        fs.copyFileSync(cached.filePath, destPath);
+        return { key, filename };
+      } catch (err) {
+        console.error(`Image cache lookup failed for "${simpleQuery}":`, err.message);
+        return null;
+      }
+    })
+  );
+
+  for (const result of results) {
+    if (result) imagePaths.set(result.key, result.filename);
+  }
+
+  return imagePaths;
+}
+
+/**
+ * Generates the article content via Grok (stage 5). Does not fetch images or render HTML.
+ *
+ * @param {string} claim - The topic/claim string
+ * @param {object} extractedByTerm - Output from ref_extractor ({ [searchTerm]: [{ link, title, content }] })
+ * @param {string} [slug] - Filename-safe slug for debug page link
+ * @param {object} [options] - Optional config
+ * @param {string} [options.model] - Grok model override (defaults to lib/grok.js's DEFAULT_MODEL)
+ * @param {string} [options.systemPrompt] - System prompt override (defaults to system_prompt.txt's contents)
+ * @param {function} [options.onRawCapture] - Called once with { rawInput: {messages}, rawOutput } — same data the disk-write branches below capture, for callers (e.g. Workshop) that need it without passing a slug
+ * @returns {Promise<{ article, condensed, idToUrl, topic }>} - Data needed for HTML generation
+ */
+export async function generateArticle(claim, extractedByArticle, slug = null, options = {}) {
+  const allCitations = flattenAndDedupeCitations(extractedByArticle);
+  const condensed = condenseForLlm(allCitations);
+
+  const idToUrl = new Map(condensed.map((citation, index) => [index + 1, citation.link]));
+  const candidateArguments = condensed.map((citation, index) => ({
+    id: index + 1,
+    text: citation.content || citation.title,
+    title: citation.title,
+  }));
+
+  const userMessage = `User's main claim (build the whole article around this): ${claim}
+
+Source material (use as evidence; each has id, text, title):
+${JSON.stringify(candidateArguments, null, 2)}`;
+  const messages = [
+    { role: 'system', content: options.systemPrompt ?? SYSTEM_PROMPT },
+    { role: 'user', content: userMessage },
+  ];
+  if (slug) {
+    const rawInputDir = path.join(__dirname, 'raw_input');
+    fs.mkdirSync(rawInputDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(rawInputDir, `${slug}.json`),
+      JSON.stringify({ messages }, null, 2),
+      'utf8'
+    );
+  }
+
+  const { parsed, rawContent } = await callGrokJson(messages, {
+    callerName: 'tabloid_generator',
+    model: options.model,
+  });
+
+  options.onRawCapture?.({ rawInput: { messages }, rawOutput: rawContent });
+
+  if (slug) {
+    const outputRawDir = path.join(__dirname, 'output_raw');
+    fs.mkdirSync(outputRawDir, { recursive: true });
+    fs.writeFileSync(path.join(outputRawDir, `${slug}.txt`), rawContent, 'utf8');
+  }
+
+  const article = parsed.article ?? parsed;
+  if (slug) {
+    saveArticleData(slug, buildArticleData({ slug, topic: claim, article, condensed }));
+  }
+  return { article, condensed, idToUrl, topic: claim };
+}

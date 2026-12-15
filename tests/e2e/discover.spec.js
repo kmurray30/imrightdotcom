@@ -172,7 +172,7 @@ test.describe('Discover feed', () => {
     // Directly record a couple of views (bypassing the browser UI, which is
     // covered end-to-end in article.spec.js's view-count test) so this test
     // only has to check the card reflects a non-zero count correctly.
-    const { recordArticleView } = await import('../../imright/scripts/articles.js');
+    const { recordArticleView } = await import('../../server/data/articles.js');
     await recordArticleView({ articleId: article.id, visitorId: crypto.randomUUID() });
     await recordArticleView({ articleId: article.id, visitorId: crypto.randomUUID() });
 

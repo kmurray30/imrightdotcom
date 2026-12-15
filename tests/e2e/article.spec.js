@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { seedGuestUser, seedArticle, uniqueSlug, makeAdmin, seedDebugData } from './helpers/db.js';
 import { signupViaApi } from './helpers/auth.js';
-import { mergeArticleData, createArticle } from '../../imright/scripts/articles.js';
+import { mergeArticleData, createArticle } from '../../server/data/articles.js';
 import { minContrastRatio } from './helpers/contrast.js';
 
 // Below this, text is the kind of "technically present, not actually
