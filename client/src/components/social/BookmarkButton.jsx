@@ -4,6 +4,7 @@ import { useApi } from '../../hooks/useApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useGuestGate } from '../../context/GuestGateContext.jsx';
 import { BookmarkFolderModal } from './BookmarkFolderModal.jsx';
+import { Icon } from '../ui/Icon.jsx';
 
 /** First click on an un-bookmarked article: quick-add to the default
  * "Unsorted" folder, icon fills. Second click on the filled icon: open the
@@ -45,7 +46,8 @@ export function BookmarkButton({ articleId }) {
   return (
     <>
       <button type="button" className={`bookmark-button ${isBookmarked ? 'is-bookmarked' : ''}`} onClick={handleClick} disabled={busy}>
-        {isBookmarked ? '🔖' : '📑'} Save
+        <Icon name="bookmark" filled={isBookmarked} />
+        {isBookmarked ? 'Saved' : 'Save'}
       </button>
       {showModal && folders && (
         <BookmarkFolderModal

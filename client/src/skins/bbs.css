@@ -1131,11 +1131,6 @@
   border-color: var(--dos-cyan);
 }
 
-:root[data-skin='bbs'] .comment-composer button {
-  align-self: flex-start;
-  margin-bottom: 0.5rem;
-}
-
 :root[data-skin='bbs'] .comment-author {
   color: var(--dos-bcyan);
 }

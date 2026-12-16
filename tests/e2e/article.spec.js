@@ -692,3 +692,57 @@ test.describe('Admin pipeline debug page', () => {
     expect(response.status()).toBe(404);
   });
 });
+
+test.describe('Admin regenerate', () => {
+  test('an admin regenerates an article after confirming, and the new version replaces it on the page', async ({ page }) => {
+    const owner = await seedGuestUser();
+    const article = await seedArticle({ ownerUserId: owner.id, claim: 'regenerate fixture claim' });
+    const { user: admin } = await signupViaApi(page);
+    await makeAdmin(admin.id);
+
+    // The real run would call the writer model: answer the start, then the poll, ourselves.
+    let started = 0;
+    await page.route(`**/api/articles/${article.id}/regenerate`, (route) => {
+      started += 1;
+      route.fulfill({ status: 202, json: { regeneration: { status: 'running' } } });
+    });
+    await page.goto(article.url);
+    const original = await (await page.request.get(`/api/articles/${article.id}`)).json();
+
+    const tools = page.locator('.admin-tools');
+    await tools.getByRole('button', { name: 'Regenerate' }).click();
+    await expect(tools).toContainText('Rewrite the whole article from its claim?');
+    await tools.getByRole('button', { name: 'Cancel' }).click();
+    expect(started).toBe(0);
+
+    await page.route(`**/api/articles/${article.id}`, (route) =>
+      route.fulfill({
+        json: {
+          article: {
+            ...original.article,
+            updatedAt: new Date().toISOString(),
+            regeneration: null,
+            articleData: { ...original.article.articleData, headline: 'A Freshly Regenerated Headline' },
+          },
+        },
+      })
+    );
+    await tools.getByRole('button', { name: 'Regenerate' }).click();
+    await tools.getByRole('button', { name: 'Yes, regenerate' }).click();
+    await expect(tools.locator('.regenerate-button')).toContainText('Regenerating');
+    expect(started).toBe(1);
+    await expect(page.locator('.article-headline')).toHaveText('A Freshly Regenerated Headline', { timeout: 10000 });
+    await expect(tools.locator('.regenerate-button')).toContainText('Regenerated');
+  });
+
+  test('no admin tools, and no regenerating, for anyone else', async ({ page }) => {
+    const owner = await seedGuestUser();
+    const article = await seedArticle({ ownerUserId: owner.id, claim: 'regenerate fixture claim' });
+    await signupViaApi(page);
+    await page.goto(article.url);
+    await expect(page.locator('.article-headline')).toBeVisible();
+    await expect(page.locator('.admin-tools')).toHaveCount(0);
+    const response = await page.request.post(`/api/articles/${article.id}/regenerate`);
+    expect(response.status()).toBe(404);
+  });
+});

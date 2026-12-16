@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '../ui/Icon.jsx';
 
 /** Any article is shareable via its direct link regardless of visibility
  * (requirement 4) — this never checks isPublic. */
@@ -17,7 +18,8 @@ export function ShareButton() {
   }
 
   return (
-    <button type="button" className="share-button" onClick={handleClick}>
+    <button type="button" className={`share-button ${copied ? 'is-copied' : ''}`} onClick={handleClick}>
+      <Icon name={copied ? 'check' : 'share'} />
       {copied ? 'Link copied!' : 'Share'}
     </button>
   );

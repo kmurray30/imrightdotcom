@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { ArticleBody } from '../components/article/ArticleBody.jsx';
 import { VisibilityToggle } from '../components/article/VisibilityToggle.jsx';
 import { ListingToggle } from '../components/article/ListingToggle.jsx';
+import { RegenerateButton } from '../components/article/RegenerateButton.jsx';
 import { SkeletonArticle } from '../components/ui/Skeleton.jsx';
 import { ShareButton } from '../components/article/ShareButton.jsx';
 import { DeleteArticleModal } from '../components/article/DeleteArticleModal.jsx';
@@ -74,6 +75,19 @@ export function ArticlePage() {
   return (
     <div className="article-page">
       <div className="article-card-surface">
+        {user?.isAdmin && (
+          <div className="admin-tools" aria-label="Admin tools">
+            <span className="admin-tools-label">Admin</span>
+            <RegenerateButton article={article} onRegenerated={(latest) => setArticle(() => latest)} />
+            <ListingToggle article={article} onChange={(listing) => setArticle((a) => ({ ...a, ...listing }))} />
+            <a className="admin-debug-link" href={`/api/articles/${article.id}/debug`} target="_blank" rel="noopener noreferrer">
+              View debug
+            </a>
+            <Link className="workshop-debug-link" to={`/workshop?sourceArticleId=${article.id}`}>
+              Open in Workshop
+            </Link>
+          </div>
+        )}
         <div className="article-meta">
           <p className="article-byline">
             by{' '}
@@ -99,6 +113,11 @@ export function ArticlePage() {
           </p>
         )}
         <div className="article-actions">
+          <div className="article-actions-social">
+            <LikeButton articleId={article.id} initialLiked={article.likedByViewer} initialCount={article.likeCount} />
+            <BookmarkButton articleId={article.id} />
+            <ShareButton />
+          </div>
           {isOwner && (
             <VisibilityToggle
               articleId={article.id}
@@ -106,27 +125,9 @@ export function ArticlePage() {
               onChange={(isPublic) => setArticle((a) => ({ ...a, isPublic }))}
             />
           )}
-          <LikeButton articleId={article.id} initialLiked={article.likedByViewer} initialCount={article.likeCount} />
-          <BookmarkButton articleId={article.id} />
-          <ShareButton />
-          {user?.isAdmin && (
-            <a
-              className="admin-debug-link"
-              href={`/api/articles/${article.id}/debug`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View debug
-            </a>
-          )}
-          {user?.isAdmin && (
-            <Link className="workshop-debug-link" to={`/workshop?sourceArticleId=${article.id}`}>
-              Experiment in Workshop
-            </Link>
-          )}
-          {user?.isAdmin && <ListingToggle article={article} onChange={(listing) => setArticle((a) => ({ ...a, ...listing }))} />}
         </div>
         <ArticleBody
+          key={article.updatedAt}
           articleId={article.id}
           articleData={article.articleData}
           pollForCounterarguments={justGenerated || isNew}

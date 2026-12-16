@@ -69,7 +69,7 @@ test.describe('Workshop (admin-only)', () => {
     expect(response.status()).toBe(404);
   });
 
-  test('an admin sees the Workshop nav link and the "Experiment in Workshop" article link', async ({ page }) => {
+  test('an admin sees the Workshop nav link and the "Open in Workshop" article link', async ({ page }) => {
     const owner = await seedGuestUser();
     const article = await seedArticle({ ownerUserId: owner.id });
     await asAdmin(page);

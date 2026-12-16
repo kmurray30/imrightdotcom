@@ -547,16 +547,75 @@ textarea:focus {
   gap: 0.75rem;
   color: var(--muted);
   font-size: 0.9rem;
+  /* Colour emoji (the red bookmark) shouted over the buttons below: keep them quiet. */
+  filter: grayscale(1);
+  opacity: 0.85;
 }
 
 .article-actions {
+  /* One quiet toolbar: reactions on the left, the owner's public/private switch on the right. */
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.5rem 0.75rem;
   align-items: center;
+  justify-content: space-between;
   margin: 1rem 0 1.75rem;
-  padding-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
   border-bottom: 1px solid var(--border);
+}
+
+.article-actions-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.article-actions .like-button,
+.article-actions .bookmark-button,
+.article-actions .share-button,
+.visibility-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.article-actions .like-button:hover:not(:disabled),
+.article-actions .bookmark-button:hover:not(:disabled),
+.article-actions .share-button:hover:not(:disabled),
+.visibility-toggle:hover {
+  border-color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.article-actions .icon {
+  font-size: 1.05em;
+  flex: none;
+}
+
+.action-glyph {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.like-button.is-liked .action-glyph,
+.comment-like.is-liked {
+  color: var(--accent);
+}
+
+.article-actions .bookmark-button.is-bookmarked .icon,
+.article-actions .share-button.is-copied .icon {
+  color: var(--accent);
 }
 
 .article-headline {
@@ -838,31 +897,134 @@ textarea:focus {
   padding: 1.75rem;
 }
 
-.comment-composer {
+.comment-section h2 {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 0.5rem;
-  max-width: 500px;
+}
+
+.comment-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+}
+
+/* A chat-style box: the Post button sits inside the comment field, bottom right. The field keeps
+ * each skin's own look; the :root selectors only out-rank the skins on size and room for Post. */
+.comment-composer {
+  position: relative;
+  margin: 0 0 0.5rem;
+}
+
+:root .comment-section .comment-composer textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 3rem;
+  max-height: 14rem;
+  field-sizing: content;
+  resize: none;
+  padding-right: 5.5rem;
+  line-height: 1.45;
+}
+
+:root .comment-section .comment-composer button {
+  position: absolute;
+  right: 0.45rem;
+  bottom: 0.45rem;
+  margin: 0;
+  padding: 0.3rem 0.95rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.comment-composer .button-primary:disabled {
+  background: transparent;
+  border-color: transparent;
 }
 
 .comment-list {
   list-style: none;
   padding: 0;
+  margin: 0.5rem 0 0;
 }
 
 .comment-item {
+  display: flex;
+  gap: 0.75rem;
   border-top: 1px solid var(--border);
-  padding: 0.85rem 0;
+  padding: 1rem 0 0.6rem;
+}
+
+.comment-item:first-child {
+  border-top: none;
+}
+
+.comment-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--track-bg);
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.comment-main {
+  flex: 1;
+  min-width: 0;
 }
 
 .comment-author {
   font-weight: 600;
   margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.comment-time {
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .comment-body {
-  margin: 0.3rem 0;
+  margin: 0.2rem 0 0.15rem;
   color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* :root out-ranks the skins' plain `button` look; a skin that styles .comment-like itself still wins. */
+:root .comment-section .comment-like {
+  border: none;
+  background: none;
+  padding: 0.15rem 0.35rem;
+  margin-left: -0.35rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+:root .comment-section .comment-like:hover:not(:disabled) {
+  box-shadow: none;
+  color: var(--accent);
+}
+
+.comment-empty {
+  padding: 1.25rem 0 0.25rem;
 }
 
 /* Modal */
@@ -936,45 +1098,128 @@ textarea:focus {
   color: var(--text-secondary);
 }
 
-.admin-debug-link,
-.workshop-debug-link {
-  /* Not a <button> (it's a plain link opening a new tab), so it doesn't pick
-   * up the global `button` base style — matched here so it reads as the same
-   * kind of control as its Like/Bookmark/Share siblings in .article-actions. */
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 0.5rem 1rem;
-  background: var(--card-bg);
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  text-decoration: none;
-}
-
-.admin-debug-link:hover,
-.workshop-debug-link:hover {
-  box-shadow: var(--hover-shadow);
-}
-
-.visibility-toggle {
-  /* Matches the Save/Share buttons' chrome (border/padding/radius/background)
-   * it sits next to in .article-actions — as bare checkbox+text it read as
-   * incidental page copy rather than an actionable control, easy to miss
-   * entirely next to its clearly button-shaped siblings. */
-  display: inline-flex;
+/* Admin tools: a small strip at the top of the article, apart from the reader's own buttons. */
+.admin-tools {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 0.5rem 1rem;
-  background: var(--card-bg);
-  cursor: pointer;
+  margin: 0 0 1.25rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
 }
 
-.visibility-toggle input {
-  width: auto;
+.admin-tools-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-right: 0.25rem;
+}
+
+.admin-tools button,
+.admin-debug-link,
+.workshop-debug-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-tools button:hover:not(:disabled),
+.admin-debug-link:hover,
+.workshop-debug-link:hover {
+  border-color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.regenerate-button.is-running .icon {
+  animation: regenerate-spin 1.1s linear infinite;
+}
+
+@keyframes regenerate-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.regenerate-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.regenerate-question {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.admin-tools .regenerate-yes {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.regenerate-error {
+  color: var(--danger);
+}
+
+/* The owner's public/private choice: a pill with a small switch in it. */
+.visibility-toggle {
   cursor: pointer;
+  user-select: none;
+}
+
+:root .visibility-toggle input[type='checkbox'] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 1.9rem;
+  height: 1.1rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--border);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+:root .visibility-toggle input[type='checkbox']::after {
+  content: '';
+  position: absolute;
+  top: 0.15rem;
+  left: 0.15rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+
+:root .visibility-toggle input[type='checkbox']:checked {
+  background: var(--accent);
+}
+
+:root .visibility-toggle input[type='checkbox']:checked::after {
+  transform: translateX(0.8rem);
+}
+
+:root .visibility-toggle input[type='checkbox']:focus-visible {
+  box-shadow: var(--focus-ring);
 }
 
 /* History / Bookmarks / Profile — plain content pages get the same
@@ -1797,10 +2042,6 @@ select {
 }
 
 /* Admin: is the article on the public feeds (components/article/ListingToggle.jsx). */
-.listing-toggle {
-  font-size: 0.85rem;
-}
-
 .listing-toggle.is-hidden {
   border-color: var(--danger, #b3261e);
   color: var(--danger, #b3261e);

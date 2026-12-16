@@ -13,7 +13,7 @@ import { HttpError } from '../http-error.js';
 import { buildHtml as buildDebugHtml } from '../../pipeline/debug-view/index.js';
 import * as Articles from '../data/articles.js';
 import { setListing } from '../data/listing.js';
-import { rerunListedArticles } from '../data/rerun.js';
+import { canRerun, regenerateArticle, regenerationState, rerunListedArticles } from '../data/rerun.js';
 import { getSpanIndex } from '../../pipeline/stages/wiki_searcher/spanIndex.js';
 import * as Feedback from '../data/feedback.js';
 
@@ -48,7 +48,7 @@ socialRouter.get('/articles/:id', async (req, res, next) => {
     // Discover listing, handled separately below.
     // Whether the site lists it, and why, is for admins only.
     const { listingStatus, listingReason, listingDecidedBy, ...rest } = article;
-    res.json({ article: req.user?.isAdmin ? article : rest });
+    res.json({ article: req.user?.isAdmin ? { ...article, regeneration: regenerationState(article.id) } : rest });
   } catch (error) {
     next(error);
   }
@@ -256,6 +256,20 @@ socialRouter.patch('/articles/:id/listing', requireAdmin, async (req, res, next)
       rerunListedArticles().catch((error) => console.error('[rerun] stopped:', error?.message ?? error));
     }
     res.json({ listing });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/** Admin: make the article again from its claim with today's pipeline, in the background. The old
+ * version is archived first (server/data/rerun.js); the article page polls GET /articles/:id. */
+socialRouter.post('/articles/:id/regenerate', requireAdmin, async (req, res, next) => {
+  try {
+    if (!canRerun()) throw new HttpError(503, 'pipeline_unavailable');
+    const article = await Articles.getArticleById(req.params.id);
+    if (!article) throw new HttpError(404, 'article_not_found');
+    regenerateArticle({ articleId: article.id, claimText: article.claimText });
+    res.status(202).json({ regeneration: regenerationState(article.id) });
   } catch (error) {
     next(error);
   }

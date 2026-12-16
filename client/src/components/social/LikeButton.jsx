@@ -38,8 +38,11 @@ export function LikeButton({ articleId, initialLiked = false, initialCount = 0 }
   }
 
   return (
-    <button type="button" className={`like-button ${liked ? 'is-liked' : ''}`} onClick={toggle} disabled={busy}>
-      {liked ? '♥' : '♡'} {count}
+    <button type="button" className={`like-button ${liked ? 'is-liked' : ''}`} onClick={toggle} disabled={busy} aria-pressed={liked} aria-label={liked ? 'Unlike' : 'Like'}>
+      <span className="action-glyph" aria-hidden="true">
+        {liked ? '♥' : '♡'}
+      </span>{' '}
+      {count}
     </button>
   );
 }

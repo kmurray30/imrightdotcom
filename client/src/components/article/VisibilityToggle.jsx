@@ -40,8 +40,8 @@ export function VisibilityToggle({ articleId, initialIsPublic, onChange }) {
   }
 
   return (
-    <label className="visibility-toggle">
-      <input type="checkbox" checked={isPublic} onChange={toggle} disabled={busy} />
+    <label className={`visibility-toggle ${isPublic ? 'is-public' : 'is-private'}`} title={isPublic ? 'Anyone can find it' : 'Only people with the link'}>
+      <input type="checkbox" role="switch" checked={isPublic} onChange={toggle} disabled={busy} />
       {isPublic ? 'Public' : 'Private'}
     </label>
   );

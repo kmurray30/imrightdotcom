@@ -169,3 +169,37 @@ async function rerunUntilDone({ batch = RERUN_BATCH, concurrency = CONCURRENCY, 
     );
   }
 }
+
+// Admin "Regenerate" (POST /api/articles/:id/regenerate): one article, now, archived under its own
+// batch name like the bulk re-run. Kept in memory: a restart mid-run just leaves the old version.
+const regenerations = new Map(); // articleId -> { status: 'running' | 'failed', startedAt, error? }
+
+/** Where an admin regeneration of this article stands: null when none has run since the server
+ * started, or the last one finished. */
+export function regenerationState(articleId) {
+  return regenerations.get(articleId) ?? null;
+}
+
+/** Starts making the article again from its claim, in the background. Returns false if it is
+ * already being made again. */
+export function regenerateArticle({ articleId, claimText, rerun = rerunArticle }) {
+  if (regenerations.get(articleId)?.status === 'running') return false;
+  const startedAt = new Date().toISOString();
+  const batch = `admin-regenerate-${startedAt}`;
+  regenerations.set(articleId, { status: 'running', startedAt });
+  inFlight += 1;
+  rerun({ articleId, claimText, batch })
+    .then((cost) => {
+      regenerations.delete(articleId);
+      console.log(`[regenerate] ${articleId} done ($${Number(cost).toFixed(3)})`);
+    })
+    .catch(async (error) => {
+      regenerations.set(articleId, { status: 'failed', startedAt, error: String(error?.message ?? error).slice(0, 200) });
+      console.error(`[regenerate] ${articleId} failed:`, error?.message ?? error);
+      await Promise.resolve()
+        .then(() => markFailed(getDb(), batch, articleId, error))
+        .catch(() => {});
+    })
+    .finally(() => (inFlight -= 1));
+  return true;
+}
