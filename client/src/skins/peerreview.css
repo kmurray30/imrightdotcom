@@ -519,7 +519,7 @@
 }
 
 /* Captions: the figure's caption is the first line of the next block. */
-:root[data-skin='peerreview'] .article-hero-image ~ .article-intro + .article-section::before {
+:root[data-skin='peerreview'] .photo-frame-hero ~ .article-intro + .article-section::before {
   content: 'Figure ' counter(pr-fig) '. Supporting evidence (artist’s impression).';
   display: block;
   margin: 0 0 1.75rem;
@@ -554,7 +554,7 @@
   border-radius: 0;
 }
 
-:root[data-skin='peerreview'] .article-section-image + .article-paragraph::before {
+:root[data-skin='peerreview'] .photo-frame-section + .article-paragraph::before {
   content: 'Figure ' counter(pr-fig) '. Further evidence.';
   display: block;
   margin: 0 0 1.25rem;

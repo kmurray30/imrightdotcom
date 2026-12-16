@@ -968,45 +968,78 @@
   }
 }
 
+
 /* ---------------------------------------------------------------------------
- * Photos: they keep their own colours and full resolution. The theme sits
- * around and over them rather than in them: a viewfinder of cyan corner
- * brackets, faint scanlines and a blue-black vignette on card thumbnails
- * (an overlay on the card, so the image itself is untouched), and a
- * split-colour magenta/cyan edge on article photos. A slight contrast and
- * saturation lift keeps them as punchy as the neon around them.
+ * Photos: a 90s disposable-camera print, then digitized.
+ *
+ * The camera: the photo itself is graded warm and faded (lifted blacks, a
+ * little sepia, soft focus); over it, blended into it, film grain and an
+ * orange light leak; and in the corner the orange date stamp those cameras
+ * burned into every print.
+ * The digitizing: on top of that, scanlines, a cool vignette and cyan
+ * viewfinder brackets; a split magenta/cyan edge round article photos; and on
+ * cards a scan line that sweeps down the photo on hover.
+ *
+ * The overlays live on the .photo-frame around each photo (display: contents
+ * in every other skin), since an <img> has no ::before/::after.
  * ------------------------------------------------------------------------- */
 
 :root[data-skin='hacker'] {
   --hk-bracket: rgba(0, 229, 255, 0.9);
+  --hk-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
 }
 
-:root[data-skin='hacker'] .article-card-thumbnail,
-:root[data-skin='hacker'] .article-hero-image,
-:root[data-skin='hacker'] .article-section-image {
-  filter: contrast(1.05) saturate(1.12);
-}
-
-/* Card thumbnails: the overlay covers exactly the thumbnail strip at the top
-   of the card (140px, 90px on phones; see index.css). */
-:root[data-skin='hacker'] .article-card:has(.article-card-thumbnail) {
+:root[data-skin='hacker'] .photo-frame {
+  display: block;
   position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0b0d14;
 }
 
-:root[data-skin='hacker'] .article-card:has(.article-card-thumbnail)::after,
-:root[data-skin='hacker'] .article-card:has(.article-card-thumbnail)::before {
+:root[data-skin='hacker'] .photo-frame img {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: sepia(0.32) saturate(1.12) contrast(0.86) brightness(1.07) hue-rotate(-6deg) blur(0.3px);
+}
+
+/* The film: grain and light leaks, blended into the photo. */
+:root[data-skin='hacker'] .photo-frame::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 140px;
+  inset: 0;
+  z-index: 1;
   pointer-events: none;
+  mix-blend-mode: overlay;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(255, 120, 30, 0.85), transparent 48%),
+    radial-gradient(ellipse at 100% 100%, rgba(255, 50, 110, 0.45), transparent 42%),
+    var(--hk-grain) 0 0 / 180px 180px;
+  opacity: 0.7;
 }
 
-:root[data-skin='hacker'] .article-card:has(.article-card-thumbnail)::after {
+/* The digitizing, and the date stamp. */
+:root[data-skin='hacker'] .photo-frame::after {
+  content: "'98 7 14";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 2.3rem 0.85rem 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: #ff9a2e;
+  text-shadow: 0 0 4px rgba(255, 110, 20, 0.9), 0 0 10px rgba(255, 80, 0, 0.5);
   background:
-    /* corner brackets: top-left, top-right, bottom-left, bottom-right */
     linear-gradient(var(--hk-bracket), var(--hk-bracket)) 10px 10px / 16px 2px no-repeat,
     linear-gradient(var(--hk-bracket), var(--hk-bracket)) 10px 10px / 2px 16px no-repeat,
     linear-gradient(var(--hk-bracket), var(--hk-bracket)) calc(100% - 10px) 10px / 16px 2px no-repeat,
@@ -1015,17 +1048,59 @@
     linear-gradient(var(--hk-bracket), var(--hk-bracket)) 10px calc(100% - 10px) / 2px 16px no-repeat,
     linear-gradient(var(--hk-bracket), var(--hk-bracket)) calc(100% - 10px) calc(100% - 10px) / 16px 2px no-repeat,
     linear-gradient(var(--hk-bracket), var(--hk-bracket)) calc(100% - 10px) calc(100% - 10px) / 2px 16px no-repeat,
-    /* scanlines */
-    repeating-linear-gradient(to bottom, rgba(9, 12, 20, 0.16) 0 1px, transparent 1px 3px),
-    /* a cool vignette, darker at the edges and with a hint of magenta low down */
-    radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(9, 12, 20, 0.5) 100%),
-    linear-gradient(to bottom, transparent 55%, rgba(255, 62, 165, 0.12));
-  transition: opacity 0.2s ease;
+    repeating-linear-gradient(to bottom, rgba(9, 12, 20, 0.2) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(9, 12, 20, 0.55) 100%);
 }
 
-/* On hover a cyan scan line sweeps down the photo. */
-:root[data-skin='hacker'] .article-card:has(.article-card-thumbnail)::before {
-  z-index: 1;
+/* Card thumbnails: the frame takes the strip the thumbnail used to (index.css). */
+:root[data-skin='hacker'] .photo-frame-thumbnail {
+  height: 140px;
+  margin: -1.1rem -1.1rem 0.75rem;
+  border-bottom: 1px solid var(--phosphor-dim);
+}
+
+:root[data-skin='hacker'] .photo-frame-thumbnail img {
+  height: 100%;
+}
+
+:root[data-skin='hacker'] .photo-frame-thumbnail::after {
+  font-size: 0.62rem;
+  padding: 0 1.9rem 0.6rem 0;
+}
+
+/* Article photos: a split-colour edge, like a misaligned display, and a glow. */
+:root[data-skin='hacker'] .photo-frame-hero,
+:root[data-skin='hacker'] .photo-frame-section {
+  width: fit-content;
+  max-width: calc(100% - 8px);
+  margin: 1.4rem 4px;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  border-radius: 6px;
+  box-shadow:
+    -4px 0 0 -1px rgba(255, 62, 165, 0.75),
+    4px 0 0 -1px rgba(0, 229, 255, 0.75),
+    0 0 30px rgba(0, 229, 255, 0.16);
+}
+
+:root[data-skin='hacker'] .photo-frame-hero img,
+:root[data-skin='hacker'] .photo-frame-section img {
+  max-width: 100%;
+}
+
+/* On hover a cyan scan line sweeps down a card's photo, with a brief glitch. */
+:root[data-skin='hacker'] .article-card:has(.photo-frame-thumbnail) {
+  position: relative;
+}
+
+:root[data-skin='hacker'] .article-card:has(.photo-frame-thumbnail)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 140px;
+  z-index: 3;
+  pointer-events: none;
   opacity: 0;
   background: linear-gradient(
     to bottom,
@@ -1038,13 +1113,13 @@
   ) 0 0 / 100% 250% no-repeat;
 }
 
-:root[data-skin='hacker'] .article-card:has(.article-card-thumbnail):hover::before {
+:root[data-skin='hacker'] .article-card:has(.photo-frame-thumbnail):hover::before {
   opacity: 1;
   animation: hk-photo-scan 1.1s ease-out 1 forwards;
 }
 
-:root[data-skin='hacker'] .article-card:hover .article-card-thumbnail {
-  filter: contrast(1.08) saturate(1.25);
+:root[data-skin='hacker'] .article-card:hover .photo-frame-thumbnail img {
+  filter: sepia(0.22) saturate(1.3) contrast(0.92) brightness(1.1) hue-rotate(-6deg);
   animation: hk-photo-glitch 0.32s steps(2, end) 1;
 }
 
@@ -1062,34 +1137,27 @@
   100% { transform: translate(0, 0); clip-path: inset(0 0 0 0); }
 }
 
-/* Article photos: a split-colour edge, like a misaligned display, and a glow. */
-:root[data-skin='hacker'] .article-hero-image,
-:root[data-skin='hacker'] .article-section-image {
-  display: block;
-  border: 1px solid rgba(0, 229, 255, 0.45);
-  border-radius: 6px;
-  box-shadow:
-    -4px 0 0 -1px rgba(255, 62, 165, 0.75),
-    4px 0 0 -1px rgba(0, 229, 255, 0.75),
-    0 0 30px rgba(0, 229, 255, 0.16);
-  margin: 1.4rem 4px;
-  max-width: calc(100% - 8px);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  :root[data-skin='hacker'] .article-card:has(.article-card-thumbnail):hover::before,
-  :root[data-skin='hacker'] .article-card:hover .article-card-thumbnail {
+  :root[data-skin='hacker'] .article-card:has(.photo-frame-thumbnail):hover::before,
+  :root[data-skin='hacker'] .article-card:hover .photo-frame-thumbnail img {
     animation: none;
   }
 }
 
 @media (max-width: 600px) {
-  :root[data-skin='hacker'] .article-card:has(.article-card-thumbnail)::after,
-  :root[data-skin='hacker'] .article-card:has(.article-card-thumbnail)::before {
+  :root[data-skin='hacker'] .photo-frame-thumbnail {
+    height: 90px;
+    margin: -0.75rem -0.75rem 0.6rem;
+  }
+
+  :root[data-skin='hacker'] .article-card:has(.photo-frame-thumbnail)::before {
     height: 90px;
   }
 
-  :root[data-skin='hacker'] .article-card:has(.article-card-thumbnail)::after {
-    background-size: 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, auto, auto, auto;
+  /* The date stamp is too small to read on a phone-sized card. */
+  :root[data-skin='hacker'] .photo-frame-thumbnail::after {
+    color: transparent;
+    text-shadow: none;
+    background-size: 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, auto, auto;
   }
 }

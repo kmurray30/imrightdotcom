@@ -914,6 +914,11 @@ button.engage-btn:hover:not(:disabled) .engage-icon {
   color: var(--text);
 }
 
+/* A frame skins can draw over; by default it adds no box (see ArticleImages). */
+.photo-frame {
+  display: contents;
+}
+
 .article-hero-image,
 .article-section-image {
   max-width: 100%;

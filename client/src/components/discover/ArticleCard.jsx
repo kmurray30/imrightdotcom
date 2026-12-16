@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { imageUrl } from '../article/ArticleImages.jsx';
+import { imageUrl, PhotoFrame } from '../article/ArticleImages.jsx';
 
 function slugForUrl(claimText) {
   return (claimText || '')
@@ -22,7 +22,9 @@ export function ArticleCard({ article }) {
   return (
     <Link to={`/a/${article.id}${slug ? `/${slug}` : ''}`} className="article-card">
       {heroFilename && imageSlug && (
-        <img className="article-card-thumbnail" src={imageUrl(imageSlug, heroFilename)} alt="" loading="lazy" />
+        <PhotoFrame kind="thumbnail">
+          <img className="article-card-thumbnail" src={imageUrl(imageSlug, heroFilename)} alt="" loading="lazy" />
+        </PhotoFrame>
       )}
       <h3>{headline}</h3>
       <p className="article-card-byline">by {article.displayName || 'Anonymous'}</p>
