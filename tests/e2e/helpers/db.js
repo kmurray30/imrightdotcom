@@ -103,8 +103,18 @@ export function buildFixtureArticleData({ slug, claim, withImages = true, withCo
   }
   if (withCounterarguments) {
     articleData.counterarguments = [
-      { blurb: "Bunky isn't so sure about this one.", analysis: 'The cited documents do not actually say that.' },
-      { blurb: 'Bunky raises an eyebrow.', analysis: 'This claim conflates correlation with causation.' },
+      {
+        threat: 'Made-up citation',
+        severity: 'high',
+        blurb: 'The documents they cite do NOT say that.',
+        analysis: 'Read the source.\n\nThe cited documents do not actually say that.',
+      },
+      {
+        threat: 'Correlation is not causation',
+        severity: 'medium',
+        blurb: 'Two things happening together is not one causing the other.',
+        analysis: 'This claim conflates correlation with causation.',
+      },
     ];
   }
   return articleData;

@@ -39,10 +39,6 @@
   --danger-border: rgba(255, 107, 95, 0.45);
   --success-bg: rgba(57, 255, 106, 0.12);
   --success-text: #39ff6a;
-  --bunky-bg: rgba(255, 191, 60, 0.06);
-  --bunky-border: rgba(255, 191, 60, 0.45);
-  --bunky-hover-bg: rgba(255, 191, 60, 0.14);
-  --bunky-hover-border: #ffbf3c;
   --track-bg: #0b1d0e;
   --progress-fill: repeating-linear-gradient(90deg, #39ff6a 0 12px, transparent 12px 15px);
 }
@@ -537,39 +533,6 @@
 
 :root[data-skin='terminal'] .citation-link:hover sup {
   color: var(--screen);
-}
-
-/* Bunky: an amber warning. */
-:root[data-skin='terminal'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--amber);
-  border-color: var(--bunky-border);
-  background: var(--bunky-bg);
-}
-
-:root[data-skin='terminal'] .bunky-callout-toggle:hover:not(:disabled) {
-  background: var(--bunky-hover-bg);
-  border-color: var(--amber);
-  box-shadow: 0 0 14px rgba(255, 191, 60, 0.25);
-}
-
-:root[data-skin='terminal'] .bunky-bubble {
-  border: 1px dashed var(--bunky-border);
-}
-
-:root[data-skin='terminal'] .bunky-blurb {
-  color: var(--amber);
-}
-
-:root[data-skin='terminal'] .bunky-blurb::before {
-  content: 'WARN: ';
-  font-weight: 700;
-}
-
-:root[data-skin='terminal'] .bunky-analysis {
-  color: #e8d6a8;
 }
 
 :root[data-skin='terminal'] .like-button.is-liked,

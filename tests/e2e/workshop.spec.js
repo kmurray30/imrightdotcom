@@ -295,7 +295,7 @@ test.describe('Workshop (admin-only)', () => {
         slug: 'workshop-fixture-run',
         tabloidRawOutput: articleJson('The Workbench Headline Goes Live', 'Workbench section'),
         tabloidCitations: [{ link: 'https://example.com/new', archiveLink: null, title: 'Workbench citation' }],
-        counterarguerRawOutput: '--- Section 0: Workbench section ---\n{"blurb":"New zinger.","analysis":"New rebuttal."}',
+        counterarguerRawOutput: '--- Section 0: Workbench section ---\n{"threat":"Fake expert alert","severity":"critical","blurb":"New zinger.","analysis":"New rebuttal."}',
       },
       stageState: {
         seq: 2,
@@ -319,7 +319,9 @@ test.describe('Workshop (admin-only)', () => {
     const data = (live.article ?? live).articleData;
     expect(data.headline).toBe('The Workbench Headline Goes Live');
     expect(data.citations).toEqual([{ id: 1, link: 'https://example.com/new', archiveLink: null, title: 'Workbench citation' }]);
-    expect(data.counterarguments).toEqual([{ blurb: 'New zinger.', analysis: 'New rebuttal.' }]);
+    expect(data.counterarguments).toEqual([
+      { threat: 'Fake expert alert', severity: 'critical', blurb: 'New zinger.', analysis: 'New rebuttal.' },
+    ]);
     expect(data.slug).not.toBe(article.articleData.slug);
   });
 

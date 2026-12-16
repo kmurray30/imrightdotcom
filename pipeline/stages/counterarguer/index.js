@@ -1,5 +1,7 @@
 /**
- * Counterarguer: generates scathing debunks for each body section of a tabloid article.
+ * Counterarguer: generates a debunk for each body section of a tabloid article, shown on the
+ * article page as RealityCheck antivirus alerts (a threat name, a severity, a blunt one-line
+ * correction and a longer explanation).
  * One Grok call per section for reliable 1:1 mapping (batch calls often return only 1).
  */
 
@@ -28,7 +30,7 @@ const SYSTEM_PROMPT = fs.readFileSync(
  * @param {string} [options.systemPrompt] - System prompt override (defaults to system_prompt.txt's contents)
  * @param {function} [options.onText] - Streams each section's response: (textSoFar, { index, heading })
  * @param {function} [options.onRawCapture] - Called once (after the per-section loop) with { rawInput: {topic, sections}, rawOutput } — same data the disk-write branch below captures, for callers (e.g. Workshop) that need it without passing a slug
- * @returns {Promise<{ counterarguments: Array<{ blurb: string, analysis: string }> }>}
+ * @returns {Promise<{ counterarguments: Array<{ threat: string, severity: string, blurb: string, analysis: string }> }>}
  */
 export async function generateCounterarguments(article, topic, slug = null, options = {}) {
   const sections = article?.sections ?? [];
@@ -56,7 +58,7 @@ This section only (debunk just this one):
 [Section ${index + 1}] ${heading}
 ${sectionText}
 
-Return JSON: { "blurb": "5-15 word zinger for a thought bubble", "analysis": "2-4 paragraphs: roast the logic, name fallacies, then counterpoints" }`;
+Return the JSON object described in your instructions: threat, severity, blurb and analysis.`;
 
     const messages = [
       { role: 'system', content: systemPrompt },
@@ -76,13 +78,15 @@ Return JSON: { "blurb": "5-15 word zinger for a thought bubble", "analysis": "2-
 
       counterarguments.push({
         // Text, whatever shape the model used (a list of paragraphs, say): the article renders strings.
+        threat: asText(parsed?.threat),
+        severity: asText(parsed?.severity).toLowerCase(),
         blurb: asText(parsed?.blurb),
         analysis: asText(parsed?.analysis),
       });
     } catch (sectionError) {
       console.error(`Warning: counterarguer failed for section ${index + 1} ("${heading}"): ${sectionError.message}`);
       rawOutputs.push({ sectionIndex: index, heading, rawContent: `ERROR: ${sectionError.message}` });
-      counterarguments.push({ blurb: '', analysis: '' });
+      counterarguments.push({ threat: '', severity: '', blurb: '', analysis: '' });
     }
   }
 

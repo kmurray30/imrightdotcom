@@ -71,7 +71,7 @@ ${PAGE_CSS}
         <li><strong>Ref extractor</strong> pulls sentences with citation links from the kept pages and validates that each outbound link actually resolves.</li>
         <li><strong>Tabloid generator</strong> asks Grok to write a tabloid-style article grounded in those verified citations.</li>
         <li><strong>Pixabay images</strong> are fetched for the hero and each section, then the HTML is assembled.</li>
-        <li><strong>Counterarguer (Bunky)</strong> reads the finished article and writes a per-section rebuttal so you can see what's being left out.</li>
+        <li><strong>Counterarguer (RealityCheck)</strong> reads the finished article and writes a per-section rebuttal, shown as antivirus alerts, so you can see what's being left out.</li>
       </ol>
       <p>Each section below exposes the raw inputs and outputs at that stage.</p>
     </div>

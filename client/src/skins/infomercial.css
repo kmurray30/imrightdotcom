@@ -60,10 +60,6 @@
   --danger-border: #c40500;
   --success-bg: #fff3a6;
   --success-text: #0a0a1a;
-  --bunky-bg: #fff6bf;
-  --bunky-border: #0a0a1a;
-  --bunky-hover-bg: #ffd400;
-  --bunky-hover-border: #0a0a1a;
   --track-bg: #ffffff;
   --progress-fill: repeating-linear-gradient(-45deg, #e10600 0 12px, #ffd400 12px 24px);
 }
@@ -881,45 +877,6 @@
 :root[data-skin='infomercial'] .citation-link sup {
   color: var(--red);
   font-weight: 800;
-}
-
-/* Bunky: the skeptical caller on line 2. */
-:root[data-skin='infomercial'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-:root[data-skin='infomercial'] .bunky-callout-toggle::before {
-  content: '☎';
-  font-size: 1rem;
-  line-height: 1;
-}
-
-:root[data-skin='infomercial'] .bunky-bubble {
-  border: 3px solid var(--ink);
-  border-radius: 6px;
-  box-shadow: 5px 5px 0 var(--ink);
-  padding: 0 1.15rem 1rem;
-  overflow: hidden;
-}
-
-:root[data-skin='infomercial'] .bunky-bubble::before {
-  content: '● Live caller · Line 2';
-  display: block;
-  margin: 0 -1.15rem 0.85rem;
-  padding: 0.35rem 1.15rem 0.3rem;
-  background: var(--red);
-  color: #ffffff;
-  font-family: var(--font-tv);
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-:root[data-skin='infomercial'] .bunky-blurb {
-  font-weight: 800;
-  font-size: 1.05rem;
 }
 
 :root[data-skin='infomercial'] .like-button.is-liked,

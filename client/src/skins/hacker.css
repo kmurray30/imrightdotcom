@@ -43,10 +43,6 @@
   --danger-border: rgba(255, 92, 122, 0.45);
   --success-bg: rgba(0, 229, 255, 0.12);
   --success-text: #00e5ff;
-  --bunky-bg: rgba(255, 184, 108, 0.06);
-  --bunky-border: rgba(255, 184, 108, 0.45);
-  --bunky-hover-bg: rgba(255, 184, 108, 0.14);
-  --bunky-hover-border: #ffb86c;
   --track-bg: #121a2b;
   --progress-fill: linear-gradient(90deg, #3dff9a, #00e5ff 50%, #ff3ea5);
 }
@@ -547,39 +543,6 @@
   color: var(--screen);
 }
 
-/* Bunky: an amber warning. */
-:root[data-skin='hacker'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--amber);
-  border-color: var(--bunky-border);
-  background: var(--bunky-bg);
-}
-
-:root[data-skin='hacker'] .bunky-callout-toggle:hover:not(:disabled) {
-  background: var(--bunky-hover-bg);
-  border-color: var(--amber);
-  box-shadow: 0 0 14px rgba(255, 184, 108, 0.25);
-}
-
-:root[data-skin='hacker'] .bunky-bubble {
-  border: 1px dashed var(--bunky-border);
-}
-
-:root[data-skin='hacker'] .bunky-blurb {
-  color: var(--amber);
-}
-
-:root[data-skin='hacker'] .bunky-blurb::before {
-  content: none;
-  font-weight: 700;
-}
-
-:root[data-skin='hacker'] .bunky-analysis {
-  color: #ffd9a8;
-}
-
 :root[data-skin='hacker'] .like-button.is-liked,
 :root[data-skin='hacker'] .bookmark-button.is-bookmarked,
 :root[data-skin='hacker'] .follow-button.is-following,
@@ -981,7 +944,6 @@
     font-size: 1.7rem;
   }
 }
-
 
 /* ---------------------------------------------------------------------------
  * Photos: a 90s disposable-camera print, then digitized.

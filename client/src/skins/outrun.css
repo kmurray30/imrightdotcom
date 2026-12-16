@@ -50,10 +50,6 @@
   --danger-border: rgba(255, 107, 138, 0.45);
   --success-bg: rgba(34, 228, 255, 0.14);
   --success-text: #9ff4ff;
-  --bunky-bg: rgba(255, 184, 107, 0.09);
-  --bunky-border: rgba(255, 184, 107, 0.45);
-  --bunky-hover-bg: rgba(255, 184, 107, 0.16);
-  --bunky-hover-border: #ffb86b;
   --track-bg: rgba(255, 255, 255, 0.08);
   --progress-fill: linear-gradient(90deg, #22e4ff, #ff2bd6, #ffb86b);
 }
@@ -475,32 +471,6 @@
 
 :root[data-skin='outrun'] .citation-link sup {
   color: var(--magenta);
-}
-
-/* Bunky: sunset-orange glass. */
-:root[data-skin='outrun'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--sunset);
-  border-color: var(--bunky-border);
-  background: var(--bunky-bg);
-}
-
-:root[data-skin='outrun'] .bunky-callout-toggle:hover:not(:disabled) {
-  color: #ffe0b8;
-  background: var(--bunky-hover-bg);
-  border-color: var(--sunset);
-  box-shadow: 0 0 16px rgba(255, 184, 107, 0.35);
-}
-
-:root[data-skin='outrun'] .bunky-bubble {
-  border-radius: 8px;
-  padding: 1rem 1.2rem;
-}
-
-:root[data-skin='outrun'] .bunky-blurb {
-  color: var(--sunset);
 }
 
 :root[data-skin='outrun'] .like-button.is-liked,

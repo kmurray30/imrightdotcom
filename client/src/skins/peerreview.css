@@ -33,10 +33,6 @@
   --page-bg: #ebe9e3;
   --header-bg: #ffffff;
   --focus-ring: 0 0 0 2px rgba(31, 63, 143, 0.25);
-  --bunky-bg: #fffdf5;
-  --bunky-border: #d6d1c2;
-  --bunky-hover-bg: #f4f2ea;
-  --bunky-hover-border: #9a968b;
   --track-bg: #e4e2db;
   --progress-fill: #1f3f8f;
 }
@@ -635,47 +631,6 @@
   font-size: inherit;
   margin-left: 0.15em;
   color: var(--navy);
-}
-
-/* Bunky: Reviewer 2. */
-:root[data-skin='peerreview'] .bunky-callout {
-  margin: 0.9rem 0 0.5rem;
-}
-
-:root[data-skin='peerreview'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.92rem;
-  font-variant: small-caps;
-  letter-spacing: 0.03em;
-}
-
-:root[data-skin='peerreview'] .bunky-bubble {
-  border-radius: 0;
-  border-left: 3px solid var(--red-ink);
-  padding: 0.85rem 1.1rem;
-}
-
-:root[data-skin='peerreview'] .bunky-bubble::before {
-  content: 'Reviewer 2 · Major revisions required';
-  display: block;
-  margin-bottom: 0.4rem;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--red-ink);
-}
-
-:root[data-skin='peerreview'] .bunky-blurb {
-  font-weight: 600;
-  margin: 0 0 0.35rem;
-}
-
-:root[data-skin='peerreview'] .bunky-analysis {
-  margin: 0;
-  font-size: 0.98rem;
 }
 
 :root[data-skin='peerreview'] .like-button.is-liked,

@@ -36,10 +36,6 @@
     radial-gradient(ellipse at 50% 30%, #f6f4ef 0%, #ebe8e1 70%, #dedad2 100%);
   --header-bg: #141414;
   --focus-ring: 3px 3px 0 #fff200;
-  --bunky-bg: #fff200;
-  --bunky-border: #141414;
-  --bunky-hover-bg: #fff86b;
-  --bunky-hover-border: #141414;
   --track-bg: #ffffff;
   --progress-fill: repeating-linear-gradient(-45deg, #141414 0 6px, #ff3d7f 6px 12px);
 }
@@ -583,36 +579,6 @@
 
 :root[data-skin='zine'] .citation-link sup {
   font-weight: 700;
-}
-
-/* Bunky: a marker note on a yellow scrap. */
-:root[data-skin='zine'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-family: var(--font-marker);
-  font-weight: 400;
-  text-transform: none;
-  font-size: 0.95rem;
-  letter-spacing: 0.01em;
-}
-
-:root[data-skin='zine'] .bunky-bubble {
-  margin-top: 0.85rem;
-  border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
-  padding: 1rem 1.15rem;
-  transform: rotate(-0.6deg);
-}
-
-:root[data-skin='zine'] .bunky-blurb {
-  font-family: var(--font-marker);
-  font-weight: 400;
-  font-size: 1.12rem;
-}
-
-:root[data-skin='zine'] .bunky-analysis {
-  color: var(--ink);
 }
 
 :root[data-skin='zine'] .like-button.is-liked,

@@ -5,7 +5,7 @@ import { glitchTick } from '../../skins/crt/crtAudio.js';
 import { useSkin } from '../../skins/skinState.js';
 import { TEXT_GLITCH_SKINS } from '../../skins/skins.js';
 import { HeroImage, SectionImage } from './ArticleImages.jsx';
-import { BunkyCallout } from './BunkyCounterarguments.jsx';
+import { RealityCheck } from '../antivirus/RealityCheck.jsx';
 import { paragraphText, renderParagraphWithCitations } from './renderCitations.jsx';
 import { useHealedCitations } from './useHealedCitations.js';
 import { api } from '../../api/client.js';
@@ -156,13 +156,18 @@ export function ArticleBody({ articleId, articleData, pollForCounterarguments = 
           <h2>{section.heading}</h2>
           <SectionImage slug={slug} images={images} sectionIndex={index} />
           <Paragraphs paragraphs={section.paragraphs} citations={citations} className="article-paragraph" />
-          <BunkyCallout counterargument={counterarguments?.[index]} />
         </section>
       ))}
       {!sections.length && articleData?.paragraphs && (
         <Paragraphs paragraphs={articleData.paragraphs} citations={citations} className="article-paragraph" />
       )}
       {conclusion && <Paragraphs paragraphs={conclusion} citations={citations} className="article-conclusion" />}
+      <RealityCheck
+        articleRef={articleRef}
+        counterarguments={counterarguments}
+        headings={sections.map((section) => section.heading)}
+        ready={stage === 'body'}
+      />
     </article>
   );
 }

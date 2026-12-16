@@ -14,7 +14,7 @@ const STAGES = [
   { key: 'conspirator', number: 1, name: 'Conspirator', subtitle: 'Angles and search queries', llm: true, upstream: null, outputName: 'angles' },
   { key: 'citations', number: 2, name: 'Citations', subtitle: 'Stages 2–4: Wikipedia search, filter, extraction', llm: false, upstream: 'conspirator', outputName: 'citations' },
   { key: 'tabloid', number: 5, name: 'Tabloid Generator', subtitle: 'The article', llm: true, upstream: 'citations', outputName: 'article' },
-  { key: 'counterarguer', number: 7, name: 'Counterarguer', subtitle: "Bunky's rebuttals", llm: true, upstream: 'tabloid', outputName: 'rebuttals' },
+  { key: 'counterarguer', number: 7, name: 'Counterarguer', subtitle: 'RealityCheck alerts', llm: true, upstream: 'tabloid', outputName: 'rebuttals' },
 ];
 const stageByKey = Object.fromEntries(STAGES.map((stage) => [stage.key, stage]));
 const OTHER_MODEL = '__other__';

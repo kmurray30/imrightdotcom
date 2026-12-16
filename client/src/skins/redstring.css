@@ -71,10 +71,6 @@
   --header-bg: #241a12;
   --focus-ring: 0 0 0 3px rgba(255, 212, 0, 0.55);
   --danger: #d7261e;
-  --bunky-bg: #fffdf6;
-  --bunky-border: rgba(22, 20, 18, 0.25);
-  --bunky-hover-bg: #fff27a;
-  --bunky-hover-border: #161412;
   --track-bg: #f2eddf;
   --progress-fill: repeating-linear-gradient(-55deg, #b5121a 0 5px, #e0322a 5px 10px);
 }
@@ -1164,53 +1160,6 @@
   text-align: center;
   color: var(--marker);
   transform: rotate(-6deg);
-}
-
-/* Bunky: an informant's typed index card. */
-:root[data-skin='redstring'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-:root[data-skin='redstring'] .bunky-bubble {
-  position: relative;
-  max-width: 92%;
-  margin-top: 1rem;
-  padding: 22px 1.3rem 14px;
-  border: none;
-  border-radius: 1px;
-  background: linear-gradient(#e2574c, #e2574c) 0 18px / 100% 2px no-repeat,
-    repeating-linear-gradient(transparent 0 27px, #b9d1ea 27px 28px) 0 23px / 100% 100% no-repeat, var(--index);
-  box-shadow: 0 7px 14px rgba(35, 18, 6, 0.3);
-  transform: rotate(0.6deg);
-}
-
-:root[data-skin='redstring'] .bunky-bubble::before {
-  content: '';
-  position: absolute;
-  top: -9px;
-  left: 50%;
-  width: 20px;
-  height: 20px;
-  margin-left: -10px;
-  background: var(--pin-yellow);
-  filter: drop-shadow(2px 3px 1.5px rgba(0, 0, 0, 0.4));
-}
-
-:root[data-skin='redstring'] .bunky-bubble p {
-  margin: 0;
-  line-height: 28px;
-}
-
-:root[data-skin='redstring'] .bunky-blurb {
-  font-family: var(--font-type);
-  font-weight: 400;
-  font-size: 1.05rem;
-}
-
-:root[data-skin='redstring'] .bunky-analysis {
-  font-size: 0.95rem;
 }
 
 :root[data-skin='redstring'] .like-button.is-liked,
