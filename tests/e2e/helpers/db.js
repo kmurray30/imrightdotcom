@@ -227,3 +227,17 @@ export async function boostEngagement(articleId, { likeCount = 1_000_000 } = {})
 export async function markWorkshopStageRunning(runId, stageKey) {
   return Workshop.startStageRun(runId, stageKey);
 }
+
+/** A regeneration an admin started (server/data/rerun.js), as the database records it: still
+ * running somewhere, or failed with an error. */
+export async function seedRegeneration(articleId, { status = 'running', error = null } = {}) {
+  const db = getDb();
+  await db.insert(schema.articleArchives).values({
+    batch: `admin-regenerate-${new Date().toISOString()}`,
+    articleId,
+    claimText: 'fixture regenerate claim',
+    articleData: {},
+    status,
+    error,
+  });
+}

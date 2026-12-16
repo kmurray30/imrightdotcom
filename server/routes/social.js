@@ -48,7 +48,7 @@ socialRouter.get('/articles/:id', async (req, res, next) => {
     // Discover listing, handled separately below.
     // Whether the site lists it, and why, is for admins only.
     const { listingStatus, listingReason, listingDecidedBy, ...rest } = article;
-    res.json({ article: req.user?.isAdmin ? { ...article, regeneration: regenerationState(article.id) } : rest });
+    res.json({ article: req.user?.isAdmin ? { ...article, regeneration: await regenerationState(article.id) } : rest });
   } catch (error) {
     next(error);
   }
@@ -269,7 +269,7 @@ socialRouter.post('/articles/:id/regenerate', requireAdmin, async (req, res, nex
     const article = await Articles.getArticleById(req.params.id);
     if (!article) throw new HttpError(404, 'article_not_found');
     regenerateArticle({ articleId: article.id, claimText: article.claimText });
-    res.status(202).json({ regeneration: regenerationState(article.id) });
+    res.status(202).json({ regeneration: await regenerationState(article.id) });
   } catch (error) {
     next(error);
   }

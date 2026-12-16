@@ -35,7 +35,7 @@ import { workshopRouter } from './routes/workshop.js';
 import { failInterruptedRuns as failInterruptedWorkshopRuns } from './data/workshop.js';
 import { recordPromptVersions, backfillPromptVersions } from './data/prompt-versions.js';
 import { backfillListings, rerunCostEstimate } from './data/listing.js';
-import { rerunListedArticles, rerunsInFlight, stopReruns } from './data/rerun.js';
+import { canRerun, resumeRegenerations, rerunListedArticles, rerunsInFlight, stopReruns } from './data/rerun.js';
 import { currentSystemPrompts } from '../pipeline/workshop/prompts.js';
 import { workshopRunsInFlight } from '../pipeline/workshop/run-workshop.js';
 import { HttpError } from './http-error.js';
@@ -227,6 +227,16 @@ const server = app.listen(PORT, SERVE_HOST, () => {
     .catch((error) => console.error('[serve-site] listing pass failed (resumes at the next start):', error?.message ?? error))
     .then(() => spanSearchReady && spanSearchReady.then(() => rerunListedArticles()))
     .catch((error) => console.error('[rerun] stopped (resumes at the next start):', error?.message ?? error));
+  // Admin regenerations a restart cut off start again (server/data/rerun.js). Not at once: the
+  // old server may still be finishing one during its shutdown drain (railway.toml's
+  // drainingSeconds, 240 s), and it shouldn't run twice.
+  setTimeout(() => {
+    if (!canRerun()) return;
+    Promise.resolve(spanSearchReady)
+      .catch(() => {})
+      .then(() => resumeRegenerations())
+      .catch((error) => console.error('[regenerate] could not resume:', error?.message ?? error));
+  }, RESUME_REGENERATIONS_AFTER_MS).unref();
 });
 
 // Paired with railway.toml's drainingSeconds and startCommand (invoking node
@@ -238,6 +248,8 @@ const server = app.listen(PORT, SERVE_HOST, () => {
 // Bounded so this can never itself become the reason SIGKILL arrives before
 // exit: this must finish comfortably inside drainingSeconds.
 const GRACEFUL_SHUTDOWN_MAX_WAIT_MS = 200 * 1000;
+// Longer than the old server's drain (railway.toml's drainingSeconds, 240 s).
+const RESUME_REGENERATIONS_AFTER_MS = 260 * 1000;
 let isShuttingDown = false;
 
 async function gracefulShutdown(signal) {

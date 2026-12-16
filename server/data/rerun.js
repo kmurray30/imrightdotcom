@@ -170,36 +170,91 @@ async function rerunUntilDone({ batch = RERUN_BATCH, concurrency = CONCURRENCY, 
   }
 }
 
-// Admin "Regenerate" (POST /api/articles/:id/regenerate): one article, now, archived under its own
-// batch name like the bulk re-run. Kept in memory: a restart mid-run just leaves the old version.
+// Admin "Regenerate" (POST /api/articles/:id/regenerate): one article, now, in the background, so
+// the admin can close the page. Each one is an article_archives row under its own batch name (the
+// old version, plus how the run went), so it outlives the server: the page shows its progress on
+// any later visit, and one a restart cut off starts again (resumeRegenerations).
+const REGENERATE_BATCH_PREFIX = 'admin-regenerate-';
 const regenerations = new Map(); // articleId -> { status: 'running' | 'failed', startedAt, error? }
 
-/** Where an admin regeneration of this article stands: null when none has run since the server
- * started, or the last one finished. */
-export function regenerationState(articleId) {
-  return regenerations.get(articleId) ?? null;
+/** A failure, in words an admin can act on. */
+export function describeFailure(error) {
+  const message = String(error?.message ?? error);
+  if (/used all available credits|spending limit/i.test(message)) {
+    return 'The xAI account (the writer model) is out of credits or at its monthly spending limit.';
+  }
+  return message.slice(0, 200);
+}
+
+/** Where an admin regeneration of this article stands: { status: 'running' | 'failed', startedAt,
+ * error? }, or null when none is running and the last one (in the past day) didn't fail. */
+export async function regenerationState(articleId, db = null) {
+  const live = regenerations.get(articleId);
+  if (live) return live;
+  try {
+    const { rows } = await (db ?? getDb()).execute(sql`
+      SELECT status, error, archived_at AS "startedAt"
+      FROM article_archives
+      WHERE article_id = ${articleId} AND batch LIKE ${REGENERATE_BATCH_PREFIX + '%'}
+        AND archived_at > now() - interval '1 day'
+      ORDER BY archived_at DESC
+      LIMIT 1
+    `);
+    const row = rows[0];
+    if (!row || row.status === 'done') return null;
+    return { status: row.status, startedAt: row.startedAt, ...(row.error ? { error: describeFailure(row.error) } : {}) };
+  } catch {
+    return null;
+  }
 }
 
 /** Starts making the article again from its claim, in the background. Returns false if it is
- * already being made again. */
-export function regenerateArticle({ articleId, claimText, rerun = rerunArticle }) {
+ * already being made again here. `batch` resumes a run a restart cut off. */
+export function regenerateArticle({ articleId, claimText, batch = null, rerun = rerunArticle }) {
   if (regenerations.get(articleId)?.status === 'running') return false;
   const startedAt = new Date().toISOString();
-  const batch = `admin-regenerate-${startedAt}`;
+  const runBatch = batch ?? `${REGENERATE_BATCH_PREFIX}${startedAt}`;
   regenerations.set(articleId, { status: 'running', startedAt });
   inFlight += 1;
-  rerun({ articleId, claimText, batch })
+  rerun({ articleId, claimText, batch: runBatch })
     .then((cost) => {
       regenerations.delete(articleId);
       console.log(`[regenerate] ${articleId} done ($${Number(cost).toFixed(3)})`);
     })
     .catch(async (error) => {
-      regenerations.set(articleId, { status: 'failed', startedAt, error: String(error?.message ?? error).slice(0, 200) });
+      regenerations.set(articleId, { status: 'failed', startedAt, error: describeFailure(error) });
       console.error(`[regenerate] ${articleId} failed:`, error?.message ?? error);
       await Promise.resolve()
-        .then(() => markFailed(getDb(), batch, articleId, error))
+        .then(() => markFailed(getDb(), runBatch, articleId, error))
         .catch(() => {});
     })
     .finally(() => (inFlight -= 1));
   return true;
+}
+
+/**
+ * Starts again the regenerations a restart cut off: rows still 'running' that this server isn't
+ * running. Call it once the server has been up longer than the old one's shutdown drain
+ * (railway.toml's drainingSeconds), so a run the old server is still finishing isn't doubled.
+ * One that has had MAX_ATTEMPTS goes is marked failed instead.
+ */
+export async function resumeRegenerations({ db = getDb(), regenerate = regenerateArticle } = {}) {
+  const { rows } = await db.execute(sql`
+    SELECT r.article_id AS "articleId", r.batch, r.claim_text AS "claimText", r.attempts
+    FROM article_archives r
+    JOIN articles a ON a.id = r.article_id
+    WHERE r.batch LIKE ${REGENERATE_BATCH_PREFIX + '%'} AND r.status = 'running'
+      AND r.archived_at > now() - interval '1 day'
+  `);
+  let resumed = 0;
+  for (const row of rows) {
+    if (regenerations.get(row.articleId)?.status === 'running') continue;
+    if (row.attempts >= MAX_ATTEMPTS) {
+      await markFailed(db, row.batch, row.articleId, new Error('Cut off by restarts too many times.'));
+      continue;
+    }
+    if (regenerate({ articleId: row.articleId, claimText: row.claimText, batch: row.batch })) resumed += 1;
+  }
+  if (resumed) console.log(`[regenerate] resumed ${resumed} regeneration(s) a restart cut off`);
+  return resumed;
 }

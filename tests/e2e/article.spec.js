@@ -1,7 +1,7 @@
 // Feature area D — Article page (see FEATURE_CHECKLIST.md #25-41), plus the
 // cross-cutting guest-gating / direct-link requirements (#55-56).
 import { test, expect } from '@playwright/test';
-import { seedGuestUser, seedArticle, uniqueSlug, makeAdmin, seedDebugData } from './helpers/db.js';
+import { seedGuestUser, seedArticle, uniqueSlug, makeAdmin, seedDebugData, seedRegeneration } from './helpers/db.js';
 import { signupViaApi } from './helpers/auth.js';
 import { mergeArticleData, createArticle } from '../../server/data/articles.js';
 import { minContrastRatio } from './helpers/contrast.js';
@@ -740,6 +740,27 @@ test.describe('Admin regenerate', () => {
     await expect(page.locator('.article-headline')).toHaveText('A Freshly Regenerated Headline', { timeout: 10000 });
     await expect(page.locator('.toast')).toHaveText('Article regenerated');
     await expect(page.locator('.article-status')).toHaveCount(0);
+  });
+
+  test('a regeneration keeps going without the page: coming back shows it still running, or why it failed', async ({ page }) => {
+    const owner = await seedGuestUser();
+    const running = await seedArticle({ ownerUserId: owner.id, claim: 'regenerate fixture claim' });
+    const failed = await seedArticle({ ownerUserId: owner.id, claim: 'regenerate fixture claim' });
+    await seedRegeneration(running.id);
+    await seedRegeneration(failed.id, {
+      status: 'failed',
+      error: 'XAI API error 403: Your team has either used all available credits or reached its monthly spending limit.',
+    });
+    const { user: admin } = await signupViaApi(page);
+    await makeAdmin(admin.id);
+
+    await page.goto(running.url);
+    await expect(page.locator('.article-status')).toContainText('you can leave this page');
+    await expect(page.getByRole('button', { name: 'Regenerating…' })).toBeDisabled();
+
+    await page.goto(failed.url);
+    await expect(page.locator('.article-status')).toContainText('out of credits');
+    await expect(page.getByRole('button', { name: 'Regenerate article' })).toBeEnabled();
   });
 
   test('no admin tools, and no regenerating, for anyone else', async ({ page }) => {

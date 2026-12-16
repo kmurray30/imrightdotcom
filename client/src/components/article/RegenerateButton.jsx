@@ -16,13 +16,15 @@ export function RegenerateButton({ article, onRegenerated, onStatus }) {
   callbacks.current = { onRegenerated, onStatus };
 
   useEffect(() => {
-    if (article.regeneration?.status === 'failed') callbacks.current.onStatus?.(`The last regenerate failed: ${article.regeneration.error}`);
+    if (article.regeneration?.status === 'failed') callbacks.current.onStatus?.(`The last regenerate failed: ${article.regeneration.error ?? 'unknown error'}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (!running) return undefined;
-    callbacks.current.onStatus?.('Regenerating this article. The new version appears here in a minute or two.');
+    callbacks.current.onStatus?.(
+      'Regenerating. It runs on the server, so you can leave this page: the new version replaces this one in a minute or two.'
+    );
     let cancelled = false;
     const timer = setInterval(async () => {
       try {
@@ -79,7 +81,8 @@ export function RegenerateButton({ article, onRegenerated, onStatus }) {
           <h3>Regenerate this article?</h3>
           <p>
             It is written again from the claim <q>{article.claimText}</q> with today&rsquo;s pipeline: new
-            headline, text, sources and pictures. Likes and comments stay. The current version is archived.
+            headline, text, sources and pictures. Likes and comments stay, and the current version is archived. It
+            runs on the server: you can leave the page while it does.
           </p>
           <div className="delete-modal-actions">
             <button type="button" onClick={() => setConfirming(false)}>
