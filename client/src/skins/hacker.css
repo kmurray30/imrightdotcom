@@ -1250,3 +1250,35 @@
     backdrop-filter: grayscale(0) brightness(1) contrast(1) saturate(1) hue-rotate(0deg);
   }
 }
+
+/* "Click to open" (skins/crt/gate.js): shown when the browser won't let sound
+   start without a click. The page shows through, grayed and dimmed. */
+:root[data-skin='hacker'] .crt-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: rgba(6, 8, 15, 0.45);
+  -webkit-backdrop-filter: grayscale(0.85) brightness(0.7);
+  backdrop-filter: grayscale(0.85) brightness(0.7);
+  outline: none;
+}
+
+:root[data-skin='hacker'] .crt-gate-message {
+  margin: 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--phosphor);
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+}
+
+:root[data-skin='hacker'] .crt-gate-message::after {
+  content: '█';
+  margin-left: 0.35em;
+  animation: hacker-blink 1.05s steps(1) infinite;
+}

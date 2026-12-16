@@ -4,6 +4,7 @@ import { GLITCH, decodeElement, prefersReducedMotion } from '../ui/glitchText.js
 import { glitchTick } from '../../skins/crt/crtAudio.js';
 import { useSkin } from '../../skins/skinState.js';
 import { TEXT_GLITCH_SKINS } from '../../skins/skins.js';
+import { usePageOnHold } from '../../skins/crt/gate.js';
 import { HeroImage, SectionImage } from './ArticleImages.jsx';
 import { SectionThreat, ThreatReport, useRealityCheck } from '../antivirus/RealityCheck.jsx';
 import { paragraphText, renderParagraphWithCitations } from './renderCitations.jsx';
@@ -128,6 +129,8 @@ export function ArticleBody({ articleId, articleData, pollForCounterarguments = 
   const [sequence] = useState(() => glitch && GLITCH.article.sequence && !prefersReducedMotion());
   const [stage, titleDone] = useBootStage(sequence, Boolean(headline));
   const articleRef = useRef(null);
+  // Behind the "click to open" screen, the page waits for the click to build.
+  const onHold = usePageOnHold();
   useDecodeOnScroll(articleRef, glitch && stage === 'body', sequence ? 0 : GLITCH.decodeFirstDelayMs);
   const rc = useRealityCheck({ articleRef, counterarguments, ready: stage === 'body' });
 
@@ -139,6 +142,7 @@ export function ArticleBody({ articleId, articleData, pollForCounterarguments = 
           <ScrambleText
             text={headline}
             delay={GLITCH.article.titleDelayMs}
+            waiting={onHold}
             stepMs={GLITCH.article.typeStepMs}
             scrambleMinMs={GLITCH.article.scrambleMinMs}
             scrambleMaxMs={GLITCH.article.scrambleMaxMs}
