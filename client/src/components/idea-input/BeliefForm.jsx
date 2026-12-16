@@ -8,7 +8,7 @@ import { useAnimatedPlaceholder } from './useAnimatedPlaceholder.js';
  * before this feature: on `ready`, this navigates client-side (React
  * Router's navigate) instead of a hard `window.location.href` redirect —
  * an SPA-appropriate improvement, not a regression (see the plan). */
-export function BeliefForm() {
+export function BeliefForm({ holdExamples = false }) {
   const [claim, setClaim] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -19,7 +19,7 @@ export function BeliefForm() {
   const placeholderOverlayRef = useRef(null);
   const navigate = useNavigate();
 
-  useAnimatedPlaceholder(placeholderOverlayRef, isFocused || claim !== '' || isSubmitting);
+  useAnimatedPlaceholder(placeholderOverlayRef, isFocused || claim !== '' || isSubmitting, holdExamples);
 
   function handleStreamEvent(event) {
     if (event.type === 'progress') {

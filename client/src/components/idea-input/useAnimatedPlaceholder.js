@@ -15,6 +15,8 @@ const BASE_DELETE_DELAY_MS = 25;
 const BASE_HOLD_DURATION_MS = 2250;
 const BASE_BETWEEN_WORDS_DELAY_MS = 350;
 const PAUSED_RETRY_MS = 400;
+// After the home title finishes typing, before the first example starts.
+const START_BEAT_MS = 500;
 
 function shuffle(array) {
   const result = array.slice();
@@ -51,12 +53,19 @@ async function fetchConfigLines(url) {
  * the input doesn't just get clipped, which a `placeholder` attribute can't
  * do at all.
  *
+ * `holdStart` keeps the first example from starting until it turns false
+ * (the home title typing itself out first); it then waits one beat.
+ *
  * `isPaused` (true while the input is focused, has a value, or is disabled)
  * is read through a ref that's kept in sync on every render, so toggling it
  * doesn't tear down and restart the whole animation loop.
  */
-export function useAnimatedPlaceholder(overlayRef, isPaused) {
+export function useAnimatedPlaceholder(overlayRef, isPaused, holdStart = false) {
   const isPausedRef = useRef(isPaused);
+  const holdStartRef = useRef(holdStart);
+  useEffect(() => {
+    holdStartRef.current = holdStart;
+  }, [holdStart]);
   useEffect(() => {
     isPausedRef.current = isPaused;
     // Clear the overlay the instant pausing is triggered (focus/typing/
@@ -171,11 +180,23 @@ export function useAnimatedPlaceholder(overlayRef, isPaused) {
       }
     }
 
+    // Holds the first example back while holdStart is on, then gives it a
+    // beat before it starts typing.
+    function startWhenReleased(waited) {
+      if (cancelled) return;
+      if (holdStartRef.current) {
+        schedule(() => startWhenReleased(true), 100);
+        return;
+      }
+      if (waited) schedule(runAnimation, START_BEAT_MS);
+      else runAnimation();
+    }
+
     async function loadAndStart() {
       await Promise.all([loadSuggestions(), loadSpeed()]);
       if (cancelled) return;
       queue = shuffle(suggestions);
-      runAnimation();
+      startWhenReleased(false);
     }
     loadAndStart();
 

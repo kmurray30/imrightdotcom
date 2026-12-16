@@ -16,6 +16,9 @@ export function HomePage() {
   const [playing, setPlaying] = useState(true);
   const [replayKey, setReplayKey] = useState(0);
   const [leadDone, setLeadDone] = useState(false);
+  // The example beliefs in the input wait for the title to finish typing the
+  // first time, so the two don't type over each other.
+  const [titleTyped, setTitleTyped] = useState(false);
   // Behind the "click to open" screen, the title waits for the click.
   const onHold = usePageOnHold();
 
@@ -49,7 +52,10 @@ export function HomePage() {
                 waiting={!leadDone}
                 replayKey={replayKey}
                 onTick={glitchTick}
-                onDone={() => setPlaying(false)}
+                onDone={() => {
+                  setPlaying(false);
+                  setTitleTyped(true);
+                }}
               />
             </span>
           </p>
@@ -58,7 +64,7 @@ export function HomePage() {
             <span className="tagline-lead">{LEAD}</span> <span className="tagline-punch">{PUNCH}</span>
           </p>
         )}
-        <BeliefForm />
+        <BeliefForm holdExamples={scramble && !titleTyped} />
       </section>
       <DiscoverFeed />
     </div>
