@@ -4,6 +4,9 @@
  *              low, fluttering 60 Hz buzz, which then settles into the hum
  *              it makes while it's on.
  *   key()      one keystroke click (the example beliefs typing out).
+ *   backspace(first)  one step of a held backspace (the example beliefs
+ *              deleting): a duller, lower, quieter click; `first` adds the
+ *              heavier press of the big key that starts the run.
  *   glitchTick()  a blip of digital chatter (the title scrambling in).
  *   sag(s)     the hum drops in pitch and level over s seconds (the screen
  *              fading to gray), until...
@@ -339,6 +342,33 @@ export function key() {
   tick.stop(t + 0.05);
 }
 
+/** One step of a held backspace: duller, lower and quieter than key(), as
+ * the key auto-repeats. The first step is the big key going down. */
+export function backspace(first = false) {
+  if (!ctx || muted || !enabled || ctx.state !== 'running') return;
+  const t = ctx.currentTime;
+  const src = noiseSource();
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 700 + Math.random() * 500;
+  bp.Q.value = 1.1;
+  const g = ctx.createGain();
+  envelope(g, t, 0.002, first ? 0.24 : 0.07 + Math.random() * 0.04, first ? 0.05 : 0.022);
+  src.connect(bp).connect(g).connect(master);
+  src.start(t, Math.random() * 1.5);
+  src.stop(t + 0.07);
+  if (first) {
+    // The wide key bottoming out: a rounder, lower thunk than a letter's.
+    const tick = ctx.createOscillator();
+    const tg = ctx.createGain();
+    tick.frequency.value = 95 + Math.random() * 20;
+    envelope(tg, t, 0.002, 0.12, 0.06);
+    tick.connect(tg).connect(master);
+    tick.start(t);
+    tick.stop(t + 0.08);
+  }
+}
+
 /** One blip of digital chatter, for text scrambling on screen. */
 export function glitchTick() {
   if (!ctx || muted || !enabled || ctx.state !== 'running') return;
@@ -362,14 +392,21 @@ export function alertChime() {
     [988, 0],
     [740, 0.13],
   ].forEach(([freq, at]) => {
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
-    envelope(g, t + at, 0.008, 0.32, 0.5);
-    osc.connect(g).connect(master);
-    osc.start(t + at);
-    osc.stop(t + at + 0.6);
+    // A sine for the tone and a quieter triangle an octave up for a bit of
+    // bell, loud enough to cut through the hum on a phone speaker.
+    [
+      ['sine', freq, 0.75],
+      ['triangle', freq * 2, 0.12],
+    ].forEach(([type, f, peak]) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = f;
+      envelope(g, t + at, 0.006, peak, 0.55);
+      osc.connect(g).connect(master);
+      osc.start(t + at);
+      osc.stop(t + at + 0.65);
+    });
   });
 }
 

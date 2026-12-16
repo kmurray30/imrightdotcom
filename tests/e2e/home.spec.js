@@ -20,7 +20,7 @@ test.describe('Home page: idea-input form', () => {
   test('B7: belief form renders with an input and submit button', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.belief-input')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Prove me right!' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeVisible();
   });
 
   test('B7 style: the submit button is a clearly legible, prominent primary action', async ({ page }) => {
@@ -31,7 +31,7 @@ test.describe('Home page: idea-input form', () => {
     // primary action. It, and the other form-submit buttons like it
     // (Login/Signup/Post), now use a distinct accent-colored style.
     await page.goto('/');
-    const submitButton = page.getByRole('button', { name: 'Prove me right!' });
+    const submitButton = page.getByRole('button', { name: 'Go', exact: true });
     await expect(submitButton).toHaveClass(/button-primary/);
     expect(await minContrastRatio(submitButton)).toBeGreaterThan(3);
   });
@@ -43,7 +43,7 @@ test.describe('Home page: idea-input form', () => {
       runWasCalled = true;
       route.continue();
     });
-    await page.getByRole('button', { name: 'Prove me right!' }).click();
+    await page.getByRole('button', { name: 'Go', exact: true }).click();
     await page.waitForTimeout(200);
     expect(runWasCalled).toBe(false);
   });
@@ -63,7 +63,7 @@ test.describe('Home page: idea-input form', () => {
     await page.route('**/api/run', () => new Promise(() => {}));
     await page.goto('/');
     await page.locator('.belief-input').fill('pigeons are government surveillance drones');
-    await page.getByRole('button', { name: 'Prove me right!' }).click();
+    await page.getByRole('button', { name: 'Go', exact: true }).click();
 
     await expect(page.locator('.run-progress')).toBeVisible();
     await expect(page.locator('.run-progress-label')).toHaveText('Assembling the case...');
@@ -101,7 +101,7 @@ test.describe('Home page: idea-input form', () => {
 
     await page.goto('/');
     await page.locator('.belief-input').fill('pigeons are government surveillance drones');
-    await page.getByRole('button', { name: 'Prove me right!' }).click();
+    await page.getByRole('button', { name: 'Go', exact: true }).click();
 
     await expect(page).toHaveURL(new RegExp(`/a/${article.id}`));
     await expect(page.locator('h1.article-headline')).toContainText('BOMBSHELL');
@@ -121,10 +121,10 @@ test.describe('Home page: idea-input form', () => {
 
     await page.goto('/');
     await page.locator('.belief-input').fill('the earth is a burrito');
-    await page.getByRole('button', { name: 'Prove me right!' }).click();
+    await page.getByRole('button', { name: 'Go', exact: true }).click();
 
     await expect(page.locator('.form-error')).toHaveText('Pipeline exploded');
-    await expect(page.getByRole('button', { name: 'Prove me right!' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeEnabled();
   });
 
   test('B12: a dropped SSE connection shows a clear error, not a silent hang', async ({ page }) => {
@@ -135,10 +135,10 @@ test.describe('Home page: idea-input form', () => {
 
     await page.goto('/');
     await page.locator('.belief-input').fill('birds are drones');
-    await page.getByRole('button', { name: 'Prove me right!' }).click();
+    await page.getByRole('button', { name: 'Go', exact: true }).click();
 
     await expect(page.locator('.form-error')).toContainText('Lost connection');
-    await expect(page.getByRole('button', { name: 'Prove me right!' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeEnabled();
   });
 
   test('B14: the Discover feed is rendered below the idea-input form', async ({ page }) => {

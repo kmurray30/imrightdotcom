@@ -120,7 +120,7 @@ export function BeliefForm() {
           <div className="belief-input-placeholder-overlay" ref={placeholderOverlayRef} aria-hidden="true" />
         </div>
         <button type="submit" className="button-primary" disabled={isSubmitting}>
-          {isSubmitting ? 'Working…' : 'Prove me right!'}
+          {isSubmitting ? 'Working…' : 'Go'}
         </button>
       </form>
       {error && <p className="form-error">{error}</p>}
