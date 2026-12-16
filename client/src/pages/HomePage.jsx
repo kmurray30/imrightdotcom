@@ -6,6 +6,7 @@ import { useSkin } from '../skins/skinState.js';
 import { TEXT_GLITCH_SKINS } from '../skins/skins.js';
 import { GLITCH } from '../components/ui/glitchText.js';
 import { glitchTick } from '../skins/crt/crtAudio.js';
+import { usePageOnHold } from '../skins/crt/gate.js';
 
 const LEAD = 'State any belief.';
 const PUNCH = "We'll prove you right.";
@@ -15,6 +16,8 @@ export function HomePage() {
   const [playing, setPlaying] = useState(true);
   const [replayKey, setReplayKey] = useState(0);
   const [leadDone, setLeadDone] = useState(false);
+  // Behind the "click to open" screen, the title waits for the click.
+  const onHold = usePageOnHold();
 
   // Hovering the title plays it again (once it has finished).
   const replay = () => {
@@ -33,6 +36,7 @@ export function HomePage() {
               <ScrambleText
                 text={LEAD}
                 delay={120}
+                waiting={onHold}
                 replayKey={replayKey}
                 onTick={glitchTick}
                 onDone={() => setLeadDone(true)}
