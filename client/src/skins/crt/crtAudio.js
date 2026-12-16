@@ -7,7 +7,7 @@
  *   backspaceDown() / backspaceUp()  the big backspace key pressed and
  *              held while an example belief deletes, then let go. A held key
  *              is silent while it auto-repeats, so there's nothing between.
- *   cardBlip()  a soft, short blip as an article card lights up.
+ *   cardBlip()  a tiny dry crackle of static as an article card lights up.
  *   glitchTick()  a blip of digital chatter (the title scrambling in).
  *   sag(s)     the hum drops in pitch and level over s seconds (the screen
  *              fading to gray), until...
@@ -382,20 +382,41 @@ export function backspaceUp() {
   src.stop(t + 0.04);
 }
 
-/** An article card lighting up under the pointer or a finger: a soft,
- * quick upward blip, quieter than everything else. */
+/** An article card lighting up under the pointer or a finger: the dry little
+ * crackle of static a CRT makes when a bright patch hits the screen. Very
+ * short and quiet, and at most one every CARD_BLIP_GAP_MS, so sweeping the
+ * pointer over a row of cards doesn't rattle. */
+const CARD_BLIP_GAP_MS = 120;
+let lastCardBlip = 0;
+
 export function cardBlip() {
   if (!ctx || muted || !enabled || ctx.state !== 'running') return;
+  const nowMs = performance.now();
+  if (nowMs - lastCardBlip < CARD_BLIP_GAP_MS) return;
+  lastCardBlip = nowMs;
   const t = ctx.currentTime;
-  const osc = ctx.createOscillator();
+  // The crackle: a few milliseconds of high, band-limited noise.
+  const src = noiseSource();
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 2400;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 7000;
   const g = ctx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(1150, t);
-  osc.frequency.exponentialRampToValueAtTime(1750, t + 0.05);
-  envelope(g, t, 0.004, 0.09, 0.07);
-  osc.connect(g).connect(master);
-  osc.start(t);
-  osc.stop(t + 0.09);
+  envelope(g, t, 0.001, 0.07, 0.022);
+  src.connect(hp).connect(lp).connect(g).connect(master);
+  src.start(t, Math.random() * 1.5);
+  src.stop(t + 0.035);
+  // Under it, a faint electrical tick.
+  const tick = ctx.createOscillator();
+  const tg = ctx.createGain();
+  tick.type = 'square';
+  tick.frequency.value = 180;
+  envelope(tg, t, 0.001, 0.012, 0.012);
+  tick.connect(tg).connect(master);
+  tick.start(t);
+  tick.stop(t + 0.02);
 }
 
 /** One blip of digital chatter, for text scrambling on screen. */

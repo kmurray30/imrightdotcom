@@ -6,7 +6,7 @@ import { cardBlip } from '../../skins/crt/crtAudio.js';
  * a card it gets .is-touched, which every skin styles like :hover, and keeps
  * it until another card is touched (or the touch lands elsewhere).
  *
- * Each card lighting up also plays a soft blip in skins with the CRT sound
+ * Each card lighting up also plays a tiny crackle of static in skins with the CRT sound
  * (crtAudio.js cardBlip; a no-op elsewhere): a mouse entering a card, or a
  * finger touching one.
  *
