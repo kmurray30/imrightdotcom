@@ -2,7 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- The phone's status bar and browser bars in the site's colour (skinState.js keeps it in step with
+         the skin); in a home-screen web app the page runs up under the status bar, which .safe-area-top covers. -->
+    <meta name="theme-color" content="#090c14" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>imright.com</title>
     <script>
       // Put the skin on <html> before first paint, so a skinned page never

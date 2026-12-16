@@ -79,6 +79,7 @@ export default function App() {
     <AuthProvider>
       <GuestGateProvider>
         <SkinForAccount />
+        <div className="safe-area-top" aria-hidden="true" />
         <Header />
         <main className="app-main">
           <Routes>

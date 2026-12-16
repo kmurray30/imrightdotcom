@@ -12,6 +12,7 @@
  */
 
 import fs from 'fs';
+import { backfillCounterarguments, canBackfillCounterarguments, stopCounterargumentBackfill } from './data/counterargument-backfill.js';
 import path from 'path';
 import express from 'express';
 import compression from 'compression';
@@ -230,6 +231,14 @@ const server = app.listen(PORT, SERVE_HOST, () => {
   // Admin regenerations a restart cut off start again (server/data/rerun.js). Not at once: the
   // old server may still be finishing one during its shutdown drain (railway.toml's
   // drainingSeconds, 240 s), and it shouldn't run twice.
+  // RealityCheck alerts for older articles that have none, or came before alerts said what kind of
+  // error they caught (server/data/counterargument-backfill.js). After the old server's drain, like below.
+  setTimeout(() => {
+    if (!canBackfillCounterarguments()) return;
+    backfillCounterarguments().catch((error) =>
+      console.error('[alerts] backfill stopped (resumes at the next start):', error?.message ?? error)
+    );
+  }, RESUME_REGENERATIONS_AFTER_MS).unref();
   setTimeout(() => {
     if (!canRerun()) return;
     Promise.resolve(spanSearchReady)
@@ -257,6 +266,7 @@ async function gracefulShutdown(signal) {
   isShuttingDown = true;
 
   stopReruns();
+  stopCounterargumentBackfill();
   const runsInFlight = () => pipelineRunsInFlight() + workshopRunsInFlight() + rerunsInFlight();
   console.error(`[serve-site] ${signal} received; draining ${runsInFlight()} in-flight run(s)...`);
   server.close(); // stop accepting new connections; open sockets (incl. SSE) are left alone

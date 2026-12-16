@@ -165,6 +165,8 @@
 
 /* Header: a prompt for a wordmark. */
 :root[data-skin='hacker'] .site-header {
+  /* Solid: with no blur behind it, a see-through header showed the page scrolling under it. */
+  background: #06080f;
   border-bottom: 1px dashed var(--phosphor-dim);
   box-shadow: none;
   backdrop-filter: none;
@@ -970,7 +972,7 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  filter: sepia(0.16) saturate(1.35) contrast(1.18) brightness(1.03) hue-rotate(-5deg);
+  filter: sepia(0.3) saturate(1.3) contrast(1.18) brightness(1.03) hue-rotate(-5deg);
 }
 
 /* The film: grain and light leaks, blended into the photo. */
@@ -1085,7 +1087,7 @@
 }
 
 :root[data-skin='hacker'] .article-card:is(:hover, .is-touched) .photo-frame-thumbnail img {
-  filter: sepia(0.1) saturate(1.5) contrast(1.22) brightness(1.06) hue-rotate(-5deg);
+  filter: sepia(0.22) saturate(1.45) contrast(1.22) brightness(1.06) hue-rotate(-5deg);
   animation: hk-photo-glitch 0.32s steps(2, end) 1;
 }
 

@@ -74,6 +74,14 @@ function skinStylesheets() {
 function setSkinAttribute(skinId) {
   if (skinId === CLASSIC_SKIN) document.documentElement.removeAttribute('data-skin');
   else document.documentElement.setAttribute('data-skin', skinId);
+  syncThemeColor();
+}
+
+/** The phone's status bar and browser bars (index.html's theme-color) in the skin's background. */
+function syncThemeColor() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  if (meta && bg) meta.setAttribute('content', bg);
 }
 
 let switchToken = 0;

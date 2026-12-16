@@ -191,9 +191,38 @@ textarea:focus {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   position: sticky;
-  top: 0;
+  /* Under the phone's status bar (.safe-area-top), where there is one. */
+  top: env(safe-area-inset-top, 0px);
   z-index: 100;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* Covers the strip under the phone's status bar (viewport-fit=cover, index.html), so the page
+ * doesn't scroll by up there, above the header. Zero height everywhere else. */
+.safe-area-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 101;
+  pointer-events: none;
+}
+
+/* A phone in landscape: keep the page clear of the notch. */
+body {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* In a home-screen web app, pulling down at the top shouldn't drag the page (and the header)
+ * down and show what's behind it. */
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
 }
 
 .site-logo {
