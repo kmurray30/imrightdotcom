@@ -119,3 +119,40 @@ test.describe('Article page details', () => {
     expect(notes.every((content) => content === 'none' || content === 'normal')).toBe(true);
   });
 });
+
+test.describe('Open tabs follow deploys', () => {
+  async function openArticleThenGoHome(page, { liveVersion } = {}) {
+    const owner = await seedGuestUser();
+    const article = await seedArticle({ ownerUserId: owner.id, isPublic: true });
+    if (liveVersion) {
+      // As if a deploy landed while this tab was open: the server now says another build is live.
+      await page.route('**/api/articles/*/comments**', async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, headers: { ...response.headers(), 'x-app-version': liveVersion } });
+      });
+    }
+    const comments = page.waitForResponse((response) => response.url().includes('/comments'));
+    await page.goto(article.url);
+    await comments;
+    await page.evaluate(() => (window.__sameDocument = true));
+    await page.locator('.site-logo').click();
+    await expect(page).toHaveURL('/');
+    await expect(page.locator('.article-grid:not(.is-skeleton)')).toBeVisible();
+    return page.evaluate(() => window.__sameDocument === true);
+  }
+
+  test('a tab on the live build changes pages in place', async ({ page }) => {
+    expect(await openArticleThenGoHome(page)).toBe(true);
+  });
+
+  test('a tab still running an older build loads the next page fresh, picking up the new build', async ({ page }) => {
+    expect(await openArticleThenGoHome(page, { liveVersion: 'index-aNewerBuild.js' })).toBe(false);
+  });
+
+  test('the API says which build is live', async ({ page }) => {
+    const response = await page.request.get('/api/version');
+    const { version } = await response.json();
+    expect(version).toMatch(/^index-[\w-]+\.js$/);
+    expect(response.headers()['x-app-version']).toBe(version);
+  });
+});

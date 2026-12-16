@@ -39,6 +39,7 @@ import { rerunListedArticles, rerunsInFlight, stopReruns } from './data/rerun.js
 import { currentSystemPrompts } from '../pipeline/workshop/prompts.js';
 import { workshopRunsInFlight } from '../pipeline/workshop/run-workshop.js';
 import { HttpError } from './http-error.js';
+import { readAppVersion } from './app-version.js';
 import { runMigrations } from './db/migrate.js';
 import { warmUp as warmUpSpanSearchModel } from '../pipeline/stages/wiki_searcher/arcticEmbeddings.js';
 import { startLoadingSpanIndex } from '../pipeline/stages/wiki_searcher/spanIndex.js';
@@ -84,6 +85,17 @@ app.use(async (request, response, next) => {
 // Login/logout and /admin must be reachable without a session; everything after the gate is gated.
 app.use(siteGateRouter);
 app.use(requireSiteSession);
+
+// Every API response says which build of the site is live, so an open tab running an older one
+// reloads itself on its next page change (server/app-version.js).
+const APP_VERSION = readAppVersion(CLIENT_DIST);
+app.use('/api', (request, response, next) => {
+  if (APP_VERSION) response.set('X-App-Version', APP_VERSION);
+  next();
+});
+app.get('/api/version', (request, response) => {
+  response.set('Cache-Control', 'no-store').json({ version: APP_VERSION });
+});
 
 app.use('/api', runsRouter);
 app.use('/api/account', accountRouter);

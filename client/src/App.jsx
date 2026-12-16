@@ -1,4 +1,6 @@
-import { Routes, Route } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
+import { checkLiveVersion, isStaleBuild } from './appVersion.js';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { GuestGateProvider } from './context/GuestGateContext.jsx';
 import { Toaster } from './components/ui/Toast.jsx';
@@ -15,6 +17,35 @@ import { WorkshopPage } from './pages/WorkshopPage.jsx';
 import { FeedbackPage } from './pages/FeedbackPage.jsx';
 import { BunkyLabPage } from './pages/BunkyLabPage.jsx';
 import { SkinsPage } from './skins/SkinsPage.jsx';
+
+/** When a newer build of the site is live than the one this tab runs (appVersion.js), the next
+ * page change loads that page fresh, so the tab picks up the new build. */
+function StaleBuildReload() {
+  const location = useLocation();
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (isStaleBuild()) window.location.reload();
+  }, [location.key]);
+
+  useEffect(() => {
+    function onVisible() {
+      if (document.visibilityState === 'visible') checkLiveVersion();
+    }
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('pageshow', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('pageshow', onVisible);
+    };
+  }, []);
+
+  return null;
+}
 
 export default function App() {
   return (
@@ -54,6 +85,7 @@ export default function App() {
           </Routes>
         </main>
         <Toaster />
+        <StaleBuildReload />
       </GuestGateProvider>
     </AuthProvider>
   );

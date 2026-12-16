@@ -3,6 +3,8 @@
  * so components can branch on `error.code` (the `{ error: 'code' }` shape
  * every backend route returns on failure). */
 
+import { noteLiveVersion } from '../appVersion.js';
+
 export class ApiError extends Error {
   constructor(status, code) {
     super(code || `http_${status}`);
@@ -35,6 +37,7 @@ async function request(method, path, body) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     }));
 
+  noteLiveVersion(response.headers.get('X-App-Version'));
   let payload = null;
   const text = await response.text();
   if (text) {
