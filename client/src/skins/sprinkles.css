@@ -45,10 +45,6 @@
   --danger-border: #ffc2d8;
   --success-bg: #dcf7ee;
   --success-text: #1f7a5f;
-  --bunky-bg: #fff3cc;
-  --bunky-border: #ffe3a1;
-  --bunky-hover-bg: #ffeaa8;
-  --bunky-hover-border: #ffd86b;
   --track-bg: #ffe4f0;
   --progress-fill: repeating-linear-gradient(-45deg, #ff9ec7 0 10px, #ffc4de 10px 20px);
 }
@@ -557,43 +553,6 @@
 :root[data-skin='sprinkles'] .citation-link sup {
   color: var(--bubblegum);
   font-weight: 800;
-}
-
-/* Bunky: a butter-yellow pill, and a lavender speech bubble. */
-:root[data-skin='sprinkles'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 1.05rem 0.35rem 0.65rem;
-}
-
-:root[data-skin='sprinkles'] .bunky-bubble {
-  position: relative;
-  margin-top: 0.9rem;
-  border: none;
-  border-radius: 24px;
-  background: var(--tint-lavender);
-  padding: 1rem 1.25rem;
-  box-shadow: 0 8px 20px rgba(167, 123, 255, 0.16);
-}
-
-:root[data-skin='sprinkles'] .bunky-bubble::before {
-  content: '';
-  position: absolute;
-  top: -9px;
-  left: 30px;
-  width: 20px;
-  height: 20px;
-  background: var(--tint-lavender);
-  border-radius: 4px;
-  transform: rotate(45deg);
-}
-
-:root[data-skin='sprinkles'] .bunky-blurb {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.08rem;
-  color: var(--plum);
 }
 
 :root[data-skin='sprinkles'] .like-button.is-liked,

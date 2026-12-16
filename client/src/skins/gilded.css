@@ -42,10 +42,6 @@
   --danger-border: rgba(232, 135, 125, 0.4);
   --success-bg: rgba(212, 175, 55, 0.16);
   --success-text: #f3dc8a;
-  --bunky-bg: rgba(212, 175, 55, 0.06);
-  --bunky-border: rgba(212, 175, 55, 0.32);
-  --bunky-hover-bg: rgba(212, 175, 55, 0.12);
-  --bunky-hover-border: #d4af37;
   --track-bg: rgba(212, 175, 55, 0.14);
   --progress-fill: var(--gold-foil);
 }
@@ -673,39 +669,6 @@
   font-size: 0.55em;
   color: var(--gold);
   margin-left: 2px;
-}
-
-/* Bunky: a gilt-edged aside. */
-:root[data-skin='gilded'] .bunky-callout {
-  margin-top: 1.25rem;
-}
-
-:root[data-skin='gilded'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: transparent;
-  border-color: var(--gold-line);
-  padding: 0.5rem 1.05rem 0.5rem 0.7rem;
-}
-
-:root[data-skin='gilded'] .bunky-bubble {
-  border: 1px solid var(--bunky-border);
-  padding: 1.15rem 1.4rem;
-  margin-top: 0.75rem;
-}
-
-:root[data-skin='gilded'] .bunky-blurb {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.2rem;
-  color: var(--gold-light);
-}
-
-:root[data-skin='gilded'] .bunky-analysis {
-  font-size: 1.12rem;
-  color: var(--text-secondary);
 }
 
 :root[data-skin='gilded'] .like-button.is-liked,

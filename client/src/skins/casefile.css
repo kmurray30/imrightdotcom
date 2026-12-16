@@ -36,10 +36,6 @@
     radial-gradient(ellipse at 50% 40%, #c39462 0%, #b08151 60%, #9c6f43 100%);
   --header-bg: #2b2620;
   --focus-ring: 0 0 0 3px rgba(179, 38, 30, 0.2);
-  --bunky-bg: #fff3a6;
-  --bunky-border: rgba(43, 38, 32, 0.2);
-  --bunky-hover-bg: #ffec80;
-  --bunky-hover-border: rgba(43, 38, 32, 0.35);
   --track-bg: rgba(43, 38, 32, 0.12);
   --progress-fill: repeating-linear-gradient(-45deg, #b3261e 0 8px, #c7392f 8px 16px);
 }
@@ -554,31 +550,6 @@
 
 :root[data-skin='casefile'] .citation-link sup {
   color: var(--stamp);
-}
-
-/* Bunky: a sticky note left in the file. */
-:root[data-skin='casefile'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border: 1.5px solid rgba(43, 38, 32, 0.4);
-}
-
-:root[data-skin='casefile'] .bunky-bubble {
-  position: relative;
-  max-width: 92%;
-  margin-top: 0.9rem;
-  border: none;
-  border-radius: 1px;
-  padding: 1.1rem 1.25rem 1rem;
-  box-shadow: 0 6px 12px rgba(40, 22, 6, 0.25);
-  transform: rotate(-0.8deg);
-}
-
-:root[data-skin='casefile'] .bunky-blurb {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.08rem;
 }
 
 :root[data-skin='casefile'] .like-button.is-liked,

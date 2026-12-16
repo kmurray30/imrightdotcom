@@ -48,10 +48,6 @@
   --danger-border: #cc0000;
   --success-bg: #ccffcc;
   --success-text: #006600;
-  --bunky-bg: #ffffe1;
-  --bunky-border: #000000;
-  --bunky-hover-bg: #c0c0c0;
-  --bunky-hover-border: #000000;
   --track-bg: #ffffff;
   --progress-fill: repeating-linear-gradient(90deg, #000080 0 10px, transparent 10px 13px);
 }
@@ -729,27 +725,6 @@
 
 :root[data-skin='dialup'] .citation-link sup {
   color: inherit;
-}
-
-/* Bunky: a yellow tooltip balloon. */
-:root[data-skin='dialup'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: var(--chrome);
-  border-color: #ffffff var(--chrome-darker) var(--chrome-darker) #ffffff;
-}
-
-:root[data-skin='dialup'] .bunky-bubble {
-  border: 1px solid #000;
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
-  padding: 0.7rem 0.9rem;
-  font-family: var(--font-ui);
-  font-size: 0.92rem;
-}
-
-:root[data-skin='dialup'] .bunky-blurb {
-  font-weight: 700;
 }
 
 :root[data-skin='dialup'] .like-button.is-liked,

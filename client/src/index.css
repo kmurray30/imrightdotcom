@@ -46,10 +46,6 @@
   --danger-border: #f5c2c0;
   --success-bg: #d7f0d8;
   --success-text: #1f5c2b;
-  --bunky-bg: #fff9e6;
-  --bunky-border: #e6d9a8;
-  --bunky-hover-bg: #fff3cc;
-  --bunky-hover-border: #d4c76a;
   --track-bg: rgba(15, 42, 68, 0.08);
   --progress-fill: linear-gradient(90deg, var(--accent) 0%, #ff6a3d 100%);
 }
@@ -955,37 +951,6 @@ button.engage-btn:hover:not(:disabled) .engage-icon {
 .citation-link:hover {
   color: var(--link-dark);
   text-decoration: underline;
-}
-
-.bunky-callout {
-  margin: 0.5rem 0 1rem;
-}
-
-.bunky-callout-toggle {
-  background: var(--bunky-bg);
-  border-color: var(--bunky-border);
-}
-
-.bunky-callout-toggle:hover {
-  background: var(--bunky-hover-bg);
-  border-color: var(--bunky-hover-border);
-}
-
-.bunky-bubble {
-  background: var(--bunky-bg);
-  border: 1px solid var(--bunky-border);
-  border-radius: var(--radius-sm);
-  padding: 0.85rem 1rem;
-  margin-top: 0.5rem;
-}
-
-.bunky-blurb {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.bunky-analysis {
-  color: var(--text-secondary);
 }
 
 /* Bunky.jsx — he hops above his own box, so nothing clips him. */

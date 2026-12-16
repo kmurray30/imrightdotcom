@@ -79,14 +79,20 @@ function counterarguerOutput(rawOutput) {
     const heading = blocks[i + 1];
     const content = blocks[i + 2].trim();
     if (content.startsWith('ERROR:')) {
-      sections.push({ heading, blurb: '', analysis: '', error: content.slice('ERROR:'.length).trim() });
+      sections.push({ heading, threat: '', severity: '', blurb: '', analysis: '', error: content.slice('ERROR:'.length).trim() });
       continue;
     }
     try {
       const parsed = parseJsonFromLlmResponse(content);
-      sections.push({ heading, blurb: asText(parsed?.blurb), analysis: asText(parsed?.analysis) });
+      sections.push({
+        heading,
+        threat: asText(parsed?.threat),
+        severity: asText(parsed?.severity).toLowerCase(),
+        blurb: asText(parsed?.blurb),
+        analysis: asText(parsed?.analysis),
+      });
     } catch {
-      sections.push({ heading, blurb: '', analysis: content });
+      sections.push({ heading, threat: '', severity: '', blurb: '', analysis: content });
     }
   }
   return { sections };

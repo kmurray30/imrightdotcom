@@ -293,7 +293,7 @@ export function buildContext(data) {
     },
     {
       id: 'counterarguer',
-      label: `Counterarguer (Bunky) ${counterarguerRawInput?.sections?.length ?? 0} sections`,
+      label: `Counterarguer (RealityCheck) ${counterarguerRawInput?.sections?.length ?? 0} sections`,
     },
     { id: 'stats', label: 'Stats' },
   ];

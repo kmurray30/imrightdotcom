@@ -79,10 +79,6 @@
   --danger-border: #ff8fcf;
   --success-bg: #e2ffc9;
   --success-text: #2d6a12;
-  --bunky-bg: #f1e6ff;
-  --bunky-border: #2a1747;
-  --bunky-hover-bg: #ffd9f1;
-  --bunky-hover-border: #2a1747;
   --track-bg: #ffffff;
   --progress-fill: repeating-linear-gradient(-45deg, #ff6fd0 0 8px, #b58cff 8px 16px, #5ce1e6 16px 24px, #9be15d 24px 32px);
 }
@@ -980,73 +976,6 @@
   font-size: 0.7em;
 }
 
-/* Bunky: a note passed in class, creased from being folded up. Every
- * height is a multiple of one ruled line. */
-:root[data-skin='gelpen'] .bunky-callout {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin: 0 0 var(--gp-line);
-}
-
-:root[data-skin='gelpen'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  height: var(--gp-line);
-  padding: 0 0.9rem 0 0.55rem;
-  line-height: 1;
-  background: radial-gradient(ellipse at 50% -10%, rgba(255, 255, 255, 0.7) 0 30%, transparent 60%), var(--milk-purple);
-}
-
-:root[data-skin='gelpen'] .bunky-callout-toggle:hover:not(:disabled) {
-  background: radial-gradient(ellipse at 50% -10%, rgba(255, 255, 255, 0.7) 0 30%, transparent 60%), var(--milk-pink);
-}
-
-:root[data-skin='gelpen'] .bunky-bubble {
-  position: relative;
-  margin-top: calc(var(--gp-line) / 2);
-  padding: calc(var(--gp-line) / 4) 2.6rem calc(var(--gp-line) / 4) 1.25rem;
-  border: none;
-  border-radius: 3px;
-  background: linear-gradient(90deg, transparent calc(50% - 1px), rgba(120, 90, 170, 0.16) calc(50% - 1px), rgba(120, 90, 170, 0.16) calc(50% + 1px), transparent calc(50% + 1px)),
-    linear-gradient(transparent calc(50% - 1px), rgba(120, 90, 170, 0.16) calc(50% - 1px), rgba(120, 90, 170, 0.16) calc(50% + 1px), transparent calc(50% + 1px)),
-    #fbf6ff;
-  box-shadow: 0 0 0 2px rgba(42, 23, 71, 0.75), 6px 6px 0 2px var(--milk-purple);
-  transform: rotate(0.6deg);
-  align-self: stretch;
-}
-
-/* Dog-eared corner. */
-:root[data-skin='gelpen'] .bunky-bubble::before {
-  content: '';
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  border-style: solid;
-  border-width: 0 26px 26px 0;
-  border-color: transparent var(--paper) #e3d2ff transparent;
-  filter: drop-shadow(-2px 2px 0 rgba(42, 23, 71, 0.75));
-}
-
-:root[data-skin='gelpen'] .bunky-blurb,
-:root[data-skin='gelpen'] .bunky-analysis {
-  margin: 0;
-  line-height: var(--gp-line);
-}
-
-:root[data-skin='gelpen'] .bunky-blurb {
-  font-family: var(--font-hand);
-  font-weight: 700;
-  font-size: 1.6rem;
-  color: #8a2be2;
-}
-
-:root[data-skin='gelpen'] .bunky-analysis {
-  font-size: 1.1rem;
-  color: var(--ink-solid);
-}
-
 :root[data-skin='gelpen'] .like-button.is-liked,
 :root[data-skin='gelpen'] .bookmark-button.is-bookmarked,
 :root[data-skin='gelpen'] .follow-button.is-following,
@@ -1398,10 +1327,6 @@
 
   :root[data-skin='gelpen'] .article-conclusion {
     font-size: 1.6rem;
-  }
-
-  :root[data-skin='gelpen'] .bunky-bubble {
-    padding-right: 1.9rem;
   }
 
   :root[data-skin='gelpen'] .comment-section,

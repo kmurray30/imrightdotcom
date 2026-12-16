@@ -60,10 +60,6 @@
   --danger-border: #ff5555;
   --success-bg: #000000;
   --success-text: #55ff55;
-  --bunky-bg: #000000;
-  --bunky-border: #ff55ff;
-  --bunky-hover-bg: #ff55ff;
-  --bunky-hover-border: #ff55ff;
   --track-bg: #000000;
   --progress-fill: repeating-linear-gradient(90deg, #55ffff 0 11px, #000000 11px 13px);
 }
@@ -1059,40 +1055,6 @@
 
 :root[data-skin='bbs'] .citation-link:hover sup {
   color: var(--dos-black);
-}
-
-/* Bunky: a flame from another caller, in magenta. */
-:root[data-skin='bbs'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  background: var(--dos-magenta);
-  color: var(--dos-white);
-}
-
-:root[data-skin='bbs'] .bunky-callout-toggle:hover:not(:disabled) {
-  background: var(--dos-bmagenta);
-  color: var(--dos-black);
-}
-
-:root[data-skin='bbs'] .bunky-bubble {
-  margin-top: 0.9rem;
-  border: 2px dashed var(--dos-bmagenta);
-  padding: 0.85rem 1rem;
-}
-
-:root[data-skin='bbs'] .bunky-blurb {
-  color: var(--dos-bmagenta);
-  font-weight: 600;
-}
-
-:root[data-skin='bbs'] .bunky-blurb::before {
-  content: '<Bunky> ';
-  color: var(--dos-yellow);
-}
-
-:root[data-skin='bbs'] .bunky-analysis {
-  color: #e6c8e6;
 }
 
 :root[data-skin='bbs'] .delete-article-trigger {

@@ -28,10 +28,6 @@
   --surface-border: 2px solid #111111;
   --page-bg: radial-gradient(rgba(17, 17, 17, 0.075) 1px, transparent 1.3px) 0 0 / 7px 7px, #f4efe4;
   --focus-ring: 4px 4px 0 #ffd400;
-  --bunky-bg: #fff6bf;
-  --bunky-border: #111111;
-  --bunky-hover-bg: #ffd400;
-  --bunky-hover-border: #111111;
   --track-bg: #e9e1cf;
   --progress-fill: repeating-linear-gradient(-45deg, #e10600 0 10px, #ff4a2e 10px 20px);
 }
@@ -477,41 +473,6 @@
 
 :root[data-skin='tabloid'] .citation-link sup {
   color: var(--red);
-}
-
-/* Bunky: a comic speech bubble. */
-:root[data-skin='tabloid'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  border: 2px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
-}
-
-:root[data-skin='tabloid'] .bunky-bubble {
-  position: relative;
-  margin-top: 0.9rem;
-  border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
-  padding: 1rem 1.15rem;
-}
-
-:root[data-skin='tabloid'] .bunky-bubble::before {
-  content: '';
-  position: absolute;
-  top: -12px;
-  left: 26px;
-  width: 18px;
-  height: 18px;
-  background: var(--bunky-bg);
-  border-top: 2px solid var(--ink);
-  border-left: 2px solid var(--ink);
-  transform: rotate(45deg);
-}
-
-:root[data-skin='tabloid'] .bunky-blurb {
-  font-weight: 800;
-  font-size: 1.05rem;
 }
 
 :root[data-skin='tabloid'] .like-button.is-liked,

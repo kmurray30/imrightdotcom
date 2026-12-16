@@ -754,7 +754,7 @@ export function renderTabloid(ctx) {
   return html;
 }
 
-/** Stage 7: Bunky's input and output. */
+/** Stage 7: the counterarguer's (RealityCheck's) input and output. */
 export function renderCounterarguer(ctx) {
   const { stages, counterarguerRawInput, counterarguerRawOutput } = ctx;
   let html = '';
@@ -764,9 +764,9 @@ export function renderCounterarguer(ctx) {
   const counterarguerSectionCount = counterarguerRawInput?.sections?.length ?? 0;
   html += `
     <section id="counterarguer">
-      <h2 class="section-toggle collapsed">Counterarguer (Bunky) (${counterarguerSectionCount} sections)</h2>
+      <h2 class="section-toggle collapsed">Counterarguer (RealityCheck) (${counterarguerSectionCount} sections)</h2>
       <div class="section-content collapsed">
-        <p class="section-blurb">Stage 7. After the tabloid is written, Bunky reads each section and drafts a short rebuttal blurb plus a longer critical analysis. Those blurbs are streamed back into the live article as the little yellow speech bubbles in the margin. This section shows Bunky's raw input and output.</p>
+        <p class="section-blurb">Stage 7. After the tabloid is written, the counterarguer reads each section and writes a threat name, a severity, a blunt one-line correction and a longer explanation. On the article page they pop up as RealityCheck antivirus alerts as the reader reaches each section. This section shows the raw input and output.</p>
         <div class="ref-item">
           <div class="term-toggle collapsed">Input (${counterarguerInputTokens} tokens)</div>
           <div class="term-content collapsed">

@@ -31,10 +31,6 @@
   --page-bg: #ffffff;
   --header-bg: #ffffff;
   --focus-ring: 0 0 0 2px #e3000f;
-  --bunky-bg: #f2f2f2;
-  --bunky-border: #111111;
-  --bunky-hover-bg: #111111;
-  --bunky-hover-border: #111111;
   --track-bg: #e6e6e6;
   --progress-fill: #e3000f;
 }
@@ -577,36 +573,6 @@
 :root[data-skin='swiss'] .citation-link sup {
   color: var(--red);
   font-weight: 700;
-}
-
-/* Bunky: a gray note with a red rule. */
-:root[data-skin='swiss'] .bunky-callout {
-  margin: 0.25rem 0 0.5rem;
-}
-
-:root[data-skin='swiss'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: #fff;
-  border-color: var(--ink);
-}
-
-:root[data-skin='swiss'] .bunky-callout-toggle:hover:not(:disabled) {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
-}
-
-:root[data-skin='swiss'] .bunky-bubble {
-  border: none;
-  border-left: 6px solid var(--red);
-  padding: 0.9rem 1.15rem;
-}
-
-:root[data-skin='swiss'] .bunky-blurb {
-  font-weight: 800;
-  letter-spacing: -0.015em;
 }
 
 :root[data-skin='swiss'] .like-button.is-liked,

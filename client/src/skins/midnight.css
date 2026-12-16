@@ -36,10 +36,6 @@
   --danger-border: rgba(255, 128, 119, 0.35);
   --success-bg: rgba(74, 222, 128, 0.15);
   --success-text: #86efac;
-  --bunky-bg: rgba(255, 196, 87, 0.08);
-  --bunky-border: rgba(255, 196, 87, 0.28);
-  --bunky-hover-bg: rgba(255, 196, 87, 0.15);
-  --bunky-hover-border: rgba(255, 196, 87, 0.5);
   --track-bg: rgba(255, 255, 255, 0.08);
   --progress-fill: var(--glow-gradient);
 }
@@ -403,25 +399,6 @@
 
 :root[data-skin='midnight'] .citation-link sup {
   color: var(--accent);
-}
-
-/* Bunky: amber glass. */
-:root[data-skin='midnight'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  border-radius: 999px;
-  color: #ffd88a;
-  padding: 0.35rem 0.95rem 0.35rem 0.6rem;
-}
-
-:root[data-skin='midnight'] .bunky-bubble {
-  border-radius: 14px;
-  padding: 1rem 1.2rem;
-}
-
-:root[data-skin='midnight'] .bunky-blurb {
-  color: #ffd88a;
 }
 
 :root[data-skin='midnight'] .like-button.is-liked,

@@ -8,6 +8,8 @@
  *   sag(s)     the hum drops in pitch and level over s seconds (the screen
  *              fading to gray), until...
  *   smack()    a soft crackle of static as the colour comes back.
+ *   alertChime()  the RealityCheck antivirus popping up: a clean two-note
+ *              system chime, nothing like the CRT's own sounds.
  *
  * Browsers only let a page make sound after the visitor clicks or types, so
  * nothing plays until then (see CrtEffects.jsx). Everything is a no-op while
@@ -349,6 +351,26 @@ export function glitchTick() {
   osc.connect(g).connect(master);
   osc.start(t);
   osc.stop(t + 0.05);
+}
+
+/** A threat alert from the RealityCheck antivirus (components/antivirus/):
+ * two soft sine notes, falling, like an operating-system notification. */
+export function alertChime() {
+  if (!ctx || muted || !enabled || ctx.state !== 'running') return;
+  const t = ctx.currentTime + 0.01;
+  [
+    [988, 0],
+    [740, 0.13],
+  ].forEach(([freq, at]) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    envelope(g, t + at, 0.008, 0.32, 0.5);
+    osc.connect(g).connect(master);
+    osc.start(t + at);
+    osc.stop(t + at + 0.6);
+  });
 }
 
 /** Stops the hum (leaving the skin). */

@@ -16,7 +16,7 @@ import { LikeButton } from '../components/social/LikeButton.jsx';
 import { BookmarkButton } from '../components/social/BookmarkButton.jsx';
 import { CommentSection } from '../components/social/CommentSection.jsx';
 
-// Bunky's counterarguments arrive a little after a new article opens, so
+// The counterarguments (the RealityCheck antivirus alerts) arrive a little after a new article opens, so
 // only an article this new (or one we just opened from a finished run) is
 // worth polling for them.
 const COUNTERARGUMENT_WAIT_MS = 10 * 60 * 1000;

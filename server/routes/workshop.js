@@ -201,7 +201,12 @@ workshopRouter.post('/runs/:id/publish', requireAdmin, async (req, res, next) =>
     const resultData = run.resultData ?? {};
     const sourceDebugData = await Articles.getDebugDataForArticle(run.sourceArticleId);
     const rebuttals = plan.includesRebuttals
-      ? (stageOutputs(resultData).counterarguer?.sections ?? []).map((section) => ({ blurb: section.blurb ?? '', analysis: section.analysis ?? '' }))
+      ? (stageOutputs(resultData).counterarguer?.sections ?? []).map((section) => ({
+          threat: section.threat ?? '',
+          severity: section.severity ?? '',
+          blurb: section.blurb ?? '',
+          analysis: section.analysis ?? '',
+        }))
       : null;
 
     let slug = null;

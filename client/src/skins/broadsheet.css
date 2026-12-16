@@ -34,10 +34,6 @@
   --page-bg: #faf8f2;
   --header-bg: #faf8f2;
   --focus-ring: 0 0 0 2px rgba(122, 31, 31, 0.25);
-  --bunky-bg: #f1ece0;
-  --bunky-border: #d6d0c2;
-  --bunky-hover-bg: #141414;
-  --bunky-hover-border: #141414;
   --track-bg: #e6e0d2;
   --progress-fill: #141414;
 }
@@ -527,37 +523,6 @@
   font-size: 0.62em;
   color: var(--oxblood);
   margin-left: 1px;
-}
-
-/* Bunky: a boxed "dissent" note set in the margin style. */
-:root[data-skin='broadsheet'] .bunky-callout-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: transparent;
-  border-color: var(--ink);
-}
-
-:root[data-skin='broadsheet'] .bunky-callout-toggle:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-:root[data-skin='broadsheet'] .bunky-bubble {
-  border: none;
-  border-left: 3px solid var(--oxblood);
-  padding: 0.9rem 1.2rem;
-}
-
-:root[data-skin='broadsheet'] .bunky-blurb {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 700;
-  font-size: 1.12rem;
-}
-
-:root[data-skin='broadsheet'] .bunky-analysis {
-  font-size: 1rem;
 }
 
 /* Comments and the plain pages: paper, rules, serif headings. */

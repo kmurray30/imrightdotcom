@@ -33,7 +33,7 @@ export function BeliefForm() {
       setPercent(100);
       eventSourceRef.current?.close();
       eventSourceRef.current = null;
-      // Tells the article page to wait for Bunky's counterarguments.
+      // Tells the article page to wait for the counterarguments (RealityCheck's alerts).
       navigate(event.url, { state: { justGenerated: true } });
     } else if (event.type === 'error') {
       // Close deliberately, same as the 'ready' branch: the server ends this

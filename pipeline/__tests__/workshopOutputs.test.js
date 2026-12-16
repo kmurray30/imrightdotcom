@@ -27,7 +27,7 @@ const debugData = {
     }) +
     '\n```',
   counterarguerRawOutput:
-    '--- Section 0: The Brain Scans ---\n{"blurb":"Pleasure is not addiction.","analysis":"Lots of things release dopamine."}\n\n' +
+    '--- Section 0: The Brain Scans ---\n{"threat":"Dopamine is not addiction","severity":"High","blurb":"Pleasure is not addiction.","analysis":"Lots of things release dopamine."}\n\n' +
     '--- Section 1: The Cover-Up ---\nERROR: timeout',
 };
 
@@ -65,8 +65,14 @@ describe('workshop stage outputs', () => {
 
   test('counterarguments per section, failures kept as errors', () => {
     assert.deepStrictEqual(outputs.counterarguer.sections, [
-      { heading: 'The Brain Scans', blurb: 'Pleasure is not addiction.', analysis: 'Lots of things release dopamine.' },
-      { heading: 'The Cover-Up', blurb: '', analysis: '', error: 'timeout' },
+      {
+        heading: 'The Brain Scans',
+        threat: 'Dopamine is not addiction',
+        severity: 'high',
+        blurb: 'Pleasure is not addiction.',
+        analysis: 'Lots of things release dopamine.',
+      },
+      { heading: 'The Cover-Up', threat: '', severity: '', blurb: '', analysis: '', error: 'timeout' },
     ]);
   });
 
@@ -78,8 +84,8 @@ describe('workshop stage outputs', () => {
       tabloidRawOutput: JSON.stringify({ article: { headline: ['Two', 'parts'], sections: [{ heading: { text: 'H' }, paragraphs: 'p' }] } }),
     });
     assert.deepStrictEqual(odd.counterarguer.sections, [
-      { heading: 'A', blurb: 'Nope.', analysis: 'First paragraph.\n\nSecond paragraph.' },
-      { heading: 'B', blurb: 'Ha.', analysis: 'One.\n\nTwo.' },
+      { heading: 'A', threat: '', severity: '', blurb: 'Nope.', analysis: 'First paragraph.\n\nSecond paragraph.' },
+      { heading: 'B', threat: '', severity: '', blurb: 'Ha.', analysis: 'One.\n\nTwo.' },
     ]);
     assert.strictEqual(odd.tabloid.headline, 'Two\n\nparts');
     assert.deepStrictEqual(odd.tabloid.sections, [{ heading: 'H', paragraphs: ['p'] }]);
