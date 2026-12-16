@@ -17,6 +17,7 @@ import { WorkshopPage } from './pages/WorkshopPage.jsx';
 import { FeedbackPage } from './pages/FeedbackPage.jsx';
 import { BunkyLabPage } from './pages/BunkyLabPage.jsx';
 import { SkinsPage } from './skins/SkinsPage.jsx';
+import { CrtEffects } from './skins/crt/CrtEffects.jsx';
 
 /** When a newer build of the site is live than the one this tab runs (appVersion.js), the next
  * page change loads that page fresh, so the tab picks up the new build. */
@@ -86,6 +87,7 @@ export default function App() {
         </main>
         <Toaster />
         <StaleBuildReload />
+        <CrtEffects />
       </GuestGateProvider>
     </AuthProvider>
   );

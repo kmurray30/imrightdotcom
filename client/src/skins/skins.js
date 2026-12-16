@@ -18,6 +18,15 @@ export const FEATURED_SKINS = ['redstring', 'hacker', 'terminal'];
  * scramble (components/ui/ScrambleText.jsx). Empty this list to turn it off. */
 export const TITLE_SCRAMBLE_SKINS = ['hacker'];
 
+/** Skins with the CRT monitor's sound: a hum from the first click on, and
+ * keystroke clicks as the example beliefs type out (skins/crt/). Empty this
+ * list to turn the sound off. */
+export const CRT_SOUND_SKINS = ['hacker'];
+
+/** Skins whose colours now and then fade to gray and get smacked back with
+ * static (skins/crt/colorGlitch.js). Empty this list to turn it off. */
+export const COLOR_GLITCH_SKINS = ['hacker'];
+
 export const SKINS = [
   {
     id: 'classic',

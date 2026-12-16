@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { key as keystrokeSound } from '../../skins/crt/crtAudio.js';
 
 const PLACEHOLDER_SUGGESTIONS_URL = '/api/placeholder-suggestions';
 const PLACEHOLDER_ANIMATION_SPEED_URL = '/config/placeholder_animation_speed.txt';
@@ -120,6 +121,8 @@ export function useAnimatedPlaceholder(overlayRef, isPaused) {
         return;
       }
       setOverlayText(word.slice(0, index));
+      // A key click per letter, in skins with the CRT sound (a no-op elsewhere).
+      if (index > 0 && word[index - 1] !== ' ') keystrokeSound();
       if (index < word.length) {
         schedule(() => typeWord(word, index + 1), BASE_TYPE_DELAY_MS / speedMultiplier);
       } else {
