@@ -1,11 +1,15 @@
 /* RealityCheck antivirus (RealityCheck.jsx). It must look like a different
  * program from the site, in every skin: light system-window chrome and its
- * own system fonts. Everything is under #realitycheck so the skins' global
+ * own system fonts. Everything is under :is(#realitycheck, .rc-scope) so the skins' global
  * rules (hacker.css styles every button, for one) can't reach in, and it sits
  * above the CRT scanlines and colour-fade overlay (.crt-fx) so it never fades
  * or glitches with the screen. */
 
-#realitycheck {
+/* .rc-scope is on every RealityCheck window: the alerts in the article and
+ * the report (whose portal root is #realitycheck). :is() with an id in it
+ * gives every rule below an id's weight, so the skins' broad rules (hacker.css
+ * styles every button and article paragraph, for one) never win. */
+:is(#realitycheck, .rc-scope) {
   --rc-face: #f1f1ee;
   --rc-edge: #8d8d86;
   --rc-ink: #1b1b1b;
@@ -13,17 +17,22 @@
   --rc-title-a: #c7261b;
   --rc-title-b: #e8562a;
   --rc-accent: #1f5fbf;
-  position: fixed;
-  inset: auto 0 0 auto;
-  z-index: 2147483600;
   font-family: Tahoma, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   font-size: 14px;
+  font-weight: 400;
   line-height: 1.4;
   color: var(--rc-ink);
+  text-align: left;
 }
 
-#realitycheck,
-#realitycheck * {
+/* The report sits above everything, the CRT scanlines and colour fade included. */
+:is(#realitycheck, .rc-scope) {
+  position: relative;
+  z-index: 2147483600;
+}
+
+:is(#realitycheck, .rc-scope),
+:is(#realitycheck, .rc-scope) * {
   box-sizing: border-box;
   text-shadow: none;
   letter-spacing: normal;
@@ -31,12 +40,12 @@
   caret-color: auto;
 }
 
-#realitycheck ::selection {
+:is(#realitycheck, .rc-scope) ::selection {
   background: #3375d6;
   color: #fff;
 }
 
-#realitycheck button {
+:is(#realitycheck, .rc-scope) button {
   font: inherit;
   color: inherit;
   background: none;
@@ -50,13 +59,13 @@
   text-align: inherit;
 }
 
-#realitycheck button:focus-visible {
+:is(#realitycheck, .rc-scope) button:focus-visible {
   outline: 2px solid var(--rc-accent);
   outline-offset: 2px;
 }
 
 /* A window: grey face, thin bevel, red alert title bar. */
-#realitycheck .rc-window {
+:is(#realitycheck, .rc-scope) .rc-window {
   background: var(--rc-face);
   border: 1px solid var(--rc-edge);
   border-radius: 7px;
@@ -67,7 +76,7 @@
   overflow: hidden;
 }
 
-#realitycheck .rc-titlebar {
+:is(#realitycheck, .rc-scope) .rc-titlebar {
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -78,7 +87,7 @@
   font-weight: 700;
 }
 
-#realitycheck .rc-title {
+:is(#realitycheck, .rc-scope) .rc-title {
   flex: 1;
   min-width: 0;
   white-space: nowrap;
@@ -86,7 +95,7 @@
   text-overflow: ellipsis;
 }
 
-#realitycheck .rc-close {
+:is(#realitycheck, .rc-scope) .rc-close {
   width: 20px;
   height: 20px;
   display: grid;
@@ -100,36 +109,36 @@
   line-height: 1;
 }
 
-#realitycheck .rc-close:hover {
+:is(#realitycheck, .rc-scope) .rc-close:hover {
   background: rgba(255, 255, 255, 0.32);
 }
 
-#realitycheck .rc-shield {
+:is(#realitycheck, .rc-scope) .rc-shield {
   flex: none;
   color: #fff;
 }
 
-#realitycheck .rc-warning {
+:is(#realitycheck, .rc-scope) .rc-warning {
   flex: none;
 }
 
-/* The toast: bottom right, small, out of the way. */
-#realitycheck .rc-toast {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  width: min(340px, calc(100vw - 24px));
-  animation: rc-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+/* A section's alert, snapped to the end of the section. */
+.rc-slot:empty {
+  display: none;
 }
 
-#realitycheck .rc-toast.is-leaving {
-  animation: rc-out 220ms ease-in both;
+:is(#realitycheck, .rc-scope) .rc-alert {
+  display: block;
+  width: min(420px, 100%);
+  margin: 1.1rem 0 0.4rem auto;
+  transform-origin: 100% 100%;
+  animation: rc-in 300ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
 }
 
 @keyframes rc-in {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(14px) scale(0.96);
   }
   to {
     opacity: 1;
@@ -137,14 +146,11 @@
   }
 }
 
-@keyframes rc-out {
-  to {
-    opacity: 0;
-    transform: translateY(16px);
-  }
+:is(#realitycheck, .rc-scope) .rc-alert.is-minimised {
+  width: min(300px, 100%);
 }
 
-#realitycheck .rc-toast-body {
+:is(#realitycheck, .rc-scope) .rc-alert-body {
   display: flex;
   gap: 0.65rem;
   align-items: flex-start;
@@ -152,73 +158,46 @@
   padding: 0.7rem 0.8rem 0.75rem;
 }
 
-#realitycheck .rc-toast-body:hover {
+:is(#realitycheck, .rc-scope) .rc-alert-body:hover {
   background: #fff;
 }
 
-#realitycheck .rc-toast-text {
+:is(#realitycheck, .rc-scope) .rc-alert-text {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
   min-width: 0;
 }
 
-#realitycheck .rc-toast-kicker {
+:is(#realitycheck, .rc-scope) .rc-alert-kicker {
   font-size: 11.5px;
   color: #a3170f;
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }
 
-#realitycheck .rc-toast-kicker strong {
+:is(#realitycheck, .rc-scope) .rc-alert-kicker strong {
   text-transform: none;
   letter-spacing: normal;
   font-size: 12.5px;
+  font-weight: 700;
 }
 
-#realitycheck .rc-toast-blurb {
-  font-size: 15.5px;
+:is(#realitycheck, .rc-scope) .rc-alert-blurb {
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.3;
   color: var(--rc-ink);
 }
 
-#realitycheck .rc-toast-cta {
+:is(#realitycheck, .rc-scope) .rc-alert-cta {
   font-size: 12px;
   color: var(--rc-accent);
   text-decoration: underline;
 }
 
-/* The tray shield, left behind once a toast goes. */
-#realitycheck .rc-tray {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.4rem 0.6rem 0.4rem 0.5rem;
-  border-radius: 999px;
-  background: linear-gradient(to bottom, var(--rc-title-b), var(--rc-title-a));
-  border: 1px solid #8f1a12;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
-  color: #fff;
-  font-weight: 700;
-  font-size: 13px;
-  animation: rc-in 260ms ease-out both;
-}
-
-#realitycheck .rc-tray:hover {
-  filter: brightness(1.08);
-}
-
-#realitycheck .rc-tray-count {
-  min-width: 1.2em;
-  text-align: center;
-}
-
 /* The report: a dialog over a dimmed page. */
-#realitycheck .rc-backdrop {
+:is(#realitycheck, .rc-scope) .rc-backdrop {
   position: fixed;
   inset: 0;
   display: grid;
@@ -234,7 +213,7 @@
   }
 }
 
-#realitycheck .rc-report {
+:is(#realitycheck, .rc-scope) .rc-report {
   width: min(540px, 100%);
   max-height: calc(100vh - 32px);
   max-height: calc(100dvh - 32px);
@@ -250,19 +229,19 @@
   }
 }
 
-#realitycheck .rc-report .rc-titlebar {
+:is(#realitycheck, .rc-scope) .rc-report .rc-titlebar {
   font-size: 13px;
   padding-block: 0.4rem;
 }
 
-#realitycheck .rc-report-body {
+:is(#realitycheck, .rc-scope) .rc-report-body {
   padding: 1rem 1.15rem 0.5rem;
   overflow-y: auto;
   background: #fff;
   border-bottom: 1px solid #d3d3cc;
 }
 
-#realitycheck .rc-report-head {
+:is(#realitycheck, .rc-scope) .rc-report-head {
   display: flex;
   gap: 0.85rem;
   align-items: flex-start;
@@ -271,7 +250,7 @@
   border-bottom: 1px solid #e4e4de;
 }
 
-#realitycheck .rc-report-facts {
+:is(#realitycheck, .rc-scope) .rc-report-facts {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0.2rem 0.75rem;
@@ -279,21 +258,21 @@
   font-size: 13px;
 }
 
-#realitycheck .rc-report-facts dt {
+:is(#realitycheck, .rc-scope) .rc-report-facts dt {
   color: #6a6a64;
 }
 
-#realitycheck .rc-report-facts dd {
+:is(#realitycheck, .rc-scope) .rc-report-facts dd {
   margin: 0;
   font-weight: 700;
 }
 
-#realitycheck .rc-found-in {
+:is(#realitycheck, .rc-scope) .rc-found-in {
   font-weight: 400;
   font-style: italic;
 }
 
-#realitycheck .rc-severity {
+:is(#realitycheck, .rc-scope) .rc-severity {
   display: inline-block;
   padding: 0 0.45em;
   border-radius: 3px;
@@ -305,19 +284,19 @@
   background: #c7261b;
 }
 
-#realitycheck .rc-severity-low {
+:is(#realitycheck, .rc-scope) .rc-severity-low {
   background: #3f7d3a;
 }
 
-#realitycheck .rc-severity-medium {
+:is(#realitycheck, .rc-scope) .rc-severity-medium {
   background: #c98a00;
 }
 
-#realitycheck .rc-severity-critical {
+:is(#realitycheck, .rc-scope) .rc-severity-critical {
   background: #7a0f0a;
 }
 
-#realitycheck .rc-report-blurb {
+:is(#realitycheck, .rc-scope) .rc-report-blurb {
   margin: 0 0 0.75rem;
   font-size: 19px;
   font-weight: 700;
@@ -325,14 +304,14 @@
   color: var(--rc-ink);
 }
 
-#realitycheck .rc-report-analysis {
+:is(#realitycheck, .rc-scope) .rc-report-analysis {
   margin: 0 0 0.75rem;
   font-size: 15px;
   line-height: 1.55;
   color: var(--rc-ink-soft);
 }
 
-#realitycheck .rc-report-footer {
+:is(#realitycheck, .rc-scope) .rc-report-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -340,7 +319,7 @@
   padding: 0.6rem 0.8rem;
 }
 
-#realitycheck .rc-pager {
+:is(#realitycheck, .rc-scope) .rc-pager {
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -348,7 +327,7 @@
   color: #555;
 }
 
-#realitycheck .rc-btn {
+:is(#realitycheck, .rc-scope) .rc-btn {
   padding: 0.3rem 0.8rem;
   min-height: 28px;
   border: 1px solid #8d8d86;
@@ -358,17 +337,17 @@
   font-size: 13px;
 }
 
-#realitycheck .rc-btn:hover:not(:disabled) {
+:is(#realitycheck, .rc-scope) .rc-btn:hover:not(:disabled) {
   border-color: var(--rc-accent);
   background: linear-gradient(to bottom, #fff, #e9eef7);
 }
 
-#realitycheck .rc-btn:disabled {
+:is(#realitycheck, .rc-scope) .rc-btn:disabled {
   color: #a3a39c;
   cursor: default;
 }
 
-#realitycheck .rc-btn-primary {
+:is(#realitycheck, .rc-scope) .rc-btn-primary {
   min-width: 90px;
   font-weight: 700;
   border-color: #1f4f9c;
@@ -376,23 +355,15 @@
 }
 
 @media (max-width: 560px) {
-  #realitycheck .rc-toast,
-  #realitycheck .rc-tray {
-    right: 12px;
-    bottom: 12px;
-  }
-
-  #realitycheck .rc-report-blurb {
+  :is(#realitycheck, .rc-scope) .rc-report-blurb {
     font-size: 17px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #realitycheck .rc-toast,
-  #realitycheck .rc-toast.is-leaving,
-  #realitycheck .rc-tray,
-  #realitycheck .rc-backdrop,
-  #realitycheck .rc-report {
+  :is(#realitycheck, .rc-scope) .rc-alert,
+  :is(#realitycheck, .rc-scope) .rc-backdrop,
+  :is(#realitycheck, .rc-scope) .rc-report {
     animation: none;
   }
 }

@@ -5,7 +5,7 @@ import { glitchTick } from '../../skins/crt/crtAudio.js';
 import { useSkin } from '../../skins/skinState.js';
 import { TEXT_GLITCH_SKINS } from '../../skins/skins.js';
 import { HeroImage, SectionImage } from './ArticleImages.jsx';
-import { RealityCheck } from '../antivirus/RealityCheck.jsx';
+import { SectionThreat, ThreatReport, useRealityCheck } from '../antivirus/RealityCheck.jsx';
 import { paragraphText, renderParagraphWithCitations } from './renderCitations.jsx';
 import { useHealedCitations } from './useHealedCitations.js';
 import { api } from '../../api/client.js';
@@ -129,6 +129,7 @@ export function ArticleBody({ articleId, articleData, pollForCounterarguments = 
   const [stage, titleDone] = useBootStage(sequence, Boolean(headline));
   const articleRef = useRef(null);
   useDecodeOnScroll(articleRef, glitch && stage === 'body', sequence ? 0 : GLITCH.decodeFirstDelayMs);
+  const rc = useRealityCheck({ articleRef, counterarguments, ready: stage === 'body' });
 
   return (
     <article className="article-body" ref={articleRef} data-boot={sequence ? stage : undefined}>
@@ -156,18 +157,14 @@ export function ArticleBody({ articleId, articleData, pollForCounterarguments = 
           <h2>{section.heading}</h2>
           <SectionImage slug={slug} images={images} sectionIndex={index} />
           <Paragraphs paragraphs={section.paragraphs} citations={citations} className="article-paragraph" />
+          <SectionThreat index={index} item={counterarguments?.[index]} rc={rc} />
         </section>
       ))}
       {!sections.length && articleData?.paragraphs && (
         <Paragraphs paragraphs={articleData.paragraphs} citations={citations} className="article-paragraph" />
       )}
       {conclusion && <Paragraphs paragraphs={conclusion} citations={citations} className="article-conclusion" />}
-      <RealityCheck
-        articleRef={articleRef}
-        counterarguments={counterarguments}
-        headings={sections.map((section) => section.heading)}
-        ready={stage === 'body'}
-      />
+      <ThreatReport rc={rc} counterarguments={counterarguments} headings={sections.map((section) => section.heading)} />
     </article>
   );
 }
