@@ -1,9 +1,8 @@
 /* The CRT's sounds, made on the fly with Web Audio (no audio files):
  *
- *   powerOn()  the thunk and degauss "bwong" of a tube monitor switching on,
- *              then the hum it makes while it's on: mains buzz, a slowly
- *              warbling electrical whirr, faint hiss and the high flyback
- *              whine.
+ *   powerOn()  the thunk of a tube monitor switching on and the swell of its
+ *              low, fluttering 60 Hz buzz, which then settles into the hum
+ *              it makes while it's on.
  *   key()      one keystroke click (the example beliefs typing out).
  *   glitchTick()  a blip of digital chatter (the title scrambling in).
  *   sag(s)     the hum drops in pitch and level over s seconds (the screen
@@ -16,6 +15,7 @@
 
 const MUTE_KEY = 'imright-sound';
 const HUM_LEVEL = 0.5; // the hum bus, relative to master
+const HUM_STEADY = 0.3; // the hum's level once the switch-on swell has settled
 const MASTER_LEVEL = 0.13;
 
 let ctx = null;
@@ -41,15 +41,11 @@ export function setEnabled(next) {
   enabled = next;
 }
 
-export function isUnlocked() {
-  return ctx !== null;
-}
-
 export function isMuted() {
   return muted;
 }
 
-export function subscribeMuted(fn) {
+export function subscribe(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);
 }
@@ -61,7 +57,7 @@ export function setMuted(next) {
   } catch {
     // Storage unavailable: the choice lasts this page view.
   }
-  listeners.forEach((fn) => fn());
+  notify();
   if (!ctx) return;
   const now = ctx.currentTime;
   master.gain.cancelScheduledValues(now);
@@ -70,27 +66,53 @@ export function setMuted(next) {
   else powerOn();
 }
 
-/** Creates the audio context. Call from a click/keypress handler. */
-export function unlock() {
+/** Creates the audio context, if it doesn't exist yet. Outside a click or
+ * keypress most browsers create it suspended (silent) until unlock(); where
+ * the visitor allows sound without one, it plays straight away. */
+export function ensureContext() {
   if (!ctx) {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return false;
     ctx = new AudioCtx();
+    ctx.onstatechange = notify;
     master = ctx.createGain();
     master.gain.value = muted ? 0 : MASTER_LEVEL;
     master.connect(ctx.destination);
     noiseBuffer = makeNoise(2);
   }
-  if (ctx.state === 'suspended') ctx.resume();
   return true;
 }
 
+/** Starts the sound. Call from a click, tap or keypress handler. */
+export function unlock() {
+  if (!ensureContext()) return false;
+  if (ctx.state !== 'running') ctx.resume();
+  return true;
+}
+
+/** Whether sound is actually coming out: allowed by the browser and not muted. */
+export function isAudible() {
+  return Boolean(ctx) && ctx.state === 'running' && !muted;
+}
+
+function notify() {
+  listeners.forEach((fn) => fn());
+}
+
+// While the tab is hidden. (Not resumed if the browser never let it start.)
+let hiddenSuspended = false;
 export function suspend() {
-  if (ctx && ctx.state === 'running') ctx.suspend();
+  if (ctx && ctx.state === 'running') {
+    hiddenSuspended = true;
+    ctx.suspend();
+  }
 }
 
 export function resume() {
-  if (ctx && ctx.state === 'suspended') ctx.resume();
+  if (ctx && hiddenSuspended) {
+    hiddenSuspended = false;
+    ctx.resume();
+  }
 }
 
 function makeNoise(seconds) {
@@ -150,102 +172,36 @@ export function powerOn() {
   humOn = true;
   const t = ctx.currentTime + 0.02;
 
-  // Relay thunk, a crackle of static as the tube charges, and the degauss coil.
+  // Relay thunk and a crackle of static as the tube charges.
   thump(t, 55, 0.45, 0.4);
   crackle(t + 0.05, 0.5, 0.1);
-  const degauss = ctx.createOscillator();
-  const dg = ctx.createGain();
-  const wobble = ctx.createOscillator();
-  const wobbleDepth = ctx.createGain();
-  degauss.frequency.value = 60;
-  degauss.type = 'sawtooth';
-  wobble.frequency.value = 9;
-  wobbleDepth.gain.value = 0.12;
-  wobble.connect(wobbleDepth).connect(dg.gain);
-  const dgLp = ctx.createBiquadFilter();
-  dgLp.type = 'lowpass';
-  dgLp.frequency.value = 400;
-  dg.gain.setValueAtTime(0.0001, t);
-  dg.gain.exponentialRampToValueAtTime(0.25, t + 0.06);
-  dg.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
-  degauss.connect(dgLp).connect(dg).connect(master);
-  degauss.start(t);
-  wobble.start(t);
-  degauss.stop(t + 1.2);
-  wobble.stop(t + 1.2);
 
-  // The hum, fading in as the tube warms up.
   humBus = ctx.createGain();
-  humBus.gain.setValueAtTime(0.0001, t);
-  humBus.gain.exponentialRampToValueAtTime(HUM_LEVEL, t + 1.8);
+  humBus.gain.value = HUM_LEVEL;
   humBus.connect(master);
-  humOscs = [];
-  humSources = [];
 
-  // Mains buzz: 60 Hz and its harmonics.
-  [
-    [60, 0.1, 'sine'],
-    [120, 0.07, 'sine'],
-    [180, 0.035, 'sine'],
-    [240, 0.02, 'sine'],
-  ].forEach(([freq, level, type]) => {
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    g.gain.value = level;
-    osc.connect(g).connect(humBus);
-    osc.start(t);
-    humOscs.push({ osc, freq });
-    humSources.push(osc);
-  });
-
-  // The whirr: a buzzy 120 Hz tone through a band-pass that drifts slowly.
+  // The hum: a low 60 Hz buzz, soft (low-passed), with a quick flutter. It
+  // swells in with the switch-on, like a degauss coil, then settles and stays.
   const buzz = ctx.createOscillator();
   buzz.type = 'sawtooth';
-  buzz.frequency.value = 120;
-  const bp = ctx.createBiquadFilter();
-  bp.type = 'bandpass';
-  bp.frequency.value = 900;
-  bp.Q.value = 1.6;
-  const drift = ctx.createOscillator();
-  const driftDepth = ctx.createGain();
-  drift.frequency.value = 0.23;
-  driftDepth.gain.value = 260;
-  drift.connect(driftDepth).connect(bp.frequency);
-  const buzzGain = ctx.createGain();
-  buzzGain.gain.value = 0.5;
+  buzz.frequency.value = 60;
+  const lowpass = ctx.createBiquadFilter();
+  lowpass.type = 'lowpass';
+  lowpass.frequency.value = 400;
+  const level = ctx.createGain();
+  level.gain.setValueAtTime(0.0001, t);
+  level.gain.exponentialRampToValueAtTime(0.5, t + 0.06);
+  level.gain.exponentialRampToValueAtTime(HUM_STEADY, t + 1.2);
   const flutter = ctx.createOscillator();
   const flutterDepth = ctx.createGain();
-  flutter.frequency.value = 3.1;
-  flutterDepth.gain.value = 0.12;
-  flutter.connect(flutterDepth).connect(buzzGain.gain);
-  buzz.connect(bp).connect(buzzGain).connect(humBus);
+  flutter.frequency.value = 9;
+  flutterDepth.gain.value = HUM_STEADY * 0.45;
+  flutter.connect(flutterDepth).connect(level.gain);
+  buzz.connect(lowpass).connect(level).connect(humBus);
   buzz.start(t);
-  drift.start(t);
   flutter.start(t);
-  humOscs.push({ osc: buzz, freq: 120 });
-  humSources.push(buzz, drift, flutter);
-
-  // Faint hiss.
-  const hiss = noiseSource(true);
-  const hissLp = ctx.createBiquadFilter();
-  hissLp.type = 'lowpass';
-  hissLp.frequency.value = 1400;
-  const hissGain = ctx.createGain();
-  hissGain.gain.value = 0.045;
-  hiss.connect(hissLp).connect(hissGain).connect(humBus);
-  hiss.start(t);
-  humSources.push(hiss);
-
-  // Flyback whine (15.7 kHz): very quiet, and younger ears hear it most.
-  const whine = ctx.createOscillator();
-  whine.frequency.value = 15734;
-  const whineGain = ctx.createGain();
-  whineGain.gain.value = 0.006;
-  whine.connect(whineGain).connect(humBus);
-  whine.start(t);
-  humSources.push(whine);
+  humOscs = [{ osc: buzz, freq: 60 }];
+  humSources = [buzz, flutter];
 }
 
 /** The hum drops in pitch and level over `seconds`, like a power sag. */

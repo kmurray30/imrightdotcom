@@ -5,8 +5,8 @@ import * as crt from './crtAudio.js';
 import { startColorGlitch } from './colorGlitch.js';
 
 /* Mounted once in App. In the skins listed in skins.js it runs the CRT
- * sound (hum from the first click or keypress on, since browsers allow no
- * sound before one) and the colour-fade glitch. Leaving those skins stops
+ * sound (from page load where the browser allows it, otherwise from the
+ * first click, tap or keypress) and the colour-fade glitch. Leaving those skins stops
  * both. */
 export function CrtEffects() {
   const skin = useSkin();
@@ -16,22 +16,22 @@ export function CrtEffects() {
   useEffect(() => {
     if (!sound) return undefined;
     crt.setEnabled(true);
-    const start = () => {
-      if (crt.unlock()) crt.powerOn();
+    // Try straight away: browsers that allow this page sound without a click
+    // play it now; the rest start on the first click, tap or keypress.
+    if (crt.ensureContext()) crt.powerOn();
+    const gestures = ['pointerdown', 'keydown', 'touchend', 'click'];
+    const onGesture = (event) => {
+      // The speaker button decides for itself (on or off).
+      if (event.target instanceof Element && event.target.closest('.sound-toggle')) return;
+      crt.unlock();
+      crt.powerOn();
+      if (crt.isAudible()) gestures.forEach((type) => window.removeEventListener(type, onGesture, true));
     };
-    if (crt.isUnlocked()) start();
-    const onGesture = () => {
-      start();
-      window.removeEventListener('pointerdown', onGesture, true);
-      window.removeEventListener('keydown', onGesture, true);
-    };
-    window.addEventListener('pointerdown', onGesture, true);
-    window.addEventListener('keydown', onGesture, true);
+    gestures.forEach((type) => window.addEventListener(type, onGesture, true));
     const onVisibility = () => (document.hidden ? crt.suspend() : crt.resume());
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
-      window.removeEventListener('pointerdown', onGesture, true);
-      window.removeEventListener('keydown', onGesture, true);
+      gestures.forEach((type) => window.removeEventListener(type, onGesture, true));
       document.removeEventListener('visibilitychange', onVisibility);
       crt.powerOff();
       crt.setEnabled(false);
@@ -46,23 +46,27 @@ export function CrtEffects() {
 /** The header's speaker button, in the CRT sound skins. */
 export function SoundToggle() {
   const skin = useSkin();
-  const muted = useSyncExternalStore(crt.subscribeMuted, crt.isMuted);
+  const audible = useSyncExternalStore(crt.subscribe, crt.isAudible);
   if (!CRT_SOUND_SKINS.includes(skin)) return null;
   return (
     <button
       type="button"
       className="sound-toggle"
-      aria-label={muted ? 'Turn sound on' : 'Mute sound'}
-      title={muted ? 'Sound off' : 'Sound on'}
-      aria-pressed={!muted}
+      aria-label={audible ? 'Mute sound' : 'Turn sound on'}
+      title={audible ? 'Sound on' : 'Sound off'}
+      aria-pressed={audible}
       onClick={() => {
-        crt.unlock();
-        crt.setMuted(!muted);
+        if (audible) {
+          crt.setMuted(true);
+        } else {
+          crt.unlock();
+          crt.setMuted(false);
+        }
       }}
     >
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M11 5 6 9H3v6h3l5 4V5z" />
-        {muted ? (
+        {!audible ? (
           <path d="m22 9-6 6M16 9l6 6" />
         ) : (
           <>
