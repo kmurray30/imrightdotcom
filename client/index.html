@@ -5,16 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>imright.com</title>
     <script>
-      // Put the remembered (or ?skin= / ?skin-frame=) skin on <html> before
-      // first paint, so a skinned page never flashes the Classic look first,
-      // and start fetching that skin's stylesheet. The build fills in the
+      // Put the skin on <html> before first paint, so a skinned page never
+      // flashes the Classic look first: the default skin, or for a browser an
+      // admin uses (imright-skin-admin, set by skinState.js) the remembered or
+      // ?skin= one; ?skin-frame= for the /skins gallery's previews. Also
+      // starts fetching that skin's stylesheet. The build fills in the
       // skin -> stylesheet URL map and adds a second script after the main
       // stylesheet that writes the skin's <link> (see skin-css-plugin.js).
       // src/skins/skinState.js takes over once the app loads.
       (function () {
         try {
           var params = new URLSearchParams(location.search);
-          var skin = params.get('skin-frame') || params.get('skin') || localStorage.getItem('imright-skin');
+          var admin = localStorage.getItem('imright-skin-admin') === '1';
+          var skin =
+            params.get('skin-frame') ||
+            (admin && (params.get('skin') || localStorage.getItem('imright-skin'))) ||
+            /*DEFAULT_SKIN*/ 'hacker';
           if (!skin || skin === 'classic' || !/^[a-z]+$/.test(skin)) return;
           var retired = /*RETIRED_SKINS*/ {};
           if (Object.prototype.hasOwnProperty.call(retired, skin)) skin = retired[skin];

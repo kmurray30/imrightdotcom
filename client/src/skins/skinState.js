@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { DEFAULT_SKIN, findSkin } from './skins.js';
+import { CLASSIC_SKIN, DEFAULT_SKIN, findSkin } from './skins.js';
 
 /* The active skin, kept on <html data-skin="..."> so the scoped skin CSS
  * applies everywhere. index.html sets the attribute and loads the skin's
@@ -7,17 +7,19 @@ import { DEFAULT_SKIN, findSkin } from './skins.js';
  * over from there: swaps stylesheets and fonts, remembers choices, notifies
  * React.
  *
+ * Everyone gets DEFAULT_SKIN. Only admins can switch (the /skins gallery,
+ * admin-only), so a remembered choice only counts in a browser an admin uses:
+ * ADMIN_KEY is set once the account loads as an admin's, and cleared (back to
+ * the default) when it loads as anyone else's (setSkinAdmin, from App.jsx).
+ * The early script in index.html reads the same keys.
+ *
  * URL params:
- *   ?skin=<id>        switch to that skin, remember it, and add "Skins"
- *                     (a link to the /skins gallery) to the nav menu
- *   ?skins            just add the "Skins" menu link (remembered)
+ *   ?skin=<id>        (admins) switch to that skin and remember it
  *   ?skin-frame=<id>  preview only, for the /skins gallery's iframes:
  *                     nothing is remembered */
 
 const SKIN_KEY = 'imright-skin';
-// Named for the floating picker this replaced; kept so browsers that already
-// unlocked skins keep the menu link.
-const UNLOCK_KEY = 'imright-skin-picker';
+const ADMIN_KEY = 'imright-skin-admin';
 
 function readStorage(key) {
   try {
@@ -47,7 +49,7 @@ const SKIN_CSS = Object.fromEntries(
   ).map(([file, url]) => [file.slice(2, -'.css'.length), url])
 );
 
-let skinsUnlocked = false;
+let isAdminBrowser = false;
 let currentSkin = DEFAULT_SKIN;
 const listeners = new Set();
 
@@ -70,7 +72,7 @@ function skinStylesheets() {
 }
 
 function setSkinAttribute(skinId) {
-  if (skinId === DEFAULT_SKIN) document.documentElement.removeAttribute('data-skin');
+  if (skinId === CLASSIC_SKIN) document.documentElement.removeAttribute('data-skin');
   else document.documentElement.setAttribute('data-skin', skinId);
 }
 
@@ -129,39 +131,40 @@ export function initSkin() {
     apply(frameSkin);
     return;
   }
+  isAdminBrowser = readStorage(ADMIN_KEY) === '1';
+  apply(adminChoice() ?? DEFAULT_SKIN);
+}
+
+/** The skin an admin picked in this browser (?skin= first, then the
+ * remembered one), or null. */
+function adminChoice() {
+  if (!isAdminBrowser) return null;
   const fromUrl = params.get('skin');
-  if (fromUrl && findSkin(fromUrl)) {
-    writeStorage(SKIN_KEY, findSkin(fromUrl).id);
-    writeStorage(UNLOCK_KEY, '1');
-  } else if (params.has('skins')) {
-    writeStorage(UNLOCK_KEY, '1');
-  }
-  skinsUnlocked = readStorage(UNLOCK_KEY) === '1';
+  if (fromUrl && findSkin(fromUrl)) writeStorage(SKIN_KEY, findSkin(fromUrl).id);
   const saved = readStorage(SKIN_KEY);
   const savedSkin = saved && findSkin(saved);
   if (savedSkin && savedSkin.id !== saved) writeStorage(SKIN_KEY, savedSkin.id);
-  apply(saved ?? DEFAULT_SKIN);
+  return savedSkin ? savedSkin.id : null;
+}
+
+/** Once the account has loaded: an admin's browser gets their own pick of
+ * skin; anyone else's goes back to the default. */
+export function setSkinAdmin(isAdmin) {
+  if (isFramePreview || isAdmin === isAdminBrowser) return;
+  isAdminBrowser = isAdmin;
+  writeStorage(ADMIN_KEY, isAdmin ? '1' : null);
+  const next = adminChoice() ?? DEFAULT_SKIN;
+  if (next !== currentSkin) {
+    apply(next);
+    emit();
+  }
 }
 
 export function setSkin(id) {
-  if (!findSkin(id)) return;
+  if (!findSkin(id) || !isAdminBrowser) return;
   writeStorage(SKIN_KEY, id === DEFAULT_SKIN ? null : id);
   apply(id);
   emit();
-}
-
-export function unlockSkins() {
-  if (isFramePreview || skinsUnlocked) return;
-  writeStorage(UNLOCK_KEY, '1');
-  skinsUnlocked = true;
-  emit();
-}
-
-/** Back to Classic and drop the "Skins" menu link again (for a non-admin previewer). */
-export function exitSkinPreview() {
-  writeStorage(UNLOCK_KEY, null);
-  skinsUnlocked = false;
-  setSkin(DEFAULT_SKIN);
 }
 
 function subscribe(listener) {
@@ -173,6 +176,3 @@ export function useSkin() {
   return useSyncExternalStore(subscribe, () => currentSkin);
 }
 
-export function useSkinsUnlocked() {
-  return useSyncExternalStore(subscribe, () => skinsUnlocked);
-}

@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
-import { useAuth } from '../context/AuthContext.jsx';
 import { FEATURED_SKINS, SKINS } from './skins.js';
-import { exitSkinPreview, setSkin, unlockSkins, useSkin } from './skinState.js';
+import { setSkin, useSkin } from './skinState.js';
 
 // Featured skins first (skins.js), then the rest in their usual order.
 const GALLERY = [
@@ -53,19 +51,15 @@ function SkinFrame({ skinId, path, device }) {
   );
 }
 
-/** /skins (linked from the nav menu's "Skins" item, which only admins and
- * ?skins browsers get): every skin side by side, each a live preview of the
+/** /skins (admins only; linked from the nav menu's "Skins" item): every skin side by side, each a live preview of the
  * home page or an article, with a button to switch. */
 export function SkinsPage() {
-  const { user } = useAuth();
-  const navigate = useNavigate();
   const active = useSkin();
   const [view, setView] = useState('home');
   const [device, setDevice] = useState('desktop');
   const [articlePath, setArticlePath] = useState(null);
 
   useEffect(() => {
-    unlockSkins();
     api
       .get(`/api/discover?seed=${crypto.randomUUID()}&sort=popular&cursor=0`)
       .then((data) => {
@@ -114,19 +108,6 @@ export function SkinsPage() {
               Phone
             </button>
           </div>
-          {/* Admins always have the Skins menu link; anyone else who got here
-           * via ?skins can go back to Classic and drop the link. */}
-          {!user?.isAdmin && (
-            <button
-              type="button"
-              onClick={() => {
-                exitSkinPreview();
-                navigate('/');
-              }}
-            >
-              Exit preview
-            </button>
-          )}
         </div>
       </div>
       <div className={`skins-grid skins-grid-${device}`}>

@@ -2,7 +2,8 @@
 // header and a skeleton of the page before the app's script has run, and the app shows skeletons
 // while its data loads. Also: the site's files go out compressed, the API's responses don't.
 import { test, expect } from '@playwright/test';
-import { seedGuestUser, seedArticle } from './helpers/db.js';
+import { seedGuestUser, seedArticle, makeAdmin } from './helpers/db.js';
+import { signupViaApi } from './helpers/auth.js';
 
 // Holds a request open until the test ends: what the page shows while it waits.
 const never = () => new Promise(() => {});
@@ -108,7 +109,13 @@ test.describe('Article page details', () => {
     const owner = await seedGuestUser();
     const article = await seedArticle({ ownerUserId: owner.id, isPublic: true });
     await page.setViewportSize({ width: 1440, height: 900 });
+    // Only admins can pick a skin.
+    const { user } = await signupViaApi(page);
+    await makeAdmin(user.id);
+    await page.goto('/');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('imright-skin-admin'))).toBe('1');
     await page.goto(`${article.url}?skin=redstring`);
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'redstring');
     await expect(page.locator('.article-headline')).toBeVisible();
 
     const notes = await page.evaluate(() =>

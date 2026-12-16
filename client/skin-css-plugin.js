@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RETIRED, SKINS } from './src/skins/skins.js';
+import { DEFAULT_SKIN, RETIRED, SKINS } from './src/skins/skins.js';
 
 /* Each skin's CSS is its own stylesheet, loaded only while that skin is on,
  * instead of all ~20 being in the main bundle.
@@ -30,6 +30,7 @@ const SKIN_UI_FILE = path.join(SKINS_DIR, 'skin-ui.css');
 export const URLS_PLACEHOLDER = '/*SKIN_CSS_URLS*/ {}';
 export const RETIRED_PLACEHOLDER = '/*RETIRED_SKINS*/ {}';
 export const FONTS_PLACEHOLDER = '/*SKIN_FONT_URLS*/ {}';
+export const DEFAULT_PLACEHOLDER = "/*DEFAULT_SKIN*/ 'hacker'";
 
 /** The skin id for a skin stylesheet path (query string allowed), or null. */
 export function skinIdForFile(file) {
@@ -48,7 +49,7 @@ const WRITE_LINK_SCRIPT =
  * right after the main stylesheet (or at the end of <head> in dev, where
  * Vite injects CSS from JS instead; skinState.js reorders it there). */
 export function injectSkinCss(html, urls, mainCssHref) {
-  for (const placeholder of [URLS_PLACEHOLDER, RETIRED_PLACEHOLDER, FONTS_PLACEHOLDER]) {
+  for (const placeholder of [URLS_PLACEHOLDER, RETIRED_PLACEHOLDER, FONTS_PLACEHOLDER, DEFAULT_PLACEHOLDER]) {
     if (!html.includes(placeholder)) throw new Error(`index.html is missing the ${placeholder} placeholder`);
   }
   // Each skin's web fonts, so the early script can start them before the app's script loads.
@@ -56,7 +57,8 @@ export function injectSkinCss(html, urls, mainCssHref) {
   const out = html
     .replace(URLS_PLACEHOLDER, JSON.stringify(urls))
     .replace(RETIRED_PLACEHOLDER, JSON.stringify(RETIRED))
-    .replace(FONTS_PLACEHOLDER, JSON.stringify(fonts));
+    .replace(FONTS_PLACEHOLDER, JSON.stringify(fonts))
+    .replace(DEFAULT_PLACEHOLDER, JSON.stringify(DEFAULT_SKIN));
   const mainLink = mainCssHref && out.match(new RegExp(`<link rel="stylesheet"[^>]*href="${escapeRegExp(mainCssHref)}"[^>]*>`));
   if (mainLink) {
     const end = mainLink.index + mainLink[0].length;

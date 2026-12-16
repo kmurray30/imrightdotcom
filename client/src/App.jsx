@@ -6,6 +6,8 @@ import { GuestGateProvider } from './context/GuestGateContext.jsx';
 import { Toaster } from './components/ui/Toast.jsx';
 import { Header } from './components/layout/Header.jsx';
 import { AdminRoute } from './components/layout/AdminRoute.jsx';
+import { useAuth } from './context/AuthContext.jsx';
+import { setSkinAdmin } from './skins/skinState.js';
 import { HomePage } from './pages/HomePage.jsx';
 import { ArticlePage } from './pages/ArticlePage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
@@ -60,11 +62,23 @@ function ScrollToTop() {
   return null;
 }
 
+/** An admin's browser gets their own pick of skin; everyone else the default
+ * (skins/skinState.js). Decided once the account has loaded. */
+function SkinForAccount() {
+  const { user, isLoading } = useAuth();
+  const isAdmin = Boolean(user?.isAdmin);
+  useEffect(() => {
+    if (!isLoading) setSkinAdmin(isAdmin);
+  }, [isAdmin, isLoading]);
+  return null;
+}
+
 export default function App() {
   useEffect(() => startCardHighlight(), []);
   return (
     <AuthProvider>
       <GuestGateProvider>
+        <SkinForAccount />
         <Header />
         <main className="app-main">
           <Routes>
@@ -94,7 +108,14 @@ export default function App() {
               }
             />
             <Route path="/bunky" element={<BunkyLabPage />} />
-            <Route path="/skins" element={<SkinsPage />} />
+            <Route
+              path="/skins"
+              element={
+                <AdminRoute>
+                  <SkinsPage />
+                </AdminRoute>
+              }
+            />
             <Route path="*" element={<p className="empty-state">Page not found.</p>} />
           </Routes>
         </main>

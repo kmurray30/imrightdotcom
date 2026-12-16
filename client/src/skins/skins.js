@@ -3,12 +3,11 @@
  * :root[data-skin='<id>'] (one file per skin, next to this one) plus, when it
  * needs them, the web fonts listed here, loaded only once that skin is on.
  *
- * Classic is today's look: no data-skin attribute, no extra fonts.
+ * Classic is the original look: no data-skin attribute, no extra fonts.
  *
- * Who can switch: the nav menu's "Skins" link (to /skins) shows for admins,
- * and for anyone who opens a page with ?skins or ?skin=<id> in the URL
- * (remembered in this browser). Everyone else keeps Classic and never sees
- * the link. The chosen skin is remembered per browser in localStorage. */
+ * Everyone gets DEFAULT_SKIN. Only admins can switch: the nav menu's "Skins"
+ * link (to /skins, an admin-only page), or ?skin=<id> in the URL. An admin's
+ * choice is remembered per browser in localStorage (skinState.js). */
 
 /** The skins the /skins gallery shows first (the ones in use or being worked on), so they're at
  * the top without scrolling. The rest follow in SKINS order. */
@@ -195,7 +194,11 @@ export const SKINS = [
   },
 ];
 
-export const DEFAULT_SKIN = 'classic';
+/** The skin everyone gets. Only admins can pick another (the /skins gallery). */
+export const DEFAULT_SKIN = 'hacker';
+
+/** The original look: no data-skin attribute, no skin stylesheet. */
+export const CLASSIC_SKIN = 'classic';
 
 // Skins that were folded into another one: a browser that saved the old id
 // (or a link that names it) gets the skin that replaced it. (Also used by

@@ -28,6 +28,11 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         launchOptions: {
           executablePath: '/opt/pw-browsers/chromium',
+          // The default skin (hacker) covers the page with a "click to open"
+          // screen while the browser won't play sound yet (skins/crt/gate.js),
+          // as a test browser never would. Let it play: the page opens
+          // straight away, as it does once a reader has clicked.
+          args: ['--autoplay-policy=no-user-gesture-required'],
         },
       },
     },
