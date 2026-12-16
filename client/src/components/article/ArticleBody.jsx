@@ -6,7 +6,7 @@ import { useSkin } from '../../skins/skinState.js';
 import { TEXT_GLITCH_SKINS } from '../../skins/skins.js';
 import { usePageOnHold } from '../../skins/crt/gate.js';
 import { HeroImage, SectionImage } from './ArticleImages.jsx';
-import { SectionThreat, ThreatReport, useRealityCheck } from '../antivirus/RealityCheck.jsx';
+import { SectionThreat, useRealityCheck } from '../antivirus/RealityCheck.jsx';
 import { paragraphText, renderParagraphWithCitations } from './renderCitations.jsx';
 import { useHealedCitations } from './useHealedCitations.js';
 import { api } from '../../api/client.js';
@@ -121,7 +121,43 @@ function useBootStage(sequence, hasHeadline) {
   return [stage, titleDone];
 }
 
-export function ArticleBody({ articleId, articleData, pollForCounterarguments = false, kicker = null, header = null }) {
+/** The headline. With a `claim`, clicking it shows or hides the claim the
+ * article "proves", just under it. */
+function Headline({ claim, children }) {
+  const [showClaim, setShowClaim] = useState(false);
+  if (!claim) return <h1 className="article-headline">{children}</h1>;
+  const toggle = () => setShowClaim((shown) => !shown);
+  return (
+    <>
+      <h1 className="article-headline">
+        <span
+          className="article-headline-toggle"
+          role="button"
+          tabIndex={0}
+          aria-expanded={showClaim}
+          aria-controls="article-claim"
+          title={showClaim ? 'Hide the claim' : 'Show the claim'}
+          onClick={toggle}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              toggle();
+            }
+          }}
+        >
+          {children}
+        </span>
+      </h1>
+      {showClaim && (
+        <p className="article-claim" id="article-claim">
+          Claim: “{claim}”
+        </p>
+      )}
+    </>
+  );
+}
+
+export function ArticleBody({ articleId, articleData, claim = null, pollForCounterarguments = false, kicker = null, header = null }) {
   const { headline, intro, conclusion, sections = [], citations: savedCitations, images, slug } = articleData ?? {};
   const citations = useHealedCitations(savedCitations ?? NO_CITATIONS);
   const counterarguments = useCounterarguments(articleId, articleData?.counterarguments, pollForCounterarguments);
@@ -137,7 +173,7 @@ export function ArticleBody({ articleId, articleData, pollForCounterarguments = 
   return (
     <article className="article-body" ref={articleRef} data-boot={sequence ? stage : undefined}>
       {kicker}
-      <h1 className="article-headline">
+      <Headline claim={claim}>
         {glitch && headline ? (
           <ScrambleText
             text={headline}
@@ -152,7 +188,7 @@ export function ArticleBody({ articleId, articleData, pollForCounterarguments = 
         ) : (
           headline
         )}
-      </h1>
+      </Headline>
       {header}
       <HeroImage slug={slug} images={images} />
       {intro && <Paragraphs paragraphs={intro} citations={citations} className="article-intro" />}
@@ -168,7 +204,6 @@ export function ArticleBody({ articleId, articleData, pollForCounterarguments = 
         <Paragraphs paragraphs={articleData.paragraphs} citations={citations} className="article-paragraph" />
       )}
       {conclusion && <Paragraphs paragraphs={conclusion} citations={citations} className="article-conclusion" />}
-      <ThreatReport rc={rc} counterarguments={counterarguments} headings={sections.map((section) => section.heading)} />
     </article>
   );
 }

@@ -1,22 +1,21 @@
 /* RealityCheck antivirus (RealityCheck.jsx). It must look like a different
  * program from the site, in every skin: light system-window chrome and its
- * own system fonts. Everything is under :is(#realitycheck, .rc-scope) so the skins' global
- * rules (hacker.css styles every button, for one) can't reach in, and it sits
- * above the CRT scanlines and colour-fade overlay (.crt-fx) so it never fades
- * or glitches with the screen. */
+ * own system fonts.
+ *
+ * Every rule hangs off :is(#rc-none, .rc-scope): the id inside :is() never
+ * matches anything, but gives every rule an id's weight, so the skins' broad
+ * rules (hacker.css styles every button and article paragraph, for one)
+ * never win. */
 
-/* .rc-scope is on every RealityCheck window: the alerts in the article and
- * the report (whose portal root is #realitycheck). :is() with an id in it
- * gives every rule below an id's weight, so the skins' broad rules (hacker.css
- * styles every button and article paragraph, for one) never win. */
-:is(#realitycheck, .rc-scope) {
+:is(#rc-none, .rc-scope) {
   --rc-face: #f1f1ee;
-  --rc-edge: #8d8d86;
+  --rc-edge: #a9a9a2;
   --rc-ink: #1b1b1b;
   --rc-ink-soft: #444;
-  --rc-title-a: #c7261b;
-  --rc-title-b: #e8562a;
+  --rc-red: #c7261b;
+  --rc-red-light: #e8562a;
   --rc-accent: #1f5fbf;
+  display: block;
   font-family: Tahoma, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   font-size: 14px;
   font-weight: 400;
@@ -25,27 +24,20 @@
   text-align: left;
 }
 
-/* The report sits above everything, the CRT scanlines and colour fade included. */
-:is(#realitycheck, .rc-scope) {
-  position: relative;
-  z-index: 2147483600;
-}
-
-:is(#realitycheck, .rc-scope),
-:is(#realitycheck, .rc-scope) * {
+:is(#rc-none, .rc-scope),
+:is(#rc-none, .rc-scope) * {
   box-sizing: border-box;
   text-shadow: none;
   letter-spacing: normal;
   text-transform: none;
-  caret-color: auto;
 }
 
-:is(#realitycheck, .rc-scope) ::selection {
+:is(#rc-none, .rc-scope) ::selection {
   background: #3375d6;
   color: #fff;
 }
 
-:is(#realitycheck, .rc-scope) button {
+:is(#rc-none, .rc-scope) button {
   font: inherit;
   color: inherit;
   background: none;
@@ -59,86 +51,28 @@
   text-align: inherit;
 }
 
-:is(#realitycheck, .rc-scope) button:focus-visible {
+:is(#rc-none, .rc-scope) button:focus-visible {
   outline: 2px solid var(--rc-accent);
   outline-offset: 2px;
 }
 
-/* A window: grey face, thin bevel, red alert title bar. */
-:is(#realitycheck, .rc-scope) .rc-window {
+/* The alert: a slim strip at the end of its section. */
+:is(#rc-none, .rc-scope) .rc-alert {
+  display: block;
+  margin: 0.9rem 0 0.3rem;
   background: var(--rc-face);
   border: 1px solid var(--rc-edge);
-  border-radius: 7px;
-  box-shadow:
-    0 14px 40px rgba(0, 0, 0, 0.35),
-    0 2px 6px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 #fff;
-  overflow: hidden;
-}
-
-:is(#realitycheck, .rc-scope) .rc-titlebar {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.35rem 0.3rem 0.55rem;
-  background: linear-gradient(to bottom, var(--rc-title-b), var(--rc-title-a));
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-:is(#realitycheck, .rc-scope) .rc-title {
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-:is(#realitycheck, .rc-scope) .rc-close {
-  width: 20px;
-  height: 20px;
-  display: grid;
-  place-items: center;
+  border-left: 3px solid var(--rc-red);
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-:is(#realitycheck, .rc-scope) .rc-close:hover {
-  background: rgba(255, 255, 255, 0.32);
-}
-
-:is(#realitycheck, .rc-scope) .rc-shield {
-  flex: none;
-  color: #fff;
-}
-
-:is(#realitycheck, .rc-scope) .rc-warning {
-  flex: none;
-}
-
-/* A section's alert, snapped to the end of the section. */
-.rc-slot:empty {
-  display: none;
-}
-
-:is(#realitycheck, .rc-scope) .rc-alert {
-  display: block;
-  width: min(420px, 100%);
-  margin: 1.1rem 0 0.4rem auto;
-  transform-origin: 100% 100%;
-  animation: rc-in 300ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  animation: rc-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
 @keyframes rc-in {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.96);
+    transform: translateY(8px) scaleY(0.6);
   }
   to {
     opacity: 1;
@@ -146,133 +80,113 @@
   }
 }
 
-:is(#realitycheck, .rc-scope) .rc-alert.is-minimised {
-  width: min(300px, 100%);
-}
-
-:is(#realitycheck, .rc-scope) .rc-alert-body {
+:is(#rc-none, .rc-scope) .rc-strip {
   display: flex;
-  gap: 0.65rem;
-  align-items: flex-start;
+  align-items: center;
+  gap: 0.5rem;
   width: 100%;
-  padding: 0.7rem 0.8rem 0.75rem;
+  padding: 0.35rem 0.6rem 0.35rem 0.45rem;
+  font-size: 12.5px;
+  line-height: 1.35;
 }
 
-:is(#realitycheck, .rc-scope) .rc-alert-body:hover {
+:is(#rc-none, .rc-scope) .rc-strip:hover {
   background: #fff;
 }
 
-:is(#realitycheck, .rc-scope) .rc-alert-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 0;
-}
-
-:is(#realitycheck, .rc-scope) .rc-alert-kicker {
-  font-size: 11.5px;
-  color: #a3170f;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-
-:is(#realitycheck, .rc-scope) .rc-alert-kicker strong {
-  text-transform: none;
-  letter-spacing: normal;
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-:is(#realitycheck, .rc-scope) .rc-alert-blurb {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--rc-ink);
-}
-
-:is(#realitycheck, .rc-scope) .rc-alert-cta {
-  font-size: 12px;
-  color: var(--rc-accent);
-  text-decoration: underline;
-}
-
-/* The report: a dialog over a dimmed page. */
-:is(#realitycheck, .rc-scope) .rc-backdrop {
-  position: fixed;
-  inset: 0;
+:is(#rc-none, .rc-scope) .rc-strip-badge {
+  flex: none;
   display: grid;
   place-items: center;
-  padding: 16px;
-  background: rgba(10, 10, 10, 0.45);
-  animation: rc-fade 160ms ease-out both;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, var(--rc-red-light), var(--rc-red));
 }
 
-@keyframes rc-fade {
-  from {
-    opacity: 0;
-  }
+:is(#rc-none, .rc-scope) .rc-shield {
+  color: #fff;
 }
 
-:is(#realitycheck, .rc-scope) .rc-report {
-  width: min(540px, 100%);
-  max-height: calc(100vh - 32px);
-  max-height: calc(100dvh - 32px);
-  display: flex;
-  flex-direction: column;
-  animation: rc-pop 200ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+:is(#rc-none, .rc-scope) .rc-strip-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--rc-ink-soft);
 }
 
-@keyframes rc-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
+:is(#rc-none, .rc-scope) .rc-strip-threat {
+  font-weight: 700;
+  color: #a3170f;
 }
 
-:is(#realitycheck, .rc-scope) .rc-report .rc-titlebar {
-  font-size: 13px;
-  padding-block: 0.4rem;
+:is(#rc-none, .rc-scope) .rc-alert.is-open .rc-strip-text {
+  white-space: normal;
 }
 
-:is(#realitycheck, .rc-scope) .rc-report-body {
-  padding: 1rem 1.15rem 0.5rem;
-  overflow-y: auto;
+:is(#rc-none, .rc-scope) .rc-strip-action {
+  flex: none;
+  color: var(--rc-accent);
+  text-decoration: underline;
+  font-size: 12px;
+}
+
+/* The report, opened in place under the strip. */
+:is(#rc-none, .rc-scope) .rc-report {
+  padding: 0.85rem 1rem 0.35rem;
   background: #fff;
-  border-bottom: 1px solid #d3d3cc;
+  border-top: 1px solid #d8d8d1;
+  animation: rc-open 200ms ease-out both;
 }
 
-:is(#realitycheck, .rc-scope) .rc-report-head {
+@keyframes rc-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+:is(#rc-none, .rc-scope) .rc-report-head {
   display: flex;
-  gap: 0.85rem;
-  align-items: flex-start;
-  padding-bottom: 0.8rem;
-  margin-bottom: 0.8rem;
+  gap: 0.75rem;
+  align-items: center;
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.65rem;
   border-bottom: 1px solid #e4e4de;
 }
 
-:is(#realitycheck, .rc-scope) .rc-report-facts {
+:is(#rc-none, .rc-scope) .rc-warning {
+  flex: none;
+}
+
+:is(#rc-none, .rc-scope) .rc-report-facts {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.2rem 0.75rem;
+  gap: 0.1rem 0.75rem;
   margin: 0;
   font-size: 13px;
 }
 
-:is(#realitycheck, .rc-scope) .rc-report-facts dt {
+:is(#rc-none, .rc-scope) .rc-report-facts dt {
   color: #6a6a64;
 }
 
-:is(#realitycheck, .rc-scope) .rc-report-facts dd {
+:is(#rc-none, .rc-scope) .rc-report-facts dd {
   margin: 0;
   font-weight: 700;
 }
 
-:is(#realitycheck, .rc-scope) .rc-found-in {
-  font-weight: 400;
-  font-style: italic;
+:is(#rc-none, .rc-scope) .rc-report-brand {
+  margin-left: auto;
+  align-self: flex-start;
+  font-size: 11px;
+  color: #8a8a83;
+  white-space: nowrap;
 }
 
-:is(#realitycheck, .rc-scope) .rc-severity {
+:is(#rc-none, .rc-scope) .rc-severity {
   display: inline-block;
   padding: 0 0.45em;
   border-radius: 3px;
@@ -281,89 +195,37 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: #fff;
-  background: #c7261b;
+  background: var(--rc-red);
 }
 
-:is(#realitycheck, .rc-scope) .rc-severity-low {
+:is(#rc-none, .rc-scope) .rc-severity-low {
   background: #3f7d3a;
 }
 
-:is(#realitycheck, .rc-scope) .rc-severity-medium {
+:is(#rc-none, .rc-scope) .rc-severity-medium {
   background: #c98a00;
 }
 
-:is(#realitycheck, .rc-scope) .rc-severity-critical {
+:is(#rc-none, .rc-scope) .rc-severity-critical {
   background: #7a0f0a;
 }
 
-:is(#realitycheck, .rc-scope) .rc-report-blurb {
-  margin: 0 0 0.75rem;
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--rc-ink);
-}
-
-:is(#realitycheck, .rc-scope) .rc-report-analysis {
-  margin: 0 0 0.75rem;
-  font-size: 15px;
+:is(#rc-none, .rc-scope) .rc-report-analysis {
+  margin: 0 0 0.65rem;
+  font-size: 14.5px;
   line-height: 1.55;
   color: var(--rc-ink-soft);
 }
 
-:is(#realitycheck, .rc-scope) .rc-report-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.6rem 0.8rem;
-}
-
-:is(#realitycheck, .rc-scope) .rc-pager {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 12.5px;
-  color: #555;
-}
-
-:is(#realitycheck, .rc-scope) .rc-btn {
-  padding: 0.3rem 0.8rem;
-  min-height: 28px;
-  border: 1px solid #8d8d86;
-  border-radius: 4px;
-  background: linear-gradient(to bottom, #fff, #e3e3dd);
-  color: var(--rc-ink);
-  font-size: 13px;
-}
-
-:is(#realitycheck, .rc-scope) .rc-btn:hover:not(:disabled) {
-  border-color: var(--rc-accent);
-  background: linear-gradient(to bottom, #fff, #e9eef7);
-}
-
-:is(#realitycheck, .rc-scope) .rc-btn:disabled {
-  color: #a3a39c;
-  cursor: default;
-}
-
-:is(#realitycheck, .rc-scope) .rc-btn-primary {
-  min-width: 90px;
-  font-weight: 700;
-  border-color: #1f4f9c;
-  box-shadow: inset 0 0 0 1px #8fb3ea;
-}
-
 @media (max-width: 560px) {
-  :is(#realitycheck, .rc-scope) .rc-report-blurb {
-    font-size: 17px;
+  :is(#rc-none, .rc-scope) .rc-report-brand {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(#realitycheck, .rc-scope) .rc-alert,
-  :is(#realitycheck, .rc-scope) .rc-backdrop,
-  :is(#realitycheck, .rc-scope) .rc-report {
+  :is(#rc-none, .rc-scope) .rc-alert,
+  :is(#rc-none, .rc-scope) .rc-report {
     animation: none;
   }
 }

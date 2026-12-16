@@ -47,7 +47,9 @@ test.describe('Article page', () => {
     await expect(citationLink).toHaveAttribute('href', 'https://example.com/source-one');
   });
 
-  test('shows the claim the person typed, word for word, legibly, in the author card', async ({ page }) => {
+  test('clicking the headline shows the claim the person typed, word for word, legibly, and clicking again hides it', async ({
+    page,
+  }) => {
     const owner = await seedGuestUser();
     const claim = 'pigeons are   government drones, obviously';
     const article = await seedArticle({ ownerUserId: owner.id, claim, isPublic: true });
@@ -55,9 +57,14 @@ test.describe('Article page', () => {
     await page.goto(article.url);
 
     const claimLine = page.locator('.article-claim');
+    await expect(claimLine).toHaveCount(0);
+    const toggle = page.locator('.article-headline').getByRole('button');
+    await toggle.click();
     await expect(claimLine).toHaveText(`Claim: “${claim.replace(/\s+/g, ' ')}”`, { useInnerText: true });
     expect(await minContrastRatio(claimLine)).toBeGreaterThanOrEqual(MIN_LEGIBLE_CONTRAST);
-    await expect(page.locator('.article-byline .article-claim')).toHaveCount(1);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await toggle.click();
+    await expect(claimLine).toHaveCount(0);
   });
 
   test('D26: an unknown article id shows a not-found state', async ({ page }) => {
@@ -304,41 +311,36 @@ test.describe('Article page', () => {
     expect(clipboardText).toContain(article.id);
   });
 
-  test('D36: each section gets its own RealityCheck alert, which opens the full report', async ({ page }) => {
+  test('D36: each section gets its own RealityCheck alert, which opens its report in place', async ({ page }) => {
     const owner = await seedGuestUser();
     const article = await seedArticle({ ownerUserId: owner.id, withCounterarguments: true });
     await page.goto(article.url);
 
-    // Nothing straight away: the antivirus waits, then needs the reader to reach the section's end.
+    // Nothing straight away: the reader gets time to skim the section first.
     const sections = page.locator('.article-section');
     const firstAlert = sections.nth(0).locator('.rc-alert');
-    await expect(page.locator('.rc-alert')).toHaveCount(0);
     await sections.nth(0).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.waitForTimeout(2500);
+    await expect(page.locator('.rc-alert')).toHaveCount(0);
 
-    // Snapped to its own section.
+    // Then a slim strip, snapped to its own section.
     await expect(firstAlert).toBeVisible({ timeout: 15000 });
     await expect(firstAlert).toContainText('Made-up citation');
     await expect(firstAlert).toContainText('The documents they cite do NOT say that.');
+    await expect(firstAlert.locator('.rc-report')).toHaveCount(0);
     const secondAlert = sections.nth(1).locator('.rc-alert');
     await expect(secondAlert).toContainText('Correlation is not causation', { timeout: 15000 });
 
-    await firstAlert.locator('.rc-alert-body').click();
-    const report = page.getByRole('dialog');
-    await expect(report).toBeVisible();
+    // Clicking it opens the full report right there, not over the page.
+    const strip = firstAlert.locator('.rc-strip');
+    await strip.click();
+    await expect(strip).toHaveAttribute('aria-expanded', 'true');
+    const report = firstAlert.locator('.rc-report');
     await expect(report).toContainText('The cited documents do not actually say that.');
     await expect(report).toContainText('high');
-    await expect(report).toContainText('1 of 2');
-    await report.getByRole('button', { name: 'Next ›' }).click();
-    await expect(report).toContainText('Correlation is not causation');
-    await report.getByRole('button', { name: 'OK, fair' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await strip.click();
     await expect(report).toHaveCount(0);
-
-    // Minimising folds an alert down to its title bar, in place.
-    await secondAlert.getByRole('button', { name: 'Minimise alert' }).click();
-    await expect(secondAlert.locator('.rc-alert-body')).toHaveCount(0);
-    await expect(secondAlert).toContainText('Correlation is not causation');
-    await secondAlert.getByRole('button', { name: 'Expand alert' }).click();
-    await expect(secondAlert.locator('.rc-alert-body')).toBeVisible();
   });
 
   test('D37: counterarguments that arrive after the page loads are picked up by polling', async ({ page }) => {

@@ -118,7 +118,6 @@ export function ArticlePage() {
         )}
         <div className="article-byline-text">
           <span className="article-author">{authorLink ? <Link to={authorLink}>{authorName}</Link> : authorName}</span>
-          {article.claimText && <span className="article-claim">Claim: “{article.claimText}”</span>}
           <span className="article-byline-meta">
             <GeneratedAt createdAt={article.createdAt} />
             <ReadTime articleData={article.articleData} />
@@ -192,6 +191,7 @@ export function ArticlePage() {
           key={article.updatedAt}
           articleId={article.id}
           articleData={article.articleData}
+          claim={article.claimText}
           pollForCounterarguments={justGenerated || isNew}
           header={header}
         />

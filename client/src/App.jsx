@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 import { checkLiveVersion, isStaleBuild } from './appVersion.js';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { GuestGateProvider } from './context/GuestGateContext.jsx';
@@ -48,6 +48,17 @@ function StaleBuildReload() {
   return null;
 }
 
+/** Opening a new page starts it at the top. Back and forward keep the
+ * browser's own scroll restoring. */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  useEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0);
+  }, [pathname, navigationType]);
+  return null;
+}
+
 export default function App() {
   return (
     <AuthProvider>
@@ -87,6 +98,7 @@ export default function App() {
         </main>
         <Toaster />
         <StaleBuildReload />
+        <ScrollToTop />
         <CrtEffects />
       </GuestGateProvider>
     </AuthProvider>

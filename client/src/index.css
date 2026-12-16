@@ -512,13 +512,37 @@ textarea:focus {
  * (avatar, name, when, read time, and for the owner who can see it), then one quiet action bar
  * between hairlines. The :root selectors out-rank the skins' `button` look, which would box these
  * in again; colours still come from each skin's own variables. */
-/* The claim the article proves, in the author card under the name. */
+/* Clicking the headline shows the claim the article "proves" just under it
+ * (ArticleBody.jsx), and clicking again hides it. */
+.article-headline-toggle {
+  cursor: pointer;
+}
+
+.article-headline-toggle:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 4px;
+}
+
 .article-claim {
-  margin: 0;
+  margin: -0.4rem 0 1rem;
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
+  animation: article-claim-in 180ms ease-out both;
+}
+
+@keyframes article-claim-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-claim {
+    animation: none;
+  }
 }
 
 .article-byline {
