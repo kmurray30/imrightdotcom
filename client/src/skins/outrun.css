@@ -303,10 +303,6 @@
   font-size: 0.95rem;
 }
 
-:root[data-skin='outrun'] .run-progress-label {
-  color: #c8f8ff;
-}
-
 /* Discover */
 :root[data-skin='outrun'] .discover-tabs button {
   font-family: var(--font-display);

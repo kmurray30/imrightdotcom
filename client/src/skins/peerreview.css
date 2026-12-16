@@ -234,20 +234,6 @@
   padding: 0.6rem 1.25rem;
 }
 
-:root[data-skin='peerreview'] .run-progress-bar-track {
-  height: 6px;
-  border-radius: 0;
-}
-
-:root[data-skin='peerreview'] .run-progress-bar-fill {
-  border-radius: 0;
-}
-
-:root[data-skin='peerreview'] .run-progress-label {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-}
-
 /* Discover: section nav in small caps, then a table of contents. */
 :root[data-skin='peerreview'] .discover-tabs {
   justify-content: center;

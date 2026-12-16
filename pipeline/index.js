@@ -69,6 +69,30 @@ function writeRunFiles(debugData, counterarguments) {
   fs.writeFileSync(debugPath, buildDebugHtml(debugData), 'utf8');
 }
 
+/** A few strings from a finished stage, for the progress screen to show while the reader waits
+ * (the queries it searched, the pages it read, how many citations it found). Small on purpose:
+ * it goes out with each stage's progress event. */
+const DETAIL_ITEMS = 12;
+
+function safeDetail(detail, result) {
+  try {
+    const value = detail(result);
+    if (!value) return null;
+    const items = (value.items ?? [])
+      .filter((item) => typeof item === 'string' && item.trim())
+      .slice(0, DETAIL_ITEMS)
+      .map((item) => item.trim().slice(0, 120));
+    return { count: Number.isFinite(value.count) ? value.count : items.length, items };
+  } catch {
+    return null;
+  }
+}
+
+function pageDetail(result) {
+  const pages = result?.pages ?? [];
+  return { count: result?.page_count ?? pages.length, items: pages.map((page) => page?.title) };
+}
+
 /**
  * Runs the full pipeline: claim -> conspirator -> wiki_searcher -> wiki_filterer -> ref_extractor ->
  * tabloid_generator -> images -> counterarguer. Data flows in memory, and the debug data (each
@@ -78,7 +102,7 @@ function writeRunFiles(debugData, counterarguments) {
  * @param {string} claim - The claim/topic to process
  * @param {object} [options] - Optional config
  * @param {function} [options.onProgress] - Callback (stepIndex, totalSteps, message) for progress updates
- * @param {function} [options.onStepComplete] - Callback (stepIndex, totalSteps, message, delta) after each step; delta = { inputTokens, outputTokens, totalCost, timeMs } for that step
+ * @param {function} [options.onStepComplete] - Callback (stepIndex, totalSteps, message, delta, detail) after each step; delta = { inputTokens, outputTokens, totalCost, timeMs } for that step; detail = { count, items } (a few strings to show the reader: queries searched, page titles, ...) or null
  * @param {function} [options.onPageReady] - Callback (slug, articleData) when the article is
  *   ready to view (after step 6, before step 7) — articleData is buildArticleData()'s shape
  *   (title/body/citations/images), for callers that persist it (e.g. into Postgres) right away
@@ -109,7 +133,7 @@ export async function runPipeline(claim, options = {}) {
    * Runs one stage, reporting progress, its own tokens, cost and time. With `recover`, a failure
    * is recorded and null returned instead of throwing.
    */
-  async function runStage(stage, name, fn, { extra = () => ({}), recover = false } = {}) {
+  async function runStage(stage, name, fn, { extra = () => ({}), detail = () => null, recover = false } = {}) {
     onProgress(stage, totalSteps, name);
     const usageBefore = getTokenUsage();
     const start = performance.now();
@@ -130,34 +154,57 @@ export async function runPipeline(claim, options = {}) {
     const timeMs = performance.now() - start;
     const errorFields = error ? { error: error.message } : {};
     stageRows.push({ stage, name, ...delta, cost, timeMs, ...errorFields });
-    onStepComplete(stage, totalSteps, name, { ...delta, totalCost: cost, timeMs, ...(error ? {} : extra(result)), ...errorFields });
+    onStepComplete(
+      stage,
+      totalSteps,
+      name,
+      { ...delta, totalCost: cost, timeMs, ...(error ? {} : extra(result)), ...errorFields },
+      error ? null : safeDetail(detail, result)
+    );
     if (error) console.error(`${name} failed:`, error.message);
     return result;
   }
 
-  const conspiracy = await runStage(1, 'Generating bad-faith angles...', () =>
-    generateAngles(claim, {
-      slug: fileSlug,
-      onRawCapture: ({ rawInput, rawOutput }) => {
-        raw.conspiratorRawInput = rawInput;
-        raw.conspiratorRawOutput = rawOutput;
+  const conspiracy = await runStage(
+    1,
+    'Generating bad-faith angles...',
+    () =>
+      generateAngles(claim, {
+        slug: fileSlug,
+        onRawCapture: ({ rawInput, rawOutput }) => {
+          raw.conspiratorRawInput = rawInput;
+          raw.conspiratorRawOutput = rawOutput;
+        },
+      }),
+    {
+      detail: (result) => {
+        const angles = result?.angles ?? [];
+        const queries = result?.search_queries ?? angles.flatMap((angle) => angle.search_queries ?? []);
+        return { count: angles.length, items: queries };
       },
-    })
+    }
   );
   // Snapshots for the debug data, taken as each stage finishes, in case a later stage changes them.
   const conspiracySnapshot = structuredClone(conspiracy);
 
-  const wikiFetched = await runStage(2, 'Fetching Wikipedia articles...', () => fetchWiki(conspiracy));
+  const wikiFetched = await runStage(2, 'Fetching Wikipedia articles...', () => fetchWiki(conspiracy), {
+    detail: (result) => pageDetail(result),
+  });
   const wikiFetchedSnapshot = structuredClone(wikiFetched);
 
-  const wikiFiltered = await runStage(3, 'Filtering articles for relevance...', () => filterWiki(conspiracy, wikiFetched));
+  const wikiFiltered = await runStage(3, 'Filtering articles for relevance...', () => filterWiki(conspiracy, wikiFetched), {
+    detail: (result) => pageDetail(result),
+  });
   const wikiFilteredSnapshot = structuredClone(wikiFiltered);
 
   const { extracted, stats: refStats } = await runStage(
     4,
     'Extracting citations...',
     () => extract(conspiracy, wikiFiltered, { slug: fileSlug }),
-    { extra: (result) => ({ retries: result?.stats?.linkStats?.retries ?? 0 }) }
+    {
+      extra: (result) => ({ retries: result?.stats?.linkStats?.retries ?? 0 }),
+      detail: (result) => ({ count: result?.stats?.extractedCount ?? 0, items: [] }),
+    }
   );
   const extractedSnapshot = structuredClone(extracted);
 

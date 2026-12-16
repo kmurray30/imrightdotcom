@@ -373,6 +373,47 @@ export function alertChime() {
   });
 }
 
+/** A rubber stamp coming down on a case file (a stage of the article done):
+ * a soft low thud with a papery slap on top. */
+export function stamp() {
+  if (!ctx || muted || !enabled || ctx.state !== 'running') return;
+  const t = ctx.currentTime + 0.005;
+  thump(t, 62, 0.32, 0.16);
+  const src = noiseSource();
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 1400;
+  const g = ctx.createGain();
+  envelope(g, t, 0.002, 0.14, 0.07);
+  src.connect(lp).connect(g).connect(master);
+  src.start(t, Math.random() * 1.5);
+  src.stop(t + 0.1);
+}
+
+/** The verdict (the article is ready): three quick rising square-wave
+ * notes, an old terminal's "access granted". */
+export function verdict() {
+  if (!ctx || muted || !enabled || ctx.state !== 'running') return;
+  const t = ctx.currentTime + 0.01;
+  [
+    [523, 0],
+    [659, 0.09],
+    [1047, 0.18],
+  ].forEach(([freq, at], i) => {
+    const osc = ctx.createOscillator();
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 2600;
+    const g = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = freq;
+    envelope(g, t + at, 0.004, i === 2 ? 0.09 : 0.06, i === 2 ? 0.45 : 0.12);
+    osc.connect(lp).connect(g).connect(master);
+    osc.start(t + at);
+    osc.stop(t + at + 0.55);
+  });
+}
+
 /** Stops the hum (leaving the skin). */
 export function powerOff() {
   if (!ctx || !humOn) return;

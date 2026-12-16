@@ -243,16 +243,6 @@
   box-shadow: 4px 4px 0 var(--ink);
 }
 
-:root[data-skin='pop'] .run-progress-bar-track {
-  height: 18px;
-  border: 2.5px solid var(--ink);
-}
-
-:root[data-skin='pop'] .run-progress-label {
-  color: #fff;
-  font-weight: 600;
-}
-
 /* Discover */
 :root[data-skin='pop'] .discover-tabs button {
   border-radius: 999px;

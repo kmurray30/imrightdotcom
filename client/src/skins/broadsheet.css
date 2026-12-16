@@ -248,20 +248,6 @@
   font-size: 0.75rem;
 }
 
-:root[data-skin='broadsheet'] .run-progress-bar-track {
-  height: 4px;
-  border-radius: 0;
-}
-
-:root[data-skin='broadsheet'] .run-progress-bar-fill {
-  border-radius: 0;
-}
-
-:root[data-skin='broadsheet'] .run-progress-label {
-  font-style: italic;
-  color: var(--text-secondary);
-}
-
 /* Discover: section flags centered on a rule. */
 :root[data-skin='broadsheet'] .discover-tabs {
   justify-content: center;

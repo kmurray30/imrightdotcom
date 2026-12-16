@@ -240,19 +240,6 @@
   box-shadow: 4px 4px 0 var(--ink);
 }
 
-:root[data-skin='tabloid'] .run-progress-bar-track {
-  height: 16px;
-  border: 2px solid var(--ink);
-}
-
-:root[data-skin='tabloid'] .run-progress-label {
-  color: var(--ink);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: 0.8rem;
-}
-
 /* Discover: section tabs sit on a heavy rule, like a paper's section flags. */
 :root[data-skin='tabloid'] .discover-tabs {
   gap: 0;

@@ -293,24 +293,6 @@
   letter-spacing: 0.28em;
 }
 
-:root[data-skin='gilded'] .run-progress-bar-track {
-  height: 3px;
-  border-radius: 0;
-}
-
-:root[data-skin='gilded'] .run-progress-bar-fill {
-  border-radius: 0;
-}
-
-:root[data-skin='gilded'] .run-progress-bar-track::after {
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 245, 210, 0.35) 50%, transparent 100%);
-}
-
-:root[data-skin='gilded'] .run-progress-label {
-  font-style: italic;
-  color: var(--text-secondary);
-}
-
 /* Discover: centered section flags on a hairline. */
 :root[data-skin='gilded'] .discover-tabs {
   justify-content: center;

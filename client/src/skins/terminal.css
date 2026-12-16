@@ -327,27 +327,6 @@
   font-size: 0.85rem;
 }
 
-:root[data-skin='terminal'] .run-progress {
-  max-width: none;
-}
-
-:root[data-skin='terminal'] .run-progress-bar-track {
-  height: 14px;
-  border: 1px solid var(--phosphor-dim);
-}
-
-:root[data-skin='terminal'] .run-progress-bar-track::after {
-  display: none;
-}
-
-:root[data-skin='terminal'] .run-progress-label {
-  color: var(--phosphor);
-}
-
-:root[data-skin='terminal'] .run-progress-label::before {
-  content: '> ';
-}
-
 /* Discover */
 :root[data-skin='terminal'] .discover-tabs {
   gap: 0;

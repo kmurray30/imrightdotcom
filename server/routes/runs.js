@@ -83,9 +83,10 @@ function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, tra
     broadcastEvent(runState, { type: 'progress', step: stepIndex, total: totalSteps, name: message });
   };
 
-  const onStepComplete = (stepIndex, totalSteps, message, delta) => {
+  const onStepComplete = (stepIndex, totalSteps, message, delta, detail) => {
     addTraceEvent('pipeline_step', { step: stepIndex, total: totalSteps, name: message, ...delta });
-    broadcastEvent(runState, { type: 'stepComplete', step: stepIndex, total: totalSteps, name: message });
+    // detail: a few of the stage's findings (queries, page titles, a count), for the progress screen.
+    broadcastEvent(runState, { type: 'stepComplete', step: stepIndex, total: totalSteps, name: message, ...(detail ? { detail } : {}) });
   };
 
   const onPageReady = (readySlug, articleData) => {

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { RunProgress, VISIBLE_STAGES } from './RunProgress.jsx';
+import { CaseBuilder, VERDICT_MS, VISIBLE_STAGES } from './CaseBuilder.jsx';
 import { useAnimatedPlaceholder } from './useAnimatedPlaceholder.js';
 
 /** Port of index.html's belief-form submit flow: POST /api/run, then an SSE
@@ -12,8 +12,9 @@ export function BeliefForm() {
   const [claim, setClaim] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
-  const [stepName, setStepName] = useState('');
-  const [percent, setPercent] = useState(0);
+  // The run as the progress screen (CaseBuilder) shows it: the stage running,
+  // what each finished stage found, and whether the article is ready.
+  const [run, setRun] = useState(null);
   const [error, setError] = useState(null);
   const eventSourceRef = useRef(null);
   const placeholderOverlayRef = useRef(null);
@@ -24,17 +25,18 @@ export function BeliefForm() {
   function handleStreamEvent(event) {
     if (event.type === 'progress') {
       if (event.step > VISIBLE_STAGES) return;
-      setStepName(event.name);
+      setRun((prev) => prev && { ...prev, stage: event.step });
     } else if (event.type === 'stepComplete') {
-      const completedStep = Math.min(event.step, VISIBLE_STAGES);
-      setPercent((completedStep / VISIBLE_STAGES) * 100);
+      if (event.step > VISIBLE_STAGES) return;
+      setRun((prev) => prev && { ...prev, found: { ...prev.found, [event.step]: event.detail ?? null } });
     } else if (event.type === 'ready') {
-      setStepName('Done. Opening your article...');
-      setPercent(100);
+      setRun((prev) => prev && { ...prev, ready: true });
       eventSourceRef.current?.close();
       eventSourceRef.current = null;
-      // Tells the article page to wait for the counterarguments (RealityCheck's alerts).
-      navigate(event.url, { state: { justGenerated: true } });
+      // The case gets stamped "you were right", then the article opens.
+      // justGenerated tells the article page to wait for the counterarguments (RealityCheck's alerts).
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(() => navigate(event.url, { state: { justGenerated: true } }), reduce ? 300 : VERDICT_MS);
     } else if (event.type === 'error') {
       // Close deliberately, same as the 'ready' branch: the server ends this
       // SSE response shortly after any terminal event (see serve-site.js's
@@ -56,8 +58,7 @@ export function BeliefForm() {
 
     setError(null);
     setIsSubmitting(true);
-    setStepName('Assembling the case...');
-    setPercent(0);
+    setRun({ claim: trimmed, stage: 0, found: {}, ready: false });
 
     let runId;
     try {
@@ -120,11 +121,11 @@ export function BeliefForm() {
           <div className="belief-input-placeholder-overlay" ref={placeholderOverlayRef} aria-hidden="true" />
         </div>
         <button type="submit" className="button-primary" disabled={isSubmitting}>
-          {isSubmitting ? 'Working…' : 'Prove me right!'}
+          {isSubmitting ? 'Investigating…' : 'Prove me right!'}
         </button>
       </form>
       {error && <p className="form-error">{error}</p>}
-      {isSubmitting && <RunProgress stepName={stepName} percent={percent} />}
+      {isSubmitting && run && <CaseBuilder claim={run.claim} stage={run.stage} found={run.found} ready={run.ready} />}
     </div>
   );
 }
