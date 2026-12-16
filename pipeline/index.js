@@ -88,9 +88,12 @@ function safeDetail(detail, result) {
   }
 }
 
-function pageDetail(result) {
+export function pageDetail(result) {
   const pages = result?.pages ?? [];
-  return { count: result?.page_count ?? pages.length, items: pages.map((page) => page?.title) };
+  if (pages.length > 0) return { count: pages.length, items: pages.map((page) => page?.title) };
+  // Span search (WIKI_SEARCH_PROVIDER=spans) has no pages: count the articles its matched spans come from.
+  const titles = [...new Set(Object.values(result?.span_matches ?? {}).flatMap((spans) => (spans ?? []).map((span) => span?.title)))];
+  return { count: titles.filter(Boolean).length, items: titles };
 }
 
 /**
