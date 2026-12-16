@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CaseBuilder, VERDICT_MS, VISIBLE_STAGES } from './CaseBuilder.jsx';
 import { useAnimatedPlaceholder } from './useAnimatedPlaceholder.js';
+import { backspaceDown, backspaceUp, key as keystrokeSound } from '../../skins/crt/crtAudio.js';
 
 /** Port of index.html's belief-form submit flow: POST /api/run, then an SSE
  * stream of progress until `ready`. The one deliberate behavior change from
@@ -19,6 +20,24 @@ export function BeliefForm({ holdExamples = false }) {
   const eventSourceRef = useRef(null);
   const placeholderOverlayRef = useRef(null);
   const navigate = useNavigate();
+
+  // The box is idle (showing the example beliefs, and a cursor between them)
+  // until it's focused, typed in or submitted.
+  const idle = !(isFocused || claim !== '' || isSubmitting);
+  const backspaceHeldRef = useRef(false);
+
+  // The same key sounds the example beliefs make, for what the reader types,
+  // in skins with the CRT sound (no-ops elsewhere). A real Backspace key plays
+  // its own down/up from the key events; deleting without one (a phone's
+  // keyboard, cut) plays both here.
+  function typingSound(before, after) {
+    if (after.length > before.length) {
+      if (after.slice(-1) !== ' ') keystrokeSound();
+    } else if (after.length < before.length && !backspaceHeldRef.current) {
+      backspaceDown();
+      setTimeout(backspaceUp, 70);
+    }
+  }
 
   useAnimatedPlaceholder(placeholderOverlayRef, isFocused || claim !== '' || isSubmitting, holdExamples);
 
@@ -112,13 +131,30 @@ export function BeliefForm({ holdExamples = false }) {
           <input
             className="belief-input"
             value={claim}
-            onChange={(e) => setClaim(e.target.value)}
+            onChange={(e) => {
+              typingSound(claim, e.target.value);
+              setClaim(e.target.value);
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Backspace' && e.key !== 'Delete') return;
+              if (!e.repeat) backspaceDown();
+              backspaceHeldRef.current = true;
+            }}
+            onKeyUp={(e) => {
+              if (e.key !== 'Backspace' && e.key !== 'Delete') return;
+              backspaceHeldRef.current = false;
+              backspaceUp();
+            }}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
             disabled={isSubmitting}
             required
           />
-          <div className="belief-input-placeholder-overlay" ref={placeholderOverlayRef} aria-hidden="true" />
+          <div
+            className={`belief-input-placeholder-overlay${idle ? ' is-idle' : ''}`}
+            ref={placeholderOverlayRef}
+            aria-hidden="true"
+          />
         </div>
         <button type="submit" className="button-primary" disabled={isSubmitting}>
           {isSubmitting ? 'Working…' : 'Go'}
