@@ -3,8 +3,7 @@ import { useSkin } from '../skinState.js';
 import { CRT_SOUND_SKINS, COLOR_GLITCH_SKINS, TEXT_GLITCH_SKINS } from '../skins.js';
 import { startLinkGlitches } from '../../components/ui/glitchText.js';
 import * as crt from './crtAudio.js';
-import { startColorGlitch, triggerPop } from './colorGlitch.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { startColorGlitch } from './colorGlitch.js';
 
 /* Mounted once in App. In the skins listed in skins.js it runs the CRT
  * sound (from page load where the browser allows it, otherwise from the
@@ -43,18 +42,11 @@ export function CrtEffects() {
   }, [sound]);
 
   useEffect(() => (glitch ? startColorGlitch() : undefined), [glitch]);
-  const { user } = useAuth();
 
   // Now and then a few letters of a link on screen glitch (glitchText.js).
   useEffect(() => (textGlitch ? startLinkGlitches({ onGlitch: crt.glitchTick }) : undefined), [textGlitch]);
 
-  // Admins get a button that fires the pop back to colour at once (debugging).
-  if (!glitch || !user?.isAdmin) return null;
-  return (
-    <button type="button" className="crt-debug-pop" onClick={triggerPop} title="Fire the colour pop now (admin debug)">
-      ⚡ glitch
-    </button>
-  );
+  return null;
 }
 
 /** The header's speaker button, in the CRT sound skins. */

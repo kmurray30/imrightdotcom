@@ -11,7 +11,8 @@ import { sag, smack } from './crtAudio.js';
  * frame (drawStatic), so no two bursts look alike. Skipped for people who
  * ask for reduced motion and while the tab is hidden.
  *
- * triggerPop() fires the pop at once (the admin debug button). */
+ * triggerPop() fires the pop at once (unused now; wire it to a button to
+ * debug the pop). */
 
 const GAP_MIN_MS = 10_000;
 const GAP_MAX_MS = 30_000;
