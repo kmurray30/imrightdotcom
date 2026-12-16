@@ -411,7 +411,7 @@
   transform: rotate(4deg);
 }
 
-:root[data-skin='notebook'] .article-card:hover {
+:root[data-skin='notebook'] .article-card:is(:hover, .is-touched) {
   transform: rotate(0deg) scale(1.03);
   box-shadow: 0 2px 2px rgba(0, 0, 0, 0.06), 0 20px 24px -12px rgba(0, 0, 0, 0.35);
 }
@@ -430,7 +430,7 @@
   color: var(--graphite);
 }
 
-:root[data-skin='notebook'] .article-card:hover h3 {
+:root[data-skin='notebook'] .article-card:is(:hover, .is-touched) h3 {
   color: var(--ink);
 }
 

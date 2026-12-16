@@ -314,7 +314,7 @@
   transform: rotate(-0.4deg);
 }
 
-:root[data-skin='casefile'] .article-card:hover {
+:root[data-skin='casefile'] .article-card:is(:hover, .is-touched) {
   transform: rotate(0deg) scale(1.025);
   box-shadow: 0 14px 28px rgba(40, 22, 6, 0.45);
   z-index: 2;

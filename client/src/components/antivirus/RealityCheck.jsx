@@ -34,9 +34,11 @@ const SLOT_MARGIN = 40;
 const SEVERITIES = ['low', 'medium', 'high', 'critical'];
 const FALLBACK_THREAT = 'Suspicious claim';
 
+/** The severity the model gave, or null (older articles have none, and a
+ * made-up default would be meaningless). */
 function severityOf(item) {
   const value = String(item?.severity ?? '').toLowerCase().trim();
-  return SEVERITIES.includes(value) ? value : 'high';
+  return SEVERITIES.includes(value) ? value : null;
 }
 
 function threatOf(item) {
@@ -153,10 +155,20 @@ export function SectionThreat({ index, item, rc }) {
                 <dl className="rc-report-facts">
                   <dt>Threat</dt>
                   <dd>{threatOf(item)}</dd>
-                  <dt>Severity</dt>
-                  <dd>
-                    <span className={`rc-severity rc-severity-${severity}`}>{severity}</span>
-                  </dd>
+                  {item.type && (
+                    <>
+                      <dt>Type</dt>
+                      <dd>{item.type}</dd>
+                    </>
+                  )}
+                  {severity && (
+                    <>
+                      <dt>Severity</dt>
+                      <dd>
+                        <span className={`rc-severity rc-severity-${severity}`}>{severity}</span>
+                      </dd>
+                    </>
+                  )}
                 </dl>
                 <span className="rc-report-brand">{PRODUCT_NAME} Antivirus</span>
               </div>

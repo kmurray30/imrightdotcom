@@ -299,7 +299,7 @@
   box-shadow: 4px 4px 0 var(--ink);
 }
 
-:root[data-skin='tabloid'] .article-card:hover {
+:root[data-skin='tabloid'] .article-card:is(:hover, .is-touched) {
   transform: translate(-2px, -2px);
   box-shadow: 6px 6px 0 var(--red);
 }
@@ -318,7 +318,7 @@
   letter-spacing: 0.01em;
 }
 
-:root[data-skin='tabloid'] .article-card:hover h3 {
+:root[data-skin='tabloid'] .article-card:is(:hover, .is-touched) h3 {
   color: var(--red);
 }
 

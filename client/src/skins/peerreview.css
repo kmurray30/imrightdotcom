@@ -343,7 +343,7 @@
   color: var(--muted);
 }
 
-:root[data-skin='peerreview'] .article-card:hover {
+:root[data-skin='peerreview'] .article-card:is(:hover, .is-touched) {
   transform: none;
   box-shadow: none;
 }
@@ -364,7 +364,7 @@
   line-height: 1.3;
 }
 
-:root[data-skin='peerreview'] .article-card:hover h3 {
+:root[data-skin='peerreview'] .article-card:is(:hover, .is-touched) h3 {
   color: var(--navy);
   text-decoration: underline;
   text-decoration-thickness: 1px;

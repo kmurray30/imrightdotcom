@@ -393,7 +393,7 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-:root[data-skin='terminal'] .article-card:hover {
+:root[data-skin='terminal'] .article-card:is(:hover, .is-touched) {
   transform: none;
   border-color: var(--phosphor);
   box-shadow: 0 0 0 1px var(--phosphor), 0 0 24px rgba(57, 255, 106, 0.22);
@@ -405,7 +405,7 @@
   transition: filter 0.2s ease;
 }
 
-:root[data-skin='terminal'] .article-card:hover .article-card-thumbnail {
+:root[data-skin='terminal'] .article-card:is(:hover, .is-touched) .article-card-thumbnail {
   filter: grayscale(1) sepia(1) hue-rotate(68deg) saturate(2.6) brightness(1) contrast(1.15);
 }
 

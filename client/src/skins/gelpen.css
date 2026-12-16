@@ -623,7 +623,7 @@
   transform: rotate(1.1deg);
 }
 
-:root[data-skin='gelpen'] .article-card:hover {
+:root[data-skin='gelpen'] .article-card:is(:hover, .is-touched) {
   transform: rotate(0deg) translate(-2px, -3px);
   box-shadow: 9px 10px 0 var(--gp-card-shadow);
 }
@@ -715,7 +715,7 @@
   transform: rotate(-0.6deg);
 }
 
-:root[data-skin='gelpen'] .discover-feed .article-grid > .article-card:first-child:hover {
+:root[data-skin='gelpen'] .discover-feed .article-grid > .article-card:first-child:is(:hover, .is-touched) {
   transform: rotate(0deg) translate(-2px, -3px);
 }
 

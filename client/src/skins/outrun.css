@@ -345,7 +345,7 @@
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
-:root[data-skin='outrun'] .article-card:hover {
+:root[data-skin='outrun'] .article-card:is(:hover, .is-touched) {
   transform: translateY(-3px);
   border-color: var(--cyan);
   box-shadow: 0 0 0 1px var(--cyan), 0 0 30px rgba(34, 228, 255, 0.45);
@@ -364,7 +364,7 @@
   color: #fff;
 }
 
-:root[data-skin='outrun'] .article-card:hover h3 {
+:root[data-skin='outrun'] .article-card:is(:hover, .is-touched) h3 {
   color: #c8f8ff;
 }
 

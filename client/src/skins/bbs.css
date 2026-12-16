@@ -794,14 +794,14 @@
   overflow: hidden;
 }
 
-:root[data-skin='bbs'] .article-card:hover {
+:root[data-skin='bbs'] .article-card:is(:hover, .is-touched) {
   transform: none;
   border-color: var(--dos-white);
   box-shadow: 6px 6px 0 var(--dos-black);
   text-decoration: none;
 }
 
-:root[data-skin='bbs'] .article-card:hover::before {
+:root[data-skin='bbs'] .article-card:is(:hover, .is-touched)::before {
   background: var(--dos-bcyan);
   color: var(--dos-black);
 }
@@ -813,7 +813,7 @@
   filter: saturate(1.5) contrast(1.15);
 }
 
-:root[data-skin='bbs'] .article-card:hover .article-card-thumbnail {
+:root[data-skin='bbs'] .article-card:is(:hover, .is-touched) .article-card-thumbnail {
   border-bottom-color: var(--dos-white);
 }
 
@@ -825,7 +825,7 @@
   color: var(--dos-yellow);
 }
 
-:root[data-skin='bbs'] .article-card:hover h3 {
+:root[data-skin='bbs'] .article-card:is(:hover, .is-touched) h3 {
   color: var(--dos-white);
 }
 
@@ -871,7 +871,7 @@
   line-height: 0.98;
 }
 
-:root[data-skin='bbs'] .discover-feed .article-grid > .article-card:first-child:hover {
+:root[data-skin='bbs'] .discover-feed .article-grid > .article-card:first-child:is(:hover, .is-touched) {
   border-color: var(--dos-white);
 }
 
@@ -1346,7 +1346,7 @@
     box-shadow: 4px 4px 0 var(--dos-black);
   }
 
-  :root[data-skin='bbs'] .article-card:hover {
+  :root[data-skin='bbs'] .article-card:is(:hover, .is-touched) {
     box-shadow: 4px 4px 0 var(--dos-black);
   }
 

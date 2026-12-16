@@ -358,13 +358,13 @@
   margin-bottom: 0.7rem;
 }
 
-:root[data-skin='swiss'] .article-card:hover {
+:root[data-skin='swiss'] .article-card:is(:hover, .is-touched) {
   transform: none;
   box-shadow: none;
 }
 
-:root[data-skin='swiss'] .article-card:hover::before,
-:root[data-skin='swiss'] .article-card:hover h3 {
+:root[data-skin='swiss'] .article-card:is(:hover, .is-touched)::before,
+:root[data-skin='swiss'] .article-card:is(:hover, .is-touched) h3 {
   color: var(--red);
 }
 
@@ -376,7 +376,7 @@
   transition: filter 0.2s ease;
 }
 
-:root[data-skin='swiss'] .article-card:hover .article-card-thumbnail {
+:root[data-skin='swiss'] .article-card:is(:hover, .is-touched) .article-card-thumbnail {
   filter: grayscale(1) sepia(1) saturate(9) hue-rotate(-40deg) contrast(1.1);
 }
 

@@ -18,6 +18,7 @@ import { FeedbackPage } from './pages/FeedbackPage.jsx';
 import { BunkyLabPage } from './pages/BunkyLabPage.jsx';
 import { SkinsPage } from './skins/SkinsPage.jsx';
 import { CrtEffects } from './skins/crt/CrtEffects.jsx';
+import { startCardHighlight } from './components/discover/cardHighlight.js';
 
 /** When a newer build of the site is live than the one this tab runs (appVersion.js), the next
  * page change loads that page fresh, so the tab picks up the new build. */
@@ -60,6 +61,7 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  useEffect(() => startCardHighlight(), []);
   return (
     <AuthProvider>
       <GuestGateProvider>

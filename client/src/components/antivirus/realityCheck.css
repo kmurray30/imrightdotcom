@@ -82,7 +82,7 @@
 
 :is(#rc-none, .rc-scope) .rc-strip {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
   width: 100%;
   padding: 0.35rem 0.6rem 0.35rem 0.45rem;
@@ -110,10 +110,9 @@
 
 :is(#rc-none, .rc-scope) .rc-strip-text {
   flex: 1;
+  padding-top: 1px;
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   color: var(--rc-ink-soft);
 }
 
@@ -122,12 +121,9 @@
   color: #a3170f;
 }
 
-:is(#rc-none, .rc-scope) .rc-alert.is-open .rc-strip-text {
-  white-space: normal;
-}
-
 :is(#rc-none, .rc-scope) .rc-strip-action {
   flex: none;
+  padding-top: 2px;
   color: var(--rc-accent);
   text-decoration: underline;
   font-size: 12px;

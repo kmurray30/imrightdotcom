@@ -326,7 +326,7 @@
   overflow: visible;
 }
 
-:root[data-skin='broadsheet'] .article-card:hover {
+:root[data-skin='broadsheet'] .article-card:is(:hover, .is-touched) {
   transform: none;
   box-shadow: none;
 }
@@ -339,7 +339,7 @@
   transition: filter 0.25s ease;
 }
 
-:root[data-skin='broadsheet'] .article-card:hover .article-card-thumbnail {
+:root[data-skin='broadsheet'] .article-card:is(:hover, .is-touched) .article-card-thumbnail {
   filter: none;
 }
 
@@ -350,7 +350,7 @@
   letter-spacing: -0.005em;
 }
 
-:root[data-skin='broadsheet'] .article-card:hover h3 {
+:root[data-skin='broadsheet'] .article-card:is(:hover, .is-touched) h3 {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;

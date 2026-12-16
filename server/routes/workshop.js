@@ -203,6 +203,7 @@ workshopRouter.post('/runs/:id/publish', requireAdmin, async (req, res, next) =>
     const rebuttals = plan.includesRebuttals
       ? (stageOutputs(resultData).counterarguer?.sections ?? []).map((section) => ({
           threat: section.threat ?? '',
+          type: section.type ?? '',
           severity: section.severity ?? '',
           blurb: section.blurb ?? '',
           analysis: section.analysis ?? '',

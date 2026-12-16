@@ -727,7 +727,7 @@
   --s: #1f6b14;
 }
 
-:root[data-skin='arcade'] .article-card:hover {
+:root[data-skin='arcade'] .article-card:is(:hover, .is-touched) {
   transform: translate(-2px, -2px);
   box-shadow: 0 -4px 0 0 #fff, 0 4px 0 0 #fff, -4px 0 0 0 #fff, 4px 0 0 0 #fff, 10px 10px 0 0 var(--c);
 }
@@ -780,7 +780,7 @@
   color: #fff;
 }
 
-:root[data-skin='arcade'] .article-card:hover h3 {
+:root[data-skin='arcade'] .article-card:is(:hover, .is-touched) h3 {
   color: var(--c);
 }
 
@@ -1380,7 +1380,7 @@
     box-shadow: 0 -3px 0 0 var(--c), 0 3px 0 0 var(--c), -3px 0 0 0 var(--c), 3px 0 0 0 var(--c), 6px 6px 0 0 var(--s);
   }
 
-  :root[data-skin='arcade'] .article-card:hover {
+  :root[data-skin='arcade'] .article-card:is(:hover, .is-touched) {
     box-shadow: 0 -3px 0 0 #fff, 0 3px 0 0 #fff, -3px 0 0 0 #fff, 3px 0 0 0 #fff, 7px 7px 0 0 var(--c);
   }
 

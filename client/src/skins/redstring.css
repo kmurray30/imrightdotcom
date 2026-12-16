@@ -679,7 +679,7 @@
   transform: rotate(-0.4deg);
 }
 
-:root[data-skin='redstring'] .article-card:hover {
+:root[data-skin='redstring'] .article-card:is(:hover, .is-touched) {
   z-index: 5;
   transform: rotate(0deg) scale(1.03);
   box-shadow: none;
@@ -703,7 +703,7 @@
   color: var(--ink);
 }
 
-:root[data-skin='redstring'] .article-card:hover h3 {
+:root[data-skin='redstring'] .article-card:is(:hover, .is-touched) h3 {
   color: var(--marker);
 }
 

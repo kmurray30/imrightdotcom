@@ -559,7 +559,7 @@
   transition: none;
 }
 
-:root[data-skin='dialup'] .article-card:hover {
+:root[data-skin='dialup'] .article-card:is(:hover, .is-touched) {
   transform: none;
   box-shadow: var(--bevel-out);
   outline: 1px dotted #000;
@@ -584,7 +584,7 @@
   text-decoration: underline;
 }
 
-:root[data-skin='dialup'] .article-card:hover h3 {
+:root[data-skin='dialup'] .article-card:is(:hover, .is-touched) h3 {
   color: var(--link-dark);
 }
 

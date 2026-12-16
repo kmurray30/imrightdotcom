@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { backspace as backspaceSound, key as keystrokeSound } from '../../skins/crt/crtAudio.js';
+import { backspaceDown, backspaceUp, key as keystrokeSound } from '../../skins/crt/crtAudio.js';
 
 const PLACEHOLDER_SUGGESTIONS_URL = '/api/placeholder-suggestions';
 const PLACEHOLDER_ANIMATION_SPEED_URL = '/config/placeholder_animation_speed.txt';
@@ -137,8 +137,10 @@ export function useAnimatedPlaceholder(overlayRef, isPaused) {
         return;
       }
       setOverlayText(word.slice(0, index));
-      // A held backspace, in skins with the CRT sound (a no-op elsewhere).
-      if (index < word.length) backspaceSound(index === word.length - 1);
+      // The backspace key held down for the whole delete, then let go, in
+      // skins with the CRT sound (a no-op elsewhere).
+      if (index === word.length - 1) backspaceDown();
+      if (index === 0) backspaceUp();
       if (index > 0) {
         schedule(() => deleteWord(word, index - 1), BASE_DELETE_DELAY_MS / speedMultiplier);
       } else {

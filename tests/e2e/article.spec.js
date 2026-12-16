@@ -338,6 +338,7 @@ test.describe('Article page', () => {
     const report = firstAlert.locator('.rc-report');
     await expect(report).toContainText('The cited documents do not actually say that.');
     await expect(report).toContainText('high');
+    await expect(report).toContainText('Out of Context');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await strip.click();
     await expect(report).toHaveCount(0);

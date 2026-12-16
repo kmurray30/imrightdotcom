@@ -318,7 +318,7 @@
   background: #dcf3ff;
 }
 
-:root[data-skin='pop'] .article-card:hover {
+:root[data-skin='pop'] .article-card:is(:hover, .is-touched) {
   transform: translate(-3px, -3px) rotate(-0.4deg);
   box-shadow: 8px 8px 0 var(--ink);
 }

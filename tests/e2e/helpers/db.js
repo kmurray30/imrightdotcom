@@ -105,12 +105,14 @@ export function buildFixtureArticleData({ slug, claim, withImages = true, withCo
     articleData.counterarguments = [
       {
         threat: 'Made-up citation',
+        type: 'Out of Context',
         severity: 'high',
         blurb: 'The documents they cite do NOT say that.',
         analysis: 'Read the source.\n\nThe cited documents do not actually say that.',
       },
       {
         threat: 'Correlation is not causation',
+        type: 'False Cause',
         severity: 'medium',
         blurb: 'Two things happening together is not one causing the other.',
         analysis: 'This claim conflates correlation with causation.',

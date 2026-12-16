@@ -392,7 +392,7 @@
   color: var(--text);
 }
 
-:root[data-skin='gilded'] .article-card:hover {
+:root[data-skin='gilded'] .article-card:is(:hover, .is-touched) {
   transform: none;
   box-shadow: none;
 }
@@ -407,7 +407,7 @@
   transition: filter 0.35s ease;
 }
 
-:root[data-skin='gilded'] .article-card:hover .article-card-thumbnail {
+:root[data-skin='gilded'] .article-card:is(:hover, .is-touched) .article-card-thumbnail {
   filter: none;
 }
 
@@ -418,7 +418,7 @@
   transition: color 0.2s ease;
 }
 
-:root[data-skin='gilded'] .article-card:hover h3 {
+:root[data-skin='gilded'] .article-card:is(:hover, .is-touched) h3 {
   color: var(--gold-light);
 }
 

@@ -567,7 +567,7 @@
   box-shadow: 5px 5px 0 var(--ink);
 }
 
-:root[data-skin='infomercial'] .article-card:hover {
+:root[data-skin='infomercial'] .article-card:is(:hover, .is-touched) {
   transform: translate(-2px, -2px);
   box-shadow: 7px 7px 0 var(--red);
 }
@@ -586,7 +586,7 @@
   text-shadow: var(--vhs-split);
 }
 
-:root[data-skin='infomercial'] .article-card:hover h3 {
+:root[data-skin='infomercial'] .article-card:is(:hover, .is-touched) h3 {
   color: var(--red);
 }
 

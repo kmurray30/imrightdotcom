@@ -295,7 +295,7 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-:root[data-skin='midnight'] .article-card:hover {
+:root[data-skin='midnight'] .article-card:is(:hover, .is-touched) {
   transform: translateY(-3px);
   border-color: rgba(255, 138, 92, 0.4);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 106, 77, 0.18), 0 0 40px rgba(255, 79, 126, 0.12);
@@ -306,7 +306,7 @@
   transition: opacity 0.2s ease;
 }
 
-:root[data-skin='midnight'] .article-card:hover .article-card-thumbnail {
+:root[data-skin='midnight'] .article-card:is(:hover, .is-touched) .article-card-thumbnail {
   opacity: 1;
 }
 

@@ -408,7 +408,7 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-:root[data-skin='hacker'] .article-card:hover {
+:root[data-skin='hacker'] .article-card:is(:hover, .is-touched) {
   transform: none;
   border-color: var(--phosphor);
   box-shadow: 0 0 0 1px var(--phosphor), 0 0 24px rgba(0, 229, 255, 0.22);
@@ -809,7 +809,7 @@
   overflow: hidden;
 }
 
-:root[data-skin='hacker'] .article-card:hover {
+:root[data-skin='hacker'] .article-card:is(:hover, .is-touched) {
   border-color: var(--hk-magenta);
   box-shadow: 0 0 0 1px rgba(255, 62, 165, 0.35), 0 0 26px rgba(255, 62, 165, 0.15);
 }
@@ -1090,12 +1090,12 @@
   ) 0 0 / 100% 250% no-repeat;
 }
 
-:root[data-skin='hacker'] .article-card:has(.photo-frame-thumbnail):hover::before {
+:root[data-skin='hacker'] .article-card:has(.photo-frame-thumbnail):is(:hover, .is-touched)::before {
   opacity: 1;
   animation: hk-photo-scan 1.1s ease-out 1 forwards;
 }
 
-:root[data-skin='hacker'] .article-card:hover .photo-frame-thumbnail img {
+:root[data-skin='hacker'] .article-card:is(:hover, .is-touched) .photo-frame-thumbnail img {
   filter: sepia(0.1) saturate(1.5) contrast(1.22) brightness(1.06) hue-rotate(-5deg);
   animation: hk-photo-glitch 0.32s steps(2, end) 1;
 }
@@ -1115,8 +1115,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root[data-skin='hacker'] .article-card:has(.photo-frame-thumbnail):hover::before,
-  :root[data-skin='hacker'] .article-card:hover .photo-frame-thumbnail img {
+  :root[data-skin='hacker'] .article-card:has(.photo-frame-thumbnail):is(:hover, .is-touched)::before,
+  :root[data-skin='hacker'] .article-card:is(:hover, .is-touched) .photo-frame-thumbnail img {
     animation: none;
   }
 }
