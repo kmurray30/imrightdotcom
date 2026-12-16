@@ -8,14 +8,17 @@ import { useEffect, useRef, useState } from 'react';
  * people who ask for reduced motion just see the text. Letters not typed yet
  * keep their space (visibility: hidden), so nothing reflows while it plays.
  *
- * Props: text; delay (ms before the first letter); onDone; replayKey (change
- * it to play again). */
+ * Props: text; delay (ms before the first letter); waiting (hold every letter
+ * back until it turns false, e.g. until the line above is done); onDone;
+ * onTick (called as letters flicker, at most every TICK_MS, e.g. for a
+ * sound); replayKey (change it to play again). */
 
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!<>-_\\/[]{}=+*^?#$%&@~|;:';
 const TYPE_STEP_MS = 32; // a new letter starts every this many ms
 const SCRAMBLE_MIN_MS = 110; // how long each letter flickers before locking in
 const SCRAMBLE_MAX_MS = 260;
 const FLICKER_MS = 28; // a scrambling letter changes glyph this often
+const TICK_MS = 45; // onTick fires at most this often
 
 function randomGlyph() {
   return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
@@ -25,12 +28,18 @@ function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function ScrambleText({ text, delay = 0, onDone, replayKey = 0 }) {
+export function ScrambleText({ text, delay = 0, waiting = false, onDone, onTick, replayKey = 0 }) {
   const [frame, setFrame] = useState(null); // null = show the plain text
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
+  const onTickRef = useRef(onTick);
+  onTickRef.current = onTick;
 
   useEffect(() => {
+    if (waiting && !prefersReducedMotion()) {
+      setFrame([...text].map((ch) => ({ ch, state: ch === ' ' ? 'set' : 'hidden' })));
+      return undefined;
+    }
     if (prefersReducedMotion()) {
       setFrame(null);
       onDoneRef.current?.();
@@ -43,6 +52,7 @@ export function ScrambleText({ text, delay = 0, onDone, replayKey = 0 }) {
     const glyphs = chars.map(() => randomGlyph());
     const lastFlick = chars.map(() => 0);
     let start = null;
+    let lastTick = 0;
     let raf = 0;
 
     const tick = (now) => {
@@ -60,6 +70,10 @@ export function ScrambleText({ text, delay = 0, onDone, replayKey = 0 }) {
         }
         return { ch: glyphs[i], state: 'scramble' };
       });
+      if (!done && now - lastTick >= TICK_MS && next.some((c) => c.state === 'scramble')) {
+        lastTick = now;
+        onTickRef.current?.();
+      }
       if (done) {
         setFrame(null);
         onDoneRef.current?.();
@@ -72,7 +86,7 @@ export function ScrambleText({ text, delay = 0, onDone, replayKey = 0 }) {
     setFrame(chars.map((ch) => ({ ch, state: ch === ' ' ? 'set' : 'hidden' })));
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [text, delay, replayKey]);
+  }, [text, delay, waiting, replayKey]);
 
   if (!frame) return text;
   return (

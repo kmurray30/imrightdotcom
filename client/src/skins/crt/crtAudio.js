@@ -5,6 +5,7 @@
  *              warbling electrical whirr, faint hiss and the high flyback
  *              whine.
  *   key()      one keystroke click (the example beliefs typing out).
+ *   glitchTick()  a blip of digital chatter (the title scrambling in).
  *   sag(s)     the hum drops in pitch and level over s seconds (the screen
  *              fading to gray), until...
  *   smack()    a burst of static and a thump as the colour comes back.
@@ -15,7 +16,7 @@
 
 const MUTE_KEY = 'imright-sound';
 const HUM_LEVEL = 0.5; // the hum bus, relative to master
-const MASTER_LEVEL = 0.32;
+const MASTER_LEVEL = 0.13;
 
 let ctx = null;
 let master = null;
@@ -150,8 +151,8 @@ export function powerOn() {
   const t = ctx.currentTime + 0.02;
 
   // Relay thunk, a crackle of static as the tube charges, and the degauss coil.
-  thump(t, 55, 0.7, 0.4);
-  crackle(t + 0.05, 0.5, 0.18);
+  thump(t, 55, 0.45, 0.4);
+  crackle(t + 0.05, 0.5, 0.1);
   const degauss = ctx.createOscillator();
   const dg = ctx.createGain();
   const wobble = ctx.createOscillator();
@@ -254,37 +255,37 @@ export function sag(seconds) {
   humOscs.forEach(({ osc, freq }) => {
     osc.frequency.cancelScheduledValues(t);
     osc.frequency.setValueAtTime(osc.frequency.value, t);
-    osc.frequency.linearRampToValueAtTime(freq * 0.94, t + seconds);
+    osc.frequency.linearRampToValueAtTime(freq * 0.97, t + seconds);
   });
   humBus.gain.cancelScheduledValues(t);
   humBus.gain.setValueAtTime(humBus.gain.value, t);
-  humBus.gain.linearRampToValueAtTime(HUM_LEVEL * 0.55, t + seconds);
+  humBus.gain.linearRampToValueAtTime(HUM_LEVEL * 0.75, t + seconds);
 }
 
 /** Static and a thump as the screen gets smacked back into colour. */
 export function smack() {
   if (!ctx || muted || !enabled) return;
   const t = ctx.currentTime + 0.01;
-  thump(t, 80, 0.8, 0.25);
-  crackle(t, 0.45, 0.45, 1800);
+  thump(t, 80, 0.35, 0.2);
+  crackle(t, 0.35, 0.16, 2200);
   // A quick rising zap as the colour comes back.
   const zap = ctx.createOscillator();
   const zg = ctx.createGain();
   zap.type = 'square';
   zap.frequency.setValueAtTime(300, t);
   zap.frequency.exponentialRampToValueAtTime(2400, t + 0.12);
-  envelope(zg, t, 0.005, 0.06, 0.14);
+  envelope(zg, t, 0.005, 0.02, 0.12);
   zap.connect(zg).connect(master);
   zap.start(t);
   zap.stop(t + 0.2);
   if (humOn) {
     humOscs.forEach(({ osc, freq }) => {
       osc.frequency.cancelScheduledValues(t);
-      osc.frequency.setValueAtTime(freq * 1.03, t);
+      osc.frequency.setValueAtTime(freq * 1.015, t);
       osc.frequency.exponentialRampToValueAtTime(freq, t + 0.4);
     });
     humBus.gain.cancelScheduledValues(t);
-    humBus.gain.setValueAtTime(HUM_LEVEL * 1.3, t);
+    humBus.gain.setValueAtTime(HUM_LEVEL * 1.12, t);
     humBus.gain.linearRampToValueAtTime(HUM_LEVEL, t + 0.5);
   }
 }
@@ -299,7 +300,7 @@ export function key() {
   bp.frequency.value = 1800 + Math.random() * 2200;
   bp.Q.value = 1.4;
   const g = ctx.createGain();
-  envelope(g, t, 0.002, 0.35 + Math.random() * 0.25, 0.035);
+  envelope(g, t, 0.002, 0.16 + Math.random() * 0.1, 0.03);
   src.connect(bp).connect(g).connect(master);
   src.start(t, Math.random() * 1.5);
   src.stop(t + 0.06);
@@ -307,10 +308,24 @@ export function key() {
   const tick = ctx.createOscillator();
   const tg = ctx.createGain();
   tick.frequency.value = 140 + Math.random() * 60;
-  envelope(tg, t, 0.002, 0.12, 0.03);
+  envelope(tg, t, 0.002, 0.05, 0.03);
   tick.connect(tg).connect(master);
   tick.start(t);
   tick.stop(t + 0.05);
+}
+
+/** One blip of digital chatter, for text scrambling on screen. */
+export function glitchTick() {
+  if (!ctx || muted || !enabled || ctx.state !== 'running') return;
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = Math.random() < 0.5 ? 'square' : 'sawtooth';
+  osc.frequency.value = 900 + Math.random() * 3200;
+  envelope(g, t, 0.001, 0.035 + Math.random() * 0.03, 0.012 + Math.random() * 0.018);
+  osc.connect(g).connect(master);
+  osc.start(t);
+  osc.stop(t + 0.05);
 }
 
 /** Stops the hum (leaving the skin). */

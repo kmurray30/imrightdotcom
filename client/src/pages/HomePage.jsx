@@ -4,19 +4,23 @@ import { DiscoverFeed } from '../components/discover/DiscoverFeed.jsx';
 import { ScrambleText } from '../components/ui/ScrambleText.jsx';
 import { useSkin } from '../skins/skinState.js';
 import { TITLE_SCRAMBLE_SKINS } from '../skins/skins.js';
+import { glitchTick } from '../skins/crt/crtAudio.js';
 
 const LEAD = 'State any belief.';
 const PUNCH = "We'll prove you right.";
+const BEAT_MS = 420; // the pause between the two lines
 
 export function HomePage() {
   const scramble = TITLE_SCRAMBLE_SKINS.includes(useSkin());
   const [playing, setPlaying] = useState(true);
   const [replayKey, setReplayKey] = useState(0);
+  const [leadDone, setLeadDone] = useState(false);
 
   // Hovering the title plays it again (once it has finished).
   const replay = () => {
     if (playing) return;
     setPlaying(true);
+    setLeadDone(false);
     setReplayKey((k) => k + 1);
   };
 
@@ -26,13 +30,21 @@ export function HomePage() {
         {scramble ? (
           <p className={`tagline is-scramble${playing ? ' is-scrambling' : ''}`} onPointerEnter={replay}>
             <span className="tagline-lead">
-              <ScrambleText text={LEAD} delay={120} replayKey={replayKey} />
+              <ScrambleText
+                text={LEAD}
+                delay={120}
+                replayKey={replayKey}
+                onTick={glitchTick}
+                onDone={() => setLeadDone(true)}
+              />
             </span>{' '}
             <span className="tagline-punch">
               <ScrambleText
                 text={PUNCH}
-                delay={120 + LEAD.length * 32 + 80}
+                delay={BEAT_MS}
+                waiting={!leadDone}
                 replayKey={replayKey}
+                onTick={glitchTick}
                 onDone={() => setPlaying(false)}
               />
             </span>

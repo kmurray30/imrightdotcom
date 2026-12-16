@@ -1,8 +1,9 @@
 import { sag, smack } from './crtAudio.js';
 
-/* Every 10-30 seconds the screen slowly drains to gray, as if the tube were
+/* Every 10-30 seconds the screen slowly, barely perceptibly, loses some of
+ * its colour, as if the tube were
  * dying, then gets smacked back into colour: a flash, colour fringing,
- * static and a tear line, with a thump and crackle (crtAudio.js).
+ * a little static and a tear line, with a thump and crackle (crtAudio.js).
  *
  * It works with a full-screen, click-through overlay whose backdrop-filter
  * grays out whatever is under it (styles: .crt-fx in the skin's CSS), so the
@@ -11,9 +12,9 @@ import { sag, smack } from './crtAudio.js';
 
 const GAP_MIN_MS = 10_000;
 const GAP_MAX_MS = 30_000;
-const FADE_MS = 7_000;
-const HOLD_MIN_MS = 1_000;
-const HOLD_MAX_MS = 2_500;
+const FADE_MS = 18_000;
+const HOLD_MIN_MS = 1_500;
+const HOLD_MAX_MS = 4_000;
 const SMACK_MS = 560;
 
 function between(min, max) {
