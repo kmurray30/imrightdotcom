@@ -1,4 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ScrambleText } from '../ui/ScrambleText.jsx';
+import { GLITCH, decodeElement, prefersReducedMotion } from '../ui/glitchText.js';
+import { glitchTick } from '../../skins/crt/crtAudio.js';
+import { useSkin } from '../../skins/skinState.js';
+import { TEXT_GLITCH_SKINS } from '../../skins/skins.js';
 import { HeroImage, SectionImage } from './ArticleImages.jsx';
 import { BunkyCallout } from './BunkyCounterarguments.jsx';
 import { paragraphText, renderParagraphWithCitations } from './renderCitations.jsx';
@@ -52,15 +57,70 @@ function useCounterarguments(articleId, initial, shouldPoll) {
 
 const NO_CITATIONS = [];
 
+// The body's text blocks that decode as they scroll in (glitch-text skins).
+const DECODE_BLOCKS = '.article-intro, .article-section > h2, .article-paragraph, .article-conclusion';
+
+/** In the glitch-text skins, each text block of the article starts as
+ * scrambled glyphs and resolves as it scrolls into view (once). Blocks
+ * already on screen are scrambled before the first paint and resolve in
+ * turn. See decodeElement in glitchText.js. */
+function useDecodeOnScroll(articleRef, enabled) {
+  useLayoutEffect(() => {
+    const root = articleRef.current;
+    if (!enabled || !root || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return undefined;
+    const started = new WeakSet();
+    const cancels = [];
+    const run = (block, delay) => {
+      if (started.has(block)) return;
+      started.add(block);
+      cancels.push(decodeElement(block, { delay, onTick: glitchTick }));
+    };
+    const height = window.innerHeight;
+    let order = 0;
+    root.querySelectorAll(DECODE_BLOCKS).forEach((block) => {
+      const r = block.getBoundingClientRect();
+      if (r.top < height && r.bottom > 0) run(block, GLITCH.decodeFirstDelayMs + order++ * GLITCH.decodeStaggerMs);
+    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            run(entry.target, 0);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      // Start just before a block scrolls in, so it arrives scrambled.
+      { rootMargin: '0px 0px 8% 0px' }
+    );
+    root.querySelectorAll(DECODE_BLOCKS).forEach((block) => {
+      if (!started.has(block)) observer.observe(block);
+    });
+    return () => {
+      observer.disconnect();
+      cancels.forEach((cancel) => cancel());
+    };
+  }, [articleRef, enabled]);
+}
+
 export function ArticleBody({ articleId, articleData, pollForCounterarguments = false, kicker = null, header = null }) {
   const { headline, intro, conclusion, sections = [], citations: savedCitations, images, slug } = articleData ?? {};
   const citations = useHealedCitations(savedCitations ?? NO_CITATIONS);
   const counterarguments = useCounterarguments(articleId, articleData?.counterarguments, pollForCounterarguments);
+  const glitch = TEXT_GLITCH_SKINS.includes(useSkin());
+  const articleRef = useRef(null);
+  useDecodeOnScroll(articleRef, glitch);
 
   return (
-    <article className="article-body">
+    <article className="article-body" ref={articleRef}>
       {kicker}
-      <h1 className="article-headline">{headline}</h1>
+      <h1 className="article-headline">
+        {glitch && headline ? (
+          <ScrambleText text={headline} delay={GLITCH.articleTitleDelayMs} onTick={glitchTick} />
+        ) : (
+          headline
+        )}
+      </h1>
       {header}
       <HeroImage slug={slug} images={images} />
       {intro && <Paragraphs paragraphs={intro} citations={citations} className="article-intro" />}

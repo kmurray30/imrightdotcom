@@ -1,17 +1,20 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useSkin } from '../skinState.js';
-import { CRT_SOUND_SKINS, COLOR_GLITCH_SKINS } from '../skins.js';
+import { CRT_SOUND_SKINS, COLOR_GLITCH_SKINS, TEXT_GLITCH_SKINS } from '../skins.js';
+import { startLinkGlitches } from '../../components/ui/glitchText.js';
 import * as crt from './crtAudio.js';
 import { startColorGlitch } from './colorGlitch.js';
 
 /* Mounted once in App. In the skins listed in skins.js it runs the CRT
  * sound (from page load where the browser allows it, otherwise from the
- * first click, tap or keypress) and the colour-fade glitch. Leaving those skins stops
+ * first click, tap or keypress), the colour-fade glitch and, in the
+ * glitch-text skins, the link-text glitches. Leaving those skins stops
  * both. */
 export function CrtEffects() {
   const skin = useSkin();
   const sound = CRT_SOUND_SKINS.includes(skin);
   const glitch = COLOR_GLITCH_SKINS.includes(skin);
+  const textGlitch = TEXT_GLITCH_SKINS.includes(skin);
 
   useEffect(() => {
     if (!sound) return undefined;
@@ -39,6 +42,9 @@ export function CrtEffects() {
   }, [sound]);
 
   useEffect(() => (glitch ? startColorGlitch() : undefined), [glitch]);
+
+  // Now and then a few letters of a link on screen glitch (glitchText.js).
+  useEffect(() => (textGlitch ? startLinkGlitches({ onGlitch: crt.glitchTick }) : undefined), [textGlitch]);
 
   return null;
 }

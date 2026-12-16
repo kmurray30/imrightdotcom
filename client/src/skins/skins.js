@@ -14,9 +14,11 @@
  * the top without scrolling. The rest follow in SKINS order. */
 export const FEATURED_SKINS = ['redstring', 'hacker', 'terminal'];
 
-/** Skins whose home-page title types itself out with the "hyperglitch"
- * scramble (components/ui/ScrambleText.jsx). Empty this list to turn it off. */
-export const TITLE_SCRAMBLE_SKINS = ['hacker'];
+/** Skins with the glitch-text effects: the home and article titles typing
+ * themselves out, the article body decoding as it scrolls in, and glitches in
+ * link text (components/ui/glitchText.js, whose GLITCH settings they all
+ * share). Empty this list to turn them off. */
+export const TEXT_GLITCH_SKINS = ['hacker'];
 
 /** Skins with the CRT monitor's sound: a hum from the first click on, and
  * keystroke clicks as the example beliefs type out (skins/crt/). Empty this

@@ -3,15 +3,15 @@ import { BeliefForm } from '../components/idea-input/BeliefForm.jsx';
 import { DiscoverFeed } from '../components/discover/DiscoverFeed.jsx';
 import { ScrambleText } from '../components/ui/ScrambleText.jsx';
 import { useSkin } from '../skins/skinState.js';
-import { TITLE_SCRAMBLE_SKINS } from '../skins/skins.js';
+import { TEXT_GLITCH_SKINS } from '../skins/skins.js';
+import { GLITCH } from '../components/ui/glitchText.js';
 import { glitchTick } from '../skins/crt/crtAudio.js';
 
 const LEAD = 'State any belief.';
 const PUNCH = "We'll prove you right.";
-const BEAT_MS = 420; // the pause between the two lines
 
 export function HomePage() {
-  const scramble = TITLE_SCRAMBLE_SKINS.includes(useSkin());
+  const scramble = TEXT_GLITCH_SKINS.includes(useSkin());
   const [playing, setPlaying] = useState(true);
   const [replayKey, setReplayKey] = useState(0);
   const [leadDone, setLeadDone] = useState(false);
@@ -41,7 +41,7 @@ export function HomePage() {
             <span className="tagline-punch">
               <ScrambleText
                 text={PUNCH}
-                delay={BEAT_MS}
+                delay={GLITCH.lineBeatMs}
                 waiting={!leadDone}
                 replayKey={replayKey}
                 onTick={glitchTick}

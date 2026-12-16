@@ -7,7 +7,7 @@
  *   glitchTick()  a blip of digital chatter (the title scrambling in).
  *   sag(s)     the hum drops in pitch and level over s seconds (the screen
  *              fading to gray), until...
- *   smack()    a burst of static and a thump as the colour comes back.
+ *   smack()    a soft bloop as the colour comes back.
  *
  * Browsers only let a page make sound after the visitor clicks or types, so
  * nothing plays until then (see CrtEffects.jsx). Everything is a no-op while
@@ -218,31 +218,43 @@ export function sag(seconds) {
   humBus.gain.linearRampToValueAtTime(HUM_LEVEL * 0.75, t + seconds);
 }
 
-/** Static and a thump as the screen gets smacked back into colour. */
+/** A soft bloop as the colour pops back: a gentle rising tone and a breath
+ * of air, with the hum easing back up. */
 export function smack() {
   if (!ctx || muted || !enabled) return;
   const t = ctx.currentTime + 0.01;
-  thump(t, 80, 0.35, 0.2);
-  crackle(t, 0.35, 0.16, 2200);
-  // A quick rising zap as the colour comes back.
-  const zap = ctx.createOscillator();
-  const zg = ctx.createGain();
-  zap.type = 'square';
-  zap.frequency.setValueAtTime(300, t);
-  zap.frequency.exponentialRampToValueAtTime(2400, t + 0.12);
-  envelope(zg, t, 0.005, 0.02, 0.12);
-  zap.connect(zg).connect(master);
-  zap.start(t);
-  zap.stop(t + 0.2);
+  const bloop = ctx.createOscillator();
+  const bg = ctx.createGain();
+  bloop.type = 'sine';
+  bloop.frequency.setValueAtTime(260, t);
+  bloop.frequency.exponentialRampToValueAtTime(520, t + 0.16);
+  bg.gain.setValueAtTime(0.0001, t);
+  bg.gain.exponentialRampToValueAtTime(0.09, t + 0.04);
+  bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+  bloop.connect(bg).connect(master);
+  bloop.start(t);
+  bloop.stop(t + 0.45);
+  const air = noiseSource();
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(600, t);
+  lp.frequency.exponentialRampToValueAtTime(2400, t + 0.25);
+  const ag = ctx.createGain();
+  ag.gain.setValueAtTime(0.0001, t);
+  ag.gain.exponentialRampToValueAtTime(0.04, t + 0.08);
+  ag.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+  air.connect(lp).connect(ag).connect(master);
+  air.start(t, Math.random());
+  air.stop(t + 0.45);
   if (humOn) {
     humOscs.forEach(({ osc, freq }) => {
       osc.frequency.cancelScheduledValues(t);
-      osc.frequency.setValueAtTime(freq * 1.015, t);
-      osc.frequency.exponentialRampToValueAtTime(freq, t + 0.4);
+      osc.frequency.setValueAtTime(osc.frequency.value, t);
+      osc.frequency.exponentialRampToValueAtTime(freq, t + 0.6);
     });
     humBus.gain.cancelScheduledValues(t);
-    humBus.gain.setValueAtTime(HUM_LEVEL * 1.12, t);
-    humBus.gain.linearRampToValueAtTime(HUM_LEVEL, t + 0.5);
+    humBus.gain.setValueAtTime(humBus.gain.value, t);
+    humBus.gain.linearRampToValueAtTime(HUM_LEVEL, t + 0.6);
   }
 }
 

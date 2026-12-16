@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { GLITCH, prefersReducedMotion, randomGlyph } from './glitchText.js';
 
 /* "Hyperglitch" text: the words type themselves out left to right, and each
  * letter flickers through random glyphs for a split second before it locks
@@ -10,23 +11,9 @@ import { useEffect, useRef, useState } from 'react';
  *
  * Props: text; delay (ms before the first letter); waiting (hold every letter
  * back until it turns false, e.g. until the line above is done); onDone;
- * onTick (called as letters flicker, at most every TICK_MS, e.g. for a
- * sound); replayKey (change it to play again). */
-
-const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!<>-_\\/[]{}=+*^?#$%&@~|;:';
-const TYPE_STEP_MS = 32; // a new letter starts every this many ms
-const SCRAMBLE_MIN_MS = 110; // how long each letter flickers before locking in
-const SCRAMBLE_MAX_MS = 260;
-const FLICKER_MS = 28; // a scrambling letter changes glyph this often
-const TICK_MS = 45; // onTick fires at most this often
-
-function randomGlyph() {
-  return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-}
-
-function prefersReducedMotion() {
-  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
+ * onTick (called as letters flicker, at most every GLITCH.tickMs, e.g. for a
+ * sound); replayKey (change it to play again). Timings: GLITCH in
+ * glitchText.js, shared with every other glitch-text effect. */
 
 export function ScrambleText({ text, delay = 0, waiting = false, onDone, onTick, replayKey = 0 }) {
   const [frame, setFrame] = useState(null); // null = show the plain text
@@ -47,7 +34,7 @@ export function ScrambleText({ text, delay = 0, waiting = false, onDone, onTick,
     }
     const chars = [...text];
     const settleAt = chars.map(
-      (_, i) => delay + i * TYPE_STEP_MS + SCRAMBLE_MIN_MS + Math.random() * (SCRAMBLE_MAX_MS - SCRAMBLE_MIN_MS)
+      (_, i) => delay + i * GLITCH.typeStepMs + GLITCH.scrambleMinMs + Math.random() * (GLITCH.scrambleMaxMs - GLITCH.scrambleMinMs)
     );
     const glyphs = chars.map(() => randomGlyph());
     const lastFlick = chars.map(() => 0);
@@ -60,17 +47,17 @@ export function ScrambleText({ text, delay = 0, waiting = false, onDone, onTick,
       const t = now - start;
       let done = true;
       const next = chars.map((ch, i) => {
-        const appearAt = delay + i * TYPE_STEP_MS;
+        const appearAt = delay + i * GLITCH.typeStepMs;
         if (ch === ' ' || t >= settleAt[i]) return { ch, state: 'set' };
         done = false;
         if (t < appearAt) return { ch, state: 'hidden' };
-        if (now - lastFlick[i] >= FLICKER_MS) {
+        if (now - lastFlick[i] >= GLITCH.flickerMs) {
           glyphs[i] = randomGlyph();
           lastFlick[i] = now;
         }
         return { ch: glyphs[i], state: 'scramble' };
       });
-      if (!done && now - lastTick >= TICK_MS && next.some((c) => c.state === 'scramble')) {
+      if (!done && now - lastTick >= GLITCH.tickMs && next.some((c) => c.state === 'scramble')) {
         lastTick = now;
         onTickRef.current?.();
       }
