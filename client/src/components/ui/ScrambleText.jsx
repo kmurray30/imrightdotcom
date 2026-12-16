@@ -12,10 +12,21 @@ import { GLITCH, prefersReducedMotion, randomGlyph } from './glitchText.js';
  * Props: text; delay (ms before the first letter); waiting (hold every letter
  * back until it turns false, e.g. until the line above is done); onDone;
  * onTick (called as letters flicker, at most every GLITCH.tickMs, e.g. for a
- * sound); replayKey (change it to play again). Timings: GLITCH in
+ * sound); replayKey (change it to play again); stepMs, scrambleMinMs,
+ * scrambleMaxMs (default: the shared timings). Timings: GLITCH in
  * glitchText.js, shared with every other glitch-text effect. */
 
-export function ScrambleText({ text, delay = 0, waiting = false, onDone, onTick, replayKey = 0 }) {
+export function ScrambleText({
+  text,
+  delay = 0,
+  waiting = false,
+  onDone,
+  onTick,
+  replayKey = 0,
+  stepMs = GLITCH.typeStepMs,
+  scrambleMinMs = GLITCH.scrambleMinMs,
+  scrambleMaxMs = GLITCH.scrambleMaxMs,
+}) {
   const [frame, setFrame] = useState(null); // null = show the plain text
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
@@ -34,7 +45,7 @@ export function ScrambleText({ text, delay = 0, waiting = false, onDone, onTick,
     }
     const chars = [...text];
     const settleAt = chars.map(
-      (_, i) => delay + i * GLITCH.typeStepMs + GLITCH.scrambleMinMs + Math.random() * (GLITCH.scrambleMaxMs - GLITCH.scrambleMinMs)
+      (_, i) => delay + i * stepMs + scrambleMinMs + Math.random() * (scrambleMaxMs - scrambleMinMs)
     );
     const glyphs = chars.map(() => randomGlyph());
     const lastFlick = chars.map(() => 0);
@@ -47,7 +58,7 @@ export function ScrambleText({ text, delay = 0, waiting = false, onDone, onTick,
       const t = now - start;
       let done = true;
       const next = chars.map((ch, i) => {
-        const appearAt = delay + i * GLITCH.typeStepMs;
+        const appearAt = delay + i * stepMs;
         if (ch === ' ' || t >= settleAt[i]) return { ch, state: 'set' };
         done = false;
         if (t < appearAt) return { ch, state: 'hidden' };
@@ -73,7 +84,7 @@ export function ScrambleText({ text, delay = 0, waiting = false, onDone, onTick,
     setFrame(chars.map((ch) => ({ ch, state: ch === ' ' ? 'set' : 'hidden' })));
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [text, delay, waiting, replayKey]);
+  }, [text, delay, waiting, replayKey, stepMs, scrambleMinMs, scrambleMaxMs]);
 
   if (!frame) return text;
   return (

@@ -47,7 +47,7 @@ test.describe('Article page', () => {
     await expect(citationLink).toHaveAttribute('href', 'https://example.com/source-one');
   });
 
-  test('shows the claim the person typed, word for word, legibly, above the article', async ({ page }) => {
+  test('shows the claim the person typed, word for word, legibly, in the author card', async ({ page }) => {
     const owner = await seedGuestUser();
     const claim = 'pigeons are   government drones, obviously';
     const article = await seedArticle({ ownerUserId: owner.id, claim, isPublic: true });
@@ -57,9 +57,7 @@ test.describe('Article page', () => {
     const claimLine = page.locator('.article-claim');
     await expect(claimLine).toHaveText(`Claim: “${claim.replace(/\s+/g, ' ')}”`, { useInnerText: true });
     expect(await minContrastRatio(claimLine)).toBeGreaterThanOrEqual(MIN_LEGIBLE_CONTRAST);
-    const claimBox = await claimLine.boundingBox();
-    const headlineBox = await page.locator('h1.article-headline').boundingBox();
-    expect(claimBox.y).toBeLessThan(headlineBox.y);
+    await expect(page.locator('.article-byline .article-claim')).toHaveCount(1);
   });
 
   test('D26: an unknown article id shows a not-found state', async ({ page }) => {

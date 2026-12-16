@@ -64,7 +64,7 @@ const DECODE_BLOCKS = '.article-intro, .article-section > h2, .article-paragraph
  * scrambled glyphs and resolves as it scrolls into view (once). Blocks
  * already on screen are scrambled before the first paint and resolve in
  * turn. See decodeElement in glitchText.js. */
-function useDecodeOnScroll(articleRef, enabled) {
+function useDecodeOnScroll(articleRef, enabled, firstDelayMs = GLITCH.decodeFirstDelayMs) {
   useLayoutEffect(() => {
     const root = articleRef.current;
     if (!enabled || !root || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return undefined;
@@ -79,7 +79,7 @@ function useDecodeOnScroll(articleRef, enabled) {
     let order = 0;
     root.querySelectorAll(DECODE_BLOCKS).forEach((block) => {
       const r = block.getBoundingClientRect();
-      if (r.top < height && r.bottom > 0) run(block, GLITCH.decodeFirstDelayMs + order++ * GLITCH.decodeStaggerMs);
+      if (r.top < height && r.bottom > 0) run(block, firstDelayMs + order++ * GLITCH.decodeStaggerMs);
     });
     const observer = new IntersectionObserver(
       (entries) => {
@@ -100,7 +100,24 @@ function useDecodeOnScroll(articleRef, enabled) {
       observer.disconnect();
       cancels.forEach((cancel) => cancel());
     };
-  }, [articleRef, enabled]);
+  }, [articleRef, enabled, firstDelayMs]);
+}
+
+/** In the glitch-text skins (GLITCH.article.sequence), an article page builds
+ * itself in order: 'title' (the headline types in; everything else waits),
+ * 'header' (the author card, action bar and photo appear), then 'body' (the
+ * text decodes, block by block as it scrolls in). The stage is on the
+ * <article> as data-boot, which the CSS uses to hold back and reveal things.
+ * Elsewhere it starts at 'body'. */
+function useBootStage(sequence, hasHeadline) {
+  const [stage, setStage] = useState(() => (!sequence ? 'body' : hasHeadline ? 'title' : 'header'));
+  useEffect(() => {
+    if (stage !== 'header') return undefined;
+    const id = window.setTimeout(() => setStage('body'), GLITCH.article.headerMs);
+    return () => window.clearTimeout(id);
+  }, [stage]);
+  const titleDone = () => setStage((current) => (current === 'title' ? 'header' : current));
+  return [stage, titleDone];
 }
 
 export function ArticleBody({ articleId, articleData, pollForCounterarguments = false, kicker = null, header = null }) {
@@ -108,15 +125,25 @@ export function ArticleBody({ articleId, articleData, pollForCounterarguments = 
   const citations = useHealedCitations(savedCitations ?? NO_CITATIONS);
   const counterarguments = useCounterarguments(articleId, articleData?.counterarguments, pollForCounterarguments);
   const glitch = TEXT_GLITCH_SKINS.includes(useSkin());
+  const [sequence] = useState(() => glitch && GLITCH.article.sequence && !prefersReducedMotion());
+  const [stage, titleDone] = useBootStage(sequence, Boolean(headline));
   const articleRef = useRef(null);
-  useDecodeOnScroll(articleRef, glitch);
+  useDecodeOnScroll(articleRef, glitch && stage === 'body', sequence ? 0 : GLITCH.decodeFirstDelayMs);
 
   return (
-    <article className="article-body" ref={articleRef}>
+    <article className="article-body" ref={articleRef} data-boot={sequence ? stage : undefined}>
       {kicker}
       <h1 className="article-headline">
         {glitch && headline ? (
-          <ScrambleText text={headline} delay={GLITCH.articleTitleDelayMs} onTick={glitchTick} />
+          <ScrambleText
+            text={headline}
+            delay={GLITCH.article.titleDelayMs}
+            stepMs={GLITCH.article.typeStepMs}
+            scrambleMinMs={GLITCH.article.scrambleMinMs}
+            scrambleMaxMs={GLITCH.article.scrambleMaxMs}
+            onTick={glitchTick}
+            onDone={titleDone}
+          />
         ) : (
           headline
         )}

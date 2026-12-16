@@ -516,10 +516,12 @@ textarea:focus {
  * (avatar, name, when, read time, and for the owner who can see it), then one quiet action bar
  * between hairlines. The :root selectors out-rank the skins' `button` look, which would box these
  * in again; colours still come from each skin's own variables. */
+/* The claim the article proves, in the author card under the name. */
 .article-claim {
-  margin: 0 0 0.6rem;
-  color: var(--muted);
+  margin: 0;
+  color: var(--text-secondary);
   font-size: 0.85rem;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
@@ -2354,4 +2356,44 @@ select {
 :root[data-boot='article'] .boot-article,
 :root[data-boot='page'] .boot-page {
   display: block;
+}
+
+/* An article building itself in order (data-boot, set by ArticleBody in the
+ * glitch-text skins; see GLITCH.article in glitchText.js): while the title
+ * types, everything else waits; then the author card and action bar print in
+ * left to right and the photo loads top-down like a 90s modem; then the body
+ * decodes. */
+.article-body[data-boot='title'] :is(.article-byline, .engage-bar, .article-status, .photo-frame-hero, .article-hero-image),
+.article-body:is([data-boot='title'], [data-boot='header']) :is(.article-intro, .article-section, .article-conclusion, .article-paragraph) {
+  visibility: hidden;
+}
+
+.article-body[data-boot='header'] :is(.article-byline, .engage-bar, .article-status) {
+  animation: boot-print 0.42s steps(16, end) both;
+}
+
+.article-body[data-boot='header'] .engage-bar {
+  animation-delay: 0.14s;
+}
+
+.article-body[data-boot='header'] .article-status {
+  animation-delay: 0.24s;
+}
+
+.article-body[data-boot='header'] .photo-frame-hero {
+  animation: boot-photo 0.8s steps(10, end) 0.28s both;
+}
+
+@keyframes boot-print {
+  0% { clip-path: inset(0 100% 0 0); opacity: 0.4; }
+  60% { opacity: 1; }
+  70% { opacity: 0.55; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@keyframes boot-photo {
+  /* Negative insets leave room for anything drawn outside the photo (glows). */
+  0% { clip-path: inset(-40px -40px calc(100% + 40px) -40px); filter: blur(7px) brightness(1.4); }
+  60% { filter: blur(3px) brightness(1.15); }
+  100% { clip-path: inset(-40px -40px -40px -40px); filter: blur(0) brightness(1); }
 }

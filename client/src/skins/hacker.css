@@ -327,16 +327,16 @@
   font-size: 0.98rem;
   font-weight: 700;
   text-align: left;
-  color: var(--hk-green);
-  text-shadow: 0 0 6px rgba(61, 255, 154, 0.55);
+  color: rgba(222, 228, 238, 0.66);
+  text-shadow: 0 0 6px rgba(222, 228, 238, 0.18);
 }
 
-/* The example beliefs type out like a terminal: bright green, with a block
-   cursor that follows the text. */
+/* The example beliefs type out like a terminal: bold, grayish white, with a
+   block cursor that follows the text. */
 :root[data-skin='hacker'] .belief-input-placeholder-overlay:not(:empty)::after {
   content: '█';
   margin-left: 0.1em;
-  color: var(--hk-green);
+  color: rgba(222, 228, 238, 0.66);
   animation: hacker-blink 1.05s steps(1) infinite;
 }
 

@@ -2,6 +2,7 @@
  * number here and it changes everywhere: the home and article titles
  * (ScrambleText.jsx), the article body decoding as it scrolls in
  * (decodeElement) and the little glitches in link text (startLinkGlitches).
+ * Article pages type faster and in order (GLITCH.article).
  * Which skins get them: TEXT_GLITCH_SKINS in skins/skins.js. */
 
 export const GLITCH = {
@@ -19,8 +20,19 @@ export const GLITCH = {
   scrambleMaxMs: 260,
   /** The pause between the home title's two lines. */
   lineBeatMs: 420,
-  /** How long after the page opens an article's title starts typing. */
-  articleTitleDelayMs: 150,
+
+  // Article pages: faster than the home title, and in order: the title types
+  // in, then the author card, action bar and photo appear, then the body
+  // decodes. Set sequence to false to have them all start at once instead.
+  article: {
+    sequence: true,
+    titleDelayMs: 150,
+    typeStepMs: 9,
+    scrambleMinMs: 50,
+    scrambleMaxMs: 130,
+    /** From when the author card starts appearing to when the body starts. */
+    headerMs: 950,
+  },
 
   // Article body: each block starts as scrambled glyphs and resolves left to
   // right as it scrolls into view, over decodeMs (however long it is), each
@@ -33,13 +45,14 @@ export const GLITCH = {
   /** ...after this long. */
   decodeFirstDelayMs: 250,
 
-  // Link text: every linkGlitchEveryMinMs-linkGlitchEveryMaxMs, a few letters
-  // of a link on screen flicker to glyphs for linkGlitchMinMs-linkGlitchMaxMs.
+  // Link text: every linkGlitchEveryMinMs-linkGlitchEveryMaxMs, a link on
+  // screen glitches for linkGlitchMinMs-linkGlitchMaxMs: each frame, this
+  // share of its letters (across the whole link) shows a random glyph.
   linkGlitchEveryMinMs: 2500,
   linkGlitchEveryMaxMs: 6500,
-  linkGlitchMinMs: 140,
-  linkGlitchMaxMs: 280,
-  linkGlitchMaxChars: 3,
+  linkGlitchMinMs: 160,
+  linkGlitchMaxMs: 300,
+  linkGlitchShare: 0.45,
 };
 
 export function randomGlyph() {
@@ -152,21 +165,23 @@ export function decodeElement(el, { delay = 0, onTick } = {}) {
 }
 
 /**
- * Now and then, a few letters of a link on screen (inside <main>) flicker to
- * glyphs and back. Returns a stop function.
+ * Now and then, the text of a link on screen (inside <main>) glitches: a share
+ * of its letters, across the whole link, flicker to glyphs and back. Returns
+ * a stop function.
  */
 export function startLinkGlitches({ onGlitch } = {}) {
   if (prefersReducedMotion()) return () => {};
   let timer = 0;
   let raf = 0;
-  let active = null;
+  let active = null; // [{ node, original, written, picked }]
   let stopped = false;
 
   const restore = () => {
     if (!active) return;
-    const { node, original, written } = active;
-    if (node.nodeValue === written) node.nodeValue = original;
-    busy.delete(node);
+    for (const entry of active) {
+      if (entry.node.nodeValue === entry.written) entry.node.nodeValue = entry.original;
+      busy.delete(entry.node);
+    }
     active = null;
   };
 
@@ -186,26 +201,25 @@ export function startLinkGlitches({ onGlitch } = {}) {
       return r.bottom > 0 && r.top < height && r.width > 0 && a.textContent.trim();
     });
     const link = candidates[Math.floor(Math.random() * candidates.length)];
-    const nodes = link ? textNodes(link).filter((n) => !busy.has(n)) : [];
-    const node = nodes[Math.floor(Math.random() * nodes.length)];
-    if (!node) {
+    const nodes = link ? textNodes(link) : [];
+    if (!nodes.length || nodes.some((n) => busy.has(n))) {
       schedule();
       return;
     }
-    const original = node.nodeValue;
-    const letters = [...original].map((ch, i) => (/\s/.test(ch) ? -1 : i)).filter((i) => i >= 0);
-    const count = 1 + Math.floor(Math.random() * GLITCH.linkGlitchMaxChars);
-    const startAt = letters[Math.floor(Math.random() * letters.length)];
-    const picked = letters.filter((i) => i >= startAt).slice(0, count);
-    busy.add(node);
-    active = { node, original, written: original };
+    active = nodes.map((node) => {
+      busy.add(node);
+      const original = node.nodeValue;
+      const letters = [...original].map((ch, i) => (/\s/.test(ch) ? -1 : i)).filter((i) => i >= 0);
+      return { node, original, written: original, letters };
+    });
     onGlitch?.();
     const until = performance.now() + between(GLITCH.linkGlitchMinMs, GLITCH.linkGlitchMaxMs);
     let last = 0;
     const frame = (now) => {
       if (!active) return;
-      if (node.nodeValue !== active.written) {
-        busy.delete(node); // React rewrote it
+      if (active.some((e) => e.node.nodeValue !== e.written)) {
+        // React rewrote the link: let go of it.
+        active.forEach((e) => busy.delete(e.node));
         active = null;
         schedule();
         return;
@@ -217,12 +231,14 @@ export function startLinkGlitches({ onGlitch } = {}) {
       }
       if (now - last >= GLITCH.flickerMs * 2) {
         last = now;
-        const chars = [...original];
-        picked.forEach((i) => {
-          chars[i] = randomGlyph();
-        });
-        active.written = chars.join('');
-        node.nodeValue = active.written;
+        for (const entry of active) {
+          const chars = [...entry.original];
+          entry.letters.forEach((i) => {
+            if (Math.random() < GLITCH.linkGlitchShare) chars[i] = randomGlyph();
+          });
+          entry.written = chars.join('');
+          entry.node.nodeValue = entry.written;
+        }
       }
       raf = requestAnimationFrame(frame);
     };

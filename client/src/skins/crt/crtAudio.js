@@ -227,8 +227,8 @@ export function powerOn() {
   const swell = ctx.createGain();
   swell.gain.value = 1;
   const drifts = [
-    [0.071, 0.28, swell.gain], // volume, ~14s
-    [0.029, 0.18, swell.gain], // volume, ~34s
+    [0.071, 0.12, swell.gain], // volume, ~14s
+    [0.029, 0.08, swell.gain], // volume, ~34s
     [0.043, HUM_CUTOFF * 0.3, lowpass.frequency], // muffling, ~23s
     [0.05, 1.5, flutter.frequency], // flutter speed, ~20s
   ].map(([rate, depth, param]) => {
