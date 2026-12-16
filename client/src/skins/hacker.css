@@ -1,0 +1,979 @@
+/* Hacker skin — Terminal's shell-prompt bones in a modern cyberdeck palette instead of one green:
+ * a deep blue-black screen, cyan as the main signal, with syntax-highlight colours for the rest
+ * (green prompts, magenta and violet markers, amber warnings), JetBrains Mono throughout, a
+ * window bar in a cyan-to-magenta gradient, faint scanlines and a chromatic glitch on headlines. */
+
+:root[data-skin='hacker'] {
+  color-scheme: dark;
+  --font-body: 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-display: 'JetBrains Mono', 'SFMono-Regular', Menlo, monospace;
+  --hk-green: #3dff9a;
+  --hk-magenta: #ff3ea5;
+  --hk-violet: #b48cff;
+  --hk-yellow: #ffd866;
+  --phosphor: #00e5ff;
+  --phosphor-bright: #c9f7ff;
+  --phosphor-dim: #26324d;
+  --amber: #ffb86c;
+  --screen: #05070d;
+  --bg: #090c14;
+  --card-bg: #0c111c;
+  --text: #dbe4f3;
+  --text-secondary: #a9b7d0;
+  --muted: #6f7f9e;
+  --accent: #00e5ff;
+  --accent-dark: #7cf0ff;
+  --accent-contrast: #04121a;
+  --link: #00e5ff;
+  --link-dark: #c9f7ff;
+  --border: #26324d;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-card: 0 0 0 1px rgba(0, 229, 255, 0.06), 0 0 24px rgba(0, 229, 255, 0.05);
+  --shadow-float: 0 0 0 1px rgba(0, 229, 255, 0.1), 0 0 40px rgba(0, 229, 255, 0.1);
+  --shadow-dropdown: 0 0 0 1px rgba(0, 229, 255, 0.2), 0 0 30px rgba(0, 229, 255, 0.15);
+  --hover-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
+  --surface-border: 1px solid #26324d;
+  --page-bg: radial-gradient(ellipse 120% 90% at 50% 40%, #141331 0%, #070912 60%, #020308 100%);
+  --header-bg: rgba(6, 8, 15, 0.94);
+  --focus-ring: 0 0 0 2px rgba(0, 229, 255, 0.35), 0 0 16px rgba(0, 229, 255, 0.25);
+  --danger: #ff5c7a;
+  --danger-bg: rgba(255, 92, 122, 0.1);
+  --danger-border: rgba(255, 92, 122, 0.45);
+  --success-bg: rgba(0, 229, 255, 0.12);
+  --success-text: #00e5ff;
+  --bunky-bg: rgba(255, 184, 108, 0.06);
+  --bunky-border: rgba(255, 184, 108, 0.45);
+  --bunky-hover-bg: rgba(255, 184, 108, 0.14);
+  --bunky-hover-border: #ffb86c;
+  --track-bg: #121a2b;
+  --progress-fill: linear-gradient(90deg, #3dff9a, #00e5ff 50%, #ff3ea5);
+}
+
+:root[data-skin='hacker'] body {
+  font-size: 16px;
+  caret-color: var(--phosphor);
+}
+
+/* CRT scanlines over everything; never intercepts a click. Sits under the
+ * skin switcher (z-index 1000). */
+:root[data-skin='hacker'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.12) 3px, transparent 4px);
+}
+
+:root[data-skin='hacker'] ::selection {
+  background: var(--phosphor);
+  color: var(--screen);
+}
+
+:root[data-skin='hacker'] h1,
+:root[data-skin='hacker'] h2,
+:root[data-skin='hacker'] h3 {
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.45);
+}
+
+@keyframes hacker-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Controls: hairline green boxes, uppercase, bracketed primary actions. */
+:root[data-skin='hacker'] button,
+:root[data-skin='hacker'] .visibility-toggle,
+:root[data-skin='hacker'] .admin-debug-link,
+:root[data-skin='hacker'] .workshop-debug-link {
+  background: transparent;
+  border: 1px solid var(--phosphor-dim);
+  color: var(--phosphor);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:root[data-skin='hacker'] button:hover:not(:disabled) {
+  border-color: var(--phosphor);
+  background: rgba(0, 229, 255, 0.08);
+}
+
+:root[data-skin='hacker'] button:disabled {
+  color: var(--muted);
+  border-color: #1a2338;
+}
+
+:root[data-skin='hacker'] .button-primary {
+  background: var(--phosphor);
+  border-color: var(--phosphor);
+  color: var(--screen);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+}
+
+:root[data-skin='hacker'] .button-primary::before {
+  content: '[ ';
+}
+
+:root[data-skin='hacker'] .button-primary::after {
+  content: ' ]';
+}
+
+:root[data-skin='hacker'] .button-primary:hover:not(:disabled) {
+  background: var(--phosphor-bright);
+  border-color: var(--phosphor-bright);
+  color: var(--screen);
+  box-shadow: 0 0 26px rgba(0, 229, 255, 0.55);
+}
+
+:root[data-skin='hacker'] .button-primary:disabled {
+  background: transparent;
+  border-color: #1a2338;
+  color: var(--muted);
+  box-shadow: none;
+}
+
+:root[data-skin='hacker'] button.link-button {
+  border: none;
+  padding: 0;
+  background: none;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+:root[data-skin='hacker'] input,
+:root[data-skin='hacker'] textarea,
+:root[data-skin='hacker'] select {
+  background: #05070c;
+  border-color: var(--phosphor-dim);
+  color: var(--phosphor-bright);
+}
+
+:root[data-skin='hacker'] input::placeholder,
+:root[data-skin='hacker'] textarea::placeholder {
+  color: var(--muted);
+}
+
+:root[data-skin='hacker'] input:focus,
+:root[data-skin='hacker'] textarea:focus {
+  border-color: var(--phosphor);
+}
+
+/* Header: a prompt for a wordmark. */
+:root[data-skin='hacker'] .site-header {
+  border-bottom: 1px dashed var(--phosphor-dim);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0.8rem 1.5rem;
+}
+
+:root[data-skin='hacker'] .site-logo {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.85rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--phosphor);
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+}
+
+:root[data-skin='hacker'] .site-logo::before {
+  content: 'root@';
+  color: var(--muted);
+}
+
+:root[data-skin='hacker'] .site-logo::after {
+  content: ':~$';
+  color: var(--muted);
+}
+
+:root[data-skin='hacker'] .site-logo:hover {
+  color: var(--phosphor-bright);
+}
+
+:root[data-skin='hacker'] .site-nav-toggle {
+  border-radius: 0;
+  border-color: var(--phosphor-dim);
+  color: var(--phosphor);
+}
+
+:root[data-skin='hacker'] .nav-toggle-avatar {
+  border-radius: 0;
+  background: var(--phosphor);
+  color: var(--screen);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 400;
+}
+
+:root[data-skin='hacker'] .site-nav-dropdown {
+  background: var(--screen);
+  border: 1px solid var(--phosphor);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+:root[data-skin='hacker'] .site-nav-dropdown a {
+  color: var(--phosphor);
+}
+
+:root[data-skin='hacker'] .site-nav-dropdown a::before,
+:root[data-skin='hacker'] .site-nav-dropdown button.link-button::before {
+  content: '> ';
+  color: var(--muted);
+}
+
+:root[data-skin='hacker'] .site-nav-dropdown a:hover {
+  color: var(--phosphor-bright);
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+}
+
+/* Hero: a window with a title bar, a prompt and a blinking cursor. */
+:root[data-skin='hacker'] .hero {
+  max-width: 780px;
+  margin: 2rem auto 2.5rem;
+  padding: 0 2.25rem 2.1rem;
+  background: rgba(6, 8, 15, 0.92);
+  border: 3px double var(--phosphor);
+  box-shadow: 0 0 40px rgba(0, 229, 255, 0.12), inset 0 0 60px rgba(0, 229, 255, 0.05);
+  text-align: left;
+}
+
+:root[data-skin='hacker'] .hero::before {
+  content: 'PROOF_ENGINE.SH  —  STATUS: READY';
+  display: block;
+  margin: 0 -2.25rem 1.6rem;
+  padding: 0.25rem 1rem 0.2rem;
+  background: var(--phosphor);
+  color: var(--screen);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.06em;
+}
+
+:root[data-skin='hacker'] .tagline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 3.1rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--phosphor);
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.55);
+  text-transform: uppercase;
+}
+
+:root[data-skin='hacker'] .tagline-lead,
+:root[data-skin='hacker'] .tagline-punch {
+  display: block;
+}
+
+:root[data-skin='hacker'] .tagline-lead::before {
+  content: '> ';
+  color: var(--muted);
+}
+
+:root[data-skin='hacker'] .tagline-punch {
+  color: var(--phosphor-bright);
+  padding-left: 0.95em;
+}
+
+:root[data-skin='hacker'] .tagline-punch::after {
+  content: '█';
+  margin-left: 0.12em;
+  color: var(--phosphor);
+  animation: hacker-blink 1.05s steps(1) infinite;
+}
+
+:root[data-skin='hacker'] .belief-form {
+  max-width: none;
+  margin-top: 1.6rem;
+  gap: 0.75rem;
+}
+
+/* The prompt is an opaque box over the input's left padding, so scrolled
+ * placeholder text slides under it instead of showing through. */
+:root[data-skin='hacker'] .belief-input-wrap::before {
+  content: '$';
+  position: absolute;
+  z-index: 1;
+  left: 1px;
+  top: 1px;
+  bottom: 1px;
+  width: 1.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #05070c;
+  color: var(--phosphor);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+:root[data-skin='hacker'] .belief-input {
+  padding: 0.75rem 0.9rem 0.75rem 2rem;
+  font-size: 0.98rem;
+}
+
+:root[data-skin='hacker'] .belief-input-placeholder-overlay {
+  padding: calc(0.75rem + 1px) calc(0.9rem + 1px) calc(0.75rem + 1px) calc(2rem + 1px);
+  font-size: 0.98rem;
+  text-align: left;
+}
+
+:root[data-skin='hacker'] .belief-form button[type='submit'] {
+  padding: 0.7rem 1.1rem;
+  font-size: 0.85rem;
+}
+
+:root[data-skin='hacker'] .run-progress {
+  max-width: none;
+}
+
+:root[data-skin='hacker'] .run-progress-bar-track {
+  height: 14px;
+  border: 1px solid var(--phosphor-dim);
+}
+
+:root[data-skin='hacker'] .run-progress-bar-track::after {
+  display: none;
+}
+
+:root[data-skin='hacker'] .run-progress-label {
+  color: var(--phosphor);
+}
+
+:root[data-skin='hacker'] .run-progress-label::before {
+  content: '> ';
+}
+
+/* Discover */
+:root[data-skin='hacker'] .discover-tabs {
+  gap: 0;
+  border-bottom: 1px solid var(--phosphor-dim);
+}
+
+:root[data-skin='hacker'] .discover-tabs button {
+  border: 1px solid var(--phosphor-dim);
+  border-bottom: none;
+  margin-right: -1px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  padding: 0.2rem 1.1rem 0.1rem;
+}
+
+:root[data-skin='hacker'] .discover-tabs button.is-active {
+  background: var(--phosphor);
+  border-color: var(--phosphor);
+  color: var(--screen);
+}
+
+:root[data-skin='hacker'] .discover-sort-toggle {
+  font-size: 1.45rem;
+}
+
+:root[data-skin='hacker'] .discover-sort-menu {
+  background: var(--screen);
+  border: 1px solid var(--phosphor);
+}
+
+:root[data-skin='hacker'] .discover-sort-menu button {
+  border: none;
+}
+
+:root[data-skin='hacker'] .discover-sort-menu button.is-active {
+  color: var(--screen);
+}
+
+:root[data-skin='hacker'] .article-card {
+  background: rgba(6, 8, 15, 0.92);
+  border: 1px solid var(--phosphor-dim);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+:root[data-skin='hacker'] .article-card:hover {
+  transform: none;
+  border-color: var(--phosphor);
+  box-shadow: 0 0 0 1px var(--phosphor), 0 0 24px rgba(0, 229, 255, 0.22);
+}
+
+:root[data-skin='hacker'] .article-card-thumbnail {
+  border-bottom: 1px solid var(--phosphor-dim);
+  filter: grayscale(1) sepia(1) hue-rotate(68deg) saturate(2.4) brightness(0.8) contrast(1.15);
+  transition: filter 0.2s ease;
+}
+
+:root[data-skin='hacker'] .article-card:hover .article-card-thumbnail {
+  filter: grayscale(1) sepia(1) hue-rotate(68deg) saturate(2.6) brightness(1) contrast(1.15);
+}
+
+:root[data-skin='hacker'] .article-card h3 {
+  font-size: 1.55rem;
+  line-height: 1.02;
+  color: var(--phosphor-bright);
+}
+
+:root[data-skin='hacker'] .article-card-byline {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+:root[data-skin='hacker'] .article-card-byline::before {
+  content: '// ';
+}
+
+:root[data-skin='hacker'] .article-card-stats {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+/* Article page: `cat` the proof. */
+:root[data-skin='hacker'] .article-card-surface {
+  background: rgba(6, 8, 15, 0.94);
+  border: 1px solid var(--phosphor-dim);
+  padding: 0 2rem 2rem;
+}
+
+:root[data-skin='hacker'] .article-card-surface::before {
+  content: '$ cat ./proof.txt';
+  display: block;
+  margin: 0 -2rem 1.4rem;
+  padding: 0.35rem 1rem 0.25rem;
+  border-bottom: 1px dashed var(--phosphor-dim);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+:root[data-skin='hacker'] .article-byline,
+:root[data-skin='hacker'] .article-stats {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+:root[data-skin='hacker'] .article-byline a {
+  color: var(--phosphor);
+}
+
+:root[data-skin='hacker'] .article-actions {
+  border-bottom: 1px dashed var(--phosphor-dim);
+}
+
+:root[data-skin='hacker'] .article-headline {
+  font-size: 3.1rem;
+  line-height: 1;
+  color: var(--phosphor-bright);
+  text-transform: uppercase;
+}
+
+:root[data-skin='hacker'] .article-hero-image,
+:root[data-skin='hacker'] .article-section-image {
+  border: 1px solid var(--phosphor-dim);
+  filter: saturate(0.8) contrast(1.08) brightness(0.88);
+}
+
+:root[data-skin='hacker'] .article-intro {
+  font-size: 1.04rem;
+  color: var(--phosphor-bright);
+}
+
+:root[data-skin='hacker'] .article-paragraph {
+  font-size: 0.96rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+:root[data-skin='hacker'] .article-section {
+  border-bottom: 1px dashed var(--phosphor-dim);
+}
+
+:root[data-skin='hacker'] .article-section:last-of-type {
+  border-bottom: none;
+}
+
+:root[data-skin='hacker'] .article-section h2 {
+  font-size: 2rem;
+  line-height: 1.05;
+  color: var(--phosphor);
+}
+
+:root[data-skin='hacker'] .article-section h2::before {
+  content: '## ';
+  color: var(--muted);
+}
+
+:root[data-skin='hacker'] .article-conclusion {
+  border-top: 1px dashed var(--phosphor-dim);
+  font-size: 1.04rem;
+  color: var(--phosphor-bright);
+}
+
+:root[data-skin='hacker'] .article-conclusion::before {
+  content: '>> ';
+  color: var(--phosphor);
+}
+
+:root[data-skin='hacker'] .citation-link {
+  color: var(--phosphor);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+:root[data-skin='hacker'] .citation-link:hover {
+  color: var(--screen);
+  background: var(--phosphor);
+  text-decoration: none;
+}
+
+:root[data-skin='hacker'] .citation-link sup {
+  color: var(--muted);
+}
+
+:root[data-skin='hacker'] .citation-link:hover sup {
+  color: var(--screen);
+}
+
+/* Bunky: an amber warning. */
+:root[data-skin='hacker'] .bunky-callout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--amber);
+  border-color: var(--bunky-border);
+  background: var(--bunky-bg);
+}
+
+:root[data-skin='hacker'] .bunky-callout-toggle:hover:not(:disabled) {
+  background: var(--bunky-hover-bg);
+  border-color: var(--amber);
+  box-shadow: 0 0 14px rgba(255, 184, 108, 0.25);
+}
+
+:root[data-skin='hacker'] .bunky-bubble {
+  border: 1px dashed var(--bunky-border);
+}
+
+:root[data-skin='hacker'] .bunky-blurb {
+  color: var(--amber);
+}
+
+:root[data-skin='hacker'] .bunky-blurb::before {
+  content: 'WARN: ';
+  font-weight: 700;
+}
+
+:root[data-skin='hacker'] .bunky-analysis {
+  color: #ffd9a8;
+}
+
+:root[data-skin='hacker'] .like-button.is-liked,
+:root[data-skin='hacker'] .bookmark-button.is-bookmarked,
+:root[data-skin='hacker'] .follow-button.is-following,
+:root[data-skin='hacker'] .comment-like.is-liked {
+  background: var(--phosphor);
+  border-color: var(--phosphor);
+  color: var(--screen);
+}
+
+/* Comments read like a chat log. */
+:root[data-skin='hacker'] .comment-section h2::before,
+:root[data-skin='hacker'] .auth-page h1::before,
+:root[data-skin='hacker'] .history-page h1::before,
+:root[data-skin='hacker'] .bookmarks-page h1::before,
+:root[data-skin='hacker'] .profile-header h1::before,
+:root[data-skin='hacker'] .feedback-page h1::before,
+:root[data-skin='hacker'] .workshop-page h1::before,
+:root[data-skin='hacker'] .skins-page h1::before {
+  content: '> ';
+  color: var(--muted);
+}
+
+:root[data-skin='hacker'] .comment-section h2,
+:root[data-skin='hacker'] .auth-page h1,
+:root[data-skin='hacker'] .history-page h1,
+:root[data-skin='hacker'] .bookmarks-page h1,
+:root[data-skin='hacker'] .profile-header h1,
+:root[data-skin='hacker'] .feedback-page h1,
+:root[data-skin='hacker'] .workshop-page h1,
+:root[data-skin='hacker'] .skins-page h1,
+:root[data-skin='hacker'] .modal h2 {
+  font-size: 2.2rem;
+  line-height: 1.05;
+  color: var(--phosphor);
+}
+
+:root[data-skin='hacker'] .comment-item,
+:root[data-skin='hacker'] .history-list li,
+:root[data-skin='hacker'] .folder-summary-list li,
+:root[data-skin='hacker'] .feedback-list li,
+:root[data-skin='hacker'] .profile-header {
+  border-color: var(--phosphor-dim);
+  border-top-style: dashed;
+}
+
+:root[data-skin='hacker'] .comment-author {
+  color: var(--phosphor);
+}
+
+:root[data-skin='hacker'] .comment-author::before {
+  content: '<';
+  color: var(--muted);
+}
+
+:root[data-skin='hacker'] .comment-author::after {
+  content: '>';
+  color: var(--muted);
+}
+
+:root[data-skin='hacker'] .auth-form label,
+:root[data-skin='hacker'] .page-subtitle,
+:root[data-skin='hacker'] .auth-subtitle {
+  color: var(--muted);
+}
+
+:root[data-skin='hacker'] .modal-backdrop {
+  background: rgba(0, 0, 0, 0.78);
+}
+
+:root[data-skin='hacker'] .modal {
+  border: 1px solid var(--phosphor);
+}
+
+:root[data-skin='hacker'] .workshop-status-done {
+  background: rgba(0, 229, 255, 0.12);
+  color: var(--phosphor);
+}
+
+:root[data-skin='hacker'] .workshop-status-error {
+  background: rgba(255, 92, 122, 0.1);
+  color: var(--danger);
+}
+
+:root[data-skin='hacker'] .skins-card {
+  border-color: var(--phosphor-dim);
+}
+
+:root[data-skin='hacker'] .skins-card-preview {
+  background: var(--screen);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin='hacker'] .tagline-punch::after {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  :root[data-skin='hacker'] .site-header {
+    padding: 0.7rem 1rem;
+  }
+
+  :root[data-skin='hacker'] .site-logo {
+    font-size: 1.45rem;
+  }
+
+  :root[data-skin='hacker'] .hero {
+    padding: 0 1rem 1.5rem;
+  }
+
+  :root[data-skin='hacker'] .hero::before {
+    content: 'PROOF_ENGINE.SH — READY';
+    margin: 0 -1rem 1.2rem;
+    font-size: 1.1rem;
+  }
+
+  :root[data-skin='hacker'] .tagline {
+    font-size: 2.2rem;
+  }
+
+  :root[data-skin='hacker'] .belief-input {
+    font-size: 0.9rem;
+    padding: 0.7rem 0.6rem 0.7rem 1.7rem;
+  }
+
+  :root[data-skin='hacker'] .belief-input-wrap::before {
+    width: 1.55rem;
+  }
+
+  :root[data-skin='hacker'] .belief-form button[type='submit']::before,
+  :root[data-skin='hacker'] .belief-form button[type='submit']::after {
+    content: none;
+  }
+
+  :root[data-skin='hacker'] .belief-input-placeholder-overlay {
+    font-size: 0.9rem;
+    padding: calc(0.7rem + 1px) calc(0.6rem + 1px) calc(0.7rem + 1px) calc(1.7rem + 1px);
+  }
+
+  :root[data-skin='hacker'] .belief-form button[type='submit'] {
+    font-size: 0.75rem;
+    padding: 0.6rem 0.4rem;
+  }
+
+  :root[data-skin='hacker'] .article-card h3 {
+    font-size: 1.2rem;
+  }
+
+  :root[data-skin='hacker'] .article-card-surface {
+    padding: 0 1.1rem 1.5rem;
+  }
+
+  :root[data-skin='hacker'] .article-card-surface::before {
+    margin: 0 -1.1rem 1.2rem;
+  }
+
+  :root[data-skin='hacker'] .article-headline {
+    font-size: 2.3rem;
+  }
+}
+
+/* ---- Colour and type: what makes Hacker more than Terminal in blue. ---- */
+
+:root[data-skin='hacker'] h1,
+:root[data-skin='hacker'] h2,
+:root[data-skin='hacker'] h3 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: none;
+}
+
+:root[data-skin='hacker'] .site-logo {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+}
+
+:root[data-skin='hacker'] .site-logo::before {
+  color: var(--hk-green);
+  text-shadow: none;
+}
+
+:root[data-skin='hacker'] .site-logo::after {
+  color: var(--hk-violet);
+  text-shadow: none;
+}
+
+:root[data-skin='hacker'] .nav-toggle-avatar {
+  font-size: 0.95rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--hk-magenta), var(--phosphor));
+}
+
+:root[data-skin='hacker'] .site-nav-dropdown a::before,
+:root[data-skin='hacker'] .site-nav-dropdown button.link-button::before,
+:root[data-skin='hacker'] .run-progress-label::before {
+  color: var(--hk-magenta);
+}
+
+/* The hero: a window whose title bar runs cyan to magenta, with traffic-light dots. */
+:root[data-skin='hacker'] .hero {
+  border: 1px solid #2c3a5c;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 62, 165, 0.08), 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 60px rgba(0, 229, 255, 0.08);
+}
+
+:root[data-skin='hacker'] .hero::before {
+  content: '●  ●  ●     proof_engine.sh — ready';
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.45rem 1rem;
+  color: #070912;
+  background: linear-gradient(90deg, var(--hk-green), var(--phosphor) 45%, var(--hk-violet) 75%, var(--hk-magenta));
+}
+
+:root[data-skin='hacker'] .tagline {
+  font-size: 2.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  text-shadow: -1.5px 0 rgba(255, 62, 165, 0.55), 1.5px 0 rgba(0, 229, 255, 0.55);
+}
+
+:root[data-skin='hacker'] .tagline-lead::before {
+  color: var(--hk-green);
+}
+
+:root[data-skin='hacker'] .tagline-punch {
+  color: var(--hk-magenta);
+}
+
+:root[data-skin='hacker'] .tagline-punch::after {
+  color: var(--hk-green);
+}
+
+:root[data-skin='hacker'] .belief-input-wrap::before {
+  color: var(--hk-green);
+}
+
+:root[data-skin='hacker'] .button-primary {
+  background: linear-gradient(90deg, var(--phosphor), var(--hk-violet));
+  border-color: transparent;
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.3);
+}
+
+:root[data-skin='hacker'] .button-primary:hover:not(:disabled) {
+  background: linear-gradient(90deg, var(--phosphor-bright), var(--hk-magenta));
+  border-color: transparent;
+  box-shadow: 0 0 24px rgba(255, 62, 165, 0.4);
+}
+
+:root[data-skin='hacker'] .discover-tabs button {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.35rem 1rem;
+}
+
+:root[data-skin='hacker'] .article-card {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+:root[data-skin='hacker'] .article-card:hover {
+  border-color: var(--hk-magenta);
+  box-shadow: 0 0 0 1px rgba(255, 62, 165, 0.35), 0 0 26px rgba(255, 62, 165, 0.15);
+}
+
+:root[data-skin='hacker'] .article-card h3 {
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+:root[data-skin='hacker'] .article-card-byline::before {
+  color: var(--hk-violet);
+}
+
+/* The article: a window too. */
+:root[data-skin='hacker'] .article-card-surface {
+  border: 1px solid #2c3a5c;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+:root[data-skin='hacker'] .article-card-surface::before {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  color: var(--hk-green);
+  background: #0a0e1a;
+  border-bottom: 1px solid #2c3a5c;
+}
+
+:root[data-skin='hacker'] .article-claim {
+  color: var(--hk-yellow);
+}
+
+:root[data-skin='hacker'] .article-headline {
+  font-size: 2.3rem;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  color: #f1f5ff;
+  text-shadow: -1.5px 0 rgba(255, 62, 165, 0.5), 1.5px 0 rgba(0, 229, 255, 0.5);
+}
+
+:root[data-skin='hacker'] .article-section h2 {
+  color: var(--phosphor);
+}
+
+:root[data-skin='hacker'] .article-section h2::before {
+  color: var(--hk-violet);
+}
+
+:root[data-skin='hacker'] .article-conclusion::before {
+  color: var(--hk-magenta);
+}
+
+:root[data-skin='hacker'] .citation-link:hover {
+  color: var(--hk-magenta);
+}
+
+:root[data-skin='hacker'] .author-avatar {
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--hk-magenta), var(--phosphor));
+  color: #070912;
+}
+
+:root[data-skin='hacker'] .comment-avatar {
+  border-radius: 6px;
+}
+
+:root[data-skin='hacker'] .comment-section h2,
+:root[data-skin='hacker'] .auth-page h1,
+:root[data-skin='hacker'] .history-page h1,
+:root[data-skin='hacker'] .bookmarks-page h1,
+:root[data-skin='hacker'] .profile-header h1,
+:root[data-skin='hacker'] .feedback-page h1,
+:root[data-skin='hacker'] .workshop-page h1,
+:root[data-skin='hacker'] .skins-page h1,
+:root[data-skin='hacker'] .modal h2 {
+  font-size: 1.6rem;
+  color: var(--text);
+}
+
+:root[data-skin='hacker'] .comment-section h2::before,
+:root[data-skin='hacker'] .auth-page h1::before,
+:root[data-skin='hacker'] .history-page h1::before,
+:root[data-skin='hacker'] .bookmarks-page h1::before,
+:root[data-skin='hacker'] .profile-header h1::before,
+:root[data-skin='hacker'] .feedback-page h1::before,
+:root[data-skin='hacker'] .workshop-page h1::before,
+:root[data-skin='hacker'] .skins-page h1::before {
+  color: var(--hk-green);
+}
+
+:root[data-skin='hacker'] .comment-author {
+  color: var(--hk-violet);
+}
+
+:root[data-skin='hacker'] .comment-section,
+:root[data-skin='hacker'] .modal,
+:root[data-skin='hacker'] .auth-page,
+:root[data-skin='hacker'] .history-page,
+:root[data-skin='hacker'] .bookmarks-page,
+:root[data-skin='hacker'] .profile-page,
+:root[data-skin='hacker'] .skins-page {
+  border-radius: 10px;
+}
+
+:root[data-skin='hacker'] ::selection {
+  background: var(--hk-magenta);
+  color: #070912;
+}
+
+@media (max-width: 600px) {
+  :root[data-skin='hacker'] .site-logo {
+    font-size: 1rem;
+  }
+
+  :root[data-skin='hacker'] .hero::before {
+    content: '●  ●  ●   proof_engine.sh';
+    font-size: 0.72rem;
+  }
+
+  :root[data-skin='hacker'] .tagline {
+    font-size: 1.7rem;
+  }
+
+  :root[data-skin='hacker'] .article-card h3 {
+    font-size: 1rem;
+  }
+
+  :root[data-skin='hacker'] .article-headline {
+    font-size: 1.7rem;
+  }
+}

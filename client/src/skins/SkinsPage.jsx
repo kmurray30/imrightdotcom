@@ -2,8 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { SKINS } from './skins.js';
+import { FEATURED_SKINS, SKINS } from './skins.js';
 import { exitSkinPreview, setSkin, unlockSkins, useSkin } from './skinState.js';
+
+// Featured skins first (skins.js), then the rest in their usual order.
+const GALLERY = [
+  ...FEATURED_SKINS.map((id) => SKINS.find((skin) => skin.id === id)).filter(Boolean),
+  ...SKINS.filter((skin) => !FEATURED_SKINS.includes(skin.id)),
+];
 
 const FRAME_SIZES = {
   desktop: { width: 1280, height: 860 },
@@ -124,7 +130,7 @@ export function SkinsPage() {
         </div>
       </div>
       <div className={`skins-grid skins-grid-${device}`}>
-        {SKINS.map((skin) => (
+        {GALLERY.map((skin) => (
           <div key={skin.id} className={`skins-card${skin.id === active ? ' is-active' : ''}`}>
             {/* Not a <button>: every skin restyles buttons, and this one only
              * wraps the preview. */}
