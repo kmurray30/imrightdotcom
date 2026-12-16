@@ -77,7 +77,7 @@ export function BeliefForm({ holdExamples = false }) {
 
     setError(null);
     setIsSubmitting(true);
-    setRun({ claim: trimmed, stage: 0, found: {}, ready: false });
+    setRun({ stage: 0, found: {}, ready: false });
 
     let runId;
     try {
@@ -161,7 +161,7 @@ export function BeliefForm({ holdExamples = false }) {
         </button>
       </form>
       {error && <p className="form-error">{error}</p>}
-      {isSubmitting && run && <CaseBuilder claim={run.claim} stage={run.stage} found={run.found} ready={run.ready} />}
+      {isSubmitting && run && <CaseBuilder stage={run.stage} found={run.found} ready={run.ready} />}
     </div>
   );
 }

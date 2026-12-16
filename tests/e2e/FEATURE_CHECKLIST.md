@@ -26,7 +26,7 @@ handling and overlapped/ran off-screen at phone width).
 |---|---|---|
 | 7 | Belief form renders (input + submit) | home.spec.js B7 |
 | 8 | Submit -> POST /api/run -> SSE stream opens | home.spec.js B8 |
-| 9 | "Building your case" screen (meter, stage stamps with what each found, live log, verdict stamp) updates on progress events | home.spec.js B8+B8b+B9 |
+| 9 | "Building your case" card (meter, a line of what's happening, a stamp per stage with what it found, verdict stamp) updates on progress events | home.spec.js B8+B8b+B9 |
 | 10 | `ready` event navigates client-side to the article | home.spec.js B9 |
 | 11 | `error` event shows inline error, re-enables form | home.spec.js B11 |
 | 12 | Dropped SSE connection shows a clear error (no silent hang) | home.spec.js B12 |

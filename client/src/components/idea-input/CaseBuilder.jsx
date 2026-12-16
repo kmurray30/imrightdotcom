@@ -1,19 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { glitchTick, key, stamp, verdict } from '../../skins/crt/crtAudio.js';
 
-/* The screen shown while an article is made: the case for the reader's belief
- * being built, live. Three parts, all driven by the run's real progress events
- * (BeliefForm.jsx), with the in-between filled in so it never looks stuck:
+/* The card shown while an article is made: the case for the reader's belief
+ * being built, live. Kept small and calm, all driven by the run's real
+ * progress events (BeliefForm.jsx), with the in-between filled in so it never
+ * looks stuck:
  *
  *  - the meter: "Odds you're right", climbing to 100%. Real stage ends set its
  *    floor; between them it creeps toward the next one at about the speed each
  *    stage usually takes (STAGES' `expect`), and never passes it. Now and then
  *    a fact gets in the way and it dips, briefly.
- *  - the checklist: the six stages, stamped as each one finishes, with what it
- *    found ("23 pages").
- *  - the log: what's happening, a line every second or two. Real findings
- *    first (the searches the run made, the Wikipedia pages it read, the ones it
- *    kept), flavor lines when there's nothing new.
+ *  - one line saying what's happening, a new one every couple of seconds:
+ *    flavor for the current stage, now and then a real finding (a page it's
+ *    reading, how many citations it found).
+ *  - a row of six stamp slots, one per stage, stamped as each finishes with
+ *    what it found ("23 pages").
  *
  * When the article is ready the meter hits 100%, the card gets stamped, and
  * BeliefForm opens the article VERDICT_MS later. */
@@ -98,7 +99,7 @@ const TOTAL_EXPECT = STAGES.reduce((sum, stage) => sum + stage.expect, 0);
 /** Where each stage starts on the meter (0..99; 100 is the verdict). */
 const STAGE_START = STAGES.reduce((acc, stage, i) => [...acc, acc[i] + (stage.expect / TOTAL_EXPECT) * 99], [0]);
 const TICK_MS = 100;
-const LOG_KEEP = 6;
+const LOG_KEEP = 1;
 const TYPE_MS = 14;
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -110,18 +111,12 @@ function moodFor(value) {
   return mood;
 }
 
-function caseNumber() {
-  const digits = String(Math.floor(1000 + Math.random() * 9000));
-  return `${digits}-${String.fromCharCode(65 + Math.floor(Math.random() * 26))}`;
-}
-
-/** Real findings from a finished stage, as log lines for the next one. */
+/** A few real findings from a finished stage, as lines for the next one. */
 function findingsLines(step, detail) {
   const items = detail?.items ?? [];
-  if (step === 1) return items.slice(0, 6).map((q) => ({ kind: 'search', text: `searching “${q}”` }));
-  if (step === 2) return items.slice(0, 6).map((t) => ({ kind: 'read', text: `reading: ${t}` }));
-  if (step === 3) return items.slice(0, 5).map((t) => ({ kind: 'keep', text: `keeping: ${t}` }));
-  if (step === 4 && detail?.count) return [{ kind: 'keep', text: `${detail.count} citations. All technically real.` }];
+  if (step === 1) return items.slice(0, 2).map((q) => ({ kind: 'finding', text: `Looking into “${q}”` }));
+  if (step === 2) return items.slice(0, 2).map((t) => ({ kind: 'finding', text: `Reading up on ${t}` }));
+  if (step === 4 && detail?.count) return [{ kind: 'finding', text: `${detail.count} citations. All technically real.` }];
   return [];
 }
 
@@ -155,24 +150,24 @@ function LogLine({ line, sound }) {
   }, [shown, line.text.length, sound]);
   const typing = shown < line.text.length;
   return (
-    <li className={`case-log-line is-${line.kind}`}>
-      <span className="case-log-text">{line.text.slice(0, shown)}</span>
-      {typing && <span className="case-log-cursor" aria-hidden="true" />}
-    </li>
+    <span className={`case-now-line is-${line.kind}`}>
+      {line.text.slice(0, shown)}
+      {line.kind === 'flavor' && !typing && '…'}
+      {typing && <span className="case-now-cursor" />}
+    </span>
   );
 }
 
 /**
  * @param {object} props
- * @param {string} props.claim - The belief being proved.
  * @param {number} props.stage - The stage now running (1..6), 0 before the run starts.
  * @param {object} props.found - Finished stages: step -> its detail ({ count, items }) or null.
  * @param {boolean} props.ready - The article is ready: hit 100% and stamp it.
  */
-export function CaseBuilder({ claim, stage, found, ready }) {
+export function CaseBuilder({ stage, found, ready }) {
   const [clock, setClock] = useState({ now: performance.now(), meter: 0 });
   const startRef = useRef(clock.now);
-  const [log, setLog] = useState(() => [{ id: 0, kind: 'open', text: `opening case file #${caseNumber()}` }]);
+  const [log, setLog] = useState(() => [{ id: 0, kind: 'flavor', text: 'Opening a case file' }]);
   const queueRef = useRef([]);
   const usedRef = useRef(new Set());
   const seenFoundRef = useRef(new Set());
@@ -243,7 +238,7 @@ export function CaseBuilder({ claim, stage, found, ready }) {
           setLog((lines) => [...lines, { ...line, id }].slice(-LOG_KEEP));
           next();
         },
-        queueRef.current.length ? 650 + Math.random() * 500 : 1300 + Math.random() * 1100
+        queueRef.current.length ? 1500 + Math.random() * 600 : 2000 + Math.random() * 1200
       );
     };
     next();
@@ -254,7 +249,7 @@ export function CaseBuilder({ claim, stage, found, ready }) {
   const shownValue = ready && clock.meter > 99.5 ? 100 : Math.max(0, clock.meter - (ready ? 0 : dipRef.current));
   const elapsed = Math.floor((now - startRef.current) / 1000);
   const clockText = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
-  const segments = 24;
+  const segments = 20;
   const lit = Math.round((shownValue / 100) * segments);
   const mood = moodFor(shownValue);
   const stageLabel = ready ? 'Case closed' : STAGES[current - 1].label;
@@ -271,55 +266,46 @@ export function CaseBuilder({ claim, stage, found, ready }) {
     [found, current, ready]
   );
 
+  const line = log[log.length - 1];
   return (
     <div ref={rootRef} className={`case-builder${ready ? ' is-ready' : ''}`}>
       <p className="visually-hidden" role="status">
         {ready ? 'Done. Opening your article.' : `Building your case: ${stageLabel}.`}
       </p>
       <div className="case-head" aria-hidden="true">
-        <span className="case-live">
-          <span className="case-live-dot" /> Live
-        </span>
+        <span className="case-live-dot" />
         <span className="case-title">Building your case</span>
         <span className="case-clock">{clockText}</span>
       </div>
-      <p className="case-claim" aria-hidden="true">
-        “{claim}”
-      </p>
 
       <div className="case-meter" aria-hidden="true">
-        <div className="case-meter-top">
-          <span className="case-meter-label">Odds you’re right</span>
-          <span className="case-meter-mood">{mood}</span>
-        </div>
-        <div className="case-meter-row">
-          <span className="case-meter-value">
-            {shownValue >= 100 ? '100' : shownValue.toFixed(1)}
-            <small>%</small>
+        <span className="case-meter-value">
+          {Math.floor(shownValue)}
+          <small>%</small>
+        </span>
+        <span className="case-meter-text">
+          <span className="case-meter-label">
+            Odds you’re right: <strong className="case-meter-mood">{mood}</strong>
           </span>
           <span className="case-meter-bar">
             {Array.from({ length: segments }, (_, i) => (
               <span key={i} style={{ '--i': i }} className={`case-meter-seg${i < lit ? ' is-lit' : ''}${i === lit - 1 && !ready ? ' is-edge' : ''}`} />
             ))}
           </span>
-        </div>
+        </span>
       </div>
 
-      <ol className="case-steps" aria-hidden="true">
+      <p className="case-now" aria-hidden="true">
+        {line && <LogLine key={line.id} line={line} sound={sound} />}
+      </p>
+
+      <ol className="case-stamps" aria-hidden="true">
         {rows.map((row) => (
-          <li key={row.step} className={`case-step is-${row.status}`}>
-            <span className="case-step-mark" />
-            <span className="case-step-label">{row.label}</span>
+          <li key={row.step} className={`case-stamp-slot is-${row.status}`} title={row.label}>
             {row.stampText && <span className="case-step-stamp">{row.stampText}</span>}
           </li>
         ))}
       </ol>
-
-      <ul className="case-log" aria-hidden="true">
-        {log.map((line) => (
-          <LogLine key={line.id} line={line} sound={sound} />
-        ))}
-      </ul>
 
       {ready && (
         <div className="case-verdict" aria-hidden="true">
