@@ -2,8 +2,8 @@ import { sag, smack } from './crtAudio.js';
 
 /* Every 10-30 seconds the screen slowly, barely perceptibly, loses some of
  * its colour, as if the tube were
- * dying, then pops gently back: a soft lift in colour that settles, a faint
- * shimmer of static and a soft bloop (crtAudio.js).
+ * dying, then glitches back: a soft flash, a wobble of colour fringing,
+ * light static and a few tear lines, with a soft crackle (crtAudio.js).
  *
  * It works with a full-screen, click-through overlay whose backdrop-filter
  * grays out whatever is under it (styles: .crt-fx in the skin's CSS), so the
@@ -15,7 +15,7 @@ const GAP_MAX_MS = 30_000;
 const FADE_MS = 18_000;
 const HOLD_MIN_MS = 1_500;
 const HOLD_MAX_MS = 4_000;
-const SMACK_MS = 760;
+const SMACK_MS = 680;
 
 function between(min, max) {
   return min + Math.random() * (max - min);

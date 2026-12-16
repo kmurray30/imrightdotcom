@@ -7,7 +7,7 @@
  *   glitchTick()  a blip of digital chatter (the title scrambling in).
  *   sag(s)     the hum drops in pitch and level over s seconds (the screen
  *              fading to gray), until...
- *   smack()    a soft bloop as the colour comes back.
+ *   smack()    a soft crackle of static as the colour comes back.
  *
  * Browsers only let a page make sound after the visitor clicks or types, so
  * nothing plays until then (see CrtEffects.jsx). Everything is a no-op while
@@ -157,21 +157,33 @@ function thump(t, freq = 70, peak = 0.9, decay = 0.35) {
   osc.stop(t + decay + 0.05);
 }
 
-function crackle(t, duration, peak, lowFreq = 2500) {
+// Static: a burst of uneven noise. `attack` fades it in rather than letting
+// it hit at full level (what makes people jump); `highFreq` takes the hiss
+// off the top.
+function crackle(t, duration, peak, lowFreq = 2500, { attack = 0, highFreq = 0 } = {}) {
   const src = noiseSource();
   const hp = ctx.createBiquadFilter();
   hp.type = 'highpass';
   hp.frequency.value = lowFreq;
+  let chain = src.connect(hp);
+  if (highFreq) {
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = highFreq;
+    chain = chain.connect(lp);
+  }
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, t);
   // Static is uneven: a burst of random spikes, not a smooth swell.
   const steps = Math.max(4, Math.floor(duration / 0.02));
   for (let i = 0; i <= steps; i++) {
-    const level = (1 - i / steps) ** 1.5 * peak * (0.3 + Math.random() * 0.7);
-    g.gain.setValueAtTime(Math.max(0.0001, level), t + (i / steps) * duration);
+    const at = (i / steps) * duration;
+    const fadeIn = attack ? Math.min(1, at / attack) : 1;
+    const level = (1 - i / steps) ** 1.5 * peak * fadeIn * (0.3 + Math.random() * 0.7);
+    g.gain.linearRampToValueAtTime(Math.max(0.0001, level), t + at);
   }
-  g.gain.setValueAtTime(0.0001, t + duration);
-  src.connect(hp).connect(g).connect(master);
+  g.gain.linearRampToValueAtTime(0.0001, t + duration);
+  chain.connect(g).connect(master);
   src.start(t, Math.random());
   src.stop(t + duration + 0.05);
 }
@@ -257,34 +269,36 @@ export function sag(seconds) {
   humBus.gain.linearRampToValueAtTime(HUM_LEVEL * 0.85, t + seconds);
 }
 
-/** A soft bloop as the colour pops back: a gentle rising tone and a breath
- * of air, with the hum easing back up. */
+/** A soft crackle of static as the colour comes back: a low bump, static
+ * that fades in rather than hitting all at once (with its hiss filtered
+ * off), and a faint rising chirp. */
 export function smack() {
   if (!ctx || muted || !enabled) return;
   const t = ctx.currentTime + 0.01;
-  const bloop = ctx.createOscillator();
+  // A soft low bump, eased in.
+  const bump = ctx.createOscillator();
   const bg = ctx.createGain();
-  bloop.type = 'sine';
-  bloop.frequency.setValueAtTime(260, t);
-  bloop.frequency.exponentialRampToValueAtTime(520, t + 0.16);
+  bump.frequency.setValueAtTime(90, t);
+  bump.frequency.exponentialRampToValueAtTime(55, t + 0.12);
   bg.gain.setValueAtTime(0.0001, t);
-  bg.gain.exponentialRampToValueAtTime(0.09, t + 0.04);
-  bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
-  bloop.connect(bg).connect(master);
-  bloop.start(t);
-  bloop.stop(t + 0.45);
-  const air = noiseSource();
-  const lp = ctx.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.setValueAtTime(600, t);
-  lp.frequency.exponentialRampToValueAtTime(2400, t + 0.25);
-  const ag = ctx.createGain();
-  ag.gain.setValueAtTime(0.0001, t);
-  ag.gain.exponentialRampToValueAtTime(0.04, t + 0.08);
-  ag.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-  air.connect(lp).connect(ag).connect(master);
-  air.start(t, Math.random());
-  air.stop(t + 0.45);
+  bg.gain.exponentialRampToValueAtTime(0.16, t + 0.025);
+  bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+  bump.connect(bg).connect(master);
+  bump.start(t);
+  bump.stop(t + 0.35);
+  crackle(t, 0.45, 0.11, 1500, { attack: 0.04, highFreq: 5000 });
+  // A faint rising chirp as the colour comes back.
+  const chirp = ctx.createOscillator();
+  const cg = ctx.createGain();
+  chirp.type = 'triangle';
+  chirp.frequency.setValueAtTime(400, t + 0.03);
+  chirp.frequency.exponentialRampToValueAtTime(1600, t + 0.16);
+  cg.gain.setValueAtTime(0.0001, t + 0.03);
+  cg.gain.exponentialRampToValueAtTime(0.018, t + 0.06);
+  cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+  chirp.connect(cg).connect(master);
+  chirp.start(t + 0.03);
+  chirp.stop(t + 0.22);
   if (humOn) {
     humOscs.forEach(({ osc, freq }) => {
       osc.frequency.cancelScheduledValues(t);
