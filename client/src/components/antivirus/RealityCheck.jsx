@@ -14,9 +14,10 @@ import './realityCheck.css';
  *   - Then it pops up only while its spot at the end of the section is on
  *     screen, so the reader sees it arrive. Alerts that come due together
  *     pop up in order, GAP_MS apart.
- *   - It arrives as a slim one-line strip. Clicking it opens the full threat
- *     report right there, under the section, so the criticism and the text
- *     it criticises can be read together. Clicking again folds it back.
+ *   - It arrives as a slim strip: "Threat detected: <kind of error>". Clicking
+ *     it opens the rest right there, under the section, so the criticism and
+ *     the text it criticises can be read together: a one-line comeback, the
+ *     blunt correction, then the explanation. Clicking again folds it back.
  *
  * Use: const rc = useRealityCheck(...), then a <SectionThreat> at the end of
  * every section. */
@@ -31,19 +32,12 @@ const TICK_MS = 250;
 // The alert's spot must be this far inside the screen (px) to count as seen.
 const SLOT_MARGIN = 40;
 
-const SEVERITIES = ['low', 'medium', 'high', 'critical'];
-const FALLBACK_THREAT = 'Suspicious claim';
+const FALLBACK_KIND = 'Suspicious Claim';
 
-/** The severity the model gave, or null (older articles have none, and a
- * made-up default would be meaningless). */
-function severityOf(item) {
-  const value = String(item?.severity ?? '').toLowerCase().trim();
-  return SEVERITIES.includes(value) ? value : null;
-}
-
-function threatOf(item) {
-  const value = String(item?.threat ?? '').trim();
-  return value || FALLBACK_THREAT;
+/** The kind of error ("Cherry-Picking"). Older alerts have a longer threat
+ * name instead. */
+function kindOf(item) {
+  return String(item?.type || item?.threat || '').trim() || FALLBACK_KIND;
 }
 
 function skimMs(section) {
@@ -129,7 +123,6 @@ export function SectionThreat({ index, item, rc }) {
 
   if (!visible) return <div className="rc-slot" data-index={index} />;
 
-  const severity = severityOf(item);
   const paragraphs = String(item.analysis ?? '')
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -144,34 +137,21 @@ export function SectionThreat({ index, item, rc }) {
               <ShieldIcon size={13} />
             </span>
             <span className="rc-strip-text">
-              <span className="rc-strip-threat">{threatOf(item)}:</span> <span className="rc-strip-blurb">{item.blurb}</span>
+              Threat detected: <strong className="rc-strip-kind">{kindOf(item)}</strong>
             </span>
             <span className="rc-strip-action">{open ? 'Hide' : 'Why?'}</span>
           </button>
           {open && (
             <div className="rc-report" id={reportId}>
               <div className="rc-report-head">
-                <WarningIcon size={32} />
-                <dl className="rc-report-facts">
-                  <dt>Threat</dt>
-                  <dd>{threatOf(item)}</dd>
-                  {item.type && (
-                    <>
-                      <dt>Type</dt>
-                      <dd>{item.type}</dd>
-                    </>
-                  )}
-                  {severity && (
-                    <>
-                      <dt>Severity</dt>
-                      <dd>
-                        <span className={`rc-severity rc-severity-${severity}`}>{severity}</span>
-                      </dd>
-                    </>
-                  )}
-                </dl>
-                <span className="rc-report-brand">{PRODUCT_NAME} Antivirus</span>
+                <WarningIcon size={28} />
+                {item.comeback ? (
+                  <p className="rc-comeback">“{String(item.comeback).trim().replace(/^["“]|["”]$/g, '')}”</p>
+                ) : (
+                  <p className="rc-comeback">{item.blurb}</p>
+                )}
               </div>
+              {item.comeback && <p className="rc-report-blurb">{item.blurb}</p>}
               {paragraphs.map((text, i) => (
                 <p key={i} className="rc-report-analysis">
                   {text}
