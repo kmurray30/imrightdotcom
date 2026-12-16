@@ -324,21 +324,21 @@ test.describe('Article page', () => {
     await expect(page.locator('.rc-alert')).toHaveCount(0);
 
     // Then a slim strip, snapped to its own section.
+    // A generic warning with the kind of error, and nothing more until it's opened.
     await expect(firstAlert).toBeVisible({ timeout: 15000 });
-    await expect(firstAlert).toContainText('Made-up citation');
-    await expect(firstAlert).toContainText('The documents they cite do NOT say that.');
+    await expect(firstAlert.locator('.rc-strip-text')).toHaveText('Threat detected: Out of Context');
     await expect(firstAlert.locator('.rc-report')).toHaveCount(0);
     const secondAlert = sections.nth(1).locator('.rc-alert');
-    await expect(secondAlert).toContainText('Correlation is not causation', { timeout: 15000 });
+    await expect(secondAlert).toContainText('Correlation Is Not Causation', { timeout: 15000 });
 
     // Clicking it opens the full report right there, not over the page.
     const strip = firstAlert.locator('.rc-strip');
     await strip.click();
     await expect(strip).toHaveAttribute('aria-expanded', 'true');
     const report = firstAlert.locator('.rc-report');
+    await expect(report.locator('.rc-comeback')).toHaveText('“A footnote is not a fact.”');
+    await expect(report).toContainText('The documents they cite do NOT say that.');
     await expect(report).toContainText('The cited documents do not actually say that.');
-    await expect(report).toContainText('high');
-    await expect(report).toContainText('Out of Context');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await strip.click();
     await expect(report).toHaveCount(0);
@@ -351,10 +351,10 @@ test.describe('Article page', () => {
     await page.locator('.article-section').first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
 
     await mergeArticleData(article.id, {
-      counterarguments: [{ threat: 'Late threat', severity: 'low', blurb: 'Arrived late but arrived.', analysis: 'Polling caught it.' }],
+      counterarguments: [{ type: 'Late Threat', comeback: 'Late beats never.', blurb: 'Arrived late but arrived.', analysis: 'Polling caught it.' }],
     });
 
-    await expect(page.locator('.article-section').first().locator('.rc-alert')).toContainText('Arrived late but arrived.', {
+    await expect(page.locator('.article-section').first().locator('.rc-alert')).toContainText('Threat detected: Late Threat', {
       timeout: 20000,
     });
   });

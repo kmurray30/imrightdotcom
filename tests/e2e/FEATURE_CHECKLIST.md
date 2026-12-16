@@ -70,7 +70,7 @@ handling and overlapped/ran off-screen at phone width).
 | 33 | Share copies the link and confirms it | article.spec.js D33 |
 | 34 | Article body renders headline/hero/sections/section-images/conclusion | article.spec.js D25+D34+D35 |
 | 35 | Citations render as inline links | article.spec.js D25+D34+D35 |
-| 36 | RealityCheck antivirus: each section's alert pops up as a slim strip at the end of that section, after time to skim it and only while on screen; clicking it opens the full report in place | article.spec.js D36 |
+| 36 | RealityCheck antivirus: each section's alert pops up as a slim "Threat detected: <kind of error>" strip at the end of that section, after time to skim it and only while on screen; clicking it opens the comeback, correction and explanation in place | article.spec.js D36 |
 | 37 | Counterarguments arriving after load are picked up by polling | article.spec.js D37 |
 | 38 | Comments: composer always shown, even to a guest — gated behind a sign-up prompt on submit | article.spec.js D38+D41 |
 | 39 | Posting a comment prepends it and clears the composer | article.spec.js D39+D40 |
