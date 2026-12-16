@@ -113,7 +113,11 @@ const savedFilesFor = (slug) => [
 test('a run builds the article and its debug data in memory, writing no files', async () => {
   const steps = [];
   let ready = null;
+  let early = null;
   const result = await runPipeline('5G towers cause cancer', {
+    onCounterarguments: (counterarguments) => {
+      early = counterarguments;
+    },
     onStepComplete: (step, total, name, delta, detail) => steps.push({ step, ...delta, detail }),
     onPageReady: (slug, articleData) => {
       ready = { slug, articleData, stepsSoFar: steps.length };
@@ -138,6 +142,7 @@ test('a run builds the article and its debug data in memory, writing no files', 
 
   assert.equal(result.html, null);
   assert.equal(result.counterarguments.length, 2);
+  assert.deepEqual(early, result.counterarguments, 'the counterarguments are handed over as soon as they exist');
 
   const debug = result.debugData;
   for (const [key, value] of Object.entries(debug)) assert.notEqual(value, null, `debugData.${key}`);

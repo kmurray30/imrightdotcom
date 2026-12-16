@@ -113,6 +113,24 @@ function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, tra
       });
   };
 
+  // The counterarguments (RealityCheck's alerts) are saved the moment they're
+  // written, not when the whole run settles: what's left after them (the image
+  // embedding backfill) can take a while. A new article's page polls for them.
+  let counterargumentsMerged = null;
+  const onCounterarguments = (counterarguments) => {
+    counterargumentsMerged = articlePersistedPromise.then(async () => {
+      if (!articleRow) return false;
+      try {
+        await mergeArticleData(articleRow.id, { counterarguments });
+        broadcastEvent(runState, { type: 'counterarguments', articleId: articleRow.id });
+        return true;
+      } catch (mergeError) {
+        console.error('[serve-site] failed to merge counterarguments:', mergeError?.message ?? mergeError);
+        return false;
+      }
+    });
+  };
+
   function completeInteraction(success) {
     const summary = getSummary();
     const costUsd = computeCost(summary.tokenUsage).totalCost;
@@ -141,7 +159,7 @@ function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, tra
     setClaimText(claim);
     decideVerboseSampling({ visitorId });
 
-    return runPipeline(claim, { onProgress, onStepComplete, onPageReady })
+    return runPipeline(claim, { onProgress, onStepComplete, onPageReady, onCounterarguments })
       .then(async (result) => {
         pipelineResult = result;
         completeInteraction(true);
@@ -164,7 +182,8 @@ function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, tra
         // now" — see articlePersistedPromise above) before deciding whether
         // there's a row to merge counterarguments into.
         await articlePersistedPromise;
-        if (articleRow && pipelineResult?.counterarguments) {
+        const alreadyMerged = counterargumentsMerged ? await counterargumentsMerged : false;
+        if (articleRow && pipelineResult?.counterarguments && !alreadyMerged) {
           try {
             await mergeArticleData(articleRow.id, { counterarguments: pipelineResult.counterarguments });
             broadcastEvent(runState, { type: 'counterarguments', articleId: articleRow.id });

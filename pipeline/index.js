@@ -111,6 +111,8 @@ export function pageDetail(result) {
  *   (title/body/citations/images), for callers that persist it (e.g. into Postgres) right away
  *   rather than waiting for this whole function to resolve, which would delay "ready" by
  *   however long step 7 (counterarguments) takes.
+ * @param {function} [options.onCounterarguments] - Callback (counterarguments) as soon as step 7 is
+ *   done, before the run's last bits of cleanup (the image embedding backfill) finish.
  * @param {boolean} [options.saveFiles] - Also write the run's files to disk, as the CLI needs
  *   (stage outputs, raw LLM data, the static article HTML and the debug page).
  * @returns {Promise<{ conspiracy, wikiFetched, wikiFiltered, extracted, html, slug, stageRows, refStats, counterarguments, debugData, tokenUsage }>}
@@ -120,6 +122,7 @@ export async function runPipeline(claim, options = {}) {
   const onProgress = options.onProgress ?? (() => {});
   const onStepComplete = options.onStepComplete ?? (() => {});
   const onPageReady = options.onPageReady ?? (() => {});
+  const onCounterarguments = options.onCounterarguments ?? (() => {});
   const saveFiles = options.saveFiles === true;
   const totalSteps = 7;
   // A short random suffix, not just slugify(claim): the article's images are stored under this
@@ -267,6 +270,9 @@ export async function runPipeline(claim, options = {}) {
       { recover: true }
     );
     counterarguments = result?.counterarguments ?? null;
+    // Out now, for callers that save them right away: the rest of the run (the
+    // image embedding backfill below) can take a while, and has nothing to do with them.
+    if (counterarguments) onCounterarguments(counterarguments);
   }
 
   await embeddingBackfillPromise;

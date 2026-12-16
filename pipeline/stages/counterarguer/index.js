@@ -20,7 +20,7 @@ const SYSTEM_PROMPT = fs.readFileSync(
 
 /**
  * Generate counterarguments for each body section of the article.
- * Uses one Grok call per section to guarantee exactly N results.
+ * Uses one Grok call per section to guarantee exactly N results, all made at once.
  *
  * @param {object} article - Parsed tabloid article with sections array
  * @param {string} topic - The claim/topic (e.g. "dogs are bad for your mental health")
@@ -43,15 +43,17 @@ export async function generateCounterarguments(article, topic, slug = null, opti
   const rawOutputs = [];
   const counterarguments = [];
 
-  for (let index = 0; index < sections.length; index++) {
-    const section = sections[index];
-    const heading = section.heading ?? '';
-    const sectionText = (section.paragraphs ?? [])
-      .map((p) => (typeof p === 'string' ? p : p?.text ?? ''))
-      .filter(Boolean)
-      .join(' ');
+  // One call per section, all at once (they don't depend on each other): the
+  // alerts are ready in about the time of the slowest section, not the sum.
+  const results = await Promise.all(
+    sections.map(async (section, index) => {
+      const heading = section.heading ?? '';
+      const sectionText = (section.paragraphs ?? [])
+        .map((p) => (typeof p === 'string' ? p : p?.text ?? ''))
+        .filter(Boolean)
+        .join(' ');
 
-    const userMessage = `Topic/claim the article is pushing: ${topic}
+      const userMessage = `Topic/claim the article is pushing: ${topic}
 
 This section only (debunk just this one):
 
@@ -60,33 +62,39 @@ ${sectionText}
 
 Return the JSON object described in your instructions: type, blurb and analysis.`;
 
-    const messages = [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userMessage },
-    ];
+      const messages = [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userMessage },
+      ];
+      const rawInput = { sectionIndex: index, heading, messages };
 
-    rawInputs.push({ sectionIndex: index, heading, messages });
-
-    try {
-      const { parsed, rawContent } = await callGrokJson(messages, {
-        response_format: { type: 'json_object' },
-        callerName: `counterarguer/section-${index + 1}`,
-        model: options.model,
-        ...(options.onText && { onText: (text) => options.onText(text, { index, heading }) }),
-      });
-      rawOutputs.push({ sectionIndex: index, heading, rawContent });
-
-      counterarguments.push({
-        // Text, whatever shape the model used (a list of paragraphs, say): the article renders strings.
-        type: asText(parsed?.type),
-        blurb: asText(parsed?.blurb),
-        analysis: asText(parsed?.analysis),
-      });
-    } catch (sectionError) {
-      console.error(`Warning: counterarguer failed for section ${index + 1} ("${heading}"): ${sectionError.message}`);
-      rawOutputs.push({ sectionIndex: index, heading, rawContent: `ERROR: ${sectionError.message}` });
-      counterarguments.push({ type: '', blurb: '', analysis: '' });
-    }
+      try {
+        const { parsed, rawContent } = await callGrokJson(messages, {
+          response_format: { type: 'json_object' },
+          callerName: `counterarguer/section-${index + 1}`,
+          model: options.model,
+          ...(options.onText && { onText: (text) => options.onText(text, { index, heading }) }),
+        });
+        return {
+          rawInput,
+          rawOutput: { sectionIndex: index, heading, rawContent },
+          // Text, whatever shape the model used (a list of paragraphs, say): the article renders strings.
+          counterargument: { type: asText(parsed?.type), blurb: asText(parsed?.blurb), analysis: asText(parsed?.analysis) },
+        };
+      } catch (sectionError) {
+        console.error(`Warning: counterarguer failed for section ${index + 1} ("${heading}"): ${sectionError.message}`);
+        return {
+          rawInput,
+          rawOutput: { sectionIndex: index, heading, rawContent: `ERROR: ${sectionError.message}` },
+          counterargument: { type: '', blurb: '', analysis: '' },
+        };
+      }
+    })
+  );
+  for (const result of results) {
+    rawInputs.push(result.rawInput);
+    rawOutputs.push(result.rawOutput);
+    counterarguments.push(result.counterargument);
   }
 
   options.onRawCapture?.({
