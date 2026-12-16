@@ -285,21 +285,6 @@
   transform: rotate(1deg);
 }
 
-:root[data-skin='zine'] .run-progress-bar-track {
-  height: 14px;
-  border: 2px solid var(--ink);
-  border-radius: 0;
-}
-
-:root[data-skin='zine'] .run-progress-bar-fill {
-  border-radius: 0;
-}
-
-:root[data-skin='zine'] .run-progress-label {
-  font-family: var(--font-marker);
-  color: var(--ink);
-}
-
 /* Discover: sticker tabs. */
 :root[data-skin='zine'] .discover-tabs {
   gap: 0.6rem;

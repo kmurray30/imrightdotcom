@@ -251,25 +251,6 @@
   font-weight: 600;
 }
 
-:root[data-skin='swiss'] .run-progress {
-  margin: 1.25rem 0 0;
-  max-width: 560px;
-}
-
-:root[data-skin='swiss'] .run-progress-bar-track {
-  height: 6px;
-  border-radius: 0;
-}
-
-:root[data-skin='swiss'] .run-progress-bar-fill {
-  border-radius: 0;
-}
-
-:root[data-skin='swiss'] .run-progress-label {
-  color: var(--ink);
-  font-weight: 600;
-}
-
 /* Discover: big words as tabs on a heavy rule. */
 :root[data-skin='swiss'] .discover-tabs {
   gap: 1.75rem;

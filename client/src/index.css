@@ -308,57 +308,358 @@ textarea:focus {
   pointer-events: none;
 }
 
-.run-progress {
-  max-width: 520px;
-  margin: 1rem auto 0;
-}
-
-.run-progress-bar-track {
-  position: relative;
-  height: 10px;
-  background: var(--track-bg);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-/* Shimmer lives on the track (not the fill) so it's always visible — even
- * at 0% fill — and naturally brightens the fill as it sweeps across. */
-.run-progress-bar-track::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
-  transform: translateX(-100%);
-  animation: run-progress-shimmer 1.4s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes run-progress-shimmer {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
-
-.run-progress-bar-fill {
-  position: relative;
-  height: 100%;
-  background: var(--progress-fill);
-  border-radius: 999px;
-  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.run-progress-label {
-  color: var(--muted);
-  font-size: 0.9rem;
-  margin-top: 0.4rem;
-}
-
 .form-error {
   color: var(--danger);
 }
+
+/* The case being built while an article is made (idea-input/CaseBuilder.jsx):
+ * a meter, a checklist of the run's stages, and a live log. Skins theme it
+ * through their usual variables (--progress-fill lights the meter). */
+.case-builder {
+  --case-stamp: var(--accent);
+  position: relative;
+  max-width: 560px;
+  margin: 1.1rem auto 0;
+  padding: 1rem 1.1rem 0.9rem;
+  text-align: left;
+  background: var(--card-bg);
+  border: var(--surface-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  animation: case-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes case-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+.case-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.case-title {
+  flex: 1;
+}
+
+.case-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  color: var(--case-stamp);
+  border: 1px solid currentColor;
+}
+
+.case-live-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+  animation: case-blink 1.1s steps(2, jump-none) infinite;
+}
+
+@keyframes case-blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.case-clock {
+  font-variant-numeric: tabular-nums;
+}
+
+.case-claim {
+  margin: 0.45rem 0 0.8rem;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.case-meter-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.case-meter-mood {
+  color: var(--case-stamp);
+}
+
+.case-meter-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.15rem;
+}
+
+.case-meter-value {
+  min-width: 5.4ch;
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.case-meter-value small {
+  font-size: 0.55em;
+  margin-left: 0.05em;
+  color: var(--muted);
+}
+
+.case-meter-bar {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+  height: 1.1rem;
+}
+
+.case-meter-seg {
+  flex: 1;
+  border-radius: 2px;
+  background: var(--track-bg);
+  transition: background-color 0.2s;
+}
+
+/* Lit segments each show their slice of one gradient across the whole bar. */
+.case-meter-seg.is-lit {
+  background: var(--progress-fill);
+  background-size: 2400% 100%;
+  background-position: calc(var(--i) / 23 * 100%) 0;
+}
+
+.case-meter-seg.is-edge {
+  animation: case-blink 0.7s steps(2, jump-none) infinite;
+}
+
+.case-steps {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 0 0;
+  border-top: 1px dashed var(--border);
+  display: grid;
+  gap: 0.3rem;
+}
+
+.case-step {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.case-step-label {
+  flex: 1;
+}
+
+.case-step-mark {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0.6;
+}
+
+.case-step.is-active {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.case-step.is-active .case-step-mark {
+  opacity: 1;
+  border-color: var(--case-stamp) var(--case-stamp) transparent transparent;
+  animation: case-spin 0.8s linear infinite;
+}
+
+.case-step.is-active .case-step-label::after {
+  content: '…';
+  animation: case-blink 1s steps(2, jump-none) infinite;
+}
+
+@keyframes case-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.case-step.is-done {
+  color: var(--text-secondary);
+}
+
+.case-step.is-done .case-step-mark {
+  opacity: 1;
+  border-color: var(--case-stamp);
+  background: var(--case-stamp);
+  box-shadow: inset 0 0 0 2px var(--card-bg);
+}
+
+.case-step-stamp {
+  flex: none;
+  padding: 0.05rem 0.4rem;
+  border: 1.5px solid var(--case-stamp);
+  border-radius: 3px;
+  color: var(--case-stamp);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  animation: case-stamp-down 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes case-stamp-down {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.9);
+  }
+}
+
+.case-log {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0.55rem 0.7rem;
+  min-height: 8.4em;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  border-radius: var(--radius-sm);
+  background: var(--track-bg);
+  font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  line-height: 1.25;
+  color: var(--text-secondary);
+  /* Older lines fade out the top. */
+  mask-image: linear-gradient(to bottom, transparent 0, #000 2.6em);
+}
+
+.case-log-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.case-log-line::before {
+  content: '> ';
+  color: var(--muted);
+}
+
+.case-log-line.is-search::before,
+.case-log-line.is-read::before {
+  content: '? ';
+}
+
+.case-log-line.is-keep::before {
+  content: '+ ';
+  color: var(--case-stamp);
+}
+
+.case-log-line.is-setback {
+  color: var(--danger);
+}
+
+.case-log-line.is-setback::before {
+  content: '! ';
+  color: var(--danger);
+}
+
+.case-log-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: currentColor;
+}
+
+/* The verdict: stamped across the whole card. */
+.case-verdict {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--card-bg) 45%, transparent);
+  animation: case-fade-in 0.15s ease-out;
+}
+
+.case-verdict span {
+  padding: 0.3rem 1rem;
+  border: 4px double var(--case-stamp);
+  border-radius: 6px;
+  color: var(--case-stamp);
+  background: color-mix(in srgb, var(--card-bg) 70%, transparent);
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 7vw, 2.6rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+  animation: case-verdict-slam 0.38s cubic-bezier(0.25, 1.7, 0.45, 1) both;
+}
+
+@keyframes case-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes case-verdict-slam {
+  from {
+    opacity: 0;
+    transform: rotate(-20deg) scale(2.6);
+  }
+}
+
+.case-builder.is-ready {
+  animation: case-shake 0.3s 0.3s linear;
+}
+
+@keyframes case-shake {
+  25% {
+    transform: translate(2px, -1px);
+  }
+  50% {
+    transform: translate(-2px, 1px);
+  }
+  75% {
+    transform: translate(1px, 1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-builder,
+  .case-builder.is-ready,
+  .case-step-stamp,
+  .case-verdict,
+  .case-verdict span,
+  .case-meter-seg.is-edge {
+    animation: none;
+  }
+}
+
 
 /* Discover */
 .discover-tabs {

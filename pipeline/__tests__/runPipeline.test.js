@@ -114,7 +114,7 @@ test('a run builds the article and its debug data in memory, writing no files', 
   const steps = [];
   let ready = null;
   const result = await runPipeline('5G towers cause cancer', {
-    onStepComplete: (step, total, name, delta) => steps.push({ step, ...delta }),
+    onStepComplete: (step, total, name, delta, detail) => steps.push({ step, ...delta, detail }),
     onPageReady: (slug, articleData) => {
       ready = { slug, articleData, stepsSoFar: steps.length };
     },
@@ -125,6 +125,11 @@ test('a run builds the article and its debug data in memory, writing no files', 
   assert.equal(steps[1].inputTokens, 0);
   assert.equal(steps[6].inputTokens, 2000, 'stage 7 makes one call per section');
   assert.ok(steps[0].totalCost > 0);
+  // What the progress screen shows: the queries searched, the pages read, the citations found.
+  assert.deepEqual(steps[0].detail.items, ['5G cancer', 'mobile phone radiation']);
+  assert.ok(steps[1].detail.count > 0 && steps[1].detail.items.every((title) => typeof title === 'string'));
+  assert.ok(steps[3].detail.count > 0);
+  assert.equal(steps[4].detail, null);
 
   assert.equal(ready.slug, result.slug);
   assert.equal(ready.stepsSoFar, 6, 'the page is ready before Bunky runs');

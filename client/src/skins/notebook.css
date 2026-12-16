@@ -287,25 +287,6 @@
   padding: 0.35rem 1.3rem;
 }
 
-:root[data-skin='notebook'] .run-progress {
-  margin-left: 0;
-}
-
-:root[data-skin='notebook'] .run-progress-bar-track {
-  height: 14px;
-  border: 2px solid var(--graphite);
-  border-radius: var(--sketch);
-}
-
-:root[data-skin='notebook'] .run-progress-bar-fill {
-  border-radius: 0;
-}
-
-:root[data-skin='notebook'] .run-progress-label {
-  color: var(--ink);
-  font-size: 1.05rem;
-}
-
 /* Discover: index-divider tabs on a ruled line. */
 :root[data-skin='notebook'] .discover-tabs {
   gap: 0.3rem;

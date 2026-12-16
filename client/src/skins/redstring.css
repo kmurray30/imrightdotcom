@@ -399,21 +399,6 @@
   font-size: 1.3rem;
 }
 
-:root[data-skin='redstring'] .run-progress-bar-track {
-  height: 14px;
-  border: 2px solid var(--ink);
-  border-radius: 0;
-}
-
-:root[data-skin='redstring'] .run-progress-bar-fill {
-  border-radius: 0;
-}
-
-:root[data-skin='redstring'] .run-progress-label {
-  font-family: var(--font-type);
-  color: var(--ink);
-}
-
 /* Discover: torn paper labels on the cork, and a marker note pointing at
  * the evidence. */
 :root[data-skin='redstring'] .discover-feed {

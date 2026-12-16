@@ -239,11 +239,6 @@
   font-size: 0.95rem;
 }
 
-:root[data-skin='casefile'] .run-progress-label {
-  font-family: var(--font-display);
-  color: var(--text-secondary);
-}
-
 /* Discover: index-card tabs on a manila strip. */
 :root[data-skin='casefile'] .discover-tabs {
   gap: 0.3rem;

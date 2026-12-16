@@ -438,29 +438,6 @@
   border-color: var(--chrome-dark) #ffffff #ffffff var(--chrome-dark);
 }
 
-:root[data-skin='dialup'] .run-progress-bar-track {
-  height: 20px;
-  border: 2px solid;
-  border-color: var(--chrome-dark) #ffffff #ffffff var(--chrome-dark);
-  padding: 2px;
-  background-clip: padding-box;
-}
-
-:root[data-skin='dialup'] .run-progress-bar-track::after {
-  display: none;
-}
-
-:root[data-skin='dialup'] .run-progress-bar-fill {
-  border-radius: 0;
-  transition: width 0.6s steps(8);
-}
-
-:root[data-skin='dialup'] .run-progress-label {
-  color: #000;
-  font-family: var(--font-ui);
-  font-size: 0.82rem;
-}
-
 :root[data-skin='dialup'] .form-error {
   font-weight: 700;
 }

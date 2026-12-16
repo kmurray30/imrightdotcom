@@ -233,10 +233,6 @@
   font-size: 1rem;
 }
 
-:root[data-skin='midnight'] .run-progress-bar-track::after {
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.18) 50%, transparent 100%);
-}
-
 /* Discover: segmented pill tabs, quiet cards that glow on hover. */
 :root[data-skin='midnight'] .discover-tabs {
   display: inline-flex;

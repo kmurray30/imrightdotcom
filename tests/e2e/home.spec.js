@@ -65,9 +65,44 @@ test.describe('Home page: idea-input form', () => {
     await page.locator('.belief-input').fill('pigeons are government surveillance drones');
     await page.getByRole('button', { name: 'Go', exact: true }).click();
 
-    await expect(page.locator('.run-progress')).toBeVisible();
-    await expect(page.locator('.run-progress-label')).toHaveText('Assembling the case...');
-    await expect(page.locator('.run-progress-bar-fill')).toHaveCSS('width', '0px');
+    await expect(page.locator('.case-builder')).toBeVisible();
+    await expect(page.locator('.case-claim')).toHaveText('“pigeons are government surveillance drones”');
+    await expect(page.locator('.case-meter-value')).toContainText('0.');
+    await expect(page.locator('.case-step')).toHaveCount(6);
+    await expect(page.locator('.case-log-line').first()).toContainText('opening case file #');
+  });
+
+  test('B8b: the case screen shows what each stage found, then stamps the verdict', async ({ page }) => {
+    // A scripted stream (EventSource swapped out) so the events arrive spaced
+    // out, the way a real run sends them, instead of all at once.
+    await page.addInitScript(() => {
+      const script = [
+        [100, { type: 'progress', step: 1 }],
+        [300, { type: 'stepComplete', step: 1, detail: { count: 2, items: ['pigeon battery stations', 'CIA bird drones'] } }],
+        [350, { type: 'progress', step: 2 }],
+        [500, { type: 'stepComplete', step: 2, detail: { count: 23, items: ['Homing pigeon', 'Project Pigeon'] } }],
+        [550, { type: 'progress', step: 3 }],
+      ];
+      window.EventSource = class {
+        constructor() {
+          script.forEach(([at, event]) => setTimeout(() => this.onmessage?.({ data: JSON.stringify(event) }), at));
+        }
+        close() {}
+      };
+    });
+    await page.route('**/api/run', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ runId: 'scripted' }) })
+    );
+    await page.goto('/');
+    await page.locator('.belief-input').fill('pigeons are government surveillance drones');
+    await page.getByRole('button', { name: 'Go', exact: true }).click();
+
+    await expect(page.locator('.case-step').nth(0)).toHaveClass(/is-done/);
+    await expect(page.locator('.case-step').nth(0).locator('.case-step-stamp')).toHaveText('2 angles');
+    await expect(page.locator('.case-step').nth(1).locator('.case-step-stamp')).toHaveText('23 pages');
+    await expect(page.locator('.case-step').nth(2)).toHaveClass(/is-active/);
+    await expect(page.locator('.case-log')).toContainText('searching “pigeon battery stations”', { timeout: 10_000 });
+    await expect(page.locator('.case-log')).toContainText('reading: Homing pigeon', { timeout: 10_000 });
   });
 
   test('B9: progress/stepComplete events are processed on the way to ready (no dead code, no thrown errors)', async ({

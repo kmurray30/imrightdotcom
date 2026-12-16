@@ -478,25 +478,6 @@
   padding: 0.4rem 1.4rem;
 }
 
-:root[data-skin='gelpen'] .run-progress {
-  margin-left: 0;
-}
-
-:root[data-skin='gelpen'] .run-progress-bar-track {
-  height: 16px;
-  border: 2.5px solid var(--outline);
-  border-radius: 999px;
-}
-
-:root[data-skin='gelpen'] .run-progress-bar-fill {
-  border-radius: 999px;
-}
-
-:root[data-skin='gelpen'] .run-progress-label {
-  color: #8a2be2;
-  font-size: 1.1rem;
-}
-
 /* ---------- Discover: plastic binder dividers ---------- */
 
 :root[data-skin='gelpen'] .discover-tabs {

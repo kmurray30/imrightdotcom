@@ -301,15 +301,6 @@
   font-size: 1.08rem;
 }
 
-:root[data-skin='sprinkles'] .run-progress-bar-track {
-  height: 14px;
-}
-
-:root[data-skin='sprinkles'] .run-progress-label {
-  font-family: var(--font-display);
-  color: var(--text-secondary);
-}
-
 /* Discover */
 :root[data-skin='sprinkles'] .discover-tabs {
   gap: 0.6rem;
