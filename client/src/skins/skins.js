@@ -14,6 +14,10 @@
  * the top without scrolling. The rest follow in SKINS order. */
 export const FEATURED_SKINS = ['redstring', 'hacker', 'terminal'];
 
+/** Skins whose home-page title types itself out with the "hyperglitch"
+ * scramble (components/ui/ScrambleText.jsx). Empty this list to turn it off. */
+export const TITLE_SCRAMBLE_SKINS = ['hacker'];
+
 export const SKINS = [
   {
     id: 'classic',

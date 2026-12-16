@@ -1162,3 +1162,15 @@
     background-size: 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, auto, auto;
   }
 }
+
+/* The home title's "hyperglitch" type-on (TITLE_SCRAMBLE_SKINS in skins.js):
+   scrambling letters glow green, and the cursor waits until the text is in. */
+:root[data-skin='hacker'] .tagline .scramble-char {
+  color: var(--hk-green);
+  text-shadow: 0 0 8px rgba(61, 255, 154, 0.75);
+  opacity: 0.9;
+}
+
+:root[data-skin='hacker'] .tagline.is-scrambling .tagline-punch::after {
+  visibility: hidden;
+}

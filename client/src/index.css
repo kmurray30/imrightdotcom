@@ -914,6 +914,24 @@ button.engage-btn:hover:not(:disabled) .engage-icon {
   color: var(--text);
 }
 
+/* Read by screen readers, not shown (e.g. the plain text behind ScrambleText). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ScrambleText: letters not typed yet keep their space. */
+.scramble-hidden {
+  visibility: hidden;
+}
+
 /* A frame skins can draw over; by default it adds no box (see ArticleImages). */
 .photo-frame {
   display: contents;

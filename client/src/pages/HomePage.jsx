@@ -1,14 +1,47 @@
+import { useState } from 'react';
 import { BeliefForm } from '../components/idea-input/BeliefForm.jsx';
 import { DiscoverFeed } from '../components/discover/DiscoverFeed.jsx';
+import { ScrambleText } from '../components/ui/ScrambleText.jsx';
+import { useSkin } from '../skins/skinState.js';
+import { TITLE_SCRAMBLE_SKINS } from '../skins/skins.js';
+
+const LEAD = 'State any belief.';
+const PUNCH = "We'll prove you right.";
 
 export function HomePage() {
+  const scramble = TITLE_SCRAMBLE_SKINS.includes(useSkin());
+  const [playing, setPlaying] = useState(true);
+  const [replayKey, setReplayKey] = useState(0);
+
+  // Hovering the title plays it again (once it has finished).
+  const replay = () => {
+    if (playing) return;
+    setPlaying(true);
+    setReplayKey((k) => k + 1);
+  };
+
   return (
     <div className="home-page">
       <section className="hero">
-        <p className="tagline">
-          <span className="tagline-lead">State any belief.</span>{' '}
-          <span className="tagline-punch">We'll prove you right.</span>
-        </p>
+        {scramble ? (
+          <p className={`tagline is-scramble${playing ? ' is-scrambling' : ''}`} onPointerEnter={replay}>
+            <span className="tagline-lead">
+              <ScrambleText text={LEAD} delay={120} replayKey={replayKey} />
+            </span>{' '}
+            <span className="tagline-punch">
+              <ScrambleText
+                text={PUNCH}
+                delay={120 + LEAD.length * 32 + 80}
+                replayKey={replayKey}
+                onDone={() => setPlaying(false)}
+              />
+            </span>
+          </p>
+        ) : (
+          <p className="tagline">
+            <span className="tagline-lead">{LEAD}</span> <span className="tagline-punch">{PUNCH}</span>
+          </p>
+        )}
         <BeliefForm />
       </section>
       <DiscoverFeed />
