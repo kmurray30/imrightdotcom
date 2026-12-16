@@ -1295,6 +1295,24 @@ button.engage-btn:hover:not(:disabled) .engage-icon {
   max-width: 90vw;
 }
 
+/* On a phone, near the top of the screen (close to the buttons that open them, and clear of
+ * the browser's bottom bar and the keyboard), not in the middle. */
+@media (max-width: 600px) {
+  .modal-backdrop {
+    align-items: flex-start;
+    padding: max(4.5rem, 10dvh) 0.75rem 1rem;
+    overflow-y: auto;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 1.25rem;
+  }
+}
+
 .feedback-modal {
   width: 420px;
 }
