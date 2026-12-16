@@ -36,14 +36,16 @@ export function SkeletonArticle() {
   return (
     <div className="article-page" aria-busy="true" aria-label="Loading article">
       <div className="article-card-surface skeleton-article" aria-hidden="true">
-        <span className="skeleton skeleton-line skeleton-short" />
         <span className="skeleton skeleton-line skeleton-shorter" />
-        <div className="skeleton-buttons">
-          <span className="skeleton skeleton-button" />
-          <span className="skeleton skeleton-button" />
-          <span className="skeleton skeleton-button" />
-        </div>
         <Lines count={2} className="skeleton-line skeleton-headline" />
+        <div className="skeleton-author">
+          <span className="skeleton skeleton-avatar" />
+          <div>
+            <span className="skeleton skeleton-line" style={{ width: '7rem' }} />
+            <span className="skeleton skeleton-line" style={{ width: '13rem' }} />
+          </div>
+        </div>
+        <div className="skeleton-engage" />
         <span className="skeleton skeleton-hero" />
         <Lines count={5} />
         <Lines count={4} offset={2} />

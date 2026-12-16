@@ -320,15 +320,20 @@ test.describe('Discover feed', () => {
     await makeAdmin(user.id);
 
     await page.goto(article.url);
+    const more = page.getByRole('button', { name: 'More options' });
+    await more.click();
     const toggle = page.locator('.listing-toggle');
-    await expect(toggle).toHaveText('Hidden from Discover');
+    await expect(toggle).toContainText('List on Discover');
+    await expect(toggle).toContainText('Now: Hidden from Discover');
     await toggle.click();
-    await expect(toggle).toHaveText('On Discover');
+    await expect(page.locator('.toast')).toHaveText('Listed on Discover');
     const search = await (await page.request.get(`/api/discover/search?q=${encodeURIComponent(tag)}`)).json();
     expect(search.articles.map((a) => a.id)).toEqual([article.id]);
 
+    await more.click();
+    await expect(toggle).toContainText('Hide from Discover');
     await toggle.click();
-    await expect(toggle).toHaveText('Hidden from Discover');
+    await expect(page.locator('.toast')).toHaveText('Hidden from Discover');
     const after = await (await page.request.get(`/api/discover/search?q=${encodeURIComponent(tag)}`)).json();
     expect(after.articles).toEqual([]);
   });

@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { api } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useGuestGate } from '../../context/GuestGateContext.jsx';
+import { Icon } from '../ui/Icon.jsx';
+import { showToast } from '../ui/Toast.jsx';
 
-/** Only rendered for the article's own owner (see ArticlePage). Guests
- * can't actually publish — a guest owner sees the real checkbox like
- * everyone else, but toggling it prompts signup instead of calling the API,
- * which still requires a real account. */
+/** Only rendered for the article's own owner (see ArticlePage): a small chip by their name saying
+ * who can find it, which switches it on click. Guests can't actually publish: a guest owner sees
+ * the same chip, and clicking it prompts signup instead of calling the API. */
 export function VisibilityToggle({ articleId, initialIsPublic, onChange }) {
   const { isGuest } = useAuth();
   const { promptSignup } = useGuestGate();
@@ -20,29 +21,33 @@ export function VisibilityToggle({ articleId, initialIsPublic, onChange }) {
     }
     if (busy) return;
     const next = !isPublic;
-    // Optimistic update: setBusy(true) alone triggers a re-render, and
-    // without this a controlled checkbox's `checked` prop would still be
-    // the old value for the whole round-trip — visibly snapping back right
-    // after the click, only reaching the new state once the request
-    // resolves (same bug class fixed in BookmarkFolderModal's toggleFolder).
+    // Optimistic, so the chip doesn't sit on the old state for the whole round trip.
     setIsPublic(next);
     setBusy(true);
     try {
       const { article } = await api.patch(`/api/articles/${articleId}/visibility`, { isPublic: next });
       setIsPublic(article.isPublic);
       onChange?.(article.isPublic);
-    } catch (error) {
+      showToast(article.isPublic ? 'Public: anyone can find it' : 'Private: only people with the link');
+    } catch {
       setIsPublic(!next); // roll back to the pre-click state
-      throw error;
+      showToast('Could not change who can see it');
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <label className={`visibility-toggle ${isPublic ? 'is-public' : 'is-private'}`} title={isPublic ? 'Anyone can find it' : 'Only people with the link'}>
-      <input type="checkbox" role="switch" checked={isPublic} onChange={toggle} disabled={busy} />
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isPublic}
+      className={`visibility-toggle ${isPublic ? 'is-public' : 'is-private'}`}
+      onClick={toggle}
+      title={isPublic ? 'Anyone can find it. Click to make it private.' : 'Only people with the link. Click to make it public.'}
+    >
+      <Icon name={isPublic ? 'globe' : 'lock'} />
       {isPublic ? 'Public' : 'Private'}
-    </label>
+    </button>
   );
 }

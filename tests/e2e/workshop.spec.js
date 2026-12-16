@@ -75,6 +75,7 @@ test.describe('Workshop (admin-only)', () => {
     await asAdmin(page);
 
     await page.goto(article.url);
+    await page.getByRole('button', { name: 'More options' }).click();
     const experimentLink = page.locator('a.workshop-debug-link');
     await expect(experimentLink).toBeVisible();
     await expect(experimentLink).toHaveAttribute('href', `/workshop?sourceArticleId=${article.id}`);

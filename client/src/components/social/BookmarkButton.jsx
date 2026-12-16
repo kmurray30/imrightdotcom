@@ -45,9 +45,18 @@ export function BookmarkButton({ articleId }) {
 
   return (
     <>
-      <button type="button" className={`bookmark-button ${isBookmarked ? 'is-bookmarked' : ''}`} onClick={handleClick} disabled={busy}>
-        <Icon name="bookmark" filled={isBookmarked} />
-        {isBookmarked ? 'Saved' : 'Save'}
+      <button
+        type="button"
+        className={`engage-btn engage-icon-only bookmark-button${isBookmarked ? ' is-bookmarked' : ''}`}
+        onClick={handleClick}
+        disabled={busy}
+        aria-pressed={isBookmarked}
+        aria-label={isBookmarked ? 'Saved: choose folders' : 'Save'}
+        title={isBookmarked ? 'Saved: choose folders' : 'Save'}
+      >
+        <span className="engage-icon">
+          <Icon name="bookmark" filled={isBookmarked} />
+        </span>
       </button>
       {showModal && folders && (
         <BookmarkFolderModal

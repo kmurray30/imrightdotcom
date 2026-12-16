@@ -52,14 +52,16 @@ function useCounterarguments(articleId, initial, shouldPoll) {
 
 const NO_CITATIONS = [];
 
-export function ArticleBody({ articleId, articleData, pollForCounterarguments = false }) {
+export function ArticleBody({ articleId, articleData, pollForCounterarguments = false, kicker = null, header = null }) {
   const { headline, intro, conclusion, sections = [], citations: savedCitations, images, slug } = articleData ?? {};
   const citations = useHealedCitations(savedCitations ?? NO_CITATIONS);
   const counterarguments = useCounterarguments(articleId, articleData?.counterarguments, pollForCounterarguments);
 
   return (
     <article className="article-body">
+      {kicker}
       <h1 className="article-headline">{headline}</h1>
+      {header}
       <HeroImage slug={slug} images={images} />
       {intro && <Paragraphs paragraphs={intro} citations={citations} className="article-intro" />}
       {sections.map((section, index) => (

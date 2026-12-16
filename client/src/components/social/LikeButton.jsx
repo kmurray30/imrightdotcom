@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { api } from '../../api/client.js';
+import { Icon } from '../ui/Icon.jsx';
+import { formatCount } from '../ui/formatCount.js';
 
 /** Liking your own article is allowed (an earlier requirement blocked it;
  * reversed — display is identical whether you're the owner or not).
@@ -15,12 +17,14 @@ export function LikeButton({ articleId, initialLiked = false, initialCount = 0 }
   const [liked, setLiked] = useState(initialLiked);
   const [count, setCount] = useState(initialCount);
   const [busy, setBusy] = useState(false);
+  const [popped, setPopped] = useState(false);
 
   async function toggle() {
     if (busy) return;
     setBusy(true);
     const next = !liked;
     setLiked(next);
+    setPopped(next);
     setCount((c) => c + (next ? 1 : -1));
     try {
       if (next) {
@@ -37,12 +41,20 @@ export function LikeButton({ articleId, initialLiked = false, initialCount = 0 }
     }
   }
 
+  const likes = `${count} ${count === 1 ? 'like' : 'likes'}`;
   return (
-    <button type="button" className={`like-button ${liked ? 'is-liked' : ''}`} onClick={toggle} disabled={busy} aria-pressed={liked} aria-label={liked ? 'Unlike' : 'Like'}>
-      <span className="action-glyph" aria-hidden="true">
-        {liked ? '♥' : '♡'}
-      </span>{' '}
-      {count}
+    <button
+      type="button"
+      className={`engage-btn engage-like like-button${liked ? ' is-liked' : ''}${popped ? ' is-popped' : ''}`}
+      onClick={toggle}
+      aria-pressed={liked}
+      aria-label={`${liked ? 'Unlike' : 'Like'} (${likes})`}
+      title={liked ? 'Unlike' : 'Like'}
+    >
+      <span className="engage-icon">
+        <Icon name="heart" filled={liked} />
+      </span>
+      <span className="engage-count">{formatCount(count)}</span>
     </button>
   );
 }

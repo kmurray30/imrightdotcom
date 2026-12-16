@@ -918,8 +918,8 @@
   font-size: 0.85rem;
 }
 
-:root[data-skin='bbs'] .article-byline::before {
-  content: 'Posted ';
+:root[data-skin='bbs'] .article-byline-meta::before {
+  content: 'Posted';
 }
 
 :root[data-skin='bbs'] .article-byline a {

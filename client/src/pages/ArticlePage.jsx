@@ -5,9 +5,11 @@ import { useApi } from '../hooks/useApi.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ArticleBody } from '../components/article/ArticleBody.jsx';
 import { VisibilityToggle } from '../components/article/VisibilityToggle.jsx';
-import { ListingToggle } from '../components/article/ListingToggle.jsx';
+import { ArticleMenu } from '../components/article/ArticleMenu.jsx';
 import { RegenerateButton } from '../components/article/RegenerateButton.jsx';
 import { SkeletonArticle } from '../components/ui/Skeleton.jsx';
+import { Icon } from '../components/ui/Icon.jsx';
+import { formatCount } from '../components/ui/formatCount.js';
 import { ShareButton } from '../components/article/ShareButton.jsx';
 import { DeleteArticleModal } from '../components/article/DeleteArticleModal.jsx';
 import { LikeButton } from '../components/social/LikeButton.jsx';
@@ -24,11 +26,34 @@ function GeneratedAt({ createdAt }) {
   const date = new Date(createdAt);
   if (!createdAt || Number.isNaN(date.getTime())) return null;
   return (
+    <time className="article-generated-at" dateTime={date.toISOString()}>
+      {date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+    </time>
+  );
+}
+
+function words(value) {
+  if (typeof value === 'string') return value.split(/\s+/).filter(Boolean).length;
+  if (Array.isArray(value)) return value.reduce((sum, item) => sum + words(item), 0);
+  if (value && typeof value === 'object') return words(value.text ?? value.paragraphs ?? '');
+  return 0;
+}
+
+/** "4 min read", at about 230 words a minute. */
+function ReadTime({ articleData }) {
+  if (!articleData) return null;
+  const count =
+    words(articleData.intro) +
+    words(articleData.conclusion) +
+    words(articleData.paragraphs) +
+    (articleData.sections ?? []).reduce((sum, section) => sum + words(section.heading) + words(section.paragraphs), 0);
+  if (!count) return null;
+  return (
     <>
-      {' · '}
-      <time className="article-generated-at" dateTime={date.toISOString()}>
-        {date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
-      </time>
+      <span className="byline-dot" aria-hidden="true">
+        ·
+      </span>
+      <span className="article-read-time">{Math.max(1, Math.round(count / 230))} min read</span>
     </>
   );
 }
@@ -42,6 +67,7 @@ export function ArticlePage() {
   const article = data?.article ?? null;
   const setArticle = (update) => setData((prev) => (prev?.article ? { ...prev, article: update(prev.article) } : prev));
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [status, setStatus] = useState(null);
 
   // Recorded once the article's loaded, keyed off the same anonymous visitor
   // cookie every page already sets — deduped server-side, so reopening this
@@ -72,71 +98,103 @@ export function ArticlePage() {
   const justGenerated = location.state?.justGenerated === true;
   const isNew = Date.now() - new Date(article.createdAt).getTime() < COUNTERARGUMENT_WAIT_MS;
 
+  const authorName = isOwner ? 'You' : article.ownerDisplayName || 'Anonymous';
+  const authorLink = !isOwner && article.ownerUsername ? `/u/${article.ownerUsername}` : null;
+  const avatar = (
+    <span className="author-avatar" aria-hidden="true">
+      {authorName.trim().charAt(0).toUpperCase() || '?'}
+    </span>
+  );
+
+  const header = (
+    <>
+      <div className="article-byline">
+        {authorLink ? (
+          <Link to={authorLink} className="author-avatar-link" tabIndex={-1}>
+            {avatar}
+          </Link>
+        ) : (
+          avatar
+        )}
+        <div className="article-byline-text">
+          <span className="article-author">{authorLink ? <Link to={authorLink}>{authorName}</Link> : authorName}</span>
+          <span className="article-byline-meta">
+            <GeneratedAt createdAt={article.createdAt} />
+            <ReadTime articleData={article.articleData} />
+            {isOwner && (
+              <>
+                <span className="byline-dot" aria-hidden="true">
+                  ·
+                </span>
+                <VisibilityToggle
+                  articleId={article.id}
+                  initialIsPublic={article.isPublic}
+                  onChange={(isPublic) => setArticle((a) => ({ ...a, isPublic }))}
+                />
+              </>
+            )}
+          </span>
+        </div>
+      </div>
+      <div className="engage-bar" role="toolbar" aria-label="Article actions">
+        <div className="engage-group">
+          <LikeButton articleId={article.id} initialLiked={article.likedByViewer} initialCount={article.likeCount} />
+          <button
+            type="button"
+            className="engage-btn engage-comments"
+            onClick={() => {
+              document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              document.querySelector('.comment-composer textarea')?.focus({ preventScroll: true });
+            }}
+            aria-label={`Comments (${article.commentCount})`}
+            title="Comments"
+          >
+            <span className="engage-icon">
+              <Icon name="comment" />
+            </span>
+            <span className="engage-count">{formatCount(article.commentCount)}</span>
+          </button>
+          <span className="engage-btn engage-views" aria-label={`${article.viewCount} ${article.viewCount === 1 ? 'view' : 'views'}`} title="Views">
+            <span className="engage-icon">
+              <Icon name="views" />
+            </span>
+            <span className="engage-count">{formatCount(article.viewCount)}</span>
+          </span>
+        </div>
+        <div className="engage-group">
+          {user?.isAdmin && (
+            <RegenerateButton article={article} onRegenerated={(latest) => setArticle(() => latest)} onStatus={setStatus} />
+          )}
+          <BookmarkButton articleId={article.id} />
+          <ShareButton title={article.articleData?.headline} />
+          <ArticleMenu
+            article={article}
+            isOwner={isOwner}
+            isAdmin={Boolean(user?.isAdmin)}
+            onDelete={() => setShowDeleteModal(true)}
+            onListingChange={(listing) => setArticle((a) => ({ ...a, ...listing }))}
+          />
+        </div>
+      </div>
+      {status && (
+        <p className="article-status" role="status">
+          {status}
+        </p>
+      )}
+    </>
+  );
+
   return (
     <div className="article-page">
       <div className="article-card-surface">
-        {user?.isAdmin && (
-          <div className="admin-tools" aria-label="Admin tools">
-            <span className="admin-tools-label">Admin</span>
-            <RegenerateButton article={article} onRegenerated={(latest) => setArticle(() => latest)} />
-            <ListingToggle article={article} onChange={(listing) => setArticle((a) => ({ ...a, ...listing }))} />
-            <a className="admin-debug-link" href={`/api/articles/${article.id}/debug`} target="_blank" rel="noopener noreferrer">
-              View debug
-            </a>
-            <Link className="workshop-debug-link" to={`/workshop?sourceArticleId=${article.id}`}>
-              Open in Workshop
-            </Link>
-          </div>
-        )}
-        <div className="article-meta">
-          <p className="article-byline">
-            by{' '}
-            {isOwner ? (
-              'you'
-            ) : article.ownerUsername ? (
-              <Link to={`/u/${article.ownerUsername}`}>{article.ownerDisplayName}</Link>
-            ) : (
-              article.ownerDisplayName || 'Anonymous'
-            )}
-            <GeneratedAt createdAt={article.createdAt} />
-          </p>
-          <div className="article-stats">
-            <span>♥ {article.likeCount}</span>
-            <span>👁 {article.viewCount}</span>
-            <span>💬 {article.commentCount}</span>
-            <span>🔖 {article.bookmarkCount}</span>
-          </div>
-        </div>
-        {article.claimText && (
-          <p className="article-claim">
-            Claim: “{article.claimText}”
-          </p>
-        )}
-        <div className="article-actions">
-          <div className="article-actions-social">
-            <LikeButton articleId={article.id} initialLiked={article.likedByViewer} initialCount={article.likeCount} />
-            <BookmarkButton articleId={article.id} />
-            <ShareButton />
-          </div>
-          {isOwner && (
-            <VisibilityToggle
-              articleId={article.id}
-              initialIsPublic={article.isPublic}
-              onChange={(isPublic) => setArticle((a) => ({ ...a, isPublic }))}
-            />
-          )}
-        </div>
         <ArticleBody
           key={article.updatedAt}
           articleId={article.id}
           articleData={article.articleData}
           pollForCounterarguments={justGenerated || isNew}
+          kicker={article.claimText && <p className="article-claim">Claim: “{article.claimText}”</p>}
+          header={header}
         />
-        {isOwner && (
-          <button type="button" className="delete-article-trigger" onClick={() => setShowDeleteModal(true)}>
-            Delete this article
-          </button>
-        )}
       </div>
       <CommentSection articleId={article.id} />
       {showDeleteModal && (

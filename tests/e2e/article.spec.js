@@ -100,8 +100,9 @@ test.describe('Article page', () => {
     await page.goto(article.url);
     const toggle = page.locator('.visibility-toggle');
     await expect(toggle).toContainText('Private');
-    await toggle.locator('input').check();
+    await toggle.click();
     await expect(toggle).toContainText('Public');
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
 
     await page.reload();
     await expect(page.locator('.visibility-toggle')).toContainText('Public');
@@ -118,17 +119,14 @@ test.describe('Article page', () => {
     const article = await seedArticle({ ownerUserId: user.id });
     await page.goto(article.url);
 
-    const toggleStyle = await page.locator('.visibility-toggle').evaluate((el) => {
+    // Now a chip by the owner's name: a real switch with an outline, not bare text.
+    const toggle = page.locator('.article-byline .visibility-toggle');
+    await expect(toggle).toHaveAttribute('role', 'switch');
+    const toggleStyle = await toggle.evaluate((el) => {
       const cs = getComputedStyle(el);
-      return { borderStyle: cs.borderStyle, background: cs.backgroundColor };
+      return { borderStyle: cs.borderTopStyle, cursor: cs.cursor };
     });
-    const shareStyle = await page.locator('.share-button').evaluate((el) => {
-      const cs = getComputedStyle(el);
-      return { borderStyle: cs.borderStyle, background: cs.backgroundColor };
-    });
-    expect(toggleStyle.borderStyle).not.toBe('none');
-    expect(toggleStyle.background).not.toBe('rgba(0, 0, 0, 0)');
-    expect(toggleStyle).toEqual(shareStyle);
+    expect(toggleStyle).toEqual({ borderStyle: 'solid', cursor: 'pointer' });
   });
 
   test('D27 (guest-owner edge case): a guest owner sees the same toggle, gated behind a sign-up prompt on click', async ({
@@ -147,9 +145,8 @@ test.describe('Article page', () => {
     const toggle = page.locator('.visibility-toggle');
     await expect(toggle).toBeVisible();
     await expect(toggle).toContainText('Private');
-    // A plain .click() here, not .check() — the guest gate intercepts before
-    // any state change, so the checkbox never actually becomes checked.
-    await toggle.locator('input').click();
+    // The guest gate intercepts before any state change.
+    await toggle.click();
     await expect(page.locator('.modal')).toBeVisible();
     await expect(page.locator('.modal')).toContainText('Sign up to make this article public.');
     // Clicking never actually toggled it — still Private once the modal's dismissed.
@@ -167,21 +164,21 @@ test.describe('Article page', () => {
     const ownArticle = await seedArticle({ ownerUserId: user.id });
     await page.goto(ownArticle.url);
     const ownLikeButton = page.locator('.like-button');
-    await expect(ownLikeButton).toContainText('♡ 0');
+    await expect(ownLikeButton).toHaveAttribute('aria-label', 'Like (0 likes)');
     await ownLikeButton.click();
-    await expect(ownLikeButton).toContainText('♥ 1');
+    await expect(ownLikeButton).toHaveAttribute('aria-label', 'Unlike (1 like)');
     await ownLikeButton.click();
-    await expect(ownLikeButton).toContainText('♡ 0');
+    await expect(ownLikeButton).toHaveAttribute('aria-label', 'Like (0 likes)');
 
     const otherOwner = await seedGuestUser();
     const othersArticle = await seedArticle({ ownerUserId: otherOwner.id });
     await page.goto(othersArticle.url);
     const likeButton = page.locator('.like-button');
-    await expect(likeButton).toContainText('♡ 0');
+    await expect(likeButton).toHaveAttribute('aria-label', 'Like (0 likes)');
     await likeButton.click();
-    await expect(likeButton).toContainText('♥ 1');
+    await expect(likeButton).toHaveAttribute('aria-label', 'Unlike (1 like)');
     await likeButton.click();
-    await expect(likeButton).toContainText('♡ 0');
+    await expect(likeButton).toHaveAttribute('aria-label', 'Like (0 likes)');
   });
 
   test('D29: a like persists per-user across a reload (does not reset and allow re-liking)', async ({ page }) => {
@@ -196,10 +193,10 @@ test.describe('Article page', () => {
     await page.goto(article.url);
     const likeButton = page.locator('.like-button');
     await likeButton.click();
-    await expect(likeButton).toContainText('♥ 1');
+    await expect(likeButton).toHaveAttribute('aria-label', 'Unlike (1 like)');
 
     await page.reload();
-    await expect(page.locator('.like-button')).toContainText('♥ 1');
+    await expect(page.locator('.like-button')).toHaveAttribute('aria-label', 'Unlike (1 like)');
   });
 
   test('D29 (guest): a guest can like without signing up, and it\'s tracked per-guest to prevent duplicates', async ({
@@ -216,16 +213,16 @@ test.describe('Article page', () => {
     await page.goto(article.url);
     const likeButton = page.locator('.like-button');
     await expect(likeButton).toBeVisible();
-    await expect(likeButton).toContainText('♡ 0');
+    await expect(likeButton).toHaveAttribute('aria-label', 'Like (0 likes)');
     await likeButton.click();
     await expect(page.locator('.modal')).toHaveCount(0);
-    await expect(likeButton).toContainText('♥ 1');
+    await expect(likeButton).toHaveAttribute('aria-label', 'Unlike (1 like)');
 
     // A duplicate like attempt from the same guest browser is a no-op, not a
     // second like — reload to re-derive state from the database instead of
     // client-only optimistic state.
     await page.reload();
-    await expect(page.locator('.like-button')).toContainText('♥ 1');
+    await expect(page.locator('.like-button')).toHaveAttribute('aria-label', 'Unlike (1 like)');
 
     const doubleLike = await page.request.post(`/api/articles/${article.id}/like`);
     expect(doubleLike.ok()).toBe(true);
@@ -304,7 +301,7 @@ test.describe('Article page', () => {
 
     const shareButton = page.locator('.share-button');
     await shareButton.click();
-    await expect(shareButton).toHaveText('Link copied!');
+    await expect(page.locator('.toast')).toHaveText('Link copied');
     const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
     expect(clipboardText).toContain(article.id);
   });
@@ -477,14 +474,13 @@ test.describe('Article page', () => {
     await page.goto(article.url);
 
     await expect(page.locator('.article-byline')).toContainText('Stats Owner');
-    const stats = page.locator('.article-stats');
-    await expect(stats).toContainText('♥ 0');
-    await expect(stats).toContainText('💬 0');
-    await expect(stats).toContainText('🔖 0');
+    const bar = page.locator('.engage-bar');
+    await expect(bar.locator('.engage-like')).toHaveAttribute('aria-label', 'Like (0 likes)');
+    await expect(bar.locator('.engage-comments')).toHaveAttribute('aria-label', 'Comments (0)');
     // Not asserting an exact view count here — visiting this same page is
     // what records a view (see the dedicated test below), so a 0-vs-1 check
     // here would race against that.
-    await expect(stats).toContainText('👁');
+    await expect(bar.locator('.engage-views')).toHaveAttribute('aria-label', /^\d+ views?$/);
   });
 
   test('D42 views: viewing an article counts once per visitor, and a reload does not double-count', async ({
@@ -498,10 +494,10 @@ test.describe('Article page', () => {
     const article = await seedArticle({ ownerUserId: owner.id });
 
     await page.goto(article.url);
-    await expect(page.locator('.article-stats')).toContainText('👁 1');
+    await expect(page.locator('.engage-views')).toHaveAttribute('aria-label', '1 view');
 
     await page.reload();
-    await expect(page.locator('.article-stats')).toContainText('👁 1');
+    await expect(page.locator('.engage-views')).toHaveAttribute('aria-label', '1 view');
     // Give a would-be duplicate view POST time to land before checking the
     // database directly — a flaky bug here would show up as 2, not 1.
     await page.waitForTimeout(300);
@@ -514,12 +510,12 @@ test.describe('Article page', () => {
     const article = await seedArticle({ ownerUserId: owner.id });
 
     await page.goto(article.url);
-    await expect(page.locator('.article-stats')).toContainText('👁 1');
+    await expect(page.locator('.engage-views')).toHaveAttribute('aria-label', '1 view');
 
     const otherContext = await browser.newContext();
     const otherPage = await otherContext.newPage();
     await otherPage.goto(article.url);
-    await expect(otherPage.locator('.article-stats')).toContainText('👁 2');
+    await expect(otherPage.locator('.engage-views')).toHaveAttribute('aria-label', '2 views');
     await otherContext.close();
   });
 
@@ -544,7 +540,7 @@ test.describe('Article page', () => {
     const article = await seedArticle({ ownerUserId: user.id });
     await page.goto(article.url);
 
-    await expect(page.locator('.article-byline')).toHaveText(/^by you · /);
+    await expect(page.locator('.article-author')).toHaveText('You');
     await expect(page.locator('.article-byline a')).toHaveCount(0);
   });
 
@@ -556,7 +552,7 @@ test.describe('Article page', () => {
     const article = await seedArticle({ ownerUserId: me.user.id });
     await page.goto(article.url);
 
-    await expect(page.locator('.article-byline')).toHaveText(/^by you · /);
+    await expect(page.locator('.article-author')).toHaveText('You');
   });
 });
 
@@ -568,14 +564,17 @@ test.describe('Delete article', () => {
     const article = await seedArticle({ ownerUserId: owner.id });
     await page.goto(article.url);
     await expect(page.locator('.delete-article-trigger')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'More options' })).toHaveCount(0);
 
     const { user } = await signupViaApi(page);
     const ownArticle = await seedArticle({ ownerUserId: user.id });
     await page.goto(ownArticle.url);
+    // Out of the way: in the ⋯ menu, not on the page.
     const trigger = page.locator('.delete-article-trigger');
+    await expect(trigger).toHaveCount(0);
+    await page.getByRole('button', { name: 'More options' }).click();
     await expect(trigger).toBeVisible();
-    const style = await trigger.evaluate((el) => getComputedStyle(el));
-    expect(style.fontSize).toBe('12.8px'); // 0.8rem — smaller than body text
+    await expect(trigger).toHaveText('Delete article');
   });
 
   test('deleting a private article (no double-check needed) removes it from public access and history', async ({
@@ -585,6 +584,7 @@ test.describe('Delete article', () => {
     const article = await seedArticle({ ownerUserId: user.id, isPublic: false });
     await page.goto(article.url);
 
+    await page.getByRole('button', { name: 'More options' }).click();
     await page.locator('.delete-article-trigger').click();
     const modal = page.locator('.modal');
     await expect(modal).toContainText('Delete this article?');
@@ -607,6 +607,7 @@ test.describe('Delete article', () => {
     await page.request.post(`/api/articles/${article.id}/like`);
 
     await page.goto(article.url);
+    await page.getByRole('button', { name: 'More options' }).click();
     await page.locator('.delete-article-trigger').click();
     const modal = page.locator('.modal');
     await expect(modal).toContainText('This article is public and has activity on it.');
@@ -652,6 +653,7 @@ test.describe('Admin pipeline debug page', () => {
     await makeAdmin(admin.id);
 
     await page.goto(article.url);
+    await page.getByRole('button', { name: 'More options' }).click();
     const debugLink = page.locator('a.admin-debug-link');
     await expect(debugLink).toBeVisible();
     await expect(debugLink).toHaveAttribute('href', `/api/articles/${article.id}/debug`);
@@ -709,10 +711,13 @@ test.describe('Admin regenerate', () => {
     await page.goto(article.url);
     const original = await (await page.request.get(`/api/articles/${article.id}`)).json();
 
-    const tools = page.locator('.admin-tools');
-    await tools.getByRole('button', { name: 'Regenerate' }).click();
-    await expect(tools).toContainText('Rewrite the whole article from its claim?');
-    await tools.getByRole('button', { name: 'Cancel' }).click();
+    const regenerate = page.getByRole('button', { name: 'Regenerate article' });
+    await regenerate.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('Regenerate this article?');
+    await expect(dialog).toContainText('regenerate fixture claim');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
     expect(started).toBe(0);
 
     await page.route(`**/api/articles/${article.id}`, (route) =>
@@ -727,12 +732,14 @@ test.describe('Admin regenerate', () => {
         },
       })
     );
-    await tools.getByRole('button', { name: 'Regenerate' }).click();
-    await tools.getByRole('button', { name: 'Yes, regenerate' }).click();
-    await expect(tools.locator('.regenerate-button')).toContainText('Regenerating');
+    await regenerate.click();
+    await dialog.getByRole('button', { name: 'Regenerate' }).click();
+    await expect(page.getByRole('button', { name: 'Regenerating…' })).toBeDisabled();
+    await expect(page.locator('.article-status')).toContainText('Regenerating');
     expect(started).toBe(1);
     await expect(page.locator('.article-headline')).toHaveText('A Freshly Regenerated Headline', { timeout: 10000 });
-    await expect(tools.locator('.regenerate-button')).toContainText('Regenerated');
+    await expect(page.locator('.toast')).toHaveText('Article regenerated');
+    await expect(page.locator('.article-status')).toHaveCount(0);
   });
 
   test('no admin tools, and no regenerating, for anyone else', async ({ page }) => {
@@ -741,7 +748,7 @@ test.describe('Admin regenerate', () => {
     await signupViaApi(page);
     await page.goto(article.url);
     await expect(page.locator('.article-headline')).toBeVisible();
-    await expect(page.locator('.admin-tools')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Regenerate article' })).toHaveCount(0);
     const response = await page.request.post(`/api/articles/${article.id}/regenerate`);
     expect(response.status()).toBe(404);
   });

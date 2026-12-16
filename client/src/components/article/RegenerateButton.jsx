@@ -1,33 +1,42 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../api/client.js';
 import { Icon } from '../ui/Icon.jsx';
+import { Modal } from '../ui/Modal.jsx';
+import { showToast } from '../ui/Toast.jsx';
 
 const POLL_MS = 4000;
 
 /** Admin: make the whole article again from its claim with today's pipeline (the old version is
- * archived on the server). Asks first; then waits for the new version and shows it. */
-export function RegenerateButton({ article, onRegenerated }) {
-  const running = article.regeneration?.status === 'running';
-  const [phase, setPhase] = useState(running ? 'running' : 'idle'); // idle | confirm | running | done
-  const [error, setError] = useState(article.regeneration?.status === 'failed' ? article.regeneration.error : null);
+ * archived on the server). Asks first in a dialog; then waits for the new version and shows it. */
+export function RegenerateButton({ article, onRegenerated, onStatus }) {
+  const [running, setRunning] = useState(article.regeneration?.status === 'running');
+  const [confirming, setConfirming] = useState(false);
   const updatedAt = useRef(article.updatedAt);
-  const onRegeneratedRef = useRef(onRegenerated);
-  onRegeneratedRef.current = onRegenerated;
+  const callbacks = useRef({ onRegenerated, onStatus });
+  callbacks.current = { onRegenerated, onStatus };
 
   useEffect(() => {
-    if (phase !== 'running') return undefined;
+    if (article.regeneration?.status === 'failed') callbacks.current.onStatus?.(`The last regenerate failed: ${article.regeneration.error}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!running) return undefined;
+    callbacks.current.onStatus?.('Regenerating this article. The new version appears here in a minute or two.');
     let cancelled = false;
     const timer = setInterval(async () => {
       try {
         const { article: latest } = await api.get(`/api/articles/${article.id}`);
         if (cancelled) return;
         if (latest.regeneration?.status === 'failed') {
-          setError(latest.regeneration.error || 'it failed');
-          setPhase('idle');
+          setRunning(false);
+          callbacks.current.onStatus?.(`Regenerate failed: ${latest.regeneration.error || 'unknown error'}`);
         } else if (!latest.regeneration && latest.updatedAt !== updatedAt.current) {
           updatedAt.current = latest.updatedAt;
-          onRegeneratedRef.current(latest);
-          setPhase('done');
+          setRunning(false);
+          callbacks.current.onStatus?.(null);
+          callbacks.current.onRegenerated(latest);
+          showToast('Article regenerated');
         }
       } catch {
         // Try again at the next tick.
@@ -37,53 +46,51 @@ export function RegenerateButton({ article, onRegenerated }) {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [phase, article.id]);
-
-  useEffect(() => {
-    if (phase !== 'done') return undefined;
-    const timer = setTimeout(() => setPhase('idle'), 4000);
-    return () => clearTimeout(timer);
-  }, [phase]);
+  }, [running, article.id]);
 
   async function start() {
-    setError(null);
-    setPhase('running');
+    setConfirming(false);
     updatedAt.current = article.updatedAt;
+    setRunning(true);
     try {
       await api.post(`/api/articles/${article.id}/regenerate`);
     } catch (err) {
-      setError(err.code ?? 'Could not start it');
-      setPhase('idle');
+      setRunning(false);
+      callbacks.current.onStatus?.(`Could not start regenerating: ${err.code ?? err.message}`);
     }
-  }
-
-  if (phase === 'confirm') {
-    return (
-      <span className="regenerate-confirm" role="group" aria-label="Confirm regenerate">
-        <span className="regenerate-question">Rewrite the whole article from its claim?</span>
-        <button type="button" className="regenerate-yes" onClick={start}>
-          Yes, regenerate
-        </button>
-        <button type="button" className="regenerate-cancel" onClick={() => setPhase('idle')}>
-          Cancel
-        </button>
-      </span>
-    );
   }
 
   return (
     <>
       <button
         type="button"
-        className={`regenerate-button is-${phase}`}
-        onClick={() => setPhase('confirm')}
-        disabled={phase === 'running'}
-        title="Make this article again from its claim with today's pipeline. The current version is archived."
+        className={`engage-btn engage-icon-only regenerate-button${running ? ' is-running' : ''}`}
+        onClick={() => setConfirming(true)}
+        disabled={running}
+        aria-label={running ? 'Regenerating…' : 'Regenerate article'}
+        title={running ? 'Regenerating…' : 'Regenerate article (admin)'}
       >
-        <Icon name={phase === 'done' ? 'check' : 'regenerate'} />
-        {phase === 'running' ? 'Regenerating… (a minute or two)' : phase === 'done' ? 'Regenerated' : 'Regenerate'}
+        <span className="engage-icon">
+          <Icon name="regenerate" />
+        </span>
       </button>
-      {error && <span className="regenerate-error">Last try failed: {error}</span>}
+      {confirming && (
+        <Modal onClose={() => setConfirming(false)} className="confirm-modal">
+          <h3>Regenerate this article?</h3>
+          <p>
+            It is written again from the claim <q>{article.claimText}</q> with today&rsquo;s pipeline: new
+            headline, text, sources and pictures. Likes and comments stay. The current version is archived.
+          </p>
+          <div className="delete-modal-actions">
+            <button type="button" onClick={() => setConfirming(false)}>
+              Cancel
+            </button>
+            <button type="button" className="button-primary" onClick={start} autoFocus>
+              Regenerate
+            </button>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }

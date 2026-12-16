@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { GuestGateProvider } from './context/GuestGateContext.jsx';
+import { Toaster } from './components/ui/Toast.jsx';
 import { Header } from './components/layout/Header.jsx';
 import { AdminRoute } from './components/layout/AdminRoute.jsx';
 import { HomePage } from './pages/HomePage.jsx';
@@ -52,6 +53,7 @@ export default function App() {
             <Route path="*" element={<p className="empty-state">Page not found.</p>} />
           </Routes>
         </main>
+        <Toaster />
       </GuestGateProvider>
     </AuthProvider>
   );

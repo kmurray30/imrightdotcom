@@ -126,7 +126,7 @@ export function CommentSection({ articleId }) {
 
   const canPost = isGuest || body.trim();
   return (
-    <section className="comment-section">
+    <section className="comment-section" id="comments">
       <h2>
         Comments{comments.length > 0 && <span className="comment-count">{comments.length}</span>}
       </h2>
