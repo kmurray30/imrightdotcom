@@ -72,7 +72,7 @@ export const SKINS = [
   {
     id: 'hacker',
     name: 'Hacker',
-    blurb: 'Terminal’s shell prompts in a modern cyberdeck palette: cyan, magenta, violet and green on blue-black, with a glitchy headline.',
+    blurb: 'A modern cyberdeck: cyan, magenta, violet and green on blue-black, monospace type, window bars and glitchy headlines.',
     swatches: ['#090c14', '#00e5ff', '#ff3ea5', '#3dff9a'],
     fonts: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap',
   },

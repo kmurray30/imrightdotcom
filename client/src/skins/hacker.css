@@ -1,7 +1,7 @@
-/* Hacker skin — Terminal's shell-prompt bones in a modern cyberdeck palette instead of one green:
- * a deep blue-black screen, cyan as the main signal, with syntax-highlight colours for the rest
- * (green prompts, magenta and violet markers, amber warnings), JetBrains Mono throughout, a
- * window bar in a cyan-to-magenta gradient, faint scanlines and a chromatic glitch on headlines. */
+/* Hacker skin — a modern cyberdeck look, from Terminal but without its shell-prompt jokes or its
+ * single green: a deep blue-black screen, cyan as the main colour with green, magenta, violet and
+ * amber accents, JetBrains Mono throughout, windows with a cyan-to-magenta title bar, faint
+ * scanlines, a chromatic glitch on headlines, and photos in their own colours. */
 
 :root[data-skin='hacker'] {
   color-scheme: dark;
@@ -118,11 +118,11 @@
 }
 
 :root[data-skin='hacker'] .button-primary::before {
-  content: '[ ';
+  content: none;
 }
 
 :root[data-skin='hacker'] .button-primary::after {
-  content: ' ]';
+  content: none;
 }
 
 :root[data-skin='hacker'] .button-primary:hover:not(:disabled) {
@@ -187,12 +187,12 @@
 }
 
 :root[data-skin='hacker'] .site-logo::before {
-  content: 'root@';
+  content: none;
   color: var(--muted);
 }
 
 :root[data-skin='hacker'] .site-logo::after {
-  content: ':~$';
+  content: none;
   color: var(--muted);
 }
 
@@ -229,7 +229,7 @@
 
 :root[data-skin='hacker'] .site-nav-dropdown a::before,
 :root[data-skin='hacker'] .site-nav-dropdown button.link-button::before {
-  content: '> ';
+  content: none;
   color: var(--muted);
 }
 
@@ -250,7 +250,7 @@
 }
 
 :root[data-skin='hacker'] .hero::before {
-  content: 'PROOF_ENGINE.SH  —  STATUS: READY';
+  content: '●  ●  ●';
   display: block;
   margin: 0 -2.25rem 1.6rem;
   padding: 0.25rem 1rem 0.2rem;
@@ -278,13 +278,12 @@
 }
 
 :root[data-skin='hacker'] .tagline-lead::before {
-  content: '> ';
+  content: none;
   color: var(--muted);
 }
 
 :root[data-skin='hacker'] .tagline-punch {
   color: var(--phosphor-bright);
-  padding-left: 0.95em;
 }
 
 :root[data-skin='hacker'] .tagline-punch::after {
@@ -300,10 +299,8 @@
   gap: 0.75rem;
 }
 
-/* The prompt is an opaque box over the input's left padding, so scrolled
- * placeholder text slides under it instead of showing through. */
 :root[data-skin='hacker'] .belief-input-wrap::before {
-  content: '$';
+  content: none;
   position: absolute;
   z-index: 1;
   left: 1px;
@@ -320,12 +317,12 @@
 }
 
 :root[data-skin='hacker'] .belief-input {
-  padding: 0.75rem 0.9rem 0.75rem 2rem;
+  padding: 0.75rem 0.9rem;
   font-size: 0.98rem;
 }
 
 :root[data-skin='hacker'] .belief-input-placeholder-overlay {
-  padding: calc(0.75rem + 1px) calc(0.9rem + 1px) calc(0.75rem + 1px) calc(2rem + 1px);
+  padding: calc(0.75rem + 1px) calc(0.9rem + 1px);
   font-size: 0.98rem;
   text-align: left;
 }
@@ -353,7 +350,7 @@
 }
 
 :root[data-skin='hacker'] .run-progress-label::before {
-  content: '> ';
+  content: none;
 }
 
 /* Discover */
@@ -409,12 +406,6 @@
 
 :root[data-skin='hacker'] .article-card-thumbnail {
   border-bottom: 1px solid var(--phosphor-dim);
-  filter: grayscale(1) sepia(1) hue-rotate(68deg) saturate(2.4) brightness(0.8) contrast(1.15);
-  transition: filter 0.2s ease;
-}
-
-:root[data-skin='hacker'] .article-card:hover .article-card-thumbnail {
-  filter: grayscale(1) sepia(1) hue-rotate(68deg) saturate(2.6) brightness(1) contrast(1.15);
 }
 
 :root[data-skin='hacker'] .article-card h3 {
@@ -429,7 +420,7 @@
 }
 
 :root[data-skin='hacker'] .article-card-byline::before {
-  content: '// ';
+  content: none;
 }
 
 :root[data-skin='hacker'] .article-card-stats {
@@ -445,7 +436,7 @@
 }
 
 :root[data-skin='hacker'] .article-card-surface::before {
-  content: '$ cat ./proof.txt';
+  content: '●  ●  ●';
   display: block;
   margin: 0 -2rem 1.4rem;
   padding: 0.35rem 1rem 0.25rem;
@@ -479,7 +470,6 @@
 :root[data-skin='hacker'] .article-hero-image,
 :root[data-skin='hacker'] .article-section-image {
   border: 1px solid var(--phosphor-dim);
-  filter: saturate(0.8) contrast(1.08) brightness(0.88);
 }
 
 :root[data-skin='hacker'] .article-intro {
@@ -508,7 +498,7 @@
 }
 
 :root[data-skin='hacker'] .article-section h2::before {
-  content: '## ';
+  content: none;
   color: var(--muted);
 }
 
@@ -519,7 +509,7 @@
 }
 
 :root[data-skin='hacker'] .article-conclusion::before {
-  content: '>> ';
+  content: none;
   color: var(--phosphor);
 }
 
@@ -568,7 +558,7 @@
 }
 
 :root[data-skin='hacker'] .bunky-blurb::before {
-  content: 'WARN: ';
+  content: none;
   font-weight: 700;
 }
 
@@ -594,7 +584,7 @@
 :root[data-skin='hacker'] .feedback-page h1::before,
 :root[data-skin='hacker'] .workshop-page h1::before,
 :root[data-skin='hacker'] .skins-page h1::before {
-  content: '> ';
+  content: none;
   color: var(--muted);
 }
 
@@ -626,12 +616,12 @@
 }
 
 :root[data-skin='hacker'] .comment-author::before {
-  content: '<';
+  content: none;
   color: var(--muted);
 }
 
 :root[data-skin='hacker'] .comment-author::after {
-  content: '>';
+  content: none;
   color: var(--muted);
 }
 
@@ -687,7 +677,7 @@
   }
 
   :root[data-skin='hacker'] .hero::before {
-    content: 'PROOF_ENGINE.SH — READY';
+    content: '●  ●  ●';
     margin: 0 -1rem 1.2rem;
     font-size: 1.1rem;
   }
@@ -698,7 +688,7 @@
 
   :root[data-skin='hacker'] .belief-input {
     font-size: 0.9rem;
-    padding: 0.7rem 0.6rem 0.7rem 1.7rem;
+    padding: 0.7rem 0.6rem;
   }
 
   :root[data-skin='hacker'] .belief-input-wrap::before {
@@ -712,7 +702,7 @@
 
   :root[data-skin='hacker'] .belief-input-placeholder-overlay {
     font-size: 0.9rem;
-    padding: calc(0.7rem + 1px) calc(0.6rem + 1px) calc(0.7rem + 1px) calc(1.7rem + 1px);
+    padding: calc(0.7rem + 1px) calc(0.6rem + 1px);
   }
 
   :root[data-skin='hacker'] .belief-form button[type='submit'] {
@@ -785,7 +775,7 @@
 }
 
 :root[data-skin='hacker'] .hero::before {
-  content: '●  ●  ●     proof_engine.sh — ready';
+  content: '●  ●  ●';
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -961,7 +951,7 @@
   }
 
   :root[data-skin='hacker'] .hero::before {
-    content: '●  ●  ●   proof_engine.sh';
+    content: '●  ●  ●';
     font-size: 0.72rem;
   }
 
