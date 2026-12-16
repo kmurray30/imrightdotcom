@@ -967,3 +967,129 @@
     font-size: 1.7rem;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Photos: they keep their own colours and full resolution. The theme sits
+ * around and over them rather than in them: a viewfinder of cyan corner
+ * brackets, faint scanlines and a blue-black vignette on card thumbnails
+ * (an overlay on the card, so the image itself is untouched), and a
+ * split-colour magenta/cyan edge on article photos. A slight contrast and
+ * saturation lift keeps them as punchy as the neon around them.
+ * ------------------------------------------------------------------------- */
+
+:root[data-skin='hacker'] {
+  --hk-bracket: rgba(0, 229, 255, 0.9);
+}
+
+:root[data-skin='hacker'] .article-card-thumbnail,
+:root[data-skin='hacker'] .article-hero-image,
+:root[data-skin='hacker'] .article-section-image {
+  filter: contrast(1.05) saturate(1.12);
+}
+
+/* Card thumbnails: the overlay covers exactly the thumbnail strip at the top
+   of the card (140px, 90px on phones; see index.css). */
+:root[data-skin='hacker'] .article-card:has(.article-card-thumbnail) {
+  position: relative;
+}
+
+:root[data-skin='hacker'] .article-card:has(.article-card-thumbnail)::after,
+:root[data-skin='hacker'] .article-card:has(.article-card-thumbnail)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 140px;
+  pointer-events: none;
+}
+
+:root[data-skin='hacker'] .article-card:has(.article-card-thumbnail)::after {
+  background:
+    /* corner brackets: top-left, top-right, bottom-left, bottom-right */
+    linear-gradient(var(--hk-bracket), var(--hk-bracket)) 10px 10px / 16px 2px no-repeat,
+    linear-gradient(var(--hk-bracket), var(--hk-bracket)) 10px 10px / 2px 16px no-repeat,
+    linear-gradient(var(--hk-bracket), var(--hk-bracket)) calc(100% - 10px) 10px / 16px 2px no-repeat,
+    linear-gradient(var(--hk-bracket), var(--hk-bracket)) calc(100% - 10px) 10px / 2px 16px no-repeat,
+    linear-gradient(var(--hk-bracket), var(--hk-bracket)) 10px calc(100% - 10px) / 16px 2px no-repeat,
+    linear-gradient(var(--hk-bracket), var(--hk-bracket)) 10px calc(100% - 10px) / 2px 16px no-repeat,
+    linear-gradient(var(--hk-bracket), var(--hk-bracket)) calc(100% - 10px) calc(100% - 10px) / 16px 2px no-repeat,
+    linear-gradient(var(--hk-bracket), var(--hk-bracket)) calc(100% - 10px) calc(100% - 10px) / 2px 16px no-repeat,
+    /* scanlines */
+    repeating-linear-gradient(to bottom, rgba(9, 12, 20, 0.16) 0 1px, transparent 1px 3px),
+    /* a cool vignette, darker at the edges and with a hint of magenta low down */
+    radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(9, 12, 20, 0.5) 100%),
+    linear-gradient(to bottom, transparent 55%, rgba(255, 62, 165, 0.12));
+  transition: opacity 0.2s ease;
+}
+
+/* On hover a cyan scan line sweeps down the photo. */
+:root[data-skin='hacker'] .article-card:has(.article-card-thumbnail)::before {
+  z-index: 1;
+  opacity: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgba(0, 229, 255, 0) 40%,
+    rgba(0, 229, 255, 0.28) 49%,
+    rgba(220, 255, 255, 0.7) 50%,
+    rgba(0, 229, 255, 0.28) 51%,
+    transparent 60%
+  ) 0 0 / 100% 250% no-repeat;
+}
+
+:root[data-skin='hacker'] .article-card:has(.article-card-thumbnail):hover::before {
+  opacity: 1;
+  animation: hk-photo-scan 1.1s ease-out 1 forwards;
+}
+
+:root[data-skin='hacker'] .article-card:hover .article-card-thumbnail {
+  filter: contrast(1.08) saturate(1.25);
+  animation: hk-photo-glitch 0.32s steps(2, end) 1;
+}
+
+@keyframes hk-photo-scan {
+  from { background-position: 0 100%; opacity: 1; }
+  85% { opacity: 1; }
+  to { background-position: 0 0; opacity: 0; }
+}
+
+@keyframes hk-photo-glitch {
+  0% { transform: translate(0, 0); clip-path: inset(0 0 0 0); }
+  25% { transform: translate(-3px, 0); clip-path: inset(18% 0 52% 0); }
+  50% { transform: translate(3px, 0); clip-path: inset(60% 0 10% 0); }
+  75% { transform: translate(-1px, 0); clip-path: inset(0 0 0 0); }
+  100% { transform: translate(0, 0); clip-path: inset(0 0 0 0); }
+}
+
+/* Article photos: a split-colour edge, like a misaligned display, and a glow. */
+:root[data-skin='hacker'] .article-hero-image,
+:root[data-skin='hacker'] .article-section-image {
+  display: block;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  border-radius: 6px;
+  box-shadow:
+    -4px 0 0 -1px rgba(255, 62, 165, 0.75),
+    4px 0 0 -1px rgba(0, 229, 255, 0.75),
+    0 0 30px rgba(0, 229, 255, 0.16);
+  margin: 1.4rem 4px;
+  max-width: calc(100% - 8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin='hacker'] .article-card:has(.article-card-thumbnail):hover::before,
+  :root[data-skin='hacker'] .article-card:hover .article-card-thumbnail {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  :root[data-skin='hacker'] .article-card:has(.article-card-thumbnail)::after,
+  :root[data-skin='hacker'] .article-card:has(.article-card-thumbnail)::before {
+    height: 90px;
+  }
+
+  :root[data-skin='hacker'] .article-card:has(.article-card-thumbnail)::after {
+    background-size: 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, auto, auto, auto;
+  }
+}
