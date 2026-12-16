@@ -13,9 +13,13 @@
  * nothing plays until then (see CrtEffects.jsx). Everything is a no-op while
  * muted or before the first gesture. */
 
-const MUTE_KEY = 'imright-sound';
+// A fresh key: the old one could hold an "off" saved by a since-fixed bug.
+const MUTE_KEY = 'imright-sound-v2';
 const HUM_LEVEL = 0.5; // the hum bus, relative to master
 const HUM_STEADY = 0.3; // the hum's level once the switch-on swell has settled
+const HUM_SETTLED = 0.7; // ...and, relative to that, after its first half-minute
+const HUM_CUTOFF = 240; // Hz: how muffled the hum is (lower is more)
+const SAG_PITCH = 0.88; // the hum's pitch at the grayest point of the colour fade
 const MASTER_LEVEL = 0.13;
 
 let ctx = null;
@@ -88,6 +92,12 @@ export function unlock() {
   if (!ensureContext()) return false;
   if (ctx.state !== 'running') ctx.resume();
   return true;
+}
+
+/** Whether the browser is letting the page make sound yet (it waits for a
+ * click, tap or keypress unless the visitor allows sound for the site). */
+export function isRunning() {
+  return Boolean(ctx) && ctx.state === 'running';
 }
 
 /** Whether sound is actually coming out: allowed by the browser and not muted. */
@@ -180,14 +190,15 @@ export function powerOn() {
   humBus.gain.value = HUM_LEVEL;
   humBus.connect(master);
 
-  // The hum: a low 60 Hz buzz, soft (low-passed), with a quick flutter. It
+  // The hum: a low 60 Hz buzz, muffled (low-passed), with a quick flutter. It
   // swells in with the switch-on, like a degauss coil, then settles and stays.
   const buzz = ctx.createOscillator();
   buzz.type = 'sawtooth';
   buzz.frequency.value = 60;
   const lowpass = ctx.createBiquadFilter();
   lowpass.type = 'lowpass';
-  lowpass.frequency.value = 400;
+  lowpass.frequency.value = HUM_CUTOFF;
+  lowpass.Q.value = 0.5;
   const level = ctx.createGain();
   level.gain.setValueAtTime(0.0001, t);
   level.gain.exponentialRampToValueAtTime(0.5, t + 0.06);
@@ -197,25 +208,53 @@ export function powerOn() {
   flutter.frequency.value = 9;
   flutterDepth.gain.value = HUM_STEADY * 0.45;
   flutter.connect(flutterDepth).connect(level.gain);
-  buzz.connect(lowpass).connect(level).connect(humBus);
+
+  // So it never sits still: two slow swells in volume, out of step with each
+  // other so the pattern doesn't repeat, and a slow drift in how muffled it
+  // is and how fast it flutters.
+  const swell = ctx.createGain();
+  swell.gain.value = 1;
+  const drifts = [
+    [0.071, 0.28, swell.gain], // volume, ~14s
+    [0.029, 0.18, swell.gain], // volume, ~34s
+    [0.043, HUM_CUTOFF * 0.3, lowpass.frequency], // muffling, ~23s
+    [0.05, 1.5, flutter.frequency], // flutter speed, ~20s
+  ].map(([rate, depth, param]) => {
+    const lfo = ctx.createOscillator();
+    const amount = ctx.createGain();
+    lfo.frequency.value = rate;
+    amount.gain.value = depth;
+    lfo.connect(amount).connect(param);
+    lfo.start(t);
+    return lfo;
+  });
+
+  // Ears tune out a steady sound sooner if it settles a little after it
+  // starts: ease down over the first half-minute.
+  const settle = ctx.createGain();
+  settle.gain.setValueAtTime(1, t + 1.2);
+  settle.gain.linearRampToValueAtTime(HUM_SETTLED, t + 30);
+
+  buzz.connect(lowpass).connect(level).connect(swell).connect(settle).connect(humBus);
   buzz.start(t);
   flutter.start(t);
   humOscs = [{ osc: buzz, freq: 60 }];
-  humSources = [buzz, flutter];
+  humSources = [buzz, flutter, ...drifts];
 }
 
-/** The hum drops in pitch and level over `seconds`, like a power sag. */
+/** The hum's pitch drifts down (and it dips a little) over `seconds`, as the
+ * colour drains; smack() snaps it back. */
 export function sag(seconds) {
   if (!ctx || !humOn || muted || !enabled) return;
   const t = ctx.currentTime;
   humOscs.forEach(({ osc, freq }) => {
     osc.frequency.cancelScheduledValues(t);
     osc.frequency.setValueAtTime(osc.frequency.value, t);
-    osc.frequency.linearRampToValueAtTime(freq * 0.97, t + seconds);
+    osc.frequency.linearRampToValueAtTime(freq * SAG_PITCH, t + seconds);
   });
   humBus.gain.cancelScheduledValues(t);
   humBus.gain.setValueAtTime(humBus.gain.value, t);
-  humBus.gain.linearRampToValueAtTime(HUM_LEVEL * 0.75, t + seconds);
+  humBus.gain.linearRampToValueAtTime(HUM_LEVEL * 0.85, t + seconds);
 }
 
 /** A soft bloop as the colour pops back: a gentle rising tone and a breath
@@ -249,8 +288,10 @@ export function smack() {
   if (humOn) {
     humOscs.forEach(({ osc, freq }) => {
       osc.frequency.cancelScheduledValues(t);
+      // Snaps back up, a hair past where it was, and settles.
       osc.frequency.setValueAtTime(osc.frequency.value, t);
-      osc.frequency.exponentialRampToValueAtTime(freq, t + 0.6);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.02, t + 0.1);
+      osc.frequency.exponentialRampToValueAtTime(freq, t + 0.35);
     });
     humBus.gain.cancelScheduledValues(t);
     humBus.gain.setValueAtTime(humBus.gain.value, t);

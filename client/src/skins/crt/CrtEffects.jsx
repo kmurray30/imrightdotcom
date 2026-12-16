@@ -52,27 +52,33 @@ export function CrtEffects() {
 /** The header's speaker button, in the CRT sound skins. */
 export function SoundToggle() {
   const skin = useSkin();
-  const audible = useSyncExternalStore(crt.subscribe, crt.isAudible);
+  // The icon shows the setting (on unless muted), even before the browser
+  // lets sound start on the first click.
+  const muted = useSyncExternalStore(crt.subscribe, crt.isMuted);
   if (!CRT_SOUND_SKINS.includes(skin)) return null;
   return (
     <button
       type="button"
       className="sound-toggle"
-      aria-label={audible ? 'Mute sound' : 'Turn sound on'}
-      title={audible ? 'Sound on' : 'Sound off'}
-      aria-pressed={audible}
+      aria-label={muted ? 'Turn sound on' : 'Mute sound'}
+      title={muted ? 'Sound off' : 'Sound on'}
+      aria-pressed={!muted}
       onClick={() => {
-        if (audible) {
-          crt.setMuted(true);
-        } else {
+        if (!muted && !crt.isRunning()) {
+          // On, but the browser hasn't let it start yet: this click starts it.
+          crt.unlock();
+          crt.powerOn();
+        } else if (muted) {
           crt.unlock();
           crt.setMuted(false);
+        } else {
+          crt.setMuted(true);
         }
       }}
     >
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M11 5 6 9H3v6h3l5 4V5z" />
-        {!audible ? (
+        {muted ? (
           <path d="m22 9-6 6M16 9l6 6" />
         ) : (
           <>
