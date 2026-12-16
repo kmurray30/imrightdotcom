@@ -157,20 +157,12 @@
   color: #a3170f;
 }
 
-/* The comeback: the one line that wins the argument, up top. */
-:is(#rc-none, .rc-scope) .rc-comeback {
+/* The blunt correction, up top by the warning sign. */
+:is(#rc-none, .rc-scope) .rc-report-blurb {
   margin: 0;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--rc-ink);
-}
-
-:is(#rc-none, .rc-scope) .rc-report-blurb {
-  margin: 0 0 0.55rem;
-  font-size: 14.5px;
-  font-weight: 700;
-  line-height: 1.45;
   color: #a3170f;
 }
 

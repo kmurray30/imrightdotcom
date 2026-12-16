@@ -105,13 +105,11 @@ export function buildFixtureArticleData({ slug, claim, withImages = true, withCo
     articleData.counterarguments = [
       {
         type: 'Out of Context',
-        comeback: 'A footnote is not a fact.',
         blurb: 'The documents they cite do NOT say that.',
         analysis: 'Read the source.\n\nThe cited documents do not actually say that.',
       },
       {
         type: 'Correlation Is Not Causation',
-        comeback: 'Ice cream sales do not cause shark attacks.',
         blurb: 'Two things happening together is not one causing the other.',
         analysis: 'This claim conflates correlation with causation.',
       },

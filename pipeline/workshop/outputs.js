@@ -79,7 +79,7 @@ function counterarguerOutput(rawOutput) {
     const heading = blocks[i + 1];
     const content = blocks[i + 2].trim();
     if (content.startsWith('ERROR:')) {
-      sections.push({ heading, type: '', comeback: '', blurb: '', analysis: '', error: content.slice('ERROR:'.length).trim() });
+      sections.push({ heading, type: '', blurb: '', analysis: '', error: content.slice('ERROR:'.length).trim() });
       continue;
     }
     try {
@@ -87,12 +87,11 @@ function counterarguerOutput(rawOutput) {
       sections.push({
         heading,
         type: asText(parsed?.type),
-        comeback: asText(parsed?.comeback),
         blurb: asText(parsed?.blurb),
         analysis: asText(parsed?.analysis),
       });
     } catch {
-      sections.push({ heading, type: '', comeback: '', blurb: '', analysis: content });
+      sections.push({ heading, type: '', blurb: '', analysis: content });
     }
   }
   return { sections };

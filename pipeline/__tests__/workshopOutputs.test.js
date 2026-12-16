@@ -27,7 +27,7 @@ const debugData = {
     }) +
     '\n```',
   counterarguerRawOutput:
-    '--- Section 0: The Brain Scans ---\n{"type":"Correlation Is Not Causation","comeback":"Pizza lights up your brain too.","blurb":"Pleasure is not addiction.","analysis":"Lots of things release dopamine."}\n\n' +
+    '--- Section 0: The Brain Scans ---\n{"type":"Correlation Is Not Causation","blurb":"Pleasure is not addiction.","analysis":"Lots of things release dopamine."}\n\n' +
     '--- Section 1: The Cover-Up ---\nERROR: timeout',
 };
 
@@ -68,11 +68,10 @@ describe('workshop stage outputs', () => {
       {
         heading: 'The Brain Scans',
         type: 'Correlation Is Not Causation',
-        comeback: 'Pizza lights up your brain too.',
         blurb: 'Pleasure is not addiction.',
         analysis: 'Lots of things release dopamine.',
       },
-      { heading: 'The Cover-Up', type: '', comeback: '', blurb: '', analysis: '', error: 'timeout' },
+      { heading: 'The Cover-Up', type: '', blurb: '', analysis: '', error: 'timeout' },
     ]);
   });
 
@@ -84,8 +83,8 @@ describe('workshop stage outputs', () => {
       tabloidRawOutput: JSON.stringify({ article: { headline: ['Two', 'parts'], sections: [{ heading: { text: 'H' }, paragraphs: 'p' }] } }),
     });
     assert.deepStrictEqual(odd.counterarguer.sections, [
-      { heading: 'A', type: '', comeback: '', blurb: 'Nope.', analysis: 'First paragraph.\n\nSecond paragraph.' },
-      { heading: 'B', type: '', comeback: '', blurb: 'Ha.', analysis: 'One.\n\nTwo.' },
+      { heading: 'A', type: '', blurb: 'Nope.', analysis: 'First paragraph.\n\nSecond paragraph.' },
+      { heading: 'B', type: '', blurb: 'Ha.', analysis: 'One.\n\nTwo.' },
     ]);
     assert.strictEqual(odd.tabloid.headline, 'Two\n\nparts');
     assert.deepStrictEqual(odd.tabloid.sections, [{ heading: 'H', paragraphs: ['p'] }]);

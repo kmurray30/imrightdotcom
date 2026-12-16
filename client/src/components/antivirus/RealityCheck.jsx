@@ -16,8 +16,8 @@ import './realityCheck.css';
  *     pop up in order, GAP_MS apart.
  *   - It arrives as a slim strip: "Threat detected: <kind of error>". Clicking
  *     it opens the rest right there, under the section, so the criticism and
- *     the text it criticises can be read together: a one-line comeback, the
- *     blunt correction, then the explanation. Clicking again folds it back.
+ *     the text it criticises can be read together: the blunt correction by a
+ *     warning sign, then the explanation. Clicking again folds it back.
  *
  * Use: const rc = useRealityCheck(...), then a <SectionThreat> at the end of
  * every section. */
@@ -145,13 +145,8 @@ export function SectionThreat({ index, item, rc }) {
             <div className="rc-report" id={reportId}>
               <div className="rc-report-head">
                 <WarningIcon size={28} />
-                {item.comeback ? (
-                  <p className="rc-comeback">“{String(item.comeback).trim().replace(/^["“]|["”]$/g, '')}”</p>
-                ) : (
-                  <p className="rc-comeback">{item.blurb}</p>
-                )}
+                <p className="rc-report-blurb">{item.blurb}</p>
               </div>
-              {item.comeback && <p className="rc-report-blurb">{item.blurb}</p>}
               {paragraphs.map((text, i) => (
                 <p key={i} className="rc-report-analysis">
                   {text}

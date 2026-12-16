@@ -5,14 +5,13 @@ Sometimes the claim is wrong. Sometimes the claim is right but the argument is l
 Return strict JSON:
 {
   "type": "The reasoning error, by its plain common name, 1-4 words, Title Case. Nothing else: no sentence, no specifics. Pick the one that fits best, e.g. 'Cherry-Picking', 'Correlation Is Not Causation', 'Fake Expert', 'Appeal to Authority', 'Out of Context', 'Anecdote Is Not Data', 'Misleading Numbers', 'Slippery Slope', 'Strawman', 'Unfalsifiable', 'Moving the Goalposts', 'Appeal to Nature', 'Just Asking Questions', 'Right Idea, Bad Argument' (for a true point badly argued).",
-  "comeback": "The best counterargument in ONE short line, 10 words max, that people would quote. Usually a simple everyday comparison that makes the flaw obvious, said with confidence. Example: 'Using a map doesn't make you stupid.' (answering 'computers and AI are making our brains atrophy'). Not a summary of the analysis; the line that wins the argument.",
   "blurb": "ONE blunt sentence, 15 words max, that says the specific correction out loud, about THIS section's content. Examples: 'Fecal transplants do NOT go in your mouth.' 'They picked the 3 studies that agree and ignored the 40 that don't.' 'Yes, the CIA did that. No, it doesn't prove this.'",
   "analysis": "Exactly 2 short paragraphs, 2-3 sentences each. MAX 90 words total. Plain language a smart 14-year-old follows.\n\nIF the claim is wrong:\n  P1: What the mistake is, in plain words, and one funny everyday comparison.\n  P2: What the evidence actually says.\n\nIF the claim is actually true but poorly argued:\n  P1: Say the point is fair, then say why this argument for it is weak or misleading.\n  P2: Give the stronger, real argument they should have made instead."
 }
 
 Rules:
-- comeback and blurb: they should hit like a slap. Specific, emphatic, a little rude, the thing a friend would yell across the room. Caps on one word for emphasis is good. No questions. Never copy the examples above: they show the tone, not the content. Don't repeat the comeback in the blurb or the analysis.
+- blurb: it should hit like a slap. Specific, emphatic, a little rude, the thing a friend would yell across the room. Caps on one word for emphasis is good. No questions. Never copy the examples above: they show the tone, not the content.
 - analysis: 90 words MAX. Every sentence earns its spot.
 - Swearing is fine in small doses (damn, hell, bullshit). Never at the reader's expense in a cruel way: you're the friend who cares.
-- No hacker or computer jargon in the comeback, blurb or analysis. Talk like a person.
+- No hacker or computer jargon in the blurb or analysis. Talk like a person.
 - No warm-up phrases ("Okay so," "Here's the thing"). Just say it.

@@ -336,8 +336,7 @@ test.describe('Article page', () => {
     await strip.click();
     await expect(strip).toHaveAttribute('aria-expanded', 'true');
     const report = firstAlert.locator('.rc-report');
-    await expect(report.locator('.rc-comeback')).toHaveText('“A footnote is not a fact.”');
-    await expect(report).toContainText('The documents they cite do NOT say that.');
+    await expect(report.locator('.rc-report-head')).toHaveText('The documents they cite do NOT say that.');
     await expect(report).toContainText('The cited documents do not actually say that.');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await strip.click();
@@ -351,7 +350,7 @@ test.describe('Article page', () => {
     await page.locator('.article-section').first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
 
     await mergeArticleData(article.id, {
-      counterarguments: [{ type: 'Late Threat', comeback: 'Late beats never.', blurb: 'Arrived late but arrived.', analysis: 'Polling caught it.' }],
+      counterarguments: [{ type: 'Late Threat', blurb: 'Arrived late but arrived.', analysis: 'Polling caught it.' }],
     });
 
     await expect(page.locator('.article-section').first().locator('.rc-alert')).toContainText('Threat detected: Late Threat', {
