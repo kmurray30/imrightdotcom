@@ -21,6 +21,9 @@ import { CommentSection } from '../components/social/CommentSection.jsx';
 // worth polling for them.
 const COUNTERARGUMENT_WAIT_MS = 10 * 60 * 1000;
 
+/** How many times a failed load is tried again (700ms, 1.4s, ... apart). */
+const MAX_RETRIES = 5;
+
 /** When the claim was made, in the reader's time zone. Rewrites of the article keep it. */
 function GeneratedAt({ createdAt }) {
   const date = new Date(createdAt);
@@ -63,11 +66,27 @@ export function ArticlePage() {
   const location = useLocation();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { data, error, setData } = useApi(`/api/articles/${id}`);
+  const { data, error, setData, reload } = useApi(`/api/articles/${id}`);
   const article = data?.article ?? null;
   const setArticle = (update) => setData((prev) => (prev?.article ? { ...prev, article: update(prev.article) } : prev));
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [status, setStatus] = useState(null);
+  // A failed load is tried again a few times before giving up: a blip (say,
+  // the server switching over during a deploy) shouldn't strand the reader,
+  // and an article that has only just been made may take a moment to show.
+  // Only a real 404 says "not found", and only once retrying is over.
+  const justGenerated = location.state?.justGenerated === true;
+  const [retry, setRetry] = useState({ id, n: 0 });
+  const retries = retry.id === id ? retry.n : 0;
+  const retrying = Boolean(error) && (error.status !== 404 || justGenerated) && retries < MAX_RETRIES;
+  useEffect(() => {
+    if (!retrying) return undefined;
+    const timer = window.setTimeout(() => {
+      setRetry({ id, n: retries + 1 });
+      reload();
+    }, 700 * (retries + 1));
+    return () => window.clearTimeout(timer);
+  }, [retrying, retries, id, reload]);
   // Opened from a card: its headline, to start the page with while the rest loads.
   const preview = location.state?.preview?.id === id && location.state.preview.headline ? location.state.preview : null;
   // The body keeps its place (and its animation) when the article arrives
@@ -99,7 +118,13 @@ export function ArticlePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [article?.id]);
 
-  if (error) return <p className="empty-state">Article not found.</p>;
+  if (error && !retrying) {
+    return (
+      <p className="empty-state">
+        {error.status === 404 ? 'Article not found.' : "Couldn't load this article. Try refreshing."}
+      </p>
+    );
+  }
   if (!article && preview) {
     return (
       <div className="article-page">
@@ -112,7 +137,6 @@ export function ArticlePage() {
   if (!article) return <SkeletonArticle />;
 
   const isOwner = user?.id === article.ownerUserId;
-  const justGenerated = location.state?.justGenerated === true;
   const isNew = Date.now() - new Date(article.createdAt).getTime() < COUNTERARGUMENT_WAIT_MS;
 
   const authorName = isOwner ? 'You' : article.ownerDisplayName || 'Anonymous';

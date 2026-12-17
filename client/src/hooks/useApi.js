@@ -7,9 +7,11 @@ import { api } from '../api/client.js';
  * When `path` changes, data and error reset to null right away (no flash of
  * the previous path's data), and a response that arrives for a path that is
  * no longer current is dropped. `setData` updates the loaded data in place
- * (a value, or a function of the previous data), e.g. after a mutation. */
+ * (a value, or a function of the previous data), e.g. after a mutation.
+ * `reload()` asks again (the current data or error stays until the answer). */
 export function useApi(path) {
   const [state, setState] = useState({ path: null, data: null, error: null });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!path) return undefined;
@@ -25,11 +27,13 @@ export function useApi(path) {
     return () => {
       cancelled = true;
     };
-  }, [path]);
+  }, [path, attempt]);
 
   const setData = useCallback((update) => {
     setState((prev) => ({ ...prev, data: typeof update === 'function' ? update(prev.data) : update }));
   }, []);
+
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   const isCurrent = Boolean(path) && state.path === path;
   return {
@@ -37,5 +41,6 @@ export function useApi(path) {
     error: isCurrent ? state.error : null,
     isLoading: Boolean(path) && !isCurrent,
     setData,
+    reload,
   };
 }
