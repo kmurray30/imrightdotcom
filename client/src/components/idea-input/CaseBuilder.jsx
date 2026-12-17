@@ -2,22 +2,23 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { glitchTick, key, stamp, verdict } from '../../skins/crt/crtAudio.js';
 
 /* The card shown while an article is made: the case for the reader's belief
- * being built, live. Kept small and calm, all driven by the run's real
- * progress events (BeliefForm.jsx), with the in-between filled in so it never
- * looks stuck:
+ * being built, live. Kept small and calm, driven by the run's real progress
+ * events (BeliefForm.jsx) but paced by the card itself, so every step gets
+ * about the same time on screen (SLOT_MS) however long it really takes:
  *
- *  - the meter: "Odds you're right", climbing to 100%. Real stage ends set its
- *    floor; between them it creeps toward the next one at about the speed each
- *    stage usually takes (STAGES' `expect`), and never passes it. Now and then
- *    a fact gets in the way and it dips, briefly.
- *  - one line saying what's happening, a new one every couple of seconds:
- *    flavor for the current stage, now and then a real finding (a page it's
- *    reading, how many citations it found).
- *  - a row of six stamp slots, one per stage, stamped as each finishes with
- *    what it found ("23 pages").
+ *  - the meter: a % and a bar, climbing to 100%, evenly across the steps.
+ *    Now and then a fact gets in the way and it dips, briefly.
+ *  - one line per step, added as each starts. While a step runs, its line is
+ *    flavor text that changes every couple of seconds (now and then a real
+ *    finding: a page it's reading, how many citations it found). When the
+ *    step is done the line settles on the step's name and gets stamped with
+ *    what it found ("23 pages"), and the next line starts.
  *
- * When the article is ready the meter hits 100%, the card gets stamped, and
- * BeliefForm opens the article VERDICT_MS later. */
+ * A step is stamped once its real result is in and its slot is up (step 5,
+ * the write-up, needs no result, so it can be faked on time). When the
+ * article is ready, any steps left are stamped quickly, the card gets
+ * stamped "you were right", and onVerdict tells BeliefForm to open the
+ * article VERDICT_MS later. */
 
 /** How long the "you were right" stamp shows before the article opens. */
 export const VERDICT_MS = 1100;
@@ -25,15 +26,16 @@ export const VERDICT_MS = 1100;
 /** Step 7 (counterarguments) runs after the article is already shown. */
 export const VISIBLE_STAGES = 6;
 
-/** The run's stages, in order. `expect`: about how long it takes, in seconds
- * (sets how fast the meter creeps). `found(n)`: the stamp once it's done. */
+/** The run's stages, in order. `found(n)`: the stamp once it's done.
+ * `needsResult`: its stamp shows what it found, so it waits for the real
+ * result; the others can be stamped on schedule. */
 const STAGES = [
-  { label: 'Find the angle', expect: 9, found: (n) => `${n} angles` },
-  { label: 'Raid Wikipedia', expect: 5, found: (n) => `${n} pages` },
-  { label: 'Toss what doesn’t fit', expect: 7, found: (n) => `kept ${n}` },
-  { label: 'Pull quotes out of context', expect: 20, found: (n) => `${n} quotes` },
-  { label: 'Write it up', expect: 28, found: () => 'drafted' },
-  { label: 'Find a scary photo', expect: 9, found: () => 'got one' },
+  { label: 'Find the angle', needsResult: true, found: (n) => `${n} angles` },
+  { label: 'Raid Wikipedia', needsResult: true, found: (n) => `${n} pages` },
+  { label: 'Toss what doesn’t fit', needsResult: true, found: (n) => `kept ${n}` },
+  { label: 'Pull quotes out of context', needsResult: true, found: (n) => `${n} quotes` },
+  { label: 'Write it up', needsResult: false, found: () => 'drafted' },
+  { label: 'Find a scary photo', needsResult: true, found: () => 'got one' },
 ];
 
 /** Shown during each stage when there are no real findings to show. */
@@ -84,32 +86,21 @@ const SETBACKS = [
   'Expert consensus located. Dismissed as “mainstream”.',
 ];
 
-/** The meter's mood at each level. */
-const MOODS = [
-  [0, 'doubtful'],
-  [15, 'plausible'],
-  [35, 'probable'],
-  [55, 'likely'],
-  [75, 'undeniable'],
-  [92, 'obvious'],
-  [100, 'fact'],
-];
-
-const TOTAL_EXPECT = STAGES.reduce((sum, stage) => sum + stage.expect, 0);
-/** Where each stage starts on the meter (0..99; 100 is the verdict). */
-const STAGE_START = STAGES.reduce((acc, stage, i) => [...acc, acc[i] + (stage.expect / TOTAL_EXPECT) * 99], [0]);
+/** Each step's time on screen, about (a real run takes 60-80s). Tests can
+ * shorten it with window.__imrightCaseSlotMs. */
+const SLOT_MS = 11_000;
+/** A step that was waiting on its result still shows for at least this share of a slot. */
+const MIN_STEP_SHARE = 0.32;
+/** Once the article is ready, the steps left are stamped this far apart. */
+const RUSH_MS = 320;
+const slotMs = () => (typeof window !== 'undefined' && window.__imrightCaseSlotMs) || SLOT_MS;
+/** Where each step starts on the meter (0..99; 100 is the verdict). */
+const STAGE_START = STAGES.map((_, i) => (i / STAGES.length) * 99).concat(99);
 const TICK_MS = 100;
-const LOG_KEEP = 1;
 const TYPE_MS = 14;
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
-
-function moodFor(value) {
-  let mood = MOODS[0][1];
-  for (const [at, name] of MOODS) if (value >= at) mood = name;
-  return mood;
-}
 
 /** A few real findings from a finished stage, as lines for the next one. */
 function findingsLines(step, detail) {
@@ -120,21 +111,21 @@ function findingsLines(step, detail) {
   return [];
 }
 
-/** The meter's next value: ease toward the current stage's start plus a creep
- * toward the next stage's start that slows as it gets close and never gets
- * there (or 100, once ready). Never goes backwards. */
-function nextMeter(meter, { current, doneCount, ready }, secondsInStage) {
-  if (ready) return meter + (100 - meter) * 0.45;
+/** The meter's next value: ease toward the current step's start plus a creep
+ * toward the next step's start that slows as it gets close and never gets
+ * there (or 100, at the verdict). Never goes backwards. */
+function nextMeter(meter, { current, doneCount, verdict }, secondsInStage) {
+  if (verdict) return meter + (100 - meter) * 0.45;
   const start = STAGE_START[current - 1];
   const span = STAGE_START[current] - start;
-  const creep = doneCount >= current ? span : span * 0.94 * (1 - Math.exp(-secondsInStage / STAGES[current - 1].expect));
+  const creep = doneCount >= current ? span : span * 0.94 * (1 - Math.exp(-secondsInStage / (slotMs() / 1000)));
   const target = Math.min(99, Math.max(STAGE_START[Math.min(doneCount, VISIBLE_STAGES)], start + creep));
   return Math.max(meter, meter + (target - meter) * 0.16);
 }
 
-function stampFor(stage, step, detail) {
+function stampFor(stage, detail) {
   if (detail) return stage.found(detail.count);
-  return step >= 5 ? stage.found(0) : 'done';
+  return stage.needsResult && stage.found(0).startsWith('0') ? 'done' : stage.found(0);
 }
 
 /** One log line, typed out. */
@@ -162,12 +153,16 @@ function LogLine({ line, sound }) {
  * @param {object} props
  * @param {number} props.stage - The stage now running (1..6), 0 before the run starts.
  * @param {object} props.found - Finished stages: step -> its detail ({ count, items }) or null.
- * @param {boolean} props.ready - The article is ready: hit 100% and stamp it.
+ * @param {boolean} props.ready - The article is ready: stamp what's left, then the verdict.
+ * @param {function} [props.onVerdict] - Called once the verdict is stamped.
  */
-export function CaseBuilder({ stage, found, ready }) {
+export function CaseBuilder({ stage, found, ready, onVerdict }) {
   const [clock, setClock] = useState({ now: performance.now(), meter: 0 });
   const startRef = useRef(clock.now);
-  const [log, setLog] = useState(() => [{ id: 0, kind: 'flavor', text: 'Opening a case file' }]);
+  // The card's own pace: how many steps it has stamped, and when the last was.
+  const [shown, setShown] = useState({ done: 0, at: clock.now });
+  const [verdictShown, setVerdictShown] = useState(false);
+  const [line, setLine] = useState(() => ({ id: 0, step: 1, kind: 'flavor', text: 'Opening a case file' }));
   const queueRef = useRef([]);
   const usedRef = useRef(new Set());
   const seenFoundRef = useRef(new Set());
@@ -175,18 +170,52 @@ export function CaseBuilder({ stage, found, ready }) {
   const dipRef = useRef(0);
   const sound = true; // crtAudio only plays in the CRT skins, and not when muted.
   const rootRef = useRef(null);
+  const onVerdictRef = useRef(onVerdict);
+  useEffect(() => {
+    onVerdictRef.current = onVerdict;
+  }, [onVerdict]);
 
   // On a phone the card can open below the fold: bring it into view.
   useEffect(() => {
     rootRef.current?.scrollIntoView?.({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
   }, []);
 
-  const current = Math.max(1, Math.min(stage, VISIBLE_STAGES));
-  const doneCount = Object.keys(found).filter((step) => Number(step) <= VISIBLE_STAGES).length;
+  const current = Math.min(shown.done + 1, VISIBLE_STAGES);
+  const allStamped = shown.done >= VISIBLE_STAGES;
 
-  // The meter, recomputed every tick from the latest props.
+  // Stamp the next step when it's due: its result is in (if it needs one) and
+  // its slot is up; or, once the article is ready, right away, one by one.
+  useEffect(() => {
+    if (allStamped) return undefined;
+    const step = shown.done + 1;
+    const spec = STAGES[step - 1];
+    const hasResult = step in found;
+    let due;
+    if (ready) due = shown.at + (shown.done ? RUSH_MS : 0);
+    else if (spec.needsResult && !hasResult) return undefined;
+    else due = Math.max(startRef.current + step * slotMs(), shown.at + slotMs() * MIN_STEP_SHARE);
+    if (reducedMotion() && (hasResult || ready)) due = 0;
+    const id = setTimeout(() => {
+      setShown({ done: step, at: performance.now() });
+      stamp();
+    }, Math.max(0, due - performance.now()));
+    return () => clearTimeout(id);
+  }, [shown, found, ready, allStamped]);
+
+  // Everything stamped and the article ready: the verdict.
+  useEffect(() => {
+    if (!ready || !allStamped || verdictShown) return undefined;
+    const id = setTimeout(() => {
+      setVerdictShown(true);
+      verdict();
+      onVerdictRef.current?.();
+    }, 250);
+    return () => clearTimeout(id);
+  }, [ready, allStamped, verdictShown]);
+
+  // The meter, recomputed every tick from the card's pace.
   const runRef = useRef(null);
-  runRef.current = { current, doneCount, ready };
+  runRef.current = { current, doneCount: shown.done, verdict: verdictShown };
   const stageStartRef = useRef({ stage: current, at: clock.now });
   useEffect(() => {
     const id = setInterval(() => {
@@ -199,78 +228,72 @@ export function CaseBuilder({ stage, found, ready }) {
     return () => clearInterval(id);
   }, []);
 
-  // Queue the real findings of each stage as it finishes, and stamp it.
+  // Queue the real findings of each stage as it finishes, for the lines after.
   useEffect(() => {
     for (const [stepKey, detail] of Object.entries(found)) {
       const step = Number(stepKey);
       if (seenFoundRef.current.has(step)) continue;
       seenFoundRef.current.add(step);
       queueRef.current.push(...findingsLines(step, detail));
-      stamp();
     }
   }, [found]);
 
+  // The running step's line: new flavor every couple of seconds.
+  const flavorFor = (step) => {
+    const pool = FLAVOR[step - 1];
+    const fresh = pool.filter((text) => !usedRef.current.has(text));
+    const text = pick(fresh.length ? fresh : pool);
+    usedRef.current.add(text);
+    return { kind: 'flavor', text };
+  };
   useEffect(() => {
-    if (ready) verdict();
-  }, [ready]);
-
-  // A new log line every second or two.
-  useEffect(() => {
-    if (ready) return undefined;
+    if (allStamped) return undefined;
     let timer;
+    let first = current > 1; // a new step's line starts with fresh flavor at once
     const next = () => {
       timer = setTimeout(
         () => {
-          let line = queueRef.current.shift();
-          if (!line && stage >= 2 && Math.random() < 0.16) {
-            line = { kind: 'setback', text: pick(SETBACKS) };
+          let nextLine = first ? null : queueRef.current.shift();
+          if (!nextLine && !first && current >= 2 && Math.random() < 0.16) {
+            nextLine = { kind: 'setback', text: pick(SETBACKS) };
             dipRef.current = 2 + Math.random() * 4;
             glitchTick();
           }
-          if (!line) {
-            const pool = FLAVOR[Math.max(0, Math.min(stage, VISIBLE_STAGES) - 1)];
-            const fresh = pool.filter((text) => !usedRef.current.has(text));
-            const text = pick(fresh.length ? fresh : pool);
-            usedRef.current.add(text);
-            line = { kind: 'flavor', text };
-          }
-          const id = nextIdRef.current++;
-          setLog((lines) => [...lines, { ...line, id }].slice(-LOG_KEEP));
+          if (!nextLine) nextLine = flavorFor(current);
+          first = false;
+          setLine({ ...nextLine, step: current, id: nextIdRef.current++ });
           next();
         },
-        queueRef.current.length ? 1500 + Math.random() * 600 : 2000 + Math.random() * 1200
+        first ? 0 : queueRef.current.length ? 1500 + Math.random() * 600 : 2000 + Math.random() * 1200
       );
     };
     next();
     return () => clearTimeout(timer);
-  }, [stage, ready]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, allStamped]);
 
   const now = clock.now;
-  const shownValue = ready && clock.meter > 99.5 ? 100 : Math.max(0, clock.meter - (ready ? 0 : dipRef.current));
+  const shownValue = verdictShown && clock.meter > 99.5 ? 100 : Math.max(0, clock.meter - (verdictShown ? 0 : dipRef.current));
   const elapsed = Math.floor((now - startRef.current) / 1000);
   const clockText = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
   const segments = 20;
   const lit = Math.round((shownValue / 100) * segments);
-  const mood = moodFor(shownValue);
-  const stageLabel = ready ? 'Case closed' : STAGES[current - 1].label;
+  const stageLabel = verdictShown ? 'Case closed' : STAGES[current - 1].label;
 
   const rows = useMemo(
     () =>
-      STAGES.map((s, i) => {
+      STAGES.slice(0, allStamped ? VISIBLE_STAGES : shown.done + 1).map((s, i) => {
         const step = i + 1;
-        const isDone = step in found;
-        const detail = found[step];
-        const status = isDone ? 'done' : step === current && !ready ? 'active' : 'pending';
-        return { ...s, step, status, stampText: isDone ? stampFor(s, step, detail) : null };
+        const isDone = step <= shown.done;
+        return { ...s, step, isDone, stampText: isDone ? stampFor(s, found[step]) : null };
       }),
-    [found, current, ready]
+    [found, shown.done, allStamped]
   );
 
-  const line = log[log.length - 1];
   return (
-    <div ref={rootRef} className={`case-builder${ready ? ' is-ready' : ''}`}>
+    <div ref={rootRef} className={`case-builder${verdictShown ? ' is-ready' : ''}`}>
       <p className="visually-hidden" role="status">
-        {ready ? 'Done. Opening your article.' : `Building your case: ${stageLabel}.`}
+        {verdictShown ? 'Done. Opening your article.' : `Building your case: ${stageLabel}.`}
       </p>
       <div className="case-head" aria-hidden="true">
         <span className="case-live-dot" />
@@ -283,31 +306,25 @@ export function CaseBuilder({ stage, found, ready }) {
           {Math.floor(shownValue)}
           <small>%</small>
         </span>
-        <span className="case-meter-text">
-          <span className="case-meter-label">
-            Odds you’re right: <strong className="case-meter-mood">{mood}</strong>
-          </span>
-          <span className="case-meter-bar">
-            {Array.from({ length: segments }, (_, i) => (
-              <span key={i} style={{ '--i': i }} className={`case-meter-seg${i < lit ? ' is-lit' : ''}${i === lit - 1 && !ready ? ' is-edge' : ''}`} />
-            ))}
-          </span>
+        <span className="case-meter-bar">
+          {Array.from({ length: segments }, (_, i) => (
+            <span key={i} style={{ '--i': i }} className={`case-meter-seg${i < lit ? ' is-lit' : ''}${i === lit - 1 && !verdictShown ? ' is-edge' : ''}`} />
+          ))}
         </span>
       </div>
 
-      <p className="case-now" aria-hidden="true">
-        {line && <LogLine key={line.id} line={line} sound={sound} />}
-      </p>
-
-      <ol className="case-stamps" aria-hidden="true">
+      <ol className="case-steps" aria-hidden="true">
         {rows.map((row) => (
-          <li key={row.step} className={`case-stamp-slot is-${row.status}`} title={row.label}>
+          <li key={row.step} className={`case-step ${row.isDone ? 'is-done' : 'is-active case-now'}`}>
+            <span className="case-step-text">
+              {row.isDone ? row.label : line.step === row.step && <LogLine key={line.id} line={line} sound={sound} />}
+            </span>
             {row.stampText && <span className="case-step-stamp">{row.stampText}</span>}
           </li>
         ))}
       </ol>
 
-      {ready && (
+      {verdictShown && (
         <div className="case-verdict" aria-hidden="true">
           <span>You were right</span>
         </div>

@@ -1301,8 +1301,12 @@
   box-shadow: 0 0 6px rgba(0, 229, 255, 0.35);
 }
 
-:root[data-skin='hacker'] .case-now {
+:root[data-skin='hacker'] .case-step-text {
   color: rgba(222, 228, 238, 0.8);
+}
+
+:root[data-skin='hacker'] .case-step.is-done .case-step-text {
+  color: rgba(222, 228, 238, 0.5);
 }
 
 :root[data-skin='hacker'] .case-now-line.is-setback {

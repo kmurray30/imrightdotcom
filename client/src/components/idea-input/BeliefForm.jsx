@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CaseBuilder, VERDICT_MS, VISIBLE_STAGES } from './CaseBuilder.jsx';
 import { useAnimatedPlaceholder } from './useAnimatedPlaceholder.js';
@@ -41,6 +41,18 @@ export function BeliefForm({ holdExamples = false }) {
 
   useAnimatedPlaceholder(placeholderOverlayRef, isFocused || claim !== '' || isSubmitting, holdExamples);
 
+  const articleUrlRef = useRef(null);
+  const fallbackTimerRef = useRef(null);
+  useEffect(() => () => clearTimeout(fallbackTimerRef.current), []);
+  // justGenerated tells the article page to wait for the counterarguments (RealityCheck's alerts).
+  function openArticle(delay) {
+    const url = articleUrlRef.current;
+    if (!url) return;
+    articleUrlRef.current = null;
+    clearTimeout(fallbackTimerRef.current);
+    setTimeout(() => navigate(url, { state: { justGenerated: true } }), delay);
+  }
+
   function handleStreamEvent(event) {
     if (event.type === 'progress') {
       if (event.step > VISIBLE_STAGES) return;
@@ -52,10 +64,11 @@ export function BeliefForm({ holdExamples = false }) {
       setRun((prev) => prev && { ...prev, ready: true });
       eventSourceRef.current?.close();
       eventSourceRef.current = null;
-      // The case gets stamped "you were right", then the article opens.
-      // justGenerated tells the article page to wait for the counterarguments (RealityCheck's alerts).
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      setTimeout(() => navigate(event.url, { state: { justGenerated: true } }), reduce ? 300 : VERDICT_MS);
+      // The case card stamps what's left and then "you were right"
+      // (openArticle, via its onVerdict), then the article opens. In case
+      // that never comes, it opens anyway after a while.
+      articleUrlRef.current = event.url;
+      fallbackTimerRef.current = setTimeout(() => openArticle(0), 8000);
     } else if (event.type === 'error') {
       // Close deliberately, same as the 'ready' branch: the server ends this
       // SSE response shortly after any terminal event (see serve-site.js's
@@ -164,7 +177,17 @@ export function BeliefForm({ holdExamples = false }) {
         </button>
       </form>
       {error && <p className="form-error">{error}</p>}
-      {isSubmitting && run && <CaseBuilder stage={run.stage} found={run.found} ready={run.ready} />}
+      {isSubmitting && run && (
+        <CaseBuilder
+          stage={run.stage}
+          found={run.found}
+          ready={run.ready}
+          onVerdict={() => {
+            const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            openArticle(reduce ? 300 : VERDICT_MS);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -67,7 +67,8 @@ test.describe('Home page: idea-input form', () => {
 
     await expect(page.locator('.case-builder')).toBeVisible();
     await expect(page.locator('.case-meter-value')).toHaveText('0%');
-    await expect(page.locator('.case-stamp-slot')).toHaveCount(6);
+    // One line so far (the first step's), more as each starts.
+    await expect(page.locator('.case-step')).toHaveCount(1);
     await expect(page.locator('.case-now')).toContainText('Opening a case file');
   });
 
@@ -75,6 +76,8 @@ test.describe('Home page: idea-input form', () => {
     // A scripted stream (EventSource swapped out) so the events arrive spaced
     // out, the way a real run sends them, instead of all at once.
     await page.addInitScript(() => {
+      // Each step normally gets ~11s on screen; a fraction of a second here.
+      window.__imrightCaseSlotMs = 400;
       const script = [
         [100, { type: 'progress', step: 1 }],
         [300, { type: 'stepComplete', step: 1, detail: { count: 2, items: ['pigeon battery stations', 'CIA bird drones'] } }],
@@ -96,11 +99,16 @@ test.describe('Home page: idea-input form', () => {
     await page.locator('.belief-input').fill('pigeons are government surveillance drones');
     await page.getByRole('button', { name: 'Go', exact: true }).click();
 
-    const slots = page.locator('.case-stamp-slot');
-    await expect(slots.nth(0)).toHaveClass(/is-done/);
-    await expect(slots.nth(0).locator('.case-step-stamp')).toHaveText('2 angles');
-    await expect(slots.nth(1).locator('.case-step-stamp')).toHaveText('23 pages');
-    await expect(slots.nth(2)).toHaveClass(/is-active/);
+    // A line per step: done ones show the step's name and a stamp of what it
+    // found; the running one, flavor text.
+    const steps = page.locator('.case-step');
+    await expect(steps.nth(0)).toHaveClass(/is-done/);
+    await expect(steps.nth(0)).toContainText('Find the angle');
+    await expect(steps.nth(0).locator('.case-step-stamp')).toHaveText('2 angles');
+    await expect(steps.nth(1).locator('.case-step-stamp')).toHaveText('23 pages');
+    await expect(steps.nth(2)).toHaveClass(/is-active/);
+    // Step 3's result hasn't come, so it waits there.
+    await expect(steps).toHaveCount(3);
     // Real findings show up in the "what's happening" line.
     await expect(page.locator('.case-now')).toContainText(/Looking into “pigeon battery stations”|Reading up on Homing pigeon/, {
       timeout: 10_000,
