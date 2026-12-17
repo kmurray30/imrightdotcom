@@ -52,12 +52,16 @@
   caret-color: var(--phosphor);
 }
 
-/* CRT scanlines over everything; never intercepts a click. Sits under the
- * skin switcher (z-index 1000). */
+/* CRT scanlines over everything below the header; never intercepts a click.
+ * Sits under the skin switcher (z-index 1000). It starts below the header, as
+ * .crt-fx does: iPhone Safari colours the strip under the status bar from
+ * the topmost thing at the top of the page, and a see-through overlay there
+ * left the page showing as it scrolled by above the header. */
 :root[data-skin='hacker'] body::after {
   content: '';
   position: fixed;
   inset: 0;
+  top: calc(var(--header-h, 4rem) + env(safe-area-inset-top, 0px));
   z-index: 999;
   pointer-events: none;
   background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.12) 3px, transparent 4px);
@@ -161,6 +165,12 @@
 :root[data-skin='hacker'] input:focus,
 :root[data-skin='hacker'] textarea:focus {
   border-color: var(--phosphor);
+}
+
+/* The strip under the status bar (home-screen app): the header's colour, so
+ * the two read as one bar. */
+:root[data-skin='hacker'] .safe-area-top {
+  background: #06080f;
 }
 
 /* Header: a prompt for a wordmark. */
@@ -1158,6 +1168,8 @@
 :root[data-skin='hacker'] .crt-fx {
   position: fixed;
   inset: 0;
+  /* Below the header: see the scanlines (body::after). */
+  top: calc(var(--header-h, 4rem) + env(safe-area-inset-top, 0px));
   z-index: 2147483000;
   pointer-events: none;
   -webkit-backdrop-filter: grayscale(0) brightness(1) contrast(1);
