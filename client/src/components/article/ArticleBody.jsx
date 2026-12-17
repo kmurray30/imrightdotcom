@@ -25,7 +25,8 @@ function Paragraphs({ paragraphs, citations, className }) {
  * `shouldPoll` (the article was just generated): an older article either
  * has them or never will. */
 function useCounterarguments(articleId, initial, shouldPoll) {
-  const [counterarguments, setCounterarguments] = useState(initial ?? null);
+  const [fetched, setCounterarguments] = useState(null);
+  const counterarguments = initial ?? fetched;
 
   useEffect(() => {
     if (counterarguments || !shouldPoll) return undefined;
@@ -109,15 +110,22 @@ function useDecodeOnScroll(articleRef, enabled, firstDelayMs = GLITCH.decodeFirs
  * 'header' (the author card, action bar and photo appear), then 'body' (the
  * text decodes, block by block as it scrolls in). The stage is on the
  * <article> as data-boot, which the CSS uses to hold back and reveal things.
- * Elsewhere it starts at 'body'. */
-function useBootStage(sequence, hasHeadline) {
-  const [stage, setStage] = useState(() => (!sequence ? 'body' : hasHeadline ? 'title' : 'header'));
+ * While `loading` (the page opened with only the headline, from the card that
+ * was clicked), it stays at 'title' until the rest arrives, so the headline
+ * typing covers the wait. Elsewhere it starts at 'body'. */
+function useBootStage(sequence, hasHeadline, loading) {
+  const [stage, setStage] = useState(() => (sequence ? 'title' : 'body'));
+  const [typed, setTyped] = useState(!hasHeadline);
   useEffect(() => {
+    if (stage === 'title' && typed && !loading) {
+      const id = window.setTimeout(() => setStage('header'), 0);
+      return () => window.clearTimeout(id);
+    }
     if (stage !== 'header') return undefined;
     const id = window.setTimeout(() => setStage('body'), GLITCH.article.headerMs);
     return () => window.clearTimeout(id);
-  }, [stage]);
-  const titleDone = () => setStage((current) => (current === 'title' ? 'header' : current));
+  }, [stage, typed, loading]);
+  const titleDone = () => setTyped(true);
   return [stage, titleDone];
 }
 
@@ -157,13 +165,23 @@ function Headline({ claim, children }) {
   );
 }
 
-export function ArticleBody({ articleId, articleData, claim = null, pollForCounterarguments = false, kicker = null, header = null }) {
+/** `loading`: only the headline is known yet (articleData is just
+ * { headline }); the rest is on its way. */
+export function ArticleBody({
+  articleId,
+  articleData,
+  claim = null,
+  pollForCounterarguments = false,
+  kicker = null,
+  header = null,
+  loading = false,
+}) {
   const { headline, intro, conclusion, sections = [], citations: savedCitations, images, slug } = articleData ?? {};
   const citations = useHealedCitations(savedCitations ?? NO_CITATIONS);
   const counterarguments = useCounterarguments(articleId, articleData?.counterarguments, pollForCounterarguments);
   const glitch = TEXT_GLITCH_SKINS.includes(useSkin());
   const [sequence] = useState(() => glitch && GLITCH.article.sequence && !prefersReducedMotion());
-  const [stage, titleDone] = useBootStage(sequence, Boolean(headline));
+  const [stage, titleDone] = useBootStage(sequence, Boolean(headline), loading);
   const articleRef = useRef(null);
   // Behind the "click to open" screen, the page waits for the click to build.
   const onHold = usePageOnHold();

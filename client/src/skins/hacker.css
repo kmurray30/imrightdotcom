@@ -341,8 +341,8 @@
 
 /* The example beliefs type out like a terminal: bold, grayish white, with a
    block cursor that follows the text. */
-:root[data-skin='hacker'] .belief-input-placeholder-overlay:not(:empty)::after,
-:root[data-skin='hacker'] .belief-input-placeholder-overlay.is-idle::after {
+:root[data-skin='hacker'] .belief-input-placeholder-text:not(:empty)::after,
+:root[data-skin='hacker'] .belief-input-placeholder-overlay.is-idle .belief-input-placeholder-text::after {
   content: '█';
   margin-left: 0.1em;
   color: rgba(222, 228, 238, 0.66);

@@ -197,6 +197,20 @@ textarea:focus {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
+/* The header's background runs on up to the top of the screen (and past
+ * it, for the bounce when you pull down), so nothing ever scrolls by above it,
+ * whatever the phone says its status bar takes up. */
+.site-header::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 100vh;
+  background: inherit;
+  pointer-events: none;
+}
+
 /* Covers the strip under the phone's status bar (viewport-fit=cover, index.html), so the page
  * doesn't scroll by up there, above the header. Zero height everywhere else. */
 .safe-area-top {
@@ -335,6 +349,12 @@ body {
   white-space: nowrap;
   overflow: hidden;
   pointer-events: none;
+}
+
+.belief-input-placeholder-text {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .form-error {

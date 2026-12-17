@@ -8,8 +8,8 @@ import './realityCheck.css';
  * net, not part of the "research".
  *
  * Each section gets its own alert, at the end of that section:
- *   - It waits until the reader has had the section on screen for about as
- *     long as it takes to skim it (SKIM_WORDS_PER_SEC, clamped to
+ *   - It waits until the reader has had the section on screen (most of it:
+ *     READING_SHARE) for about as long as it takes to skim it (SKIM_WORDS_PER_SEC, clamped to
  *     SKIM_MIN_MS..SKIM_MAX_MS).
  *   - Then it pops up only while its spot at the end of the section is on
  *     screen, so the reader sees it arrive. Alerts that come due together
@@ -24,9 +24,12 @@ import './realityCheck.css';
 
 const PRODUCT_NAME = 'RealityCheck';
 
-const SKIM_WORDS_PER_SEC = 5;
-const SKIM_MIN_MS = 5000;
-const SKIM_MAX_MS = 25000;
+const SKIM_WORDS_PER_SEC = 6.25;
+const SKIM_MIN_MS = 4000;
+const SKIM_MAX_MS = 20000;
+// A section only counts as being read while this share of it is on screen
+// (or, for one taller than the screen, while it fills this share of the screen).
+const READING_SHARE = 2 / 3;
 const GAP_MS = 1200;
 const TICK_MS = 250;
 // The alert's spot must be this far inside the screen (px) to count as seen.
@@ -92,7 +95,8 @@ export function useRealityCheck({ articleRef, counterarguments, ready = true }) 
         if (done.has(index) || !counterarguments[index]?.blurb) continue;
         const section = slot.closest('.article-section');
         const sectionRect = (section ?? slot).getBoundingClientRect();
-        if (sectionRect.top < height && sectionRect.bottom > 0) {
+        const onScreen = Math.min(sectionRect.bottom, height) - Math.max(sectionRect.top, 0);
+        if (onScreen >= Math.min(sectionRect.height, height) * READING_SHARE) {
           seenMs.set(index, (seenMs.get(index) ?? 0) + elapsed);
         }
         if (popped || now < nextAllowed || (seenMs.get(index) ?? 0) < skimMs(section)) continue;

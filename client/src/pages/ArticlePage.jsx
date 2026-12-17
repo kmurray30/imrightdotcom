@@ -68,6 +68,14 @@ export function ArticlePage() {
   const setArticle = (update) => setData((prev) => (prev?.article ? { ...prev, article: update(prev.article) } : prev));
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [status, setStatus] = useState(null);
+  // Opened from a card: its headline, to start the page with while the rest loads.
+  const preview = location.state?.preview?.id === id && location.state.preview.headline ? location.state.preview : null;
+  // The body keeps its place (and its animation) when the article arrives
+  // after the preview; only a rewrite (a new updatedAt) starts it afresh.
+  const [firstVersion, setFirstVersion] = useState(null);
+  useEffect(() => {
+    if (article && firstVersion === null) setFirstVersion(article.updatedAt);
+  }, [article, firstVersion]);
 
   // Recorded once the article's loaded, keyed off the same anonymous visitor
   // cookie every page already sets — deduped server-side, so reopening this
@@ -92,6 +100,15 @@ export function ArticlePage() {
   }, [article?.id]);
 
   if (error) return <p className="empty-state">Article not found.</p>;
+  if (!article && preview) {
+    return (
+      <div className="article-page">
+        <div className="article-card-surface">
+          <ArticleBody key="first" articleId={id} articleData={{ headline: preview.headline }} loading />
+        </div>
+      </div>
+    );
+  }
   if (!article) return <SkeletonArticle />;
 
   const isOwner = user?.id === article.ownerUserId;
@@ -188,7 +205,7 @@ export function ArticlePage() {
     <div className="article-page">
       <div className="article-card-surface">
         <ArticleBody
-          key={article.updatedAt}
+          key={firstVersion === null || article.updatedAt === firstVersion ? 'first' : article.updatedAt}
           articleId={article.id}
           articleData={article.articleData}
           claim={article.claimText}

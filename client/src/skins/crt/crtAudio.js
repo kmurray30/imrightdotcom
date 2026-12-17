@@ -25,6 +25,10 @@ const HUM_LEVEL = 0.5; // the hum bus, relative to master
 const HUM_STEADY = 0.3; // the hum's level once the switch-on swell has settled
 const HUM_SETTLED = 0.7; // ...and, relative to that, after its first half-minute
 const HUM_CUTOFF = 240; // Hz: how muffled the hum is (lower is more)
+// The hum's overtones (200-700 Hz), added back on their own so small earbuds,
+// which can't play the low buzz, still carry it (the ear fills in the
+// missing low note). About +4 dB on earbuds, +1 dB on bassy headphones.
+const HUM_PRESENCE = 2;
 const SAG_PITCH = 0.88; // the hum's pitch at the grayest point of the colour fade
 const MASTER_LEVEL = 0.13;
 
@@ -254,6 +258,15 @@ export function powerOn() {
   settle.gain.linearRampToValueAtTime(HUM_SETTLED, t + 30);
 
   buzz.connect(lowpass).connect(level).connect(swell).connect(settle).connect(humBus);
+  const presenceLow = ctx.createBiquadFilter();
+  presenceLow.type = 'highpass';
+  presenceLow.frequency.value = 200;
+  const presenceHigh = ctx.createBiquadFilter();
+  presenceHigh.type = 'lowpass';
+  presenceHigh.frequency.value = 700;
+  const presence = ctx.createGain();
+  presence.gain.value = HUM_PRESENCE;
+  buzz.connect(presenceLow).connect(presenceHigh).connect(presence).connect(level);
   buzz.start(t);
   flutter.start(t);
   humOscs = [{ osc: buzz, freq: 60 }];
@@ -287,12 +300,12 @@ export function smack() {
   bump.frequency.setValueAtTime(90, t);
   bump.frequency.exponentialRampToValueAtTime(55, t + 0.12);
   bg.gain.setValueAtTime(0.0001, t);
-  bg.gain.exponentialRampToValueAtTime(0.16, t + 0.025);
+  bg.gain.exponentialRampToValueAtTime(0.3, t + 0.025);
   bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
   bump.connect(bg).connect(master);
   bump.start(t);
   bump.stop(t + 0.35);
-  crackle(t, 0.45, 0.11, 1500, { attack: 0.04, highFreq: 5000 });
+  crackle(t, 0.45, 0.22, 1500, { attack: 0.04, highFreq: 5000 });
   // A faint rising chirp as the colour comes back.
   const chirp = ctx.createOscillator();
   const cg = ctx.createGain();
@@ -300,7 +313,7 @@ export function smack() {
   chirp.frequency.setValueAtTime(400, t + 0.03);
   chirp.frequency.exponentialRampToValueAtTime(1600, t + 0.16);
   cg.gain.setValueAtTime(0.0001, t + 0.03);
-  cg.gain.exponentialRampToValueAtTime(0.018, t + 0.06);
+  cg.gain.exponentialRampToValueAtTime(0.036, t + 0.06);
   cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
   chirp.connect(cg).connect(master);
   chirp.start(t + 0.03);

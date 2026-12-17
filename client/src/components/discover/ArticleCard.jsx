@@ -20,7 +20,12 @@ export function ArticleCard({ article }) {
   const imageSlug = article.imageSlug;
 
   return (
-    <Link to={`/a/${article.id}${slug ? `/${slug}` : ''}`} className="article-card">
+    <Link
+      to={`/a/${article.id}${slug ? `/${slug}` : ''}`}
+      className="article-card"
+      // The article page starts typing this headline while the rest loads.
+      state={{ preview: { id: article.id, headline } }}
+    >
       {heroFilename && imageSlug && (
         <PhotoFrame kind="thumbnail">
           <img className="article-card-thumbnail" src={imageUrl(imageSlug, heroFilename)} alt="" loading="lazy" />

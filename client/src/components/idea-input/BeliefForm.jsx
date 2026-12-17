@@ -152,9 +152,12 @@ export function BeliefForm({ holdExamples = false }) {
           />
           <div
             className={`belief-input-placeholder-overlay${idle ? ' is-idle' : ''}`}
-            ref={placeholderOverlayRef}
             aria-hidden="true"
-          />
+          >
+            {/* The text scrolls inside this, so it's clipped at the overlay's
+                padding like typed text in the input, not at its border. */}
+            <span className="belief-input-placeholder-text" ref={placeholderOverlayRef} />
+          </div>
         </div>
         <button type="submit" className="button-primary" disabled={isSubmitting}>
           {isSubmitting ? 'Working…' : 'Go'}
