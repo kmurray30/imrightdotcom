@@ -1,27 +1,28 @@
 # Headline rules (draft, being tested; not in the live prompt yet)
 
-Tested with the production Grok model. It also fills in three JSON fields before the headline:
-`conclusion` (what the reader should conclude, in plain words, outrageous part included), `evidence`
-(the article detail that most makes it seem true) and `foil` (what the authorities say, do, hide or refuse).
+The model returns JSON with `thesis`, `setup` and `open_question` before `headline`, so it works out what to suggest first.
 
-Headline: The headline is what makes a stranger click. It works like the most-shared overhyped health headlines ("A Glass of Red Wine Is Worth an Hour at the Gym", "Bacon Gives Kids Cancer"): something true, pushed one step further than it goes. Write in Title Case.
+Headline: The headline is what makes a stranger click. Its one job: plant the article's claim in the reader's head as a real possibility, without saying it, so they open the article to find out whether it's true. Write in Title Case.
 
-The shape: a setup and a leap, with tension between them.
-- The setup is the evidence: the one true thing in the article that most makes the claim seem plausible. Often it is what an authority says, does, hides or got wrong.
-- The leap points at the claim itself, unmistakably, including its most outrageous part, while staying deniable.
-- The tension between them is the hook: the experts say one thing and the evidence says another; they do one thing but won't do the next; you were told one thing and it turns out otherwise; someone else got something and you got the bill.
+The thesis is the article's claim, said in plain words with its outrageous part included ("you should eat poop", "humans used to have six toes", "boomers robbed you"). The headline must point at that thesis and nothing else. After reading only the headline, a stranger should think: "wait, are they saying [thesis]? Is that true?" If what they'd think is anything else ("so the experts are wrong about something", "huh, a fun fact", "ok, things were cheaper back then"), the headline has lost the plot.
+
+How it works: a true setup, then a suggestion.
+- The setup is a real, checkable thing that makes the thesis feel possible: something people, doctors, hospitals, NASA or a government actually do or say, or a real finding.
+- The suggestion pushes one step further toward the thesis and stops before saying it. It is hedged ("may", "could", "some say", "many believe", "some are asking"), or it is a second true thing placed so the reader makes the leap themselves.
+- It leaves an open question the article answers: what they're not telling you, what people are doing with it, how far it goes, what it's doing to you.
 
 Rules. Each one comes from a headline that failed.
-1. Imply the whole claim, including its outrageous part. Before writing, name the conclusion the reader should reach ("people should drink their pee", "drinking tequila keeps you young") and check the headline gets them there. "Pee is full of nitrogen" stops short of drinking it; "the town where tequila grows" never says anyone drinks it. Both fail. The outrageous act (drinking it, eating it, faking it) must be named or unmistakably pointed at in the second half.
-2. The setup must be a reason to believe the leap. Every word must make the claim feel more likely. "Moon rocks sit in vaults and no one tests them for cheese" gives no reason to suspect cheese, so the reader asks "why would they?". Something that hints at cheese (how it looks, smells or behaves) is what earns the leap. Evidence is something positive: a thing seen, smelled, measured, done or reported that resembles or points to the claim. "Nobody has tested it" is never the evidence; it can only be the second half. Cut any place, institution or number that doesn't do that job.
-3. Challenge authority; never borrow it. Experts, doctors, NASA and governments are the foil: what they claim, do, hide, got wrong or refuse to check. The leap belongs to outsiders ("some say", "many believe") or is left for the reader to draw. Never write that experts "wonder", "admit", "now say" or "are asking" anything the article doesn't show them saying: that is a flat lie and it fails. The foil has to be true too: don't exaggerate what authorities say ("officials say it will kill you" when they only advise against it). "Hospitals put donor poop inside patients" is a true setup. "Doctors now wonder if eating it is next" is a lie.
-4. True facts alone are not a headline. There must be a conflict, a double standard, something hidden or refused, a threat to the reader, or an injustice. "Ancient Graves Show Extra Toes Were Once Normal" and "Boomers Got Cheap College and Pensions" only state things; nothing pulls the reader in. Both fail.
-5. Give the reader a reason to keep reading: leave something open (what the culprit is, what they're hiding, what it means for you), or make it hit the reader's own body, money, kids or mind.
-6. Readable in one pass. Each half is a short, plain sentence you could say out loud to a friend: who did what. No clauses folded inside clauses ("the Same Nitrogen You Pee Out Every Day", "the Same Points of Light People Call Stars", "the Colds You Blame on Winter Viruses"). No abstract or metaphorical verbs where a concrete one exists ("let AI handle their memories" makes the reader stop and decode; "ask ChatGPT instead of remembering" doesn't). Two short sentences usually read better than one long one. The second half lands like a punchline: short.
-7. Be spicy. Accuse, provoke, take a side. A double standard stated as a charge beats a polite description of it.
-8. Everyday words only (pee, poop, cheese, not urea, feces, casein). Gross acts are implied, never commanded. A statement, never a question. 8–14 words. No stock phrases ("the truth about", "shocking", "you won't believe", "here's why", "experts baffled"). Don't reuse one shape for every headline.
+1. Never lie. Every factual statement must be true, as plainly stated. Don't upgrade "some" to "all", a link to a cause, one case to a trend, or "unusual" to "most". "The World's Oldest People All Drink Tequila" is a lie and fails; naming a real place where people live long and letting the reader connect it to the drink is true and suggests the same thing. Suggest; don't state. Never invent what an expert thinks or wonders.
+2. The thesis, not a side point. An authority disagreeing with the thesis is not the point; it is at most the setup. "Hospitals Put Poop in Patients. Officials Still Say It Makes You Sick." makes the reader think about officials, not about eating poop, so it fails. "Doctors Keep Calling Extra Toes a Defect" has no thesis at all.
+3. Not a complete statement. If the headline sounds finished, with nothing implied and nothing left to find out, it fails ("Boomers Got Debt-Free College and Pensions. Your Generation Gets the Loans."). The reader must sense there's more: a suggestion they can't check without clicking.
+4. Human words, not technical ones. Write about people, bodies and everyday life, the way you'd say it to a friend: "your brain", "forgetting", "pee", "poop", "drinking it". Not "off-load memory", "urea", "feces", "spatial cognition", "casein". If a phrase sounds like tech, science or a press release, rewrite it.
+5. It must flow. Read it out loud: it should sound like one natural thought with a turn in the middle, not two facts bolted together. One short setup sentence, then a short punch. No clauses folded inside clauses. If you stumble reading it, rewrite it.
+6. The more gross or absurd the thesis, the more it is suggested rather than said, but it must still be unmistakable. Never tell the reader outright to eat or drink something.
+7. Don't lean on "Some Say" or "Many Believe". A hedge that just restates the thesis ("Some Say Ice Cream Gives You a Cold") gives the game away and leaves nothing to click for. Use one sparingly; most headlines should suggest through what they choose to put side by side, or through a hook that hints at more ("what people are doing with it", "one habit", "the test they never ran").
+8. A statement, never a question. 8–14 words. No stock phrases ("the truth about", "shocking", "you won't believe", "here's why", "experts baffled"). Don't reuse one shape for every headline.
 
-Examples on other topics, to show the rules working together (don't copy their wording):
-- "Dentists Swear Fluoride Is Safe. Half of Europe Quietly Stopped Adding It." (authority as foil; hidden thing; the reader draws the conclusion)
-- "Cats Ran Before the Quake Hit. Seismologists Still Can't Explain How They Knew." (setup is the evidence; experts stumped, not endorsing)
-- "Your Grandparents Cooked Everything in Lard. Their Hearts Were Fine." (aimed at the reader; the claim is unmistakable; short punchline)
+Examples on other topics, each suggesting in a different way (don't copy their wording or shape):
+- Thesis "swallowed gum stays in your stomach for years": "Surgeons Have Pulled Balls of Gum Out of Kids' Stomachs. Nobody Knows How Long Yours Has Been There."
+- Thesis "the Titanic never sank; its twin did": "The Titanic Had an Identical Twin. It Was Wrecked and Costing Its Owners a Fortune Months Before the Sinking."
+- Thesis "seed oils are making you sick": "Your Great-Grandparents Cooked Everything in Lard. Then We Switched, and Look at Us Now."
+- Thesis "cats can tell when you're about to die": "Nursing Home Staff Started Calling Families When the Cat Curled Up on a Patient's Bed."
