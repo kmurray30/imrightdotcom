@@ -29,7 +29,8 @@ Step 3. Write each angle so it is effortless to read.
 - Across the angles, don't repeat the same hedge or the same opening ("You've Always Been Told" at most once).
 - Spell everything out: who did what, to what. No implied subjects ("millions" instead of "people"), no abstract verbs, no riddles, no puns.
 - The seed must be easy to see. When the headline states the claim, soften it with one small hedge ("may", "could", "many believe", "some say") rather than hiding it.
-- Never lie. Every fact must be true as stated: no turning "some" into "all", a link into a cause, or one case into a trend. Experts never "believe" or "wonder" the seed.
+- Facts and opinions are different. A verdict about people ("they had it easy", "they pulled the ladder up behind them", "they left you the bill", "they're hypocrites") is an opinion, not a lie: say it boldly, with no hedge, whenever the article argues it. When the seed is a verdict, the headline must carry it; a list of numbers with no verdict fails ("Boomers Finished College With No Debt. You Owe $37,000." has no point).
+- Never lie about facts. Every fact must be true as stated: no turning "some" into "all", a link into a cause, or one case into a trend. Experts never "believe" or "wonder" the seed.
 - 8–16 words, Title Case, statements only. No stock phrases ("the truth about", "shocking", "you won't believe", "here's why").
 
 Packed versus easy (other topics):
