@@ -25,6 +25,10 @@ const HUM_LEVEL = 0.5; // the hum bus, relative to master
 const HUM_STEADY = 0.3; // the hum's level once the switch-on swell has settled
 const HUM_SETTLED = 0.7; // ...and, relative to that, after its first half-minute
 const HUM_CUTOFF = 240; // Hz: how muffled the hum is (lower is more)
+// The hum's overtones (300-700 Hz), added back on their own, just a touch, so
+// small earbuds (which can't play the low buzz) still carry a hint of it.
+// Keep it subtle: 2 was far too loud on earbuds.
+const HUM_PRESENCE = 0.35;
 const SAG_PITCH = 0.88; // the hum's pitch at the grayest point of the colour fade
 const MASTER_LEVEL = 0.13;
 
@@ -254,6 +258,15 @@ export function powerOn() {
   settle.gain.linearRampToValueAtTime(HUM_SETTLED, t + 30);
 
   buzz.connect(lowpass).connect(level).connect(swell).connect(settle).connect(humBus);
+  const presenceLow = ctx.createBiquadFilter();
+  presenceLow.type = 'highpass';
+  presenceLow.frequency.value = 300;
+  const presenceHigh = ctx.createBiquadFilter();
+  presenceHigh.type = 'lowpass';
+  presenceHigh.frequency.value = 700;
+  const presence = ctx.createGain();
+  presence.gain.value = HUM_PRESENCE;
+  buzz.connect(presenceLow).connect(presenceHigh).connect(presence).connect(level);
   buzz.start(t);
   flutter.start(t);
   humOscs = [{ osc: buzz, freq: 60 }];
