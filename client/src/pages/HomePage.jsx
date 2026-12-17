@@ -66,7 +66,7 @@ export function HomePage() {
         )}
         <BeliefForm holdExamples={scramble && !titleTyped} />
       </section>
-      <DiscoverFeed />
+      <DiscoverFeed boot={scramble} ready={titleTyped} />
     </div>
   );
 }

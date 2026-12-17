@@ -2642,3 +2642,36 @@ select {
   60% { filter: blur(3px) brightness(1.15); }
   100% { clip-path: inset(-40px -40px -40px -40px); filter: blur(0) brightness(1); }
 }
+
+/* The landing page builds itself in the same way (data-boot on the feed, set
+ * by DiscoverFeed in the glitch-text skins; see useCardBoot.js): the feed
+ * waits for the home title to finish typing, its tabs and search print in,
+ * then each card boots as it scrolls in: it prints in left to right, its photo
+ * loads top-down and its headline decodes. */
+.discover-feed[data-boot='wait'] > * {
+  visibility: hidden;
+}
+
+.discover-feed[data-boot='go'] > :is(.discover-tabs, .discover-search, .guest-prompt-inline) {
+  animation: boot-print 0.42s steps(16, end) backwards;
+}
+
+.discover-feed[data-boot='go'] > .discover-search {
+  animation-delay: 0.12s;
+}
+
+.discover-feed[data-boot] .article-card:not(.is-booted) {
+  visibility: hidden;
+}
+
+.discover-feed[data-boot] .article-card.is-booted {
+  animation: boot-print 0.36s steps(14, end) backwards;
+}
+
+.discover-feed[data-boot] .article-card.is-booted .photo-frame-thumbnail {
+  animation: boot-photo 0.8s steps(10, end) 0.18s backwards;
+}
+
+.discover-feed[data-boot] .article-card.is-booted :is(.article-card-byline, .article-card-stats) {
+  animation: boot-print 0.36s steps(14, end) 0.5s backwards;
+}

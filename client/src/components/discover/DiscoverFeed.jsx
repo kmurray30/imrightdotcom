@@ -3,6 +3,7 @@ import { api } from '../../api/client.js';
 import { SkeletonCards } from '../ui/Skeleton.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { ArticleCard } from './ArticleCard.jsx';
+import { useCardBoot } from './useCardBoot.js';
 
 const PAGE_SIZE = 30;
 
@@ -31,7 +32,9 @@ const SORT_OPTIONS = [
   { value: 'algo', label: 'Algo' },
 ];
 
-export function DiscoverFeed() {
+/** `boot`: build the feed in like an article page (glitch-text skins), once
+ * `ready` (the home title has finished typing). See useCardBoot. */
+export function DiscoverFeed({ boot = false, ready = true }) {
   const { isGuest } = useAuth();
   const [tab, setTab] = useState('discover');
   const [sort, setSort] = useState('new');
@@ -40,6 +43,7 @@ export function DiscoverFeed() {
   const [query, setQuery] = useState('');
   const [activeQuery, setActiveQuery] = useState('');
   const [seed, setSeed] = useState(firstSeed);
+  const feedRef = useRef(null);
   const [articles, setArticles] = useState([]);
   const [cursor, setCursor] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -116,8 +120,10 @@ export function DiscoverFeed() {
     setActiveQuery(query.trim());
   }
 
+  useCardBoot(feedRef, { enabled: boot, ready, cardsKey: articles });
+
   return (
-    <section className="discover-feed">
+    <section className="discover-feed" ref={feedRef} data-boot={boot ? (ready ? 'go' : 'wait') : undefined}>
       <div className="discover-tabs">
         <button type="button" className={tab === 'discover' ? 'is-active' : ''} onClick={() => switchTab('discover')}>
           Discover
