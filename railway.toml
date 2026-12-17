@@ -12,6 +12,11 @@ startCommand = "node server/index.js"
 # which stops accepting new connections immediately but waits for
 # already-running pipeline runs to complete (bounded by this same window).
 drainingSeconds = 240
+# A new deployment only gets traffic once the server is up and answering
+# (server/index.js's /healthz), not as soon as its container starts: in that
+# gap requests got refused connections ("Load failed" on a phone).
+healthcheckPath = "/healthz"
+healthcheckTimeout = 300
 
 # Environment variables are NOT read from this file: Railway's config-as-code
 # doesn't support them. They are set on the imright service (Variables tab):

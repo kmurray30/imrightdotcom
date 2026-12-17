@@ -83,6 +83,13 @@ app.use(async (request, response, next) => {
   next();
 });
 
+// For Railway's deploy health check (railway.toml's healthcheckPath): a new
+// deployment only gets traffic once this answers, so nobody is sent to a
+// server that isn't listening yet. Before the site gate: it needs no session.
+app.get('/healthz', (request, response) => {
+  response.type('text/plain').send(isShuttingDown ? 'draining' : 'ok');
+});
+
 // Login/logout and /admin must be reachable without a session; everything after the gate is gated.
 app.use(siteGateRouter);
 app.use(requireSiteSession);
@@ -260,6 +267,8 @@ const GRACEFUL_SHUTDOWN_MAX_WAIT_MS = 200 * 1000;
 // Longer than the old server's drain (railway.toml's drainingSeconds, 240 s).
 const RESUME_REGENERATIONS_AFTER_MS = 260 * 1000;
 let isShuttingDown = false;
+/** How long a stopping server keeps taking new requests (production only). */
+const CLOSE_AFTER_MS = 10 * 1000;
 
 async function gracefulShutdown(signal) {
   if (isShuttingDown) return;
@@ -269,6 +278,10 @@ async function gracefulShutdown(signal) {
   stopCounterargumentBackfill();
   const runsInFlight = () => pipelineRunsInFlight() + workshopRunsInFlight() + rerunsInFlight();
   console.error(`[serve-site] ${signal} received; draining ${runsInFlight()} in-flight run(s)...`);
+  // In production, keep answering for a few seconds first: requests already
+  // on their way here while Railway's proxy switches to the new deployment
+  // still get an answer instead of a refused connection ("Load failed").
+  if (SERVE_MODE === 'prod') await new Promise((resolve) => setTimeout(resolve, CLOSE_AFTER_MS));
   server.close(); // stop accepting new connections; open sockets (incl. SSE) are left alone
   const refreshStopped = wikiRefresh?.then((refresher) => refresher.stopWikiRefresh()).catch(() => {});
 

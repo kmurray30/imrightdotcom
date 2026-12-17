@@ -153,6 +153,15 @@ test.describe('Home page: idea-input form', () => {
     await expect(page.locator('h1.article-headline')).toContainText('BOMBSHELL');
   });
 
+  test('B10b: a retried start (same requestId) gets the run already started, not a second one', async ({ page }) => {
+    await page.goto('/');
+    const requestId = crypto.randomUUID();
+    const first = await page.request.post('/api/run', { data: { claim: 'retried start check', requestId } });
+    const second = await page.request.post('/api/run', { data: { claim: 'retried start check', requestId } });
+    expect((await first.json()).runId).toBe(requestId);
+    expect((await second.json()).runId).toBe(requestId);
+  });
+
   test('B11: a pipeline error event surfaces inline and re-enables the form', async ({ page }) => {
     await page.route('**/api/run', (route) => {
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ runId: 'mock-run-err' }) });

@@ -232,6 +232,18 @@ function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, tra
  * change" note. ensureOwner() is the one place a guest identity gets
  * provisioned (see auth/accounts.js).
  */
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** If run `runId` exists, answers with it (or 409 if it's someone else's)
+ * and returns true. */
+async function sendExistingRun(runId, ownerUserId, response) {
+  const existing = await getPipelineRun(runId).catch(() => null);
+  if (!existing) return false;
+  if (existing.ownerUserId !== ownerUserId) response.status(409).json({ error: 'request_id_taken' });
+  else response.json({ runId });
+  return true;
+}
+
 async function handleApiRun(request, response) {
   const claim = typeof request.body?.claim === 'string' ? request.body.claim.trim() : '';
   if (!claim) {
@@ -247,7 +259,13 @@ async function handleApiRun(request, response) {
   // them look like a normal browser session — visibility, not enforcement (see README).
   const trafficClass = suspectedAbuse ? 'suspicious_api' : trafficClassBase;
 
-  const interactionId = crypto.randomUUID();
+  // The browser names each submit (requestId) and sends the same name if it
+  // retries one whose answer got lost: that gets the run already started,
+  // never a second one.
+  const requestId = typeof request.body?.requestId === 'string' && UUID_PATTERN.test(request.body.requestId) ? request.body.requestId.toLowerCase() : null;
+  if (requestId && (await sendExistingRun(requestId, owner.id, response))) return;
+
+  const interactionId = requestId ?? crypto.randomUUID();
   try {
     // Durable record of this run, so a reconnect that lands on a different
     // process (this one restarted mid-run — a deploy, a crash) can be
@@ -257,6 +275,8 @@ async function handleApiRun(request, response) {
     // interrupted run can be auto-retried from scratch, not just reported.
     await createPipelineRun({ id: interactionId, ownerUserId: owner.id, claimText: claim });
   } catch (error) {
+    // The same submit arriving twice at once: the other one started it.
+    if (requestId && (error?.code ?? error?.cause?.code) === '23505' && (await sendExistingRun(requestId, owner.id, response))) return;
     console.error('[serve-site] failed to record pipeline run:', error?.message ?? error);
   }
 

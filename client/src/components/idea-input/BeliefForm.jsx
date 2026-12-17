@@ -12,8 +12,11 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** POST /api/run, tried again (after 1s, then 2s) if the request never got
  * an answer at all: a network blip, or the server switching over in a
- * deploy. An answer that's an error is not retried. */
+ * deploy. An answer that's an error is not retried. Every try carries the
+ * same requestId, so a try that did get through but lost its answer isn't
+ * started twice: the server hands back the run it already started. */
 async function startRun(claim) {
+  const requestId = crypto.randomUUID();
   for (let attempt = 0; ; attempt += 1) {
     let response;
     try {
@@ -21,7 +24,7 @@ async function startRun(claim) {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ claim }),
+        body: JSON.stringify({ claim, requestId }),
       });
     } catch {
       if (attempt >= START_RETRIES) throw new Error(CONNECTION_LOST);
