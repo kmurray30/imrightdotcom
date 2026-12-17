@@ -31,16 +31,17 @@ export const VISIBLE_STAGES = 6;
 
 /** The run's stages, in order. `found(n)`: the stamp once it's done.
  * `needsResult`: its stamp shows what it found, so it waits for the real
- * result; the others can be stamped on schedule. `real`: about how long the
- * real stage takes, relative to the others. */
+ * result; the others can be stamped on schedule. `real`: how long the real
+ * stage takes, in seconds (the median of live runs, December 2026). */
 const STAGES = [
-  // Stamped on time even before its result is in (to get going quickly).
-  { label: 'Find the angle', needsResult: false, real: 9, found: (n) => (n ? `${n} angles` : 'locked in') },
-  { label: 'Raid Wikipedia', needsResult: true, real: 5, found: (n) => `${n} pages` },
-  { label: 'Toss what doesn’t fit', needsResult: true, real: 7, found: (n) => `kept ${n}` },
-  { label: 'Pull quotes out of context', needsResult: true, real: 20, found: (n) => `${n} quotes` },
-  { label: 'Write it up', needsResult: false, real: 28, found: () => 'drafted' },
-  { label: 'Find a scary photo', needsResult: true, real: 9, found: () => 'got one' },
+  { label: 'Find the angle', needsResult: true, real: 5.4, found: (n) => (n ? `${n} angles` : 'locked in') },
+  { label: 'Raid Wikipedia', needsResult: true, real: 2.1, found: (n) => `${n} pages` },
+  { label: 'Toss what doesn’t fit', needsResult: true, real: 0.1, found: (n) => `kept ${n}` },
+  { label: 'Pull quotes out of context', needsResult: true, real: 6.1, found: (n) => `${n} quotes` },
+  // Stamped on schedule: writing is half the run, so its step would
+  // otherwise hog the screen.
+  { label: 'Write it up', needsResult: false, real: 16.4, found: () => 'drafted' },
+  { label: 'Find a scary photo', needsResult: true, real: 2.6, found: () => 'got one' },
 ];
 
 /** Each step's line, one picked per run: [while it runs, what it got once
@@ -99,16 +100,15 @@ const FLAVOR = [
   ],
 ];
 
-/** The share of the run each step gets on screen: the first is quicker, to
- * get the reader going. */
-const SHOW_WEIGHT = [0.35, 1, 1, 1, 1, 1];
-/** How much of the meter each step fills: the first fills more, and so does
- * the last, which creeps slowly (LAST_CREEP) so it doesn't sit at 99%. */
-const METER_WEIGHT = [1.4, 1, 1, 1, 1, 1.5];
+/** The share of the run each step gets on screen, and of the meter: even.
+ * The last step's meter creeps slowly (LAST_CREEP) so it doesn't sit at 99%. */
+const SHOW_WEIGHT = [1, 1, 1, 1, 1, 1];
+const METER_WEIGHT = [1, 1, 1, 1, 1, 1];
 const LAST_CREEP = 1.6;
-/** Before the real run says otherwise, it's taken to last this long. Tests
- * can shorten it with window.__imrightCaseTotalMs. */
-const PRIOR_TOTAL_MS = 55_000;
+/** Before the real run says otherwise, it's taken to last this long: live
+ * runs are ready in about 33s (half of them 30-40s), plus the trip here.
+ * Tests can shorten it with window.__imrightCaseTotalMs. */
+const PRIOR_TOTAL_MS = 34_000;
 /** A step shows for at least this share of the run, even if it was waiting. */
 const MIN_STEP_SHARE = 0.04;
 /** Once the article is ready, the steps left are stamped this far apart. */
@@ -256,11 +256,12 @@ export function CaseBuilder({ stage, found, ready, onVerdict, failed = null, onR
         if (live.ready) due = live.shown.at + (live.shown.done ? RUSH_MS : 0);
         else if (hasResult || !spec.needsResult) {
           due = Math.max(startRef.current + total * SHOW_AT[step], live.shown.at + total * MIN_STEP_SHARE);
-          // But never much later than its real result came in, or a slow
-          // stage after it (which stretches the estimate) would hold it back.
+          // But never much later than its real result came in (two steps'
+          // time), or a slow stage after it (which stretches the estimate)
+          // would hold it back.
           if (hasResult) {
             const share = (SHOW_AT[step] - SHOW_AT[step - 1]) * priorTotal();
-            due = Math.min(due, Math.max(startRef.current + doneAtRef.current[step] + share, live.shown.at + share * 0.3));
+            due = Math.min(due, Math.max(startRef.current + doneAtRef.current[step] + share * 2, live.shown.at + share * 0.3));
           }
           if (reducedMotion()) due = 0;
         }
