@@ -40,8 +40,13 @@ const LLM_REPLIES = {
   },
 };
 
+const NEW_HEADLINE = 'The Tower Outside Your Window May Be Making You Sick';
+// What the headline writer answers; a test can make it fail.
+let headlineReply = () => ({ headline: `"${NEW_HEADLINE}"` });
+
 function fakeLlmReply(callerName) {
   if (callerName.startsWith('counterarguer/')) return { blurb: 'Nope.', analysis: 'Correlation is not causation.' };
+  if (callerName === 'headline_writer') return headlineReply();
   const reply = LLM_REPLIES[callerName];
   if (!reply) throw new Error(`no fake reply for ${callerName}`);
   return reply;
@@ -137,7 +142,11 @@ test('a run builds the article and its debug data in memory, writing no files', 
 
   assert.equal(ready.slug, result.slug);
   assert.equal(ready.stepsSoFar, 6, 'the page is ready before Bunky runs');
-  assert.equal(ready.articleData.headline, 'The 5G Files');
+  // The headline writer's headline (quotes trimmed), with the article's own kept.
+  assert.equal(ready.articleData.headline, NEW_HEADLINE);
+  assert.equal(ready.articleData.original_headline, 'The 5G Files');
+  assert.equal(ready.articleData.headline_version, 1);
+  assert.equal(steps[5].inputTokens, 1000, 'stage 6 writes the headline while the images load');
   assert.ok(ready.articleData.citations.length > 0);
 
   assert.equal(result.html, null);
@@ -154,6 +163,7 @@ test('a run builds the article and its debug data in memory, writing no files', 
   assert.deepEqual(debug.runStats.stages.map((s) => s.stage), [1, 2, 3, 4, 5, 6, 7]);
   assert.ok(debug.tabloidRawOutput.includes('The 5G Files'));
   assert.match(debug.counterarguerRawOutput, /^--- Section 0: Towers Everywhere ---/m);
+  assert.ok(debug.headlineRawOutput.includes(NEW_HEADLINE));
 
   for (const filePath of savedFilesFor(result.slug)) assert.equal(fs.existsSync(filePath), false, filePath);
 });
@@ -162,11 +172,26 @@ test('a CLI run (saveFiles) also writes the files --regenerate and the debug pag
   const result = await runPipeline('5G towers cause cancer', { saveFiles: true });
   const files = savedFilesFor(result.slug);
   try {
-    assert.ok(result.html.includes('The 5G Files'));
+    assert.ok(result.html.includes(NEW_HEADLINE));
     for (const filePath of files) assert.equal(fs.existsSync(filePath), true, filePath);
     const debugHtml = fs.readFileSync(files.at(-1), 'utf8');
     assert.ok(debugHtml.includes('5G cancer'));
   } finally {
     for (const filePath of files) fs.rmSync(filePath, { force: true });
+  }
+});
+
+test('when the headline writer fails, the article keeps its own headline', async () => {
+  headlineReply = () => {
+    throw new Error('timed out');
+  };
+  try {
+    let ready = null;
+    await runPipeline('5G towers cause cancer', { onPageReady: (slug, articleData) => (ready = articleData) });
+    assert.equal(ready.headline, 'The 5G Files');
+    assert.equal(ready.original_headline, undefined);
+    assert.equal(ready.headline_version, undefined);
+  } finally {
+    headlineReply = () => ({ headline: NEW_HEADLINE });
   }
 });

@@ -11,6 +11,7 @@ import { extract } from './stages/ref_extractor/index.js';
 import { generateArticle, fetchAndDownloadImages, buildArticleData } from './stages/tabloid_generator/index.js';
 import { renderWithImages, regenerateFromRaw } from './stages/tabloid_generator/render-html.js';
 import { generateCounterarguments } from './stages/counterarguer/index.js';
+import { writeHeadline, withHeadline } from './stages/headline_writer/index.js';
 import { buildHtml as buildDebugHtml } from './debug-view/index.js';
 import { slugify } from './utils.js';
 import {
@@ -223,10 +224,26 @@ export async function runPipeline(claim, options = {}) {
     })
   );
 
-  // Step 6: images. The static HTML page is only for the CLI; the site renders article data.
+  // Step 6: images, and meanwhile the clickbait headline (a stronger model; if it fails or runs
+  // out of time the article keeps the headline it was written with). The static HTML page is only
+  // for the CLI; the site renders article data.
   let html = null;
   const imagePaths = await runStage(6, 'Fetching images...', async () => {
-    if (!saveFiles) return fetchAndDownloadImages(articleResult.article, slug);
+    const headlinePromise = writeHeadline(articleResult.article, claim, {
+      onRawCapture: ({ rawInput, rawOutput }) => {
+        raw.headlineRawInput = rawInput;
+        raw.headlineRawOutput = rawOutput;
+      },
+    }).catch((error) => {
+      log('warn', 'headline writer failed; keeping the article headline', { error: error?.message ?? String(error) });
+      return null;
+    });
+    if (!saveFiles) {
+      const [paths, headline] = await Promise.all([fetchAndDownloadImages(articleResult.article, slug), headlinePromise]);
+      articleResult.article = withHeadline(articleResult.article, headline);
+      return paths;
+    }
+    articleResult.article = withHeadline(articleResult.article, await headlinePromise);
     const rendered = await renderWithImages(articleResult, slug, PROJECT_ROOT);
     html = rendered.html;
     const htmlPath = path.join(PROJECT_ROOT, 'pipeline', 'stages', 'tabloid_generator', 'output', `${slug}.html`);
@@ -302,6 +319,8 @@ export async function runPipeline(claim, options = {}) {
     tabloidRawOutput: raw.tabloidRawOutput ?? null,
     counterarguerRawInput: raw.counterarguerRawInput ?? null,
     counterarguerRawOutput: raw.counterarguerRawOutput ?? null,
+    headlineRawInput: raw.headlineRawInput ?? null,
+    headlineRawOutput: raw.headlineRawOutput ?? null,
   };
 
   if (saveFiles) {

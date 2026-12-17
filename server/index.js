@@ -13,6 +13,7 @@
 
 import fs from 'fs';
 import { backfillCounterarguments, canBackfillCounterarguments, stopCounterargumentBackfill } from './data/counterargument-backfill.js';
+import { backfillHeadlines, canBackfillHeadlines, stopHeadlineBackfill } from './data/headline-backfill.js';
 import path from 'path';
 import express from 'express';
 import compression from 'compression';
@@ -246,6 +247,14 @@ const server = app.listen(PORT, SERVE_HOST, () => {
       console.error('[alerts] backfill stopped (resumes at the next start):', error?.message ?? error)
     );
   }, RESUME_REGENERATIONS_AFTER_MS).unref();
+  // Clickbait headlines for the listed public articles written before the headline writer
+  // (server/data/headline-backfill.js). After the old server's drain, like the rest.
+  setTimeout(() => {
+    if (!canBackfillHeadlines()) return;
+    backfillHeadlines().catch((error) =>
+      console.error('[headlines] backfill stopped (resumes at the next start):', error?.message ?? error)
+    );
+  }, RESUME_REGENERATIONS_AFTER_MS).unref();
   setTimeout(() => {
     if (!canRerun()) return;
     Promise.resolve(spanSearchReady)
@@ -276,6 +285,7 @@ async function gracefulShutdown(signal) {
 
   stopReruns();
   stopCounterargumentBackfill();
+  stopHeadlineBackfill();
   const runsInFlight = () => pipelineRunsInFlight() + workshopRunsInFlight() + rerunsInFlight();
   console.error(`[serve-site] ${signal} received; draining ${runsInFlight()} in-flight run(s)...`);
   // In production, keep answering for a few seconds first: requests already
