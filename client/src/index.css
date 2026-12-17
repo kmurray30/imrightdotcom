@@ -487,10 +487,14 @@ body {
   margin: 0.7rem 0 0;
   padding: 0;
   display: grid;
+  /* Never wider than the card: a long line is cut short, rather than
+   * widening the column and pushing every stamp off to the right. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
 }
 
 .case-step {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -511,10 +515,6 @@ body {
 
 .case-step.is-done .case-step-text {
   color: var(--muted);
-}
-
-.case-now-line.is-setback {
-  color: var(--danger);
 }
 
 .case-now-cursor {

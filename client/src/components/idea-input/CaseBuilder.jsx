@@ -1,24 +1,26 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { glitchTick, key, stamp, verdict } from '../../skins/crt/crtAudio.js';
+import { useEffect, useRef, useState } from 'react';
+import { key, stamp, verdict } from '../../skins/crt/crtAudio.js';
 
 /* The card shown while an article is made: the case for the reader's belief
  * being built, live. Kept small and calm, driven by the run's real progress
- * events (BeliefForm.jsx) but paced by the card itself, so every step gets
- * about the same time on screen (SLOT_MS) however long it really takes:
+ * events (BeliefForm.jsx) but paced by the card itself:
  *
- *  - the meter: a % and a bar, climbing to 100%, evenly across the steps.
- *    Now and then a fact gets in the way and it dips, briefly.
- *  - one line per step, added as each starts. While a step runs, its line is
- *    flavor text that changes every couple of seconds (now and then a real
- *    finding: a page it's reading, how many citations it found). When the
- *    step is done the line settles on the step's name and gets stamped with
- *    what it found ("23 pages"), and the next line starts.
+ *  - the meter: a % and a bar, climbing to 100%. It moves quickest at the
+ *    start, so the reader feels progress straight away.
+ *  - one line per step, added as each starts: a line of flavor for the step
+ *    (one, picked from a bank), typed out. When the step is done the line
+ *    settles on the step's name and gets stamped with what it found
+ *    ("23 pages"), and the next line starts.
  *
- * A step is stamped once its real result is in and its slot is up (step 5,
- * the write-up, needs no result, so it can be faked on time). When the
- * article is ready, any steps left are stamped quickly, the card gets
- * stamped "you were right", and onVerdict tells BeliefForm to open the
- * article VERDICT_MS later. */
+ * Pacing: the real stages take very different times (writing is slow,
+ * Wikipedia is quick), so the card doesn't show them as they happen. It
+ * estimates how long the whole run will take (from how far the real run has
+ * got, and how long that took) and shares that out evenly between the steps,
+ * the first a little quicker (SHOW_WEIGHT). A step is stamped once its time
+ * is up and its real result is in (the write-up shows no result, so it can go
+ * on time). When the article is ready, any steps left are stamped quickly,
+ * the card gets stamped "you were right", and onVerdict tells BeliefForm to
+ * open the article VERDICT_MS later. */
 
 /** How long the "you were right" stamp shows before the article opens. */
 export const VERDICT_MS = 1100;
@@ -28,99 +30,118 @@ export const VISIBLE_STAGES = 6;
 
 /** The run's stages, in order. `found(n)`: the stamp once it's done.
  * `needsResult`: its stamp shows what it found, so it waits for the real
- * result; the others can be stamped on schedule. */
+ * result; the others can be stamped on schedule. `real`: about how long the
+ * real stage takes, relative to the others. */
 const STAGES = [
-  { label: 'Find the angle', needsResult: true, found: (n) => `${n} angles` },
-  { label: 'Raid Wikipedia', needsResult: true, found: (n) => `${n} pages` },
-  { label: 'Toss what doesn’t fit', needsResult: true, found: (n) => `kept ${n}` },
-  { label: 'Pull quotes out of context', needsResult: true, found: (n) => `${n} quotes` },
-  { label: 'Write it up', needsResult: false, found: () => 'drafted' },
-  { label: 'Find a scary photo', needsResult: true, found: () => 'got one' },
+  { label: 'Find the angle', needsResult: true, real: 9, found: (n) => `${n} angles` },
+  { label: 'Raid Wikipedia', needsResult: true, real: 5, found: (n) => `${n} pages` },
+  { label: 'Toss what doesn’t fit', needsResult: true, real: 7, found: (n) => `kept ${n}` },
+  { label: 'Pull quotes out of context', needsResult: true, real: 20, found: (n) => `${n} quotes` },
+  { label: 'Write it up', needsResult: false, real: 28, found: () => 'drafted' },
+  { label: 'Find a scary photo', needsResult: true, real: 9, found: () => 'got one' },
 ];
 
-/** Shown during each stage when there are no real findings to show. */
+/** Each step's line, one picked per run. Short enough for a phone (under
+ * ~28 characters). */
 const FLAVOR = [
   [
-    'Asking the questions nobody is asking',
-    'Connecting the dots. Drawing more dots.',
-    'Assuming the worst, in good faith',
-    'Reading between lines that aren’t there',
-    'Consulting a guy who knows a guy',
-    'Rejecting the null hypothesis on vibes',
+    'Doing my own research',
+    'Just asking questions',
+    'Starting from the conclusion',
+    'Trusting my gut',
+    'Connecting the dots',
+    'Reading between the lines',
+    'Assuming the worst',
   ],
   [
     'Opening forty tabs',
-    'Skipping straight to the “Controversy” section',
-    'Checking the talk page for drama',
-    'Following blue links down the rabbit hole',
+    'Skipping to “Controversy”',
+    'Reading the talk page drama',
+    'Going down the rabbit hole',
+    'Reading the first line only',
+    'Ignoring the footnotes',
   ],
   [
-    'Throwing out anything that disagrees',
-    'Keeping the parts that sound bad',
-    'Picking only the ripest cherries',
-    'Highlighting in red marker',
+    'Tossing the inconvenient bits',
+    'Picking the ripest cherries',
+    'Keeping what sounds bad',
+    'Deleting the nuance',
+    'Ignoring the boring parts',
   ],
   [
-    'Lifting quotes gently out of their context',
-    'Real sources, creative conclusions',
-    'Footnoting aggressively',
-    'Every sentence gets a [citation]',
-    'Underlining “allegedly”, then deleting it',
+    'Quoting the scary half',
+    'Cropping the quotes',
+    'Underlining “allegedly”',
+    'Citing aggressively',
+    'Losing the context',
   ],
   [
-    'Typing in all caps for credibility',
+    'Typing in ALL CAPS',
     'Adding the word BOMBSHELL',
-    'Writing a headline your uncle will share',
-    'Removing nuance',
-    'Adding “some experts say”',
-    'Sprinkling in “what they don’t want you to know”',
+    'Removing all nuance',
+    'Adding “experts say”',
+    'Writing for your uncle',
+    'Asking what THEY are hiding',
   ],
-  ['Finding a grainy photo', 'Zooming. Enhancing.', 'Circling things in red', 'Adding a sinister arrow'],
+  [
+    'Zooming. Enhancing.',
+    'Finding a grainy photo',
+    'Circling things in red',
+    'Adding a sinister arrow',
+    'Making it black and white',
+  ],
 ];
 
-/** A fact gets in the way: the meter dips, then carries on. */
-const SETBACKS = [
-  'Counterevidence detected. Ignoring.',
-  'A fact-checker approached. Evaded.',
-  'Contradiction found. Reframed as a cover-up.',
-  'Expert consensus located. Dismissed as “mainstream”.',
-];
-
-/** Each step's time on screen, about (a real run takes 60-80s). Tests can
- * shorten it with window.__imrightCaseSlotMs. */
-const SLOT_MS = 11_000;
-/** A step that was waiting on its result still shows for at least this share of a slot. */
-const MIN_STEP_SHARE = 0.32;
+/** The share of the run each step gets on screen: the first is quicker, to
+ * get the reader going. */
+const SHOW_WEIGHT = [0.55, 1, 1, 1, 1, 1];
+/** How much of the meter each step fills: the first fills more. */
+const METER_WEIGHT = [1.5, 1, 1, 1, 1, 0.9];
+/** Before the real run says otherwise, it's taken to last this long. Tests
+ * can shorten it with window.__imrightCaseTotalMs. */
+const PRIOR_TOTAL_MS = 55_000;
+/** A step shows for at least this share of the run, even if it was waiting. */
+const MIN_STEP_SHARE = 0.04;
 /** Once the article is ready, the steps left are stamped this far apart. */
 const RUSH_MS = 320;
-const slotMs = () => (typeof window !== 'undefined' && window.__imrightCaseSlotMs) || SLOT_MS;
-/** Where each step starts on the meter (0..99; 100 is the verdict). */
-const STAGE_START = STAGES.map((_, i) => (i / STAGES.length) * 99).concat(99);
 const TICK_MS = 100;
 const TYPE_MS = 14;
+
+const priorTotal = () => (typeof window !== 'undefined' && window.__imrightCaseTotalMs) || PRIOR_TOTAL_MS;
+const cumulative = (weights) => weights.reduce((acc, w) => [...acc, acc[acc.length - 1] + w], [0]);
+const SHOW_AT = cumulative(SHOW_WEIGHT).map((w, _, all) => w / all[all.length - 1]);
+const METER_AT = cumulative(METER_WEIGHT).map((w, _, all) => (w / all[all.length - 1]) * 99);
+const REAL_AT = cumulative(STAGES.map((s) => s.real)).map((w, _, all) => w / all[all.length - 1]);
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-/** A few real findings from a finished stage, as lines for the next one. */
-function findingsLines(step, detail) {
-  const items = detail?.items ?? [];
-  if (step === 1) return items.slice(0, 2).map((q) => ({ kind: 'finding', text: `Looking into “${q}”` }));
-  if (step === 2) return items.slice(0, 2).map((t) => ({ kind: 'finding', text: `Reading up on ${t}` }));
-  if (step === 4 && detail?.count) return [{ kind: 'finding', text: `${detail.count} citations. All technically real.` }];
-  return [];
+/** How long the whole run will take (ms), from the real stages done so far
+ * (`doneAt`: step -> ms after the start it finished) and the one running. */
+function estimateTotal(doneAt, runningStage, elapsed) {
+  let estimate = priorTotal();
+  const done = Object.keys(doneAt).map(Number).filter((step) => step <= VISIBLE_STAGES);
+  if (done.length) {
+    const last = Math.max(...done);
+    const fromReal = doneAt[last] / REAL_AT[last];
+    const trust = Math.min(1, REAL_AT[last] + 0.35);
+    estimate = estimate * (1 - trust) + fromReal * trust;
+  }
+  // A stage running long means the whole run will too.
+  const running = Math.min(Math.max(runningStage, 1), VISIBLE_STAGES);
+  return Math.max(estimate, elapsed / REAL_AT[running]);
 }
 
 /** The meter's next value: ease toward the current step's start plus a creep
  * toward the next step's start that slows as it gets close and never gets
  * there (or 100, at the verdict). Never goes backwards. */
-function nextMeter(meter, { current, doneCount, verdict }, secondsInStage) {
+function nextMeter(meter, { current, doneCount, verdict, stepMs }, msInStep) {
   if (verdict) return meter + (100 - meter) * 0.45;
-  const start = STAGE_START[current - 1];
-  const span = STAGE_START[current] - start;
-  const creep = doneCount >= current ? span : span * 0.94 * (1 - Math.exp(-secondsInStage / (slotMs() / 1000)));
-  const target = Math.min(99, Math.max(STAGE_START[Math.min(doneCount, VISIBLE_STAGES)], start + creep));
-  return Math.max(meter, meter + (target - meter) * 0.16);
+  const start = METER_AT[current - 1];
+  const span = METER_AT[current] - start;
+  const creep = doneCount >= current ? span : span * 0.94 * (1 - Math.exp(-msInStep / (stepMs * 0.55)));
+  const target = Math.min(99, Math.max(METER_AT[Math.min(doneCount, VISIBLE_STAGES)], start + creep));
+  return Math.max(meter, meter + (target - meter) * 0.18);
 }
 
 function stampFor(stage, detail) {
@@ -128,22 +149,22 @@ function stampFor(stage, detail) {
   return stage.needsResult && stage.found(0).startsWith('0') ? 'done' : stage.found(0);
 }
 
-/** One log line, typed out. */
-function LogLine({ line, sound }) {
-  const [shown, setShown] = useState(() => (reducedMotion() ? line.text.length : 0));
+/** A step's line, typed out. */
+function FlavorLine({ text, sound }) {
+  const [shown, setShown] = useState(() => (reducedMotion() ? text.length : 0));
   useEffect(() => {
-    if (shown >= line.text.length) return undefined;
+    if (shown >= text.length) return undefined;
     const id = setTimeout(() => {
       setShown((n) => n + 2);
       if (sound && shown % 6 === 0) key();
     }, TYPE_MS);
     return () => clearTimeout(id);
-  }, [shown, line.text.length, sound]);
-  const typing = shown < line.text.length;
+  }, [shown, text.length, sound]);
+  const typing = shown < text.length;
   return (
-    <span className={`case-now-line is-${line.kind}`}>
-      {line.text.slice(0, shown)}
-      {line.kind === 'flavor' && !typing && '…'}
+    <span className="case-now-line">
+      {text.slice(0, shown)}
+      {!typing && '…'}
       {typing && <span className="case-now-cursor" />}
     </span>
   );
@@ -162,12 +183,8 @@ export function CaseBuilder({ stage, found, ready, onVerdict }) {
   // The card's own pace: how many steps it has stamped, and when the last was.
   const [shown, setShown] = useState({ done: 0, at: clock.now });
   const [verdictShown, setVerdictShown] = useState(false);
-  const [line, setLine] = useState(() => ({ id: 0, step: 1, kind: 'flavor', text: 'Opening a case file' }));
-  const queueRef = useRef([]);
-  const usedRef = useRef(new Set());
-  const seenFoundRef = useRef(new Set());
-  const nextIdRef = useRef(1);
-  const dipRef = useRef(0);
+  const [flavors] = useState(() => FLAVOR.map(pick));
+  const doneAtRef = useRef({}); // real step -> ms after the start it finished
   const sound = true; // crtAudio only plays in the CRT skins, and not when muted.
   const rootRef = useRef(null);
   const onVerdictRef = useRef(onVerdict);
@@ -180,27 +197,57 @@ export function CaseBuilder({ stage, found, ready, onVerdict }) {
     rootRef.current?.scrollIntoView?.({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
   }, []);
 
+  // When each real stage finished.
+  useEffect(() => {
+    const t = performance.now() - startRef.current;
+    for (const step of Object.keys(found)) {
+      if (!(step in doneAtRef.current)) doneAtRef.current[step] = t;
+    }
+  }, [found]);
+
   const current = Math.min(shown.done + 1, VISIBLE_STAGES);
   const allStamped = shown.done >= VISIBLE_STAGES;
 
-  // Stamp the next step when it's due: its result is in (if it needs one) and
-  // its slot is up; or, once the article is ready, right away, one by one.
+  // Every tick: stamp the next step if it's due, and move the meter.
+  const liveRef = useRef(null);
+  liveRef.current = { stage, found, ready, shown, current, verdict: verdictShown };
+  const stepStartRef = useRef({ step: 1, at: clock.now });
   useEffect(() => {
-    if (allStamped) return undefined;
-    const step = shown.done + 1;
-    const spec = STAGES[step - 1];
-    const hasResult = step in found;
-    let due;
-    if (ready) due = shown.at + (shown.done ? RUSH_MS : 0);
-    else if (spec.needsResult && !hasResult) return undefined;
-    else due = Math.max(startRef.current + step * slotMs(), shown.at + slotMs() * MIN_STEP_SHARE);
-    if (reducedMotion() && (hasResult || ready)) due = 0;
-    const id = setTimeout(() => {
-      setShown({ done: step, at: performance.now() });
-      stamp();
-    }, Math.max(0, due - performance.now()));
-    return () => clearTimeout(id);
-  }, [shown, found, ready, allStamped]);
+    const id = setInterval(() => {
+      const t = performance.now();
+      const live = liveRef.current;
+      const elapsed = t - startRef.current;
+      const total = estimateTotal(doneAtRef.current, live.stage, elapsed);
+
+      const step = live.shown.done + 1;
+      if (step <= VISIBLE_STAGES) {
+        const spec = STAGES[step - 1];
+        const hasResult = step in live.found;
+        let due = Infinity;
+        if (live.ready) due = live.shown.at + (live.shown.done ? RUSH_MS : 0);
+        else if (hasResult || !spec.needsResult) {
+          due = Math.max(startRef.current + total * SHOW_AT[step], live.shown.at + total * MIN_STEP_SHARE);
+          // But never much later than its real result came in, or a slow
+          // stage after it (which stretches the estimate) would hold it back.
+          if (hasResult) {
+            const share = (SHOW_AT[step] - SHOW_AT[step - 1]) * priorTotal();
+            due = Math.min(due, Math.max(startRef.current + doneAtRef.current[step] + share, live.shown.at + share * 0.3));
+          }
+          if (reducedMotion()) due = 0;
+        }
+        if (t >= due) {
+          setShown({ done: step, at: t });
+          stamp();
+        }
+      }
+
+      if (stepStartRef.current.step !== live.current) stepStartRef.current = { step: live.current, at: t };
+      const stepMs = total * (SHOW_AT[live.current] - SHOW_AT[live.current - 1]);
+      const run = { current: live.current, doneCount: live.shown.done, verdict: live.verdict, stepMs };
+      setClock((prev) => ({ now: t, meter: nextMeter(prev.meter, run, t - stepStartRef.current.at) }));
+    }, TICK_MS);
+    return () => clearInterval(id);
+  }, []);
 
   // Everything stamped and the article ready: the verdict.
   useEffect(() => {
@@ -213,82 +260,13 @@ export function CaseBuilder({ stage, found, ready, onVerdict }) {
     return () => clearTimeout(id);
   }, [ready, allStamped, verdictShown]);
 
-  // The meter, recomputed every tick from the card's pace.
-  const runRef = useRef(null);
-  runRef.current = { current, doneCount: shown.done, verdict: verdictShown };
-  const stageStartRef = useRef({ stage: current, at: clock.now });
-  useEffect(() => {
-    const id = setInterval(() => {
-      const t = performance.now();
-      const run = runRef.current;
-      if (stageStartRef.current.stage !== run.current) stageStartRef.current = { stage: run.current, at: t };
-      setClock((prev) => ({ now: t, meter: nextMeter(prev.meter, run, (t - stageStartRef.current.at) / 1000) }));
-      dipRef.current *= 0.88;
-    }, TICK_MS);
-    return () => clearInterval(id);
-  }, []);
-
-  // Queue the real findings of each stage as it finishes, for the lines after.
-  useEffect(() => {
-    for (const [stepKey, detail] of Object.entries(found)) {
-      const step = Number(stepKey);
-      if (seenFoundRef.current.has(step)) continue;
-      seenFoundRef.current.add(step);
-      queueRef.current.push(...findingsLines(step, detail));
-    }
-  }, [found]);
-
-  // The running step's line: new flavor every couple of seconds.
-  const flavorFor = (step) => {
-    const pool = FLAVOR[step - 1];
-    const fresh = pool.filter((text) => !usedRef.current.has(text));
-    const text = pick(fresh.length ? fresh : pool);
-    usedRef.current.add(text);
-    return { kind: 'flavor', text };
-  };
-  useEffect(() => {
-    if (allStamped) return undefined;
-    let timer;
-    let first = current > 1; // a new step's line starts with fresh flavor at once
-    const next = () => {
-      timer = setTimeout(
-        () => {
-          let nextLine = first ? null : queueRef.current.shift();
-          if (!nextLine && !first && current >= 2 && Math.random() < 0.16) {
-            nextLine = { kind: 'setback', text: pick(SETBACKS) };
-            dipRef.current = 2 + Math.random() * 4;
-            glitchTick();
-          }
-          if (!nextLine) nextLine = flavorFor(current);
-          first = false;
-          setLine({ ...nextLine, step: current, id: nextIdRef.current++ });
-          next();
-        },
-        first ? 0 : queueRef.current.length ? 1500 + Math.random() * 600 : 2000 + Math.random() * 1200
-      );
-    };
-    next();
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current, allStamped]);
-
-  const now = clock.now;
-  const shownValue = verdictShown && clock.meter > 99.5 ? 100 : Math.max(0, clock.meter - (verdictShown ? 0 : dipRef.current));
-  const elapsed = Math.floor((now - startRef.current) / 1000);
+  const shownValue = verdictShown && clock.meter > 99.5 ? 100 : clock.meter;
+  const elapsed = Math.floor((clock.now - startRef.current) / 1000);
   const clockText = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
   const segments = 20;
   const lit = Math.round((shownValue / 100) * segments);
   const stageLabel = verdictShown ? 'Case closed' : STAGES[current - 1].label;
-
-  const rows = useMemo(
-    () =>
-      STAGES.slice(0, allStamped ? VISIBLE_STAGES : shown.done + 1).map((s, i) => {
-        const step = i + 1;
-        const isDone = step <= shown.done;
-        return { ...s, step, isDone, stampText: isDone ? stampFor(s, found[step]) : null };
-      }),
-    [found, shown.done, allStamped]
-  );
+  const rows = STAGES.slice(0, allStamped ? VISIBLE_STAGES : shown.done + 1);
 
   return (
     <div ref={rootRef} className={`case-builder${verdictShown ? ' is-ready' : ''}`}>
@@ -314,14 +292,16 @@ export function CaseBuilder({ stage, found, ready, onVerdict }) {
       </div>
 
       <ol className="case-steps" aria-hidden="true">
-        {rows.map((row) => (
-          <li key={row.step} className={`case-step ${row.isDone ? 'is-done' : 'is-active case-now'}`}>
-            <span className="case-step-text">
-              {row.isDone ? row.label : line.step === row.step && <LogLine key={line.id} line={line} sound={sound} />}
-            </span>
-            {row.stampText && <span className="case-step-stamp">{row.stampText}</span>}
-          </li>
-        ))}
+        {rows.map((row, i) => {
+          const step = i + 1;
+          const isDone = step <= shown.done;
+          return (
+            <li key={step} className={`case-step ${isDone ? 'is-done' : 'is-active case-now'}`}>
+              <span className="case-step-text">{isDone ? row.label : <FlavorLine text={flavors[i]} sound={sound} />}</span>
+              {isDone && <span className="case-step-stamp">{stampFor(row, found[step])}</span>}
+            </li>
+          );
+        })}
       </ol>
 
       {verdictShown && (

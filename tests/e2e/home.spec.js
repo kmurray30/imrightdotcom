@@ -69,15 +69,16 @@ test.describe('Home page: idea-input form', () => {
     await expect(page.locator('.case-meter-value')).toHaveText('0%');
     // One line so far (the first step's), more as each starts.
     await expect(page.locator('.case-step')).toHaveCount(1);
-    await expect(page.locator('.case-now')).toContainText('Opening a case file');
+    // ...a line of flavor for the first step, typed out.
+    await expect(page.locator('.case-now')).toContainText(/\w{3,}…/);
   });
 
   test('B8b: the case screen shows what each stage found, then stamps the verdict', async ({ page }) => {
     // A scripted stream (EventSource swapped out) so the events arrive spaced
     // out, the way a real run sends them, instead of all at once.
     await page.addInitScript(() => {
-      // Each step normally gets ~11s on screen; a fraction of a second here.
-      window.__imrightCaseSlotMs = 400;
+      // A run is normally taken to last ~55s; a couple of seconds here.
+      window.__imrightCaseTotalMs = 2400;
       const script = [
         [100, { type: 'progress', step: 1 }],
         [300, { type: 'stepComplete', step: 1, detail: { count: 2, items: ['pigeon battery stations', 'CIA bird drones'] } }],
@@ -109,10 +110,8 @@ test.describe('Home page: idea-input form', () => {
     await expect(steps.nth(2)).toHaveClass(/is-active/);
     // Step 3's result hasn't come, so it waits there.
     await expect(steps).toHaveCount(3);
-    // Real findings show up in the "what's happening" line.
-    await expect(page.locator('.case-now')).toContainText(/Looking into “pigeon battery stations”|Reading up on Homing pigeon/, {
-      timeout: 10_000,
-    });
+    // Its line: one line of flavor, not the step's name yet.
+    await expect(steps.nth(2).locator('.case-step-stamp')).toHaveCount(0);
   });
 
   test('B9: progress/stepComplete events are processed on the way to ready (no dead code, no thrown errors)', async ({
