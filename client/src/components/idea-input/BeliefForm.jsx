@@ -4,6 +4,38 @@ import { CaseBuilder, VERDICT_MS, VISIBLE_STAGES } from './CaseBuilder.jsx';
 import { useAnimatedPlaceholder } from './useAnimatedPlaceholder.js';
 import { backspaceDown, backspaceUp, key as keystrokeSound } from '../../skins/crt/crtAudio.js';
 
+/** A dropped connection, in words (browsers say "Load failed", "Failed to fetch"...). */
+const CONNECTION_LOST = 'Lost the connection. Check your signal and try again.';
+const START_RETRIES = 2;
+const STREAM_RETRIES = 3;
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** POST /api/run, tried again (after 1s, then 2s) if the request never got
+ * an answer at all: a network blip, or the server switching over in a
+ * deploy. An answer that's an error is not retried. */
+async function startRun(claim) {
+  for (let attempt = 0; ; attempt += 1) {
+    let response;
+    try {
+      response = await fetch('/api/run', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ claim }),
+      });
+    } catch {
+      if (attempt >= START_RETRIES) throw new Error(CONNECTION_LOST);
+      await wait(1000 * (attempt + 1));
+      continue;
+    }
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body?.error || `Request failed (${response.status})`);
+    }
+    return (await response.json()).runId;
+  }
+}
+
 /** Port of index.html's belief-form submit flow: POST /api/run, then an SSE
  * stream of progress until `ready`. The one deliberate behavior change from
  * before this feature: on `ready`, this navigates client-side (React
@@ -18,6 +50,7 @@ export function BeliefForm({ holdExamples = false }) {
   const [run, setRun] = useState(null);
   const [error, setError] = useState(null);
   const eventSourceRef = useRef(null);
+  const formRef = useRef(null);
   const placeholderOverlayRef = useRef(null);
   const navigate = useNavigate();
 
@@ -90,31 +123,34 @@ export function BeliefForm({ holdExamples = false }) {
 
     setError(null);
     setIsSubmitting(true);
-    setRun({ stage: 0, found: {}, ready: false });
+    setRun({ id: Date.now(), stage: 0, found: {}, ready: false });
 
     let runId;
     try {
-      const response = await fetch('/api/run', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ claim: trimmed }),
-      });
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error(body?.error || `Request failed (${response.status})`);
-      }
-      ({ runId } = await response.json());
+      runId = await startRun(trimmed);
     } catch (startError) {
       setError(startError.message || 'Could not start the pipeline.');
       setIsSubmitting(false);
       return;
     }
+    listen(runId, 0);
+  }
 
+  /** Follows the run's progress. A dropped stream is reopened a few times
+   * (the server picks the run back up, or replays its end if it finished in
+   * the meantime) before giving up. */
+  function listen(runId, startRetries) {
+    let retries = startRetries;
     eventSourceRef.current?.close();
     const eventSource = new EventSource(`/api/stream/${runId}`);
+    // Any message means the connection is good again: retries start over.
+    let healthy = false;
     eventSourceRef.current = eventSource;
     eventSource.onmessage = (messageEvent) => {
+      if (!healthy) {
+        healthy = true;
+        retries = 0;
+      }
       try {
         handleStreamEvent(JSON.parse(messageEvent.data));
       } catch (parseError) {
@@ -132,14 +168,20 @@ export function BeliefForm({ holdExamples = false }) {
       if (eventSourceRef.current !== eventSource) return; // already closed intentionally (ready/done)
       eventSource.close();
       eventSourceRef.current = null;
-      setError('Lost connection while generating your article. Please try again.');
+      if (retries < STREAM_RETRIES) {
+        setTimeout(() => {
+          if (!eventSourceRef.current) listen(runId, retries + 1);
+        }, 1500 * (retries + 1));
+        return;
+      }
+      setError(CONNECTION_LOST);
       setIsSubmitting(false);
     };
   }
 
   return (
     <div className="belief-form-wrapper">
-      <form className="belief-form" onSubmit={handleSubmit}>
+      <form className="belief-form" ref={formRef} onSubmit={handleSubmit}>
         <div className="belief-input-wrap">
           <input
             className="belief-input"
@@ -176,12 +218,16 @@ export function BeliefForm({ holdExamples = false }) {
           {isSubmitting ? 'Working…' : 'Go'}
         </button>
       </form>
-      {error && <p className="form-error">{error}</p>}
-      {isSubmitting && run && (
+      {/* Once a run has started, a failure shows on its card instead. */}
+      {error && !run && <p className="form-error">{error}</p>}
+      {run && (isSubmitting || error) && (
         <CaseBuilder
+          key={run.id}
           stage={run.stage}
           found={run.found}
           ready={run.ready}
+          failed={error}
+          onRetry={() => formRef.current?.requestSubmit()}
           onVerdict={() => {
             const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
             openArticle(reduce ? 300 : VERDICT_MS);

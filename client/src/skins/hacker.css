@@ -1314,3 +1314,8 @@
   text-shadow: 0 0 8px rgba(255, 62, 165, 0.6);
   box-shadow: 0 0 12px rgba(255, 62, 165, 0.25);
 }
+
+:root[data-skin='hacker'] .case-verdict .case-failed-stamp {
+  text-shadow: 0 0 8px rgba(255, 77, 77, 0.6);
+  box-shadow: 0 0 12px rgba(255, 77, 77, 0.25);
+}

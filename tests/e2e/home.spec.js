@@ -169,7 +169,10 @@ test.describe('Home page: idea-input form', () => {
     await page.locator('.belief-input').fill('the earth is a burrito');
     await page.getByRole('button', { name: 'Go', exact: true }).click();
 
-    await expect(page.locator('.form-error')).toHaveText('Pipeline exploded');
+    // On the card, stamped "case dismissed", with a way to try again.
+    await expect(page.locator('.case-failed')).toContainText('Case dismissed', { ignoreCase: true });
+    await expect(page.locator('.case-failed-reason')).toHaveText('Pipeline exploded');
+    await expect(page.locator('.case-failed-retry')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeEnabled();
   });
 
@@ -183,7 +186,8 @@ test.describe('Home page: idea-input form', () => {
     await page.locator('.belief-input').fill('birds are drones');
     await page.getByRole('button', { name: 'Go', exact: true }).click();
 
-    await expect(page.locator('.form-error')).toContainText('Lost connection');
+    // A dropped stream is reopened a few times first (1.5s, 3s, 4.5s apart).
+    await expect(page.locator('.case-failed-reason')).toContainText('Lost the connection', { timeout: 15_000 });
     await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeEnabled();
   });
 

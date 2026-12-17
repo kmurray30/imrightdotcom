@@ -196,8 +196,10 @@ function DoneLine({ label, animate }) {
  * @param {object} props.found - Finished stages: step -> its detail ({ count, items }) or null.
  * @param {boolean} props.ready - The article is ready: stamp what's left, then the verdict.
  * @param {function} [props.onVerdict] - Called once the verdict is stamped.
+ * @param {string} [props.failed] - The run failed: why. The card stops and says so.
+ * @param {function} [props.onRetry] - "Try again", once it failed.
  */
-export function CaseBuilder({ stage, found, ready, onVerdict }) {
+export function CaseBuilder({ stage, found, ready, onVerdict, failed = null, onRetry }) {
   const [clock, setClock] = useState({ now: performance.now(), meter: 0 });
   const startRef = useRef(clock.now);
   // The card's own pace: how many steps it has stamped, and when the last was.
@@ -231,12 +233,13 @@ export function CaseBuilder({ stage, found, ready, onVerdict }) {
 
   // Every tick: stamp the next step if it's due, and move the meter.
   const liveRef = useRef(null);
-  liveRef.current = { stage, found, ready, shown, current, verdict: verdictShown };
+  liveRef.current = { stage, found, ready, shown, current, verdict: verdictShown, failed };
   const stepStartRef = useRef({ step: 1, at: clock.now });
   useEffect(() => {
     const id = setInterval(() => {
       const t = performance.now();
       const live = liveRef.current;
+      if (live.failed) return;
       const elapsed = t - startRef.current;
       const total = estimateTotal(doneAtRef.current, live.stage, elapsed);
 
@@ -292,9 +295,9 @@ export function CaseBuilder({ stage, found, ready, onVerdict }) {
   const rows = STAGES.slice(0, allStamped ? VISIBLE_STAGES : shown.done + 1);
 
   return (
-    <div ref={rootRef} className={`case-builder${verdictShown ? ' is-ready' : ''}`}>
+    <div ref={rootRef} className={`case-builder${verdictShown ? ' is-ready' : ''}${failed ? ' is-failed' : ''}`}>
       <p className="visually-hidden" role="status">
-        {verdictShown ? 'Done. Opening your article.' : `Building your case: ${stageLabel}.`}
+        {failed ? `Failed: ${failed}` : verdictShown ? 'Done. Opening your article.' : `Building your case: ${stageLabel}.`}
       </p>
       <div className="case-head" aria-hidden="true">
         <span className="case-live-dot" />
@@ -329,7 +332,21 @@ export function CaseBuilder({ stage, found, ready, onVerdict }) {
         })}
       </ol>
 
-      {verdictShown && (
+      {failed && (
+        <div className="case-verdict case-failed" role="alert">
+          <span className="case-failed-stamp" aria-hidden="true">
+            Case dismissed
+          </span>
+          <p className="case-failed-reason">{failed}</p>
+          {onRetry && (
+            <button type="button" className="button-primary case-failed-retry" onClick={onRetry}>
+              Try again
+            </button>
+          )}
+        </div>
+      )}
+
+      {verdictShown && !failed && (
         <div className="case-verdict" aria-hidden="true">
           <span>You were right</span>
         </div>

@@ -621,6 +621,39 @@ body {
   animation: case-verdict-slam 0.38s cubic-bezier(0.25, 1.7, 0.45, 1) both;
 }
 
+/* A run that failed: stamped across the card in red, with why and a retry. */
+.case-builder.is-failed {
+  min-height: 13.5rem;
+}
+
+.case-failed {
+  pointer-events: auto;
+  align-content: center;
+  gap: 0.55rem;
+  padding: 1rem;
+  text-align: center;
+  background: color-mix(in srgb, var(--card-bg) 82%, transparent);
+}
+
+.case-verdict .case-failed-stamp {
+  --case-stamp: var(--danger);
+  border-color: var(--danger);
+  color: var(--danger);
+  font-size: clamp(1rem, 4.4vw, 1.35rem);
+}
+
+.case-failed-reason {
+  margin: 0;
+  max-width: 30ch;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.case-failed-retry {
+  padding: 0.45rem 1.1rem;
+  font-size: 0.8rem;
+}
+
 @keyframes case-fade-in {
   from {
     opacity: 0;
