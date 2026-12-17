@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PgDialect } from 'drizzle-orm/pg-core';
-import { backfillHeadlines, restoreRefusedHeadlines, APPROVED_HEADLINES } from '../data/headline-backfill.js';
+import { backfillHeadlines, restoreRefusedHeadlines, rerollHeadline, APPROVED_HEADLINES } from '../data/headline-backfill.js';
 
 // New headlines for older listed articles (server/data/headline-backfill.js), with the database faked.
 const dialect = new PgDialect();
@@ -73,4 +73,18 @@ test('a refusal saved as a headline is replaced by the old headline', async () =
   ]);
   assert.equal(await restoreRefusedHeadlines(db), 1);
   assert.deepEqual(db.restored, ['r1']);
+});
+
+test('an admin reroll writes a new headline and keeps the first one as original_headline', async () => {
+  const saved = [];
+  const db = { execute: async (query) => saved.push(dialect.sqlToQuery(query)) };
+  const articleData = { headline: 'Second Try', original_headline: 'First Ever', headline_version: 1, headline_refused: true };
+  const headline = await rerollHeadline({ articleId: 'x1', claimText: 'c', articleData, db, write: async () => 'Third Try' });
+  assert.equal(headline, 'Third Try');
+  assert.deepEqual(JSON.parse(saved[0].params[0]), { headline: 'Third Try', original_headline: 'First Ever', headline_version: 1 });
+  assert.match(saved[0].sql, /- 'headline_refused'/);
+
+  const none = await rerollHeadline({ articleId: 'x1', claimText: 'c', articleData, db, write: async () => null });
+  assert.equal(none, null);
+  assert.equal(saved.length, 1, 'nothing saved when the model writes none');
 });

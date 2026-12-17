@@ -126,3 +126,24 @@ export async function backfillHeadlines({ write = writeHeadline, db = getDb() } 
   }
   return counts;
 }
+
+/**
+ * Admin: a new headline for one article, as it is now (its text is not touched). The headline it
+ * had first stays as original_headline.
+ * @returns {Promise<string|null>} The new headline, or null if the model wouldn't write one
+ */
+export async function rerollHeadline({ articleId, claimText, articleData, write = writeHeadline, db = getDb() }) {
+  const headline = await runWithInteractionContext(
+    { interactionId: `headline-reroll-${articleId}`, visitorId: null, sessionId: null, trafficClass: 'admin' },
+    () => write(articleData, claimText)
+  );
+  if (!headline) return null;
+  const { original_headline, headline_version } = withHeadline(articleData, headline);
+  await db.execute(sql`
+    UPDATE articles
+    SET article_data = (article_data - 'headline_refused') || ${JSON.stringify({ headline, original_headline, headline_version })}::jsonb,
+        updated_at = now()
+    WHERE id = ${articleId}
+  `);
+  return headline;
+}
