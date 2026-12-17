@@ -4,6 +4,7 @@ import { checkLiveVersion, isStaleBuild } from './appVersion.js';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { GuestGateProvider } from './context/GuestGateContext.jsx';
 import { Toaster } from './components/ui/Toast.jsx';
+import { BackgroundTasks } from './tasks/BackgroundTasks.jsx';
 import { Header } from './components/layout/Header.jsx';
 import { AdminRoute } from './components/layout/AdminRoute.jsx';
 import { useAuth } from './context/AuthContext.jsx';
@@ -121,6 +122,7 @@ export default function App() {
           </Routes>
         </main>
         <Toaster />
+        <BackgroundTasks />
         <StaleBuildReload />
         <ScrollToTop />
         <CrtEffects />

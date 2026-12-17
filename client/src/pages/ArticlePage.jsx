@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
@@ -15,6 +15,9 @@ import { DeleteArticleModal } from '../components/article/DeleteArticleModal.jsx
 import { LikeButton } from '../components/social/LikeButton.jsx';
 import { BookmarkButton } from '../components/social/BookmarkButton.jsx';
 import { CommentSection } from '../components/social/CommentSection.jsx';
+import { CaseBuilder, VERDICT_MS } from '../components/idea-input/CaseBuilder.jsx';
+import { showToast } from '../components/ui/Toast.jsx';
+import { attachReroll, dismissTask, getTask, startReroll, startRetitle, useTasks, watchTask } from '../tasks/taskStore.js';
 
 // The counterarguments (the RealityCheck antivirus alerts) arrive a little after a new article opens, so
 // only an article this new (or one we just opened from a finished run) is
@@ -61,6 +64,113 @@ function ReadTime({ articleData }) {
   );
 }
 
+const REROLL_RUNNING = 'Regenerating. It runs on the server, so you can leave this page: the new version replaces this one in a minute or two.';
+
+/** The article's rerolls (tasks/taskStore.js): the whole article, shown on its progress card
+ * (or, for one started before a restart, a line saying it's running), and a new title. They run in
+ * the background: leave the page and they carry on (the corner shows them); come back and they
+ * show here again. Once one's done, the page shows the new version. */
+function useRerolls(article, { setArticle, setStatus, reload }) {
+  const tasks = useTasks();
+  const id = article?.id ?? null;
+  const reroll = id ? tasks.find((t) => t.key === `reroll-${id}`) ?? null : null;
+  const retitle = id ? tasks.find((t) => t.key === `retitle-${id}`) ?? null : null;
+  const cardShownRef = useRef(false);
+
+  // One already running on the server (started on another visit, or before a reload): follow it.
+  useEffect(() => {
+    if (!article) return;
+    const regeneration = article.regeneration;
+    if (regeneration?.status === 'running' && !getTask(`reroll-${article.id}`)) attachReroll(article);
+    else if (regeneration?.status === 'failed' && !getTask(`reroll-${article.id}`)) {
+      setStatus(`The last regenerate failed: ${regeneration.error ?? 'unknown error'}`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  useEffect(() => (reroll ? watchTask(reroll.key) : undefined), [reroll?.key]);
+  useEffect(() => (retitle ? watchTask(retitle.key) : undefined), [retitle?.key]);
+
+  async function showResult(task, message) {
+    dismissTask(task.key);
+    const latest = task.article ?? (await api.get(`/api/articles/${task.articleId}`).then((r) => r.article).catch(() => null));
+    if (latest) setArticle(() => latest);
+    else reload();
+    showToast(message);
+  }
+
+  // A new title: a line while it's written, then the page shows it.
+  useEffect(() => {
+    if (!retitle) return;
+    if (retitle.ready) {
+      setStatus(null);
+      showResult(retitle, 'New title');
+    } else if (retitle.error) {
+      setStatus(retitle.error);
+      dismissTask(retitle.key);
+    } else {
+      setStatus('Writing a new title…');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [retitle?.key, retitle?.ready, retitle?.error]);
+
+  // The whole article: its card shows it, and its verdict shows the new version. One with no card
+  // (no stream to follow), or one that finished while the reader was away, shows it straight away.
+  const pollMode = Boolean(reroll) && reroll.runId === null;
+  useEffect(() => {
+    if (!reroll) return;
+    const withCard = !pollMode && cardShownRef.current;
+    if (reroll.ready && !withCard) {
+      setStatus(null);
+      showResult(reroll, 'Article regenerated');
+    } else if (reroll.error && pollMode) {
+      setStatus(reroll.error);
+      dismissTask(reroll.key);
+    } else if (pollMode && !reroll.ready) {
+      setStatus(REROLL_RUNNING);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reroll?.key, reroll?.ready, reroll?.error, pollMode]);
+
+  const showCard = Boolean(reroll) && !pollMode && (!reroll.ready || cardShownRef.current);
+  if (showCard) cardShownRef.current = true;
+  if (!reroll) cardShownRef.current = false;
+  const card = showCard ? (
+    <div className="reroll-card">
+      <CaseBuilder
+        key={reroll.key + reroll.startedAt}
+        stage={reroll.stage}
+        found={reroll.found}
+        ready={reroll.ready}
+        startedAt={reroll.startedAt}
+        foundAt={reroll.foundAt}
+        seed={reroll.startedAt}
+        failed={reroll.error}
+        onRetry={() => startReroll(article)}
+        onVerdict={() => {
+          const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+          setTimeout(() => {
+            cardShownRef.current = false;
+            showResult(reroll, 'Article regenerated');
+          }, reduce ? 300 : VERDICT_MS);
+        }}
+      />
+    </div>
+  ) : null;
+
+  const busy = Boolean((reroll && !reroll.ready && !reroll.error) || (retitle && !retitle.ready && !retitle.error));
+  return {
+    card,
+    busy,
+    busyLabel: retitle && !retitle.ready ? 'Writing a new title…' : 'Regenerating…',
+    startWhole: () => {
+      setStatus(null);
+      startReroll(article);
+    },
+    startTitle: () => startRetitle(article),
+  };
+}
+
 export function ArticlePage() {
   const { id } = useParams();
   const location = useLocation();
@@ -71,6 +181,7 @@ export function ArticlePage() {
   const setArticle = (update) => setData((prev) => (prev?.article ? { ...prev, article: update(prev.article) } : prev));
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [status, setStatus] = useState(null);
+  const rerolls = useRerolls(article, { setArticle, setStatus, reload });
   // A failed load is tried again a few times before giving up: a blip (say,
   // the server switching over during a deploy) shouldn't strand the reader,
   // and an article that has only just been made may take a moment to show.
@@ -137,6 +248,7 @@ export function ArticlePage() {
   if (!article) return <SkeletonArticle />;
 
   const isOwner = user?.id === article.ownerUserId;
+  const mayReroll = isOwner || Boolean(user?.isAdmin);
   const isNew = Date.now() - new Date(article.createdAt).getTime() < COUNTERARGUMENT_WAIT_MS;
 
   const authorName = isOwner ? 'You' : article.ownerDisplayName || 'Anonymous';
@@ -203,8 +315,14 @@ export function ArticlePage() {
           </span>
         </div>
         <div className="engage-group">
-          {user?.isAdmin && (
-            <RegenerateButton article={article} onRegenerated={(latest) => setArticle(() => latest)} onStatus={setStatus} />
+          {mayReroll && (
+            <RegenerateButton
+              article={article}
+              busy={rerolls.busy}
+              busyLabel={rerolls.busyLabel}
+              onWhole={rerolls.startWhole}
+              onTitle={rerolls.startTitle}
+            />
           )}
           <BookmarkButton articleId={article.id} />
           <ShareButton title={article.articleData?.headline} />
@@ -222,6 +340,7 @@ export function ArticlePage() {
           {status}
         </p>
       )}
+      {rerolls.card}
     </>
   );
 

@@ -5,12 +5,14 @@
  * tracks each article's re-run, so a restart resumes where it stopped.
  */
 
+import crypto from 'crypto';
 import { sql } from 'drizzle-orm';
 import { getDb } from '../db/index.js';
 import { runPipeline } from '../../pipeline/index.js';
 import { runWithInteractionContext } from '../../lib/interaction-context.js';
 import { systemPromptsFromDebugData } from '../../pipeline/workshop/prompts.js';
 import { recordPromptVersions } from './prompt-versions.js';
+import { createRunState, broadcastEvent, finishRun, progressCallbacks } from './run-events.js';
 
 /** This re-run's name. A new name re-runs the listed articles again (each archived once per name). */
 export const RERUN_BATCH = '2026-12-15-new-prompts-span-search';
@@ -72,14 +74,14 @@ async function archiveArticle(db, batch, articleId) {
  * Makes the article again from its claim and saves the new version over the old one.
  * @returns {Promise<number>} what the run cost, in US dollars
  */
-export async function rerunArticle({ articleId, claimText, batch = RERUN_BATCH, pipeline = runPipeline }) {
+export async function rerunArticle({ articleId, claimText, batch = RERUN_BATCH, pipeline = runPipeline, onProgress, onStepComplete }) {
   const db = getDb();
   if (!(await archiveArticle(db, batch, articleId))) throw new Error('the article is gone');
 
   let articleData = null;
   const result = await runWithInteractionContext(
     { interactionId: `rerun-${articleId}`, visitorId: null, sessionId: null, trafficClass: 'rerun' },
-    () => pipeline(claimText, { onPageReady: (_slug, data) => (articleData = data) })
+    () => pipeline(claimText, { onProgress, onStepComplete, onPageReady: (_slug, data) => (articleData = data) })
   );
   if (!articleData) throw new Error('the pipeline made no article');
   // An article without its rebuttal would be worse than the old one: keep the old one and try again.
@@ -209,27 +211,37 @@ export async function regenerationState(articleId, db = null) {
 }
 
 /** Starts making the article again from its claim, in the background. Returns false if it is
- * already being made again here. `batch` resumes a run a restart cut off. */
-export function regenerateArticle({ articleId, claimText, batch = null, rerun = rerunArticle }) {
+ * already being made again here. `batch` resumes a run a restart cut off. Its progress goes to
+ * GET /api/stream/:runId (run-events.js), like a new article's: `runId` names it (one is made up
+ * if not given), and regenerationState() tells it to a page that comes back to the article. */
+export function regenerateArticle({ articleId, claimText, batch = null, rerun = rerunArticle, runId = null }) {
   if (regenerations.get(articleId)?.status === 'running') return false;
   const startedAt = new Date().toISOString();
   const runBatch = batch ?? `${REGENERATE_BATCH_PREFIX}${startedAt}`;
-  regenerations.set(articleId, { status: 'running', startedAt });
+  const streamId = runId ?? crypto.randomUUID();
+  const runState = createRunState(streamId);
+  regenerations.set(articleId, { status: 'running', startedAt, runId: streamId });
   inFlight += 1;
-  rerun({ articleId, claimText, batch: runBatch })
+  rerun({ articleId, claimText, batch: runBatch, ...progressCallbacks(runState) })
     .then((cost) => {
       regenerations.delete(articleId);
       console.log(`[regenerate] ${articleId} done ($${Number(cost).toFixed(3)})`);
+      broadcastEvent(runState, { type: 'ready', articleId, url: `/a/${articleId}` });
+      broadcastEvent(runState, { type: 'done' });
     })
     .catch(async (error) => {
       regenerations.set(articleId, { status: 'failed', startedAt, error: describeFailure(error) });
       console.error(`[regenerate] ${articleId} failed:`, error?.message ?? error);
+      broadcastEvent(runState, { type: 'error', message: describeFailure(error) });
       await Promise.resolve()
         .then(() => markFailed(getDb(), runBatch, articleId, error))
         .catch(() => {});
     })
-    .finally(() => (inFlight -= 1));
-  return true;
+    .finally(() => {
+      inFlight -= 1;
+      finishRun(streamId, runState);
+    });
+  return streamId;
 }
 
 /**

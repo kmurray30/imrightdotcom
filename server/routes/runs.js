@@ -27,28 +27,7 @@ import {
   MAX_PIPELINE_RUN_RETRIES,
 } from '../data/pipeline-runs.js';
 
-/**
- * In-memory map of runId -> run state. Each run has a subscriber array (SSE
- * response streams) plus a buffered event history so a client that connects
- * a moment after POST /api/run still sees every stage event from the start.
- */
-const activeRuns = new Map();
-
-function createRunState() {
-  return { events: [], finished: false, subscribers: new Set() };
-}
-
-function broadcastEvent(runState, event) {
-  runState.events.push(event);
-  const payload = `data: ${JSON.stringify(event)}\n\n`;
-  for (const response of runState.subscribers) {
-    try {
-      response.write(payload);
-    } catch {
-      // If a single subscriber errors, drop it; others proceed.
-    }
-  }
-}
+import { activeRuns, createRunState, broadcastEvent, finishRun, progressCallbacks } from '../data/run-events.js';
 
 /**
  * Registers a run in activeRuns and kicks off runPipeline for it, wiring
@@ -60,8 +39,7 @@ function broadcastEvent(runState, event) {
  * function's UPDATEs just find it and don't care how it got there).
  */
 function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, trafficClass, suspectedAbuse = false, duplicateRequest = false }) {
-  const runState = createRunState();
-  activeRuns.set(runId, runState);
+  const runState = createRunState(runId);
 
   recordSubmit(claim);
   recordInteractionStarted();
@@ -79,15 +57,10 @@ function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, tra
   let articleRow = null;
   let articlePersistedPromise = Promise.resolve();
 
-  const onProgress = (stepIndex, totalSteps, message) => {
-    broadcastEvent(runState, { type: 'progress', step: stepIndex, total: totalSteps, name: message });
-  };
-
-  const onStepComplete = (stepIndex, totalSteps, message, delta, detail) => {
-    addTraceEvent('pipeline_step', { step: stepIndex, total: totalSteps, name: message, ...delta });
-    // detail: a few of the stage's findings (queries, page titles, a count), for the progress screen.
-    broadcastEvent(runState, { type: 'stepComplete', step: stepIndex, total: totalSteps, name: message, ...(detail ? { detail } : {}) });
-  };
+  const { onProgress, onStepComplete } = progressCallbacks(runState, {
+    onStep: (stepIndex, totalSteps, message, delta) =>
+      addTraceEvent('pipeline_step', { step: stepIndex, total: totalSteps, name: message, ...delta }),
+  });
 
   const onPageReady = (readySlug, articleData) => {
     recordTimeToReady(performance.now() - submittedAt, readySlug);
@@ -203,18 +176,7 @@ function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, tra
             console.error('[serve-site] failed to persist debug data:', debugSaveError?.message ?? debugSaveError);
           }
         }
-        runState.finished = true;
-        setTimeout(() => {
-          for (const subscriberResponse of runState.subscribers) {
-            try {
-              subscriberResponse.end();
-            } catch {
-              // ignore
-            }
-          }
-          runState.subscribers.clear();
-          setTimeout(() => activeRuns.delete(runId), 60_000);
-        }, 250);
+        finishRun(runId, runState);
       });
   });
 

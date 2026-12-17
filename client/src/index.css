@@ -570,6 +570,13 @@ body {
   }
 }
 
+/* Steps already stamped when the card opened (back on the page that started
+   the run): shown as they are, not stamped again. */
+.case-step.is-restored,
+.case-step.is-restored .case-step-stamp {
+  animation: none;
+}
+
 .case-step-stamp {
   flex: none;
   padding: 0.12rem 0.4rem;
@@ -1196,6 +1203,116 @@ button.engage-btn:hover:not(:disabled) .engage-icon {
   margin: 0.3rem 0.2rem;
   border: none;
   border-top: 1px solid var(--border);
+}
+
+/* Background tasks no page is showing (tasks/BackgroundTasks.jsx): a corner
+   card each, above the bottom edge. */
+.bg-tasks {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 190;
+  display: grid;
+  gap: 0.5rem;
+  width: min(22rem, calc(100vw - 2rem));
+}
+
+.bg-task {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--text);
+  box-shadow: var(--shadow-dropdown);
+  animation: toast-in 0.2s ease-out;
+}
+
+.bg-task button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.bg-task-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.35rem 0.45rem;
+  text-align: left;
+}
+
+.bg-task-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.bg-task-step {
+  margin-left: auto;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-task-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.bg-task-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: case-dot 1.2s infinite;
+}
+
+.bg-task-bar {
+  height: 3px;
+  margin-top: 0.2rem;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.bg-task-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.6s ease;
+}
+
+.bg-task-action {
+  align-self: center;
+  padding: 0.4rem 0.7rem !important;
+  border-radius: var(--radius-sm) !important;
+  background: var(--accent) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  font-size: 0.8rem !important;
+}
+
+.bg-task-close {
+  align-self: flex-start;
+  padding: 0.1rem 0.4rem !important;
+  font-size: 1.1rem !important;
+  line-height: 1;
+  color: var(--muted) !important;
+}
+
+.reroll-card {
+  margin-top: 0.75rem;
 }
 
 /* Short confirmations ("Link copied") at the bottom of the screen. */

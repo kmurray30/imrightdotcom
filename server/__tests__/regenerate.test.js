@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { describeFailure, regenerateArticle, regenerationState, resumeRegenerations } from '../data/rerun.js';
+import { activeRuns } from '../data/run-events.js';
 
 function deferred() {
   let resolve;
@@ -24,7 +25,7 @@ test('an admin regeneration runs once at a time, under its own archive batch, an
     return run.promise;
   };
 
-  assert.equal(regenerateArticle({ articleId: 'a1', claimText: 'birds are not real', rerun }), true);
+  assert.ok(regenerateArticle({ articleId: 'a1', claimText: 'birds are not real', rerun }));
   assert.equal((await regenerationState('a1', fakeDb())).status, 'running');
   assert.equal(regenerateArticle({ articleId: 'a1', claimText: 'birds are not real', rerun }), false);
   assert.equal(calls.length, 1);
@@ -44,7 +45,7 @@ test('a failed regeneration says why, and can be tried again', async () => {
   await tick();
   const state = await regenerationState('a2', fakeDb());
   assert.deepEqual({ status: state.status, error: state.error }, { status: 'failed', error: 'the rebuttal failed' });
-  assert.equal(regenerateArticle({ articleId: 'a2', claimText: 'x', rerun: () => new Promise(() => {}) }), true);
+  assert.ok(regenerateArticle({ articleId: 'a2', claimText: 'x', rerun: () => new Promise(() => {}) }));
   assert.equal((await regenerationState('a2', fakeDb())).status, 'running');
 });
 
@@ -77,4 +78,27 @@ test('regenerations a restart cut off start again under their own batch; one cut
 test('failures read as something to act on', () => {
   assert.equal(describeFailure(new Error('the rebuttal failed')), 'the rebuttal failed');
   assert.match(describeFailure(new Error('403 ... reached its monthly spending limit')), /out of credits/);
+});
+
+test('a regeneration streams its progress like a new article, then says the article is ready', async () => {
+  const run = deferred();
+  let callbacks;
+  const runId = regenerateArticle({
+    articleId: 'a4',
+    claimText: 'x',
+    runId: 'stream-a4',
+    rerun: (args) => {
+      callbacks = args;
+      return run.promise;
+    },
+  });
+  assert.equal(runId, 'stream-a4');
+  assert.equal((await regenerationState('a4', fakeDb())).runId, 'stream-a4');
+  callbacks.onProgress(1, 7, 'Generating bad-faith angles...');
+  callbacks.onStepComplete(1, 7, 'Generating bad-faith angles...', {}, { count: 3 });
+  run.resolve(0.01);
+  await tick();
+  const types = activeRuns.get('stream-a4').events.map((event) => event.type);
+  assert.deepEqual(types, ['progress', 'stepComplete', 'ready', 'done']);
+  assert.equal(activeRuns.get('stream-a4').events[2].url, '/a/a4');
 });

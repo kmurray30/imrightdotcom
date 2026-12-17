@@ -49,7 +49,9 @@ socialRouter.get('/articles/:id', async (req, res, next) => {
     // Discover listing, handled separately below.
     // Whether the site lists it, and why, is for admins only.
     const { listingStatus, listingReason, listingDecidedBy, ...rest } = article;
-    res.json({ article: req.user?.isAdmin ? { ...article, regeneration: await regenerationState(article.id) } : rest });
+    // A reroll in progress (or one that just failed): for whoever may reroll it.
+    const regeneration = mayReroll(req, article) ? { regeneration: await regenerationState(article.id) } : {};
+    res.json({ article: { ...(req.user?.isAdmin ? article : rest), ...regeneration } });
   } catch (error) {
     next(error);
   }
@@ -262,31 +264,39 @@ socialRouter.patch('/articles/:id/listing', requireAdmin, async (req, res, next)
   }
 });
 
-/** Admin: make the article again from its claim with today's pipeline, in the background. The old
- * version is archived first (server/data/rerun.js); the article page polls GET /articles/:id. */
-socialRouter.post('/articles/:id/regenerate', requireAdmin, async (req, res, next) => {
+/** Whether this visitor may reroll the article: its owner (a guest's own too), or an admin. */
+function mayReroll(req, article) {
+  return Boolean(req.user && (req.user.isAdmin || article.ownerUserId === req.user.id));
+}
+
+/** The owner or an admin: make the article again from its claim with today's pipeline, in the
+ * background (it carries on whether or not the page stays open). The old version is archived first
+ * (server/data/rerun.js). Answers with the run to follow on GET /api/stream/:runId. */
+socialRouter.post('/articles/:id/regenerate', async (req, res, next) => {
   try {
-    if (!canRerun()) throw new HttpError(503, 'pipeline_unavailable');
     const article = await Articles.getArticleById(req.params.id);
-    if (!article) throw new HttpError(404, 'article_not_found');
-    regenerateArticle({ articleId: article.id, claimText: article.claimText });
-    res.status(202).json({ regeneration: await regenerationState(article.id) });
+    if (!article || !mayReroll(req, article)) throw new HttpError(404, 'article_not_found');
+    if (!canRerun()) throw new HttpError(503, 'pipeline_unavailable');
+    const started = regenerateArticle({ articleId: article.id, claimText: article.claimText });
+    const regeneration = await regenerationState(article.id);
+    res.status(202).json({ runId: typeof started === 'string' ? started : regeneration?.runId ?? null, regeneration });
   } catch (error) {
     next(error);
   }
 });
 
-/** Admin: a new headline for the article as it is (about 15 s; the text stays). Answers with the
- * updated article, or 422 if the model wouldn't write one. */
-socialRouter.post('/articles/:id/regenerate-headline', requireAdmin, async (req, res, next) => {
+/** The owner or an admin: a new headline for the article as it is (about 15 s; the text stays).
+ * Answers with the updated article, or 422 if the model wouldn't write one. */
+socialRouter.post('/articles/:id/regenerate-headline', async (req, res, next) => {
   try {
-    if (!canRerun()) throw new HttpError(503, 'pipeline_unavailable');
     const article = await Articles.getArticleById(req.params.id, req.user?.id);
-    if (!article) throw new HttpError(404, 'article_not_found');
+    if (!article || !mayReroll(req, article)) throw new HttpError(404, 'article_not_found');
+    if (!canRerun()) throw new HttpError(503, 'pipeline_unavailable');
     const headline = await rerollHeadline({ articleId: article.id, claimText: article.claimText, articleData: article.articleData });
     if (!headline) throw new HttpError(422, 'no_headline');
-    const updated = await Articles.getArticleById(article.id, req.user?.id);
-    res.json({ article: { ...updated, regeneration: await regenerationState(article.id) } });
+    const { listingStatus, listingReason, listingDecidedBy, ...updated } = await Articles.getArticleById(article.id, req.user?.id);
+    const listing = req.user.isAdmin ? { listingStatus, listingReason, listingDecidedBy } : {};
+    res.json({ article: { ...updated, ...listing, regeneration: await regenerationState(article.id) } });
   } catch (error) {
     next(error);
   }

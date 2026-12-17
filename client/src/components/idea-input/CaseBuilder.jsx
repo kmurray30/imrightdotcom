@@ -132,6 +132,24 @@ const REAL_AT = cumulative(STAGES.map((s) => s.real)).map((w, _, all) => w / all
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
+/** The same "random" pick for the same seed, so a card shown again has the same lines. */
+const pickSeeded = (list, seed, i) => list[Math.floor(Math.abs(Math.sin(seed * (i + 1.7)) * 10_000)) % list.length];
+
+/** How many steps a card opening part-way through a run shows as already
+ * stamped (no animation): those whose time had come by now. */
+function restoredSteps({ start, doneAt, stage, found, ready, now }) {
+  const elapsed = now - start;
+  if (elapsed < 1500) return 0;
+  const total = estimateTotal(doneAt, stage, elapsed);
+  let done = 0;
+  for (let step = 1; step <= STEPS; step += 1) {
+    const spec = STAGES[step - 1];
+    if (spec.whenReady || (spec.needsResult && !(step in found))) break;
+    if (!ready && start + total * SHOW_AT[step] > now) break;
+    done = step;
+  }
+  return done;
+}
 
 /** How long the whole run will take (ms), from the real stages done so far
  * (`doneAt`: step -> ms after the start it finished) and the one running. */
@@ -210,16 +228,32 @@ function DoneLine({ label, animate }) {
  * @param {function} [props.onVerdict] - Called once the verdict is stamped.
  * @param {string} [props.failed] - The run failed: why. The card stops and says so.
  * @param {function} [props.onRetry] - "Try again", once it failed.
+ * @param {number} [props.startedAt] - When the run started (Date.now()), for a card shown part-way
+ *   through it (back on the page that started it): it opens where the run is.
+ * @param {object} [props.foundAt] - With startedAt: finished stages -> ms after the start.
+ * @param {number} [props.seed] - Picks the lines, so the card shown again has the same ones.
  */
-export function CaseBuilder({ stage, found, ready, onVerdict, failed = null, onRetry }) {
-  const [clock, setClock] = useState({ now: performance.now(), meter: 0 });
-  const startRef = useRef(clock.now);
+export function CaseBuilder({ stage, found, ready, onVerdict, failed = null, onRetry, startedAt = null, foundAt = null, seed = null }) {
+  const [opened] = useState(() => {
+    const now = performance.now();
+    const start = startedAt ? now - Math.max(0, Date.now() - startedAt) : now;
+    const doneAt = { ...(foundAt ?? {}) };
+    const done = startedAt ? restoredSteps({ start, doneAt, stage, found, ready, now }) : 0;
+    return { now, start, doneAt, done };
+  });
+  const [clock, setClock] = useState({ now: opened.now, meter: opened.done ? METER_AT[opened.done] : 0 });
+  const startRef = useRef(opened.start);
   // The card's own pace: how many steps it has stamped, and when the last was.
   // `stamps`: each stamped step's stamp text, fixed when it was stamped.
-  const [shown, setShown] = useState({ done: 0, at: clock.now, stamps: [] });
+  const [shown, setShown] = useState(() => ({
+    done: opened.done,
+    at: opened.now,
+    stamps: STAGES.slice(0, opened.done).map((spec, i) => stampFor(spec, found[i + 1])),
+  }));
+  const restored = opened.done; // stamped before the card opened: shown without animation
   const [verdictShown, setVerdictShown] = useState(false);
-  const [flavors] = useState(() => FLAVOR.map(pick));
-  const doneAtRef = useRef({}); // real step -> ms after the start it finished
+  const [flavors] = useState(() => FLAVOR.map((list, i) => (seed == null ? pick(list) : pickSeeded(list, seed, i))));
+  const doneAtRef = useRef(opened.doneAt); // real step -> ms after the start it finished
   const sound = true; // crtAudio only plays in the CRT skins, and not when muted.
   const rootRef = useRef(null);
   const onVerdictRef = useRef(onVerdict);
@@ -335,9 +369,13 @@ export function CaseBuilder({ stage, found, ready, onVerdict, failed = null, onR
           const step = i + 1;
           const isDone = step <= shown.done;
           return (
-            <li key={step} className={`case-step ${isDone ? 'is-done' : 'is-active case-now'}`}>
+            <li key={step} className={`case-step ${isDone ? 'is-done' : 'is-active case-now'}${step <= restored ? ' is-restored' : ''}`}>
               <span className="case-step-text">
-                {isDone ? <DoneLine label={flavors[i][1]} animate={!reducedMotion()} /> : <FlavorLine text={flavors[i][0]} sound={sound} />}
+                {isDone ? (
+                  <DoneLine label={flavors[i][1]} animate={step > restored && !reducedMotion()} />
+                ) : (
+                  <FlavorLine text={flavors[i][0]} sound={sound} />
+                )}
               </span>
               {isDone && <span className="case-step-stamp">{shown.stamps[i]}</span>}
             </li>
