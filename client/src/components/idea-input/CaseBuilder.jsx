@@ -29,9 +29,11 @@ export const VERDICT_MS = 1100;
 /** Step 7 (counterarguments) runs after the article is already shown. */
 export const VISIBLE_STAGES = 6;
 
-/** The run's stages, in order. `found(n)`: the stamp once it's done.
+/** The run's steps, in order: the six real stages, then "Finalizing", which
+ * is done when the article is ready (and takes up any wait, rather than a
+ * step that says what it's doing). `found(n)`: the stamp once it's done.
  * `needsResult`: its stamp shows what it found, so it waits for the real
- * result; the others can be stamped on schedule. `real`: how long the real
+ * result; the others are stamped on schedule. `real`: how long the real
  * stage takes, in seconds (the median of live runs, December 2026). */
 const STAGES = [
   { label: 'Find the angle', needsResult: true, real: 5.4, found: (n) => (n ? `${n} angles` : 'locked in') },
@@ -41,8 +43,11 @@ const STAGES = [
   // Stamped on schedule: writing is half the run, so its step would
   // otherwise hog the screen.
   { label: 'Write it up', needsResult: false, real: 16.4, found: () => 'drafted' },
-  { label: 'Find a scary photo', needsResult: true, real: 2.6, found: () => 'got one' },
+  { label: 'Find a scary photo', needsResult: false, real: 2.6, found: () => 'got one' },
+  // Saving it and the trip here.
+  { label: 'Finalize', whenReady: true, real: 0.8, found: () => 'ready' },
 ];
+const STEPS = STAGES.length;
 
 /** Each step's line, one picked per run: [while it runs, what it got once
  * it's done]. The done line sits beside the step's stamp, so it's short and
@@ -98,12 +103,14 @@ const FLAVOR = [
     ['Adding a sinister arrow', 'Arrow deployed'],
     ['Making it black and white', 'Now looks sinister'],
   ],
+  // Finalize (stamp: "ready")
+  [['Finalizing', 'Finalized']],
 ];
 
 /** The share of the run each step gets on screen, and of the meter: even.
  * The last step's meter creeps slowly (LAST_CREEP) so it doesn't sit at 99%. */
-const SHOW_WEIGHT = [1, 1, 1, 1, 1, 1];
-const METER_WEIGHT = [1, 1, 1, 1, 1, 1];
+const SHOW_WEIGHT = STAGES.map(() => 1);
+const METER_WEIGHT = STAGES.map(() => 1);
 const LAST_CREEP = 1.6;
 /** Before the real run says otherwise, it's taken to last this long: live
  * runs are ready in about 33s (half of them 30-40s), plus the trip here.
@@ -149,9 +156,9 @@ function nextMeter(meter, { current, doneCount, verdict, stepMs }, msInStep) {
   if (verdict) return meter + (100 - meter) * 0.45;
   const start = METER_AT[current - 1];
   const span = METER_AT[current] - start;
-  const tau = stepMs * (current === VISIBLE_STAGES ? LAST_CREEP : 0.55);
+  const tau = stepMs * (current === STEPS ? LAST_CREEP : 0.55);
   const creep = doneCount >= current ? span : span * 0.94 * (1 - Math.exp(-msInStep / tau));
-  const target = Math.min(99, Math.max(METER_AT[Math.min(doneCount, VISIBLE_STAGES)], start + creep));
+  const target = Math.min(99, Math.max(METER_AT[Math.min(doneCount, STEPS)], start + creep));
   return Math.max(meter, meter + (target - meter) * 0.18);
 }
 
@@ -233,8 +240,8 @@ export function CaseBuilder({ stage, found, ready, onVerdict, failed = null, onR
     }
   }, [found]);
 
-  const current = Math.min(shown.done + 1, VISIBLE_STAGES);
-  const allStamped = shown.done >= VISIBLE_STAGES;
+  const current = Math.min(shown.done + 1, STEPS);
+  const allStamped = shown.done >= STEPS;
 
   // Every tick: stamp the next step if it's due, and move the meter.
   const liveRef = useRef(null);
@@ -249,12 +256,12 @@ export function CaseBuilder({ stage, found, ready, onVerdict, failed = null, onR
       const total = estimateTotal(doneAtRef.current, live.stage, elapsed);
 
       const step = live.shown.done + 1;
-      if (step <= VISIBLE_STAGES) {
+      if (step <= STEPS) {
         const spec = STAGES[step - 1];
         const hasResult = step in live.found;
         let due = Infinity;
         if (live.ready) due = live.shown.at + (live.shown.done ? RUSH_MS : 0);
-        else if (hasResult || !spec.needsResult) {
+        else if (!spec.whenReady && (hasResult || !spec.needsResult)) {
           due = Math.max(startRef.current + total * SHOW_AT[step], live.shown.at + total * MIN_STEP_SHARE);
           // But never much later than its real result came in (two steps'
           // time), or a slow stage after it (which stretches the estimate)
@@ -298,7 +305,7 @@ export function CaseBuilder({ stage, found, ready, onVerdict, failed = null, onR
   const segments = 20;
   const lit = Math.round((shownValue / 100) * segments);
   const stageLabel = verdictShown ? 'Case closed' : STAGES[current - 1].label;
-  const rows = STAGES.slice(0, allStamped ? VISIBLE_STAGES : shown.done + 1);
+  const rows = STAGES.slice(0, allStamped ? STEPS : shown.done + 1);
 
   return (
     <div ref={rootRef} className={`case-builder${verdictShown ? ' is-ready' : ''}${failed ? ' is-failed' : ''}`}>

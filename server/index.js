@@ -14,6 +14,7 @@
 import fs from 'fs';
 import { backfillCounterarguments, canBackfillCounterarguments, stopCounterargumentBackfill } from './data/counterargument-backfill.js';
 import { backfillHeadlines, canBackfillHeadlines, stopHeadlineBackfill } from './data/headline-backfill.js';
+import { backfillImages, canBackfillImages, stopImageBackfill } from './data/image-backfill.js';
 import path from 'path';
 import express from 'express';
 import compression from 'compression';
@@ -255,6 +256,14 @@ const server = app.listen(PORT, SERVE_HOST, () => {
       console.error('[headlines] backfill stopped (resumes at the next start):', error?.message ?? error)
     );
   }, RESUME_REGENERATIONS_AFTER_MS).unref();
+  // Photos for articles whose run found none (server/data/image-backfill.js). After the old
+  // server's drain, like the rest.
+  setTimeout(() => {
+    if (!canBackfillImages()) return;
+    backfillImages().catch((error) =>
+      console.error('[images] backfill stopped (resumes at the next start):', error?.message ?? error)
+    );
+  }, RESUME_REGENERATIONS_AFTER_MS).unref();
   setTimeout(() => {
     if (!canRerun()) return;
     Promise.resolve(spanSearchReady)
@@ -286,6 +295,7 @@ async function gracefulShutdown(signal) {
   stopReruns();
   stopCounterargumentBackfill();
   stopHeadlineBackfill();
+  stopImageBackfill();
   const runsInFlight = () => pipelineRunsInFlight() + workshopRunsInFlight() + rerunsInFlight();
   console.error(`[serve-site] ${signal} received; draining ${runsInFlight()} in-flight run(s)...`);
   // In production, keep answering for a few seconds first: requests already
