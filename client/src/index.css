@@ -2666,3 +2666,15 @@ select {
 .discover-feed[data-boot] .article-card.is-booted:not(.is-instant) :is(.article-card-byline, .article-card-stats) {
   animation: boot-print 0.36s steps(14, end) 0.5s backwards;
 }
+
+/* Phones zoom the page in when you tap a text field set smaller than 16px,
+ * and the zoom sticks. Every skin's fields are at least 16px on a touch
+ * screen (and the belief box's typed examples match it). */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select,
+  .belief-input-placeholder-overlay {
+    font-size: 16px !important;
+  }
+}
