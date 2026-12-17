@@ -190,11 +190,25 @@ textarea:focus {
   background: var(--header-bg);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  position: sticky;
+  /* Fixed, not sticky: iPhone Safari only colours the strip under the status
+   * bar from a fixed bar at the top; with a sticky one the page shows
+   * scrolling by up there. The page starts below it (#root, --header-h,
+   * which Header.jsx keeps up to date). */
+  position: fixed;
+  left: 0;
+  right: 0;
   /* Under the phone's status bar (.safe-area-top), where there is one. */
   top: env(safe-area-inset-top, 0px);
   z-index: 100;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+#root {
+  padding-top: calc(var(--header-h, 4rem) + env(safe-area-inset-top, 0px));
+}
+
+html {
+  scroll-padding-top: calc(var(--header-h, 4rem) + env(safe-area-inset-top, 0px));
 }
 
 /* The header's background runs on up to the top of the screen (and past

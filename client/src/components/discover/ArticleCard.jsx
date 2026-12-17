@@ -23,8 +23,9 @@ export function ArticleCard({ article }) {
     <Link
       to={`/a/${article.id}${slug ? `/${slug}` : ''}`}
       className="article-card"
+      data-article-id={article.id}
       // The article page starts typing this headline while the rest loads.
-      state={{ preview: { id: article.id, headline } }}
+      state={{ preview: { id: article.id, headline, claim: article.claimText } }}
     >
       {heroFilename && imageSlug && (
         <PhotoFrame kind="thumbnail">

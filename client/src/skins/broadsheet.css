@@ -659,3 +659,8 @@
     text-align: left;
   }
 }
+
+/* This skin's masthead scrolls away with the page, so the page doesn't start below it. */
+:root[data-skin='broadsheet'] #root {
+  padding-top: 0;
+}

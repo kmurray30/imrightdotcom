@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { api } from '../../api/client.js';
@@ -23,6 +23,18 @@ export function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
   const menuRef = useRef(null);
+  const headerRef = useRef(null);
+  // The header is fixed (see .site-header in index.css); the page starts
+  // below it by its height, kept in --header-h.
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header) return undefined;
+    const update = () => document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
   // Carried to LoginPage/SignupPage so a successful auth returns here
   // instead of always bouncing to home — e.g. logging in from an article
   // page should land back on that article.
@@ -45,7 +57,7 @@ export function Header() {
   }
 
   return (
-    <header className="site-header">
+    <header className="site-header" ref={headerRef}>
       <Link to="/" className="site-logo">
         imright.com
       </Link>

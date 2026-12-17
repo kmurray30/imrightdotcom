@@ -27,7 +27,11 @@ export function ScrambleText({
   scrambleMinMs = GLITCH.scrambleMinMs,
   scrambleMaxMs = GLITCH.scrambleMaxMs,
 }) {
-  const [frame, setFrame] = useState(null); // null = show the plain text
+  // null = show the plain text. It starts with every letter hidden (not the
+  // plain text), so the whole line doesn't flash up for a frame before it types.
+  const [frame, setFrame] = useState(() =>
+    prefersReducedMotion() ? null : [...text].map((ch) => ({ ch, state: ch === ' ' ? 'set' : 'hidden' }))
+  );
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
   const onTickRef = useRef(onTick);

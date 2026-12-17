@@ -104,7 +104,7 @@ export function ArticlePage() {
     return (
       <div className="article-page">
         <div className="article-card-surface">
-          <ArticleBody key="first" articleId={id} articleData={{ headline: preview.headline }} loading />
+          <ArticleBody key="first" articleId={id} articleData={{ headline: preview.headline }} claim={preview.claim || null} loading />
         </div>
       </div>
     );

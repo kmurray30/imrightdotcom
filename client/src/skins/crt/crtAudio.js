@@ -27,8 +27,8 @@ const HUM_SETTLED = 0.7; // ...and, relative to that, after its first half-minut
 const HUM_CUTOFF = 240; // Hz: how muffled the hum is (lower is more)
 // The hum's overtones (300-700 Hz), added back on their own, just a touch, so
 // small earbuds (which can't play the low buzz) still carry a hint of it.
-// Keep it subtle: 2 was far too loud on earbuds.
-const HUM_PRESENCE = 0.35;
+// Keep it very subtle: it should only round the hum out (2 and 0.35 were too loud).
+const HUM_PRESENCE = 0.1;
 const SAG_PITCH = 0.88; // the hum's pitch at the grayest point of the colour fade
 const MASTER_LEVEL = 0.13;
 

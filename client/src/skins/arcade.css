@@ -265,7 +265,6 @@
 
 /* Header: the cabinet marquee, with a HUD across the top. */
 :root[data-skin='arcade'] .site-header {
-  position: sticky;
   padding: 0.85rem 1.5rem 1.05rem;
   border-bottom: none;
   box-shadow: 0 4px 0 #000;

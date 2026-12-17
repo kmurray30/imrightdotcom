@@ -893,3 +893,8 @@
     padding: 1.6rem 1.25rem;
   }
 }
+
+/* This skin's masthead scrolls away with the page, so the page doesn't start below it. */
+:root[data-skin='gilded'] #root {
+  padding-top: 0;
+}

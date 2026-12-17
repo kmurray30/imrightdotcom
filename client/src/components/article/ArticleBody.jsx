@@ -133,30 +133,33 @@ function useBootStage(sequence, hasHeadline, loading) {
  * article "proves", just under it. */
 function Headline({ claim, children }) {
   const [showClaim, setShowClaim] = useState(false);
-  if (!claim) return <h1 className="article-headline">{children}</h1>;
   const toggle = () => setShowClaim((shown) => !shown);
+  // The same elements with or without a claim, so the headline isn't rebuilt
+  // (restarting its typing) when the claim arrives after it.
+  const control = claim
+    ? {
+        role: 'button',
+        tabIndex: 0,
+        'aria-expanded': showClaim,
+        'aria-controls': 'article-claim',
+        title: showClaim ? 'Hide the claim' : 'Show the claim',
+        onClick: toggle,
+        onKeyDown: (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            toggle();
+          }
+        },
+      }
+    : {};
   return (
     <>
       <h1 className="article-headline">
-        <span
-          className="article-headline-toggle"
-          role="button"
-          tabIndex={0}
-          aria-expanded={showClaim}
-          aria-controls="article-claim"
-          title={showClaim ? 'Hide the claim' : 'Show the claim'}
-          onClick={toggle}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              toggle();
-            }
-          }}
-        >
+        <span className={claim ? 'article-headline-toggle' : undefined} {...control}>
           {children}
         </span>
       </h1>
-      {showClaim && (
+      {claim && showClaim && (
         <p className="article-claim" id="article-claim">
           Claim: “{claim}”
         </p>
