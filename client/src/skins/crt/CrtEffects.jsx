@@ -4,7 +4,7 @@ import { CRT_SOUND_SKINS, COLOR_GLITCH_SKINS, TEXT_GLITCH_SKINS } from '../skins
 import { prefersReducedMotion, startLinkGlitches } from '../../components/ui/glitchText.js';
 import * as crt from './crtAudio.js';
 import { startColorGlitch, triggerPop } from './colorGlitch.js';
-import { setGate, useGate } from './gate.js';
+import { passedThisSession, setGate, useGate } from './gate.js';
 
 // How long to wait, on opening, to see whether the browser lets sound start
 // without a click before showing the "click to open" screen.
@@ -35,21 +35,33 @@ export function CrtEffects() {
     // play it now; elsewhere the "click to open" screen asks for one.
     if (crt.ensureContext()) crt.powerOn();
     const check = () => {
-      if (crt.isMuted() || crt.isRunning() || !crt.ensureContext()) setGate('passed');
+      if (crt.isMuted() || crt.isRunning() || !crt.ensureContext() || passedThisSession()) setGate('passed');
       else setGate('shown');
     };
     let checkTimer = window.setTimeout(check, GATE_CHECK_MS);
+    // Any tap, click or key starts the sound if the browser hasn't let it
+    // yet (the screen's own click, or any tap once the site was opened).
     const gestures = ['pointerdown', 'keydown', 'touchend', 'click'];
-    const onGesture = (event) => {
+    let armed = false;
+    const disarm = () => {
+      if (armed) gestures.forEach((type) => window.removeEventListener(type, onGesture, true));
+      armed = false;
+    };
+    const arm = () => {
+      if (!armed) gestures.forEach((type) => window.addEventListener(type, onGesture, true));
+      armed = true;
+    };
+    function onGesture(event) {
       // The sound menu item decides for itself (on or off).
       if (event.target instanceof Element && event.target.closest('.sound-toggle')) return;
       crt.unlock();
       crt.powerOn();
-      if (crt.isAudible()) gestures.forEach((type) => window.removeEventListener(type, onGesture, true));
-    };
-    gestures.forEach((type) => window.addEventListener(type, onGesture, true));
-    // Coming back to the tab: if the browser won't restart the sound without
-    // a click (iPhone, after the app was in the background), ask again.
+      if (crt.isAudible()) disarm();
+    }
+    arm();
+    // Coming back to the tab: start the sound again. If the browser won't
+    // without a tap (iPhone, after the app was in the background), the next
+    // tap does it; the "tap to open" screen is only for the first open.
     const onVisibility = () => {
       if (document.hidden) {
         crt.suspend();
@@ -57,12 +69,18 @@ export function CrtEffects() {
       }
       crt.resume();
       window.clearTimeout(checkTimer);
-      checkTimer = window.setTimeout(check, 400);
+      checkTimer = window.setTimeout(() => {
+        if (passedThisSession()) {
+          if (!crt.isRunning()) arm();
+        } else {
+          check();
+        }
+      }, 400);
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.clearTimeout(checkTimer);
-      gestures.forEach((type) => window.removeEventListener(type, onGesture, true));
+      disarm();
       document.removeEventListener('visibilitychange', onVisibility);
       crt.powerOff();
       crt.setEnabled(false);

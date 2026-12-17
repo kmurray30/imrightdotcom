@@ -12,12 +12,32 @@ import { isMuted } from './crtAudio.js';
  *   'shown'     the screen is up, waiting for a click
  *   'passed'    open
  *
+ * Only the first time in a tab: after that (back from the background, or a
+ * reload) the site stays open and the next tap restarts the sound.
+ *
  * Until the first open, the page's own intro animations (the titles typing,
  * an article building itself) hold back via usePageOnHold(), so they play
  * after the click rather than unseen behind the screen. */
 
+// Opened once already in this tab (kept across reloads, e.g. iPhone
+// reloading the page after it sat in the background): no screen again; the
+// next tap anywhere restarts the sound instead (CrtEffects.jsx).
+const PASSED_KEY = 'imright-gate-passed';
+function readPassed() {
+  try {
+    return sessionStorage.getItem(PASSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 let state = 'checking';
 let everPassed = false;
+
+/** Whether the screen was already passed in this tab. */
+export function passedThisSession() {
+  return everPassed || readPassed();
+}
 const listeners = new Set();
 
 function subscribe(fn) {
@@ -32,7 +52,14 @@ export function getGate() {
 export function setGate(next) {
   if (next === state) return;
   state = next;
-  if (next === 'passed') everPassed = true;
+  if (next === 'passed') {
+    everPassed = true;
+    try {
+      sessionStorage.setItem(PASSED_KEY, '1');
+    } catch {
+      // Private mode or storage off: it just asks again after a reload.
+    }
+  }
   listeners.forEach((fn) => fn());
 }
 
