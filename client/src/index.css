@@ -517,14 +517,57 @@ body {
   color: var(--muted);
 }
 
-.case-now-cursor {
-  display: inline-block;
-  width: 0.5em;
-  height: 1em;
-  margin-left: 1px;
-  vertical-align: -0.15em;
-  background: currentColor;
-  opacity: 0.7;
+/* The running step: a faint scan sweeps across its line. */
+.case-step.is-active {
+  position: relative;
+}
+
+.case-step.is-active::after {
+  content: '';
+  position: absolute;
+  inset: -1px -0.4rem;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--case-stamp) 13%, transparent), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: case-scan 2.2s linear infinite;
+}
+
+@keyframes case-scan {
+  from {
+    background-position: -60% 0;
+  }
+  to {
+    background-position: 160% 0;
+  }
+}
+
+/* Its dots tick over while it waits. */
+.case-dots span {
+  animation: case-dot 1.2s steps(1, end) infinite;
+}
+
+.case-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.case-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes case-dot {
+  0%,
+  15% {
+    opacity: 0.15;
+  }
+  16%,
+  70% {
+    opacity: 1;
+  }
+  71%,
+  100% {
+    opacity: 0.15;
+  }
 }
 
 .case-step-stamp {
@@ -541,7 +584,8 @@ body {
   text-transform: uppercase;
   white-space: nowrap;
   transform: rotate(-3deg);
-  animation: case-stamp-down 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
+  /* Lands once the line has turned into the step's name (STAMP_DELAY_MS). */
+  animation: case-stamp-down 0.32s cubic-bezier(0.3, 1.6, 0.5, 1) 0.3s both;
 }
 
 @keyframes case-stamp-down {
@@ -613,6 +657,8 @@ body {
   .case-verdict,
   .case-verdict span,
   .case-step,
+  .case-step.is-active::after,
+  .case-dots span,
   .case-meter-seg.is-edge {
     animation: none;
   }

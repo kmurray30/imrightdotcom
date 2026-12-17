@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { key, stamp, verdict } from '../../skins/crt/crtAudio.js';
+import { ScrambleText } from '../ui/ScrambleText.jsx';
 
 /* The card shown while an article is made: the case for the reader's belief
  * being built, live. Kept small and calm, driven by the run's real progress
@@ -33,7 +34,8 @@ export const VISIBLE_STAGES = 6;
  * result; the others can be stamped on schedule. `real`: about how long the
  * real stage takes, relative to the others. */
 const STAGES = [
-  { label: 'Find the angle', needsResult: true, real: 9, found: (n) => `${n} angles` },
+  // Stamped on time even before its result is in (to get going quickly).
+  { label: 'Find the angle', needsResult: false, real: 9, found: (n) => (n ? `${n} angles` : 'locked in') },
   { label: 'Raid Wikipedia', needsResult: true, real: 5, found: (n) => `${n} pages` },
   { label: 'Toss what doesn’t fit', needsResult: true, real: 7, found: (n) => `kept ${n}` },
   { label: 'Pull quotes out of context', needsResult: true, real: 20, found: (n) => `${n} quotes` },
@@ -94,9 +96,11 @@ const FLAVOR = [
 
 /** The share of the run each step gets on screen: the first is quicker, to
  * get the reader going. */
-const SHOW_WEIGHT = [0.55, 1, 1, 1, 1, 1];
-/** How much of the meter each step fills: the first fills more. */
-const METER_WEIGHT = [1.5, 1, 1, 1, 1, 0.9];
+const SHOW_WEIGHT = [0.35, 1, 1, 1, 1, 1];
+/** How much of the meter each step fills: the first fills more, and so does
+ * the last, which creeps slowly (LAST_CREEP) so it doesn't sit at 99%. */
+const METER_WEIGHT = [1.4, 1, 1, 1, 1, 1.5];
+const LAST_CREEP = 1.6;
 /** Before the real run says otherwise, it's taken to last this long. Tests
  * can shorten it with window.__imrightCaseTotalMs. */
 const PRIOR_TOTAL_MS = 55_000;
@@ -105,7 +109,8 @@ const MIN_STEP_SHARE = 0.04;
 /** Once the article is ready, the steps left are stamped this far apart. */
 const RUSH_MS = 320;
 const TICK_MS = 100;
-const TYPE_MS = 14;
+/** A step's stamp lands this long after its line starts turning into its name. */
+const STAMP_DELAY_MS = 300;
 
 const priorTotal = () => (typeof window !== 'undefined' && window.__imrightCaseTotalMs) || PRIOR_TOTAL_MS;
 const cumulative = (weights) => weights.reduce((acc, w) => [...acc, acc[acc.length - 1] + w], [0]);
@@ -139,35 +144,50 @@ function nextMeter(meter, { current, doneCount, verdict, stepMs }, msInStep) {
   if (verdict) return meter + (100 - meter) * 0.45;
   const start = METER_AT[current - 1];
   const span = METER_AT[current] - start;
-  const creep = doneCount >= current ? span : span * 0.94 * (1 - Math.exp(-msInStep / (stepMs * 0.55)));
+  const tau = stepMs * (current === VISIBLE_STAGES ? LAST_CREEP : 0.55);
+  const creep = doneCount >= current ? span : span * 0.94 * (1 - Math.exp(-msInStep / tau));
   const target = Math.min(99, Math.max(METER_AT[Math.min(doneCount, VISIBLE_STAGES)], start + creep));
   return Math.max(meter, meter + (target - meter) * 0.18);
 }
 
 function stampFor(stage, detail) {
-  if (detail) return stage.found(detail.count);
-  return stage.needsResult && stage.found(0).startsWith('0') ? 'done' : stage.found(0);
+  if (detail?.count) return stage.found(detail.count);
+  const blank = stage.found(0);
+  return blank.startsWith('0') ? 'done' : blank;
 }
 
-/** A step's line, typed out. */
+/** A running step's line: types out with a glitchy tail, then its dots
+ * tick over while it waits. */
 function FlavorLine({ text, sound }) {
-  const [shown, setShown] = useState(() => (reducedMotion() ? text.length : 0));
-  useEffect(() => {
-    if (shown >= text.length) return undefined;
-    const id = setTimeout(() => {
-      setShown((n) => n + 2);
-      if (sound && shown % 6 === 0) key();
-    }, TYPE_MS);
-    return () => clearTimeout(id);
-  }, [shown, text.length, sound]);
-  const typing = shown < text.length;
+  const [typed, setTyped] = useState(false);
   return (
     <span className="case-now-line">
-      {text.slice(0, shown)}
-      {!typing && '…'}
-      {typing && <span className="case-now-cursor" />}
+      <ScrambleText
+        text={text}
+        stepMs={22}
+        scrambleMinMs={50}
+        scrambleMaxMs={140}
+        onTick={sound ? key : undefined}
+        onDone={() => setTyped(true)}
+      />
+      {/* While it types, the glitching letters lead the way (no cursor:
+          the letters still to come keep their space, so it would sit at the
+          far end). */}
+      {typed && (
+        <span className="case-dots" aria-hidden="true">
+          <span>.</span>
+          <span>.</span>
+          <span>.</span>
+        </span>
+      )}
     </span>
   );
+}
+
+/** A finished step's line: glitches over into the step's name. */
+function DoneLine({ label, animate }) {
+  if (!animate) return label;
+  return <ScrambleText text={label} stepMs={10} scrambleMinMs={40} scrambleMaxMs={110} />;
 }
 
 /**
@@ -181,7 +201,8 @@ export function CaseBuilder({ stage, found, ready, onVerdict }) {
   const [clock, setClock] = useState({ now: performance.now(), meter: 0 });
   const startRef = useRef(clock.now);
   // The card's own pace: how many steps it has stamped, and when the last was.
-  const [shown, setShown] = useState({ done: 0, at: clock.now });
+  // `stamps`: each stamped step's stamp text, fixed when it was stamped.
+  const [shown, setShown] = useState({ done: 0, at: clock.now, stamps: [] });
   const [verdictShown, setVerdictShown] = useState(false);
   const [flavors] = useState(() => FLAVOR.map(pick));
   const doneAtRef = useRef({}); // real step -> ms after the start it finished
@@ -236,8 +257,10 @@ export function CaseBuilder({ stage, found, ready, onVerdict }) {
           if (reducedMotion()) due = 0;
         }
         if (t >= due) {
-          setShown({ done: step, at: t });
-          stamp();
+          const text = stampFor(spec, live.found[step]);
+          setShown((prev) => ({ done: step, at: t, stamps: [...prev.stamps, text] }));
+          // The stamp lands once the line has glitched over (see .case-step-stamp).
+          setTimeout(() => stamp(), reducedMotion() ? 0 : STAMP_DELAY_MS);
         }
       }
 
@@ -297,8 +320,10 @@ export function CaseBuilder({ stage, found, ready, onVerdict }) {
           const isDone = step <= shown.done;
           return (
             <li key={step} className={`case-step ${isDone ? 'is-done' : 'is-active case-now'}`}>
-              <span className="case-step-text">{isDone ? row.label : <FlavorLine text={flavors[i]} sound={sound} />}</span>
-              {isDone && <span className="case-step-stamp">{stampFor(row, found[step])}</span>}
+              <span className="case-step-text">
+                {isDone ? <DoneLine label={row.label} animate={!reducedMotion()} /> : <FlavorLine text={flavors[i]} sound={sound} />}
+              </span>
+              {isDone && <span className="case-step-stamp">{shown.stamps[i]}</span>}
             </li>
           );
         })}

@@ -69,8 +69,9 @@ test.describe('Home page: idea-input form', () => {
     await expect(page.locator('.case-meter-value')).toHaveText('0%');
     // One line so far (the first step's), more as each starts.
     await expect(page.locator('.case-step')).toHaveCount(1);
-    // ...a line of flavor for the first step, typed out.
-    await expect(page.locator('.case-now')).toContainText(/\w{3,}…/);
+    // ...a line of flavor for the first step, typed out, then its dots tick over.
+    await expect(page.locator('.case-now .case-dots')).toBeVisible();
+    await expect(page.locator('.case-now')).toContainText(/\w{3,}/);
   });
 
   test('B8b: the case screen shows what each stage found, then stamps the verdict', async ({ page }) => {
@@ -105,7 +106,8 @@ test.describe('Home page: idea-input form', () => {
     const steps = page.locator('.case-step');
     await expect(steps.nth(0)).toHaveClass(/is-done/);
     await expect(steps.nth(0)).toContainText('Find the angle');
-    await expect(steps.nth(0).locator('.case-step-stamp')).toHaveText('2 angles');
+    // The first step is stamped on time, with its count if it's in by then.
+    await expect(steps.nth(0).locator('.case-step-stamp')).toHaveText(/2 angles|locked in/);
     await expect(steps.nth(1).locator('.case-step-stamp')).toHaveText('23 pages');
     await expect(steps.nth(2)).toHaveClass(/is-active/);
     // Step 3's result hasn't come, so it waits there.
