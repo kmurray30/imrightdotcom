@@ -43,54 +43,59 @@ const STAGES = [
   { label: 'Find a scary photo', needsResult: true, real: 9, found: () => 'got one' },
 ];
 
-/** Each step's line, one picked per run: [while it runs, once it's done].
- * Short enough for a phone (under ~28 characters). */
+/** Each step's line, one picked per run: [while it runs, what it got once
+ * it's done]. The done line sits beside the step's stamp, so it's short and
+ * reads as the result the stamp counts. Running lines are under ~28
+ * characters, for a phone. */
 const FLAVOR = [
+  // Find the angle (stamp: "3 angles")
   [
-    ['Doing my own research', 'Did my own research'],
-    ['Just asking questions', 'Just asked questions'],
-    ['Starting from the conclusion', 'Started from the conclusion'],
-    ['Trusting my gut', 'Trusted my gut'],
-    ['Connecting the dots', 'Connected the dots'],
-    ['Reading between the lines', 'Read between the lines'],
-    ['Assuming the worst', 'Assumed the worst'],
+    ['Doing my own research', 'Truth uncovered'],
+    ['Starting from the conclusion', 'Conclusion confirmed'],
+    ['Connecting the dots', 'Pattern detected'],
+    ['Trusting my gut', 'Gut says yes'],
+    ['Just asking questions', 'Suspicions confirmed'],
+    ['Picking a side first', 'Narrative chosen'],
   ],
+  // Raid Wikipedia (stamp: "23 pages")
   [
-    ['Opening forty tabs', 'Opened forty tabs'],
-    ['Skipping to “Controversy”', 'Skipped to “Controversy”'],
-    ['Reading the talk page drama', 'Read the talk page drama'],
-    ['Going down the rabbit hole', 'Went down the rabbit hole'],
-    ['Reading the first line only', 'Read the first line only'],
-    ['Ignoring the footnotes', 'Ignored the footnotes'],
+    ['Opening forty tabs', 'Tabs hoarded'],
+    ['Skipping to “Controversy”', 'Dirt located'],
+    ['Reading the talk page drama', 'Drama archived'],
+    ['Going down the rabbit hole', 'Rabbit hole mapped'],
+    ['Ctrl+F-ing for “scandal”', 'Scandals indexed'],
   ],
+  // Toss what doesn't fit (stamp: "kept 7")
   [
-    ['Tossing the inconvenient bits', 'Tossed the inconvenient bits'],
-    ['Picking the ripest cherries', 'Picked the ripest cherries'],
-    ['Keeping what sounds bad', 'Kept what sounds bad'],
-    ['Deleting the nuance', 'Deleted the nuance'],
-    ['Ignoring the boring parts', 'Ignored the boring parts'],
+    ['Tossing the inconvenient bits', 'Evidence curated'],
+    ['Picking the ripest cherries', 'Harvest complete'],
+    ['Keeping what sounds bad', 'Only bad news left'],
+    ['Deleting the nuance', 'Facts streamlined'],
+    ['Ignoring the boring parts', 'All killer, no filler'],
   ],
+  // Pull quotes out of context (stamp: "12 quotes")
   [
-    ['Quoting the scary half', 'Quoted the scary half'],
-    ['Cropping the quotes', 'Cropped the quotes'],
-    ['Underlining “allegedly”', 'Underlined “allegedly”'],
-    ['Citing aggressively', 'Cited aggressively'],
-    ['Losing the context', 'Lost the context'],
+    ['Cropping the quotes', 'Context removed'],
+    ['Quoting the scary half', 'Receipts secured'],
+    ['Underlining “allegedly”', 'Words put in mouths'],
+    ['Hunting for gotchas', 'Gotchas acquired'],
+    ['Losing the context', 'Quotes weaponized'],
   ],
+  // Write it up (stamp: "drafted")
   [
-    ['Typing in ALL CAPS', 'Typed it in ALL CAPS'],
-    ['Adding the word BOMBSHELL', 'Added the word BOMBSHELL'],
-    ['Removing all nuance', 'Removed all nuance'],
-    ['Adding “experts say”', 'Added “experts say”'],
-    ['Writing for your uncle', 'Wrote it for your uncle'],
-    ['Asking what THEY are hiding', 'Asked what THEY are hiding'],
+    ['Typing in ALL CAPS', 'Caps lock: stuck'],
+    ['Adding the word BOMBSHELL', 'Bombshell armed'],
+    ['Adding “experts say”', 'Experts invented'],
+    ['Writing for your uncle', 'Uncle-approved'],
+    ['Asking what THEY are hiding', 'Cover-up exposed'],
   ],
+  // Find a scary photo (stamp: "got one")
   [
-    ['Zooming. Enhancing.', 'Zoomed. Enhanced.'],
-    ['Finding a grainy photo', 'Found a grainy photo'],
-    ['Circling things in red', 'Circled things in red'],
-    ['Adding a sinister arrow', 'Added a sinister arrow'],
-    ['Making it black and white', 'Made it black and white'],
+    ['Zooming. Enhancing.', 'Grain maximized'],
+    ['Finding a grainy photo', 'Smoking gun found'],
+    ['Circling things in red', 'Suspect circled'],
+    ['Adding a sinister arrow', 'Arrow deployed'],
+    ['Making it black and white', 'Now looks sinister'],
   ],
 ];
 
