@@ -40,6 +40,11 @@ export const GLITCH = {
   decodeMs: 800,
   decodeScrambleMinMs: 60,
   decodeScrambleMaxMs: 200,
+  /** Home feed card headlines: quicker and smoother than the article body,
+   * and silent (a landing page, not something being hacked together). */
+  cardDecodeMs: 420,
+  cardScrambleMinMs: 30,
+  cardScrambleMaxMs: 90,
   /** Blocks already on screen when the page opens start this far apart. */
   decodeStaggerMs: 140,
   /** ...after this long. */
@@ -86,7 +91,16 @@ function textNodes(root) {
  * React changes a text node meanwhile, that node is left alone. Returns a
  * cancel function, which puts the text back.
  */
-export function decodeElement(el, { delay = 0, onTick } = {}) {
+export function decodeElement(
+  el,
+  {
+    delay = 0,
+    onTick,
+    ms = GLITCH.decodeMs,
+    scrambleMinMs = GLITCH.decodeScrambleMinMs,
+    scrambleMaxMs = GLITCH.decodeScrambleMaxMs,
+  } = {}
+) {
   const nodes = textNodes(el).filter((node) => !busy.has(node));
   if (!nodes.length) return () => {};
   const entries = nodes.map((node) => ({ node, original: node.nodeValue, written: null }));
@@ -95,8 +109,8 @@ export function decodeElement(el, { delay = 0, onTick } = {}) {
   for (const entry of entries) {
     busy.add(entry.node);
     entry.settleAt = [...entry.original].map((_, i) => {
-      const at = delay + ((offset + i) / total) * GLITCH.decodeMs;
-      return at + between(GLITCH.decodeScrambleMinMs, GLITCH.decodeScrambleMaxMs);
+      const at = delay + ((offset + i) / total) * ms;
+      return at + between(scrambleMinMs, scrambleMaxMs);
     });
     entry.glyphs = [...entry.original].map(() => randomGlyph());
     offset += entry.original.length;

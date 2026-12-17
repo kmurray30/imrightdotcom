@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BeliefForm } from '../components/idea-input/BeliefForm.jsx';
 import { DiscoverFeed } from '../components/discover/DiscoverFeed.jsx';
 import { ScrambleText } from '../components/ui/ScrambleText.jsx';
@@ -19,6 +19,13 @@ export function HomePage() {
   // The example beliefs in the input wait for the title to finish typing the
   // first time, so the two don't type over each other.
   const [titleTyped, setTitleTyped] = useState(false);
+  // ...and for the feed's cards on screen to finish loading in after it.
+  const [feedBooted, setFeedBooted] = useState(false);
+  useEffect(() => {
+    if (!titleTyped || feedBooted) return undefined;
+    const id = window.setTimeout(() => setFeedBooted(true), 5000); // never wait forever
+    return () => window.clearTimeout(id);
+  }, [titleTyped, feedBooted]);
   // Behind the "click to open" screen, the title waits for the click.
   const onHold = usePageOnHold();
 
@@ -64,9 +71,9 @@ export function HomePage() {
             <span className="tagline-lead">{LEAD}</span> <span className="tagline-punch">{PUNCH}</span>
           </p>
         )}
-        <BeliefForm holdExamples={scramble && !titleTyped} />
+        <BeliefForm holdExamples={scramble && !(titleTyped && feedBooted)} />
       </section>
-      <DiscoverFeed boot={scramble} ready={titleTyped} />
+      <DiscoverFeed boot={scramble} ready={titleTyped} onBooted={() => setFeedBooted(true)} />
     </div>
   );
 }

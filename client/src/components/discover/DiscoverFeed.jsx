@@ -33,8 +33,9 @@ const SORT_OPTIONS = [
 ];
 
 /** `boot`: build the feed in like an article page (glitch-text skins), once
- * `ready` (the home title has finished typing). See useCardBoot. */
-export function DiscoverFeed({ boot = false, ready = true }) {
+ * `ready` (the home title has finished typing). `onBooted` is called once
+ * the cards on screen have finished. See useCardBoot. */
+export function DiscoverFeed({ boot = false, ready = true, onBooted }) {
   const { isGuest } = useAuth();
   const [tab, setTab] = useState('discover');
   const [sort, setSort] = useState('new');
@@ -120,7 +121,7 @@ export function DiscoverFeed({ boot = false, ready = true }) {
     setActiveQuery(query.trim());
   }
 
-  useCardBoot(feedRef, { enabled: boot, ready, cardsKey: articles });
+  useCardBoot(feedRef, { enabled: boot, ready, loaded: !isLoading, cardsKey: articles, onSettled: onBooted });
 
   return (
     <section className="discover-feed" ref={feedRef} data-boot={boot ? (ready ? 'go' : 'wait') : undefined}>
