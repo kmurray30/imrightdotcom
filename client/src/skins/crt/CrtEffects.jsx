@@ -41,7 +41,7 @@ export function CrtEffects() {
     let checkTimer = window.setTimeout(check, GATE_CHECK_MS);
     const gestures = ['pointerdown', 'keydown', 'touchend', 'click'];
     const onGesture = (event) => {
-      // The speaker button decides for itself (on or off).
+      // The sound menu item decides for itself (on or off).
       if (event.target instanceof Element && event.target.closest('.sound-toggle')) return;
       crt.unlock();
       crt.powerOn();
@@ -96,44 +96,29 @@ export function CrtEffects() {
   );
 }
 
-/** The header's speaker button, in the CRT sound skins. */
-export function SoundToggle() {
+/** Sound on/off, in the header menu, in the CRT sound skins. On by default. */
+export function SoundMenuItem() {
   const skin = useSkin();
-  // The icon shows the setting (on unless muted), even before the browser
-  // lets sound start on the first click.
+  // Shows the setting (on unless muted), even before the browser lets sound
+  // start. The menu stays open so the change is visible.
   const muted = useSyncExternalStore(crt.subscribe, crt.isMuted);
   if (!CRT_SOUND_SKINS.includes(skin)) return null;
   return (
     <button
       type="button"
-      className="sound-toggle"
-      aria-label={muted ? 'Turn sound on' : 'Mute sound'}
-      title={muted ? 'Sound off' : 'Sound on'}
+      className="link-button sound-toggle"
       aria-pressed={!muted}
       onClick={() => {
-        if (!muted && !crt.isRunning()) {
-          // On, but the browser hasn't let it start yet: this click starts it.
-          crt.unlock();
-          crt.powerOn();
-        } else if (muted) {
+        if (muted) {
           crt.unlock();
           crt.setMuted(false);
+          crt.powerOn();
         } else {
           crt.setMuted(true);
         }
       }}
     >
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M11 5 6 9H3v6h3l5 4V5z" />
-        {muted ? (
-          <path d="m22 9-6 6M16 9l6 6" />
-        ) : (
-          <>
-            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-            <path d="M18.5 5.5a9 9 0 0 1 0 13" />
-          </>
-        )}
-      </svg>
+      Sound: {muted ? 'off' : 'on'}
     </button>
   );
 }

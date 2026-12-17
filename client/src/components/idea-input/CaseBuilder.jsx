@@ -43,54 +43,54 @@ const STAGES = [
   { label: 'Find a scary photo', needsResult: true, real: 9, found: () => 'got one' },
 ];
 
-/** Each step's line, one picked per run. Short enough for a phone (under
- * ~28 characters). */
+/** Each step's line, one picked per run: [while it runs, once it's done].
+ * Short enough for a phone (under ~28 characters). */
 const FLAVOR = [
   [
-    'Doing my own research',
-    'Just asking questions',
-    'Starting from the conclusion',
-    'Trusting my gut',
-    'Connecting the dots',
-    'Reading between the lines',
-    'Assuming the worst',
+    ['Doing my own research', 'Did my own research'],
+    ['Just asking questions', 'Just asked questions'],
+    ['Starting from the conclusion', 'Started from the conclusion'],
+    ['Trusting my gut', 'Trusted my gut'],
+    ['Connecting the dots', 'Connected the dots'],
+    ['Reading between the lines', 'Read between the lines'],
+    ['Assuming the worst', 'Assumed the worst'],
   ],
   [
-    'Opening forty tabs',
-    'Skipping to “Controversy”',
-    'Reading the talk page drama',
-    'Going down the rabbit hole',
-    'Reading the first line only',
-    'Ignoring the footnotes',
+    ['Opening forty tabs', 'Opened forty tabs'],
+    ['Skipping to “Controversy”', 'Skipped to “Controversy”'],
+    ['Reading the talk page drama', 'Read the talk page drama'],
+    ['Going down the rabbit hole', 'Went down the rabbit hole'],
+    ['Reading the first line only', 'Read the first line only'],
+    ['Ignoring the footnotes', 'Ignored the footnotes'],
   ],
   [
-    'Tossing the inconvenient bits',
-    'Picking the ripest cherries',
-    'Keeping what sounds bad',
-    'Deleting the nuance',
-    'Ignoring the boring parts',
+    ['Tossing the inconvenient bits', 'Tossed the inconvenient bits'],
+    ['Picking the ripest cherries', 'Picked the ripest cherries'],
+    ['Keeping what sounds bad', 'Kept what sounds bad'],
+    ['Deleting the nuance', 'Deleted the nuance'],
+    ['Ignoring the boring parts', 'Ignored the boring parts'],
   ],
   [
-    'Quoting the scary half',
-    'Cropping the quotes',
-    'Underlining “allegedly”',
-    'Citing aggressively',
-    'Losing the context',
+    ['Quoting the scary half', 'Quoted the scary half'],
+    ['Cropping the quotes', 'Cropped the quotes'],
+    ['Underlining “allegedly”', 'Underlined “allegedly”'],
+    ['Citing aggressively', 'Cited aggressively'],
+    ['Losing the context', 'Lost the context'],
   ],
   [
-    'Typing in ALL CAPS',
-    'Adding the word BOMBSHELL',
-    'Removing all nuance',
-    'Adding “experts say”',
-    'Writing for your uncle',
-    'Asking what THEY are hiding',
+    ['Typing in ALL CAPS', 'Typed it in ALL CAPS'],
+    ['Adding the word BOMBSHELL', 'Added the word BOMBSHELL'],
+    ['Removing all nuance', 'Removed all nuance'],
+    ['Adding “experts say”', 'Added “experts say”'],
+    ['Writing for your uncle', 'Wrote it for your uncle'],
+    ['Asking what THEY are hiding', 'Asked what THEY are hiding'],
   ],
   [
-    'Zooming. Enhancing.',
-    'Finding a grainy photo',
-    'Circling things in red',
-    'Adding a sinister arrow',
-    'Making it black and white',
+    ['Zooming. Enhancing.', 'Zoomed. Enhanced.'],
+    ['Finding a grainy photo', 'Found a grainy photo'],
+    ['Circling things in red', 'Circled things in red'],
+    ['Adding a sinister arrow', 'Added a sinister arrow'],
+    ['Making it black and white', 'Made it black and white'],
   ],
 ];
 
@@ -324,7 +324,7 @@ export function CaseBuilder({ stage, found, ready, onVerdict, failed = null, onR
           return (
             <li key={step} className={`case-step ${isDone ? 'is-done' : 'is-active case-now'}`}>
               <span className="case-step-text">
-                {isDone ? <DoneLine label={row.label} animate={!reducedMotion()} /> : <FlavorLine text={flavors[i]} sound={sound} />}
+                {isDone ? <DoneLine label={flavors[i][1]} animate={!reducedMotion()} /> : <FlavorLine text={flavors[i][0]} sound={sound} />}
               </span>
               {isDone && <span className="case-step-stamp">{shown.stamps[i]}</span>}
             </li>

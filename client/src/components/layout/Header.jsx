@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { api } from '../../api/client.js';
 import { FeedbackModal } from './FeedbackModal.jsx';
-import { SoundToggle } from '../../skins/crt/CrtEffects.jsx';
+import { SoundMenuItem } from '../../skins/crt/CrtEffects.jsx';
 
 const DATELINE_DATE = new Date().toLocaleDateString('en-US', {
   weekday: 'long',
@@ -68,7 +68,6 @@ export function Header() {
         <span>{DATELINE_DATE}</span>
         <span>Every belief, independently confirmed</span>
       </div>
-      <SoundToggle />
       <div className="site-nav-menu" ref={menuRef}>
         <button
           type="button"
@@ -129,6 +128,7 @@ export function Header() {
             >
               Give feedback
             </button>
+            <SoundMenuItem />
             {isGuest ? (
               <>
                 <Link to="/login" state={returnTo} onClick={() => setIsOpen(false)}>

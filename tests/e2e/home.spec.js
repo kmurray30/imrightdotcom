@@ -101,11 +101,12 @@ test.describe('Home page: idea-input form', () => {
     await page.locator('.belief-input').fill('pigeons are government surveillance drones');
     await page.getByRole('button', { name: 'Go', exact: true }).click();
 
-    // A line per step: done ones show the step's name and a stamp of what it
+    // A line per step: done ones show their line and a stamp of what it
     // found; the running one, flavor text.
     const steps = page.locator('.case-step');
     await expect(steps.nth(0)).toHaveClass(/is-done/);
-    await expect(steps.nth(0)).toContainText('Find the angle');
+    // A done row keeps its line, in the past tense.
+    await expect(steps.nth(0)).toContainText(/Did my own|Just asked|Started from|Trusted my|Connected the|Read between|Assumed the/);
     // The first step is stamped on time, with its count if it's in by then.
     await expect(steps.nth(0).locator('.case-step-stamp')).toHaveText(/2 angles|locked in/);
     await expect(steps.nth(1).locator('.case-step-stamp')).toHaveText('23 pages');

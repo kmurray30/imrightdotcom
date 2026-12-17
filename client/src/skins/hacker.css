@@ -1147,21 +1147,9 @@
   visibility: hidden;
 }
 
-/* The CRT's speaker button in the header (skins/crt/CrtEffects.jsx). */
-:root[data-skin='hacker'] .sound-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
-  margin-left: auto;
-  margin-right: 0.6rem;
-  color: var(--phosphor);
-}
-
-:root[data-skin='hacker'] .sound-toggle[aria-pressed='false'] {
-  color: var(--muted);
+/* The sound item in the menu (skins/crt/CrtEffects.jsx): dimmed when off. */
+:root[data-skin='hacker'] .site-nav-dropdown .sound-toggle[aria-pressed='false'] {
+  opacity: 0.55;
 }
 
 /* The colour fade and smack (skins/crt/colorGlitch.js): a click-through
