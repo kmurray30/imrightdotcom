@@ -755,13 +755,52 @@ test.describe('Admin regenerate', () => {
       })
     );
     await regenerate.click();
-    await dialog.getByRole('button', { name: 'Regenerate' }).click();
+    await dialog.getByRole('button', { name: 'Whole article' }).click();
     await expect(page.getByRole('button', { name: 'Regenerating…' })).toBeDisabled();
     await expect(page.locator('.article-status')).toContainText('Regenerating');
     expect(started).toBe(1);
     await expect(page.locator('.article-headline')).toHaveText('A Freshly Regenerated Headline', { timeout: 10000 });
     await expect(page.locator('.toast')).toHaveText('Article regenerated');
     await expect(page.locator('.article-status')).toHaveCount(0);
+  });
+
+  test('an admin can reroll just the title, and the page shows the new one', async ({ page }) => {
+    const owner = await seedGuestUser();
+    const article = await seedArticle({ ownerUserId: owner.id, claim: 'regenerate fixture claim' });
+    const { user: admin } = await signupViaApi(page);
+    await makeAdmin(admin.id);
+    await page.goto(article.url);
+    const original = await (await page.request.get(`/api/articles/${article.id}`)).json();
+
+    // The real call would ask the headline model: answer it ourselves, with the article and a new title.
+    let wholeRuns = 0;
+    await page.route(`**/api/articles/${article.id}/regenerate`, (route) => {
+      wholeRuns += 1;
+      route.fulfill({ status: 202, json: { regeneration: { status: 'running' } } });
+    });
+    await page.route(`**/api/articles/${article.id}/regenerate-headline`, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      route.fulfill({
+        json: {
+          article: {
+            ...original.article,
+            updatedAt: new Date().toISOString(),
+            regeneration: null,
+            articleData: { ...original.article.articleData, headline: 'A Brand New Clickbait Title' },
+          },
+        },
+      });
+    });
+
+    await page.getByRole('button', { name: 'Regenerate article' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('Just the title');
+    await dialog.getByRole('button', { name: 'Just the title' }).click();
+    await expect(page.locator('.article-status')).toContainText('Writing a new title');
+    await expect(page.locator('.article-headline')).toHaveText('A Brand New Clickbait Title');
+    await expect(page.locator('.toast')).toHaveText('New title');
+    await expect(page.locator('.article-status')).toHaveCount(0);
+    expect(wholeRuns).toBe(0);
   });
 
   test('a regeneration keeps going without the page: coming back shows it still running, or why it failed', async ({ page }) => {

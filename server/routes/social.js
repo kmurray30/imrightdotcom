@@ -14,6 +14,7 @@ import { buildHtml as buildDebugHtml } from '../../pipeline/debug-view/index.js'
 import * as Articles from '../data/articles.js';
 import { setListing } from '../data/listing.js';
 import { canRerun, regenerateArticle, regenerationState, rerunListedArticles } from '../data/rerun.js';
+import { rerollHeadline } from '../data/headline-backfill.js';
 import { getSpanIndex } from '../../pipeline/stages/wiki_searcher/spanIndex.js';
 import * as Feedback from '../data/feedback.js';
 
@@ -270,6 +271,22 @@ socialRouter.post('/articles/:id/regenerate', requireAdmin, async (req, res, nex
     if (!article) throw new HttpError(404, 'article_not_found');
     regenerateArticle({ articleId: article.id, claimText: article.claimText });
     res.status(202).json({ regeneration: await regenerationState(article.id) });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/** Admin: a new headline for the article as it is (about 15 s; the text stays). Answers with the
+ * updated article, or 422 if the model wouldn't write one. */
+socialRouter.post('/articles/:id/regenerate-headline', requireAdmin, async (req, res, next) => {
+  try {
+    if (!canRerun()) throw new HttpError(503, 'pipeline_unavailable');
+    const article = await Articles.getArticleById(req.params.id, req.user?.id);
+    if (!article) throw new HttpError(404, 'article_not_found');
+    const headline = await rerollHeadline({ articleId: article.id, claimText: article.claimText, articleData: article.articleData });
+    if (!headline) throw new HttpError(422, 'no_headline');
+    const updated = await Articles.getArticleById(article.id, req.user?.id);
+    res.json({ article: { ...updated, regeneration: await regenerationState(article.id) } });
   } catch (error) {
     next(error);
   }
