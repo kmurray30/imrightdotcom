@@ -11,10 +11,10 @@ async function pickSort(page, label) {
 }
 
 test.describe('Discover feed', () => {
-  test('C15: a guest sees the feed with no Discover/Following tabs', async ({ page }) => {
+  test('C15: a guest sees the Discover tab, but no Following tab', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.article-card').first()).toBeVisible();
-    await expect(page.locator('.discover-tabs')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Discover' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Following' })).toHaveCount(0);
   });
 
   test('Discover tab lists articles newest-first', async ({ page }) => {
