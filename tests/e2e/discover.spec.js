@@ -11,10 +11,10 @@ async function pickSort(page, label) {
 }
 
 test.describe('Discover feed', () => {
-  test('C15: shows Discover and Following tabs', async ({ page }) => {
+  test('C15: a guest sees the feed with no Discover/Following tabs', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Discover' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
+    await expect(page.locator('.article-card').first()).toBeVisible();
+    await expect(page.locator('.discover-tabs')).toHaveCount(0);
   });
 
   test('Discover tab lists articles newest-first', async ({ page }) => {
@@ -46,8 +46,7 @@ test.describe('Discover feed', () => {
   test('Discover sort control: Newest is selected by default, hidden on Following and while searching', async ({
     page,
   }) => {
-    // Following is disabled for a guest (see C18), so a real account is
-    // needed here to actually switch to it.
+    // A guest has no Following tab (see C15), so this needs an account.
     await signupViaApi(page);
     await page.goto('/');
     const sortToggle = page.locator('.discover-sort-toggle');
@@ -183,18 +182,6 @@ test.describe('Discover feed', () => {
     await expect(card.locator('.article-card-stats')).toContainText('👁 2');
   });
 
-
-  test('C18: Following tab is disabled for a guest, with an inline sign-up prompt', async ({ page }) => {
-    await page.goto('/');
-    const followingTab = page.getByRole('button', { name: 'Following' });
-    await expect(followingTab).toBeDisabled();
-    await followingTab.click({ force: true });
-    // Disabled buttons don't fire onClick, so the tab never actually
-    // switches — but React still renders the guest-prompt copy is only
-    // shown once the tab *is* active; assert it does NOT falsely show
-    // before switching, then confirm the disabled title attribute exists.
-    await expect(followingTab).toHaveAttribute('title', /Sign up to follow/);
-  });
 
   test('C19: Following tab shows a followed user\'s public articles for a logged-in user', async ({ page }) => {
     const { user } = await signupViaApi(page);

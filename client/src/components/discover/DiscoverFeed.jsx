@@ -98,6 +98,12 @@ export function DiscoverFeed({ boot = false }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, seed, sort, activeQuery]);
 
+  // Signing out on Following goes back to Discover (a guest has no tabs).
+  useEffect(() => {
+    if (isGuest && tab === 'following') switchTab('discover');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isGuest, tab]);
+
   function switchTab(nextTab) {
     if (nextTab === tab) return;
     setTab(nextTab);
@@ -124,22 +130,16 @@ export function DiscoverFeed({ boot = false }) {
 
   return (
     <section className="discover-feed" ref={feedRef} data-boot={boot ? '' : undefined}>
-      <div className="discover-tabs">
-        <button type="button" className={tab === 'discover' ? 'is-active' : ''} onClick={() => switchTab('discover')}>
-          Discover
-        </button>
-        <button
-          type="button"
-          className={tab === 'following' ? 'is-active' : ''}
-          onClick={() => switchTab('following')}
-          disabled={isGuest}
-          title={isGuest ? 'Sign up to follow people and see their articles here' : undefined}
-        >
-          Following
-        </button>
-      </div>
-      {isGuest && tab === 'following' && (
-        <p className="guest-prompt-inline">Sign up to follow people and see their articles here.</p>
+      {/* Following needs an account, so a guest gets no tabs: just the feed. */}
+      {!isGuest && (
+        <div className="discover-tabs">
+          <button type="button" className={tab === 'discover' ? 'is-active' : ''} onClick={() => switchTab('discover')}>
+            Discover
+          </button>
+          <button type="button" className={tab === 'following' ? 'is-active' : ''} onClick={() => switchTab('following')}>
+            Following
+          </button>
+        </div>
       )}
 
       <form className="discover-search" onSubmit={handleSearchSubmit}>
