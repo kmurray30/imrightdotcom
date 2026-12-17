@@ -2643,35 +2643,23 @@ select {
   100% { clip-path: inset(-40px -40px -40px -40px); filter: blur(0) brightness(1); }
 }
 
-/* The landing page builds itself in the same way (data-boot on the feed, set
- * by DiscoverFeed in the glitch-text skins; see useCardBoot.js): the feed
- * waits for the home title to finish typing, its tabs and search print in,
- * then each card boots as it scrolls in: it prints in left to right, its photo
- * loads top-down and its headline decodes. */
-.discover-feed[data-boot='wait'] > * {
-  visibility: hidden;
-}
-
-.discover-feed[data-boot='go'] > :is(.discover-tabs, .discover-search, .guest-prompt-inline) {
-  animation: boot-print 0.42s steps(16, end) backwards;
-}
-
-.discover-feed[data-boot='go'] > .discover-search {
-  animation-delay: 0.12s;
-}
-
+/* The home feed's cards build themselves in as they scroll into view
+ * (data-boot on the feed, set by DiscoverFeed in the glitch-text skins; see
+ * useCardBoot.js): a card prints in left to right, its photo loads top-down
+ * and its headline decodes. Cards already on screen when the feed arrives are
+ * simply there, so nothing pulls the eye away from the title. */
 .discover-feed[data-boot] .article-card:not(.is-booted) {
   visibility: hidden;
 }
 
-.discover-feed[data-boot] .article-card.is-booted {
+.discover-feed[data-boot] .article-card.is-booted:not(.is-instant) {
   animation: boot-print 0.36s steps(14, end) backwards;
 }
 
-.discover-feed[data-boot] .article-card.is-booted .photo-frame-thumbnail {
+.discover-feed[data-boot] .article-card.is-booted:not(.is-instant) .photo-frame-thumbnail {
   animation: boot-photo 0.8s steps(10, end) 0.18s backwards;
 }
 
-.discover-feed[data-boot] .article-card.is-booted :is(.article-card-byline, .article-card-stats) {
+.discover-feed[data-boot] .article-card.is-booted:not(.is-instant) :is(.article-card-byline, .article-card-stats) {
   animation: boot-print 0.36s steps(14, end) 0.5s backwards;
 }
