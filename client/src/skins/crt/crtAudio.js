@@ -169,8 +169,8 @@ function thump(t, freq = 70, peak = 0.9, decay = 0.35) {
 
 // Static: a burst of uneven noise. `attack` fades it in rather than letting
 // it hit at full level (what makes people jump); `highFreq` takes the hiss
-// off the top.
-function crackle(t, duration, peak, lowFreq = 2500, { attack = 0, highFreq = 0 } = {}) {
+// off the top; a smaller `grainMs` makes it finer and crisper.
+function crackle(t, duration, peak, lowFreq = 2500, { attack = 0, highFreq = 0, grainMs = 20 } = {}) {
   const src = noiseSource();
   const hp = ctx.createBiquadFilter();
   hp.type = 'highpass';
@@ -185,7 +185,7 @@ function crackle(t, duration, peak, lowFreq = 2500, { attack = 0, highFreq = 0 }
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, t);
   // Static is uneven: a burst of random spikes, not a smooth swell.
-  const steps = Math.max(4, Math.floor(duration / 0.02));
+  const steps = Math.max(4, Math.floor(duration / (grainMs / 1000)));
   for (let i = 0; i <= steps; i++) {
     const at = (i / steps) * duration;
     const fadeIn = attack ? Math.min(1, at / attack) : 1;
@@ -300,12 +300,14 @@ export function smack() {
   bump.frequency.setValueAtTime(90, t);
   bump.frequency.exponentialRampToValueAtTime(55, t + 0.12);
   bg.gain.setValueAtTime(0.0001, t);
-  bg.gain.exponentialRampToValueAtTime(0.3, t + 0.025);
+  bg.gain.exponentialRampToValueAtTime(0.16, t + 0.025);
   bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
   bump.connect(bg).connect(master);
   bump.start(t);
   bump.stop(t + 0.35);
-  crackle(t, 0.45, 0.22, 1500, { attack: 0.04, highFreq: 5000 });
+  // The static: as soft as ever, but crisp: brighter, finer-grained and
+  // quicker to hit than a muffled rumble.
+  crackle(t, 0.32, 0.1, 2800, { attack: 0.006, highFreq: 11000, grainMs: 6 });
   // A faint rising chirp as the colour comes back.
   const chirp = ctx.createOscillator();
   const cg = ctx.createGain();
@@ -313,7 +315,7 @@ export function smack() {
   chirp.frequency.setValueAtTime(400, t + 0.03);
   chirp.frequency.exponentialRampToValueAtTime(1600, t + 0.16);
   cg.gain.setValueAtTime(0.0001, t + 0.03);
-  cg.gain.exponentialRampToValueAtTime(0.036, t + 0.06);
+  cg.gain.exponentialRampToValueAtTime(0.018, t + 0.06);
   cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
   chirp.connect(cg).connect(master);
   chirp.start(t + 0.03);

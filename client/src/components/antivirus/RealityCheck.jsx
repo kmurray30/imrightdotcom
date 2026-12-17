@@ -25,8 +25,8 @@ import './realityCheck.css';
 const PRODUCT_NAME = 'RealityCheck';
 
 const SKIM_WORDS_PER_SEC = 6.25;
-const SKIM_MIN_MS = 4000;
-const SKIM_MAX_MS = 20000;
+const SKIM_MIN_MS = 5000;
+const SKIM_MAX_MS = 10000;
 // A section only counts as being read while this share of it is on screen
 // (or, for one taller than the screen, while it fills this share of the screen).
 const READING_SHARE = 2 / 3;
