@@ -195,3 +195,14 @@ test('when the headline writer fails, the article keeps its own headline', async
     headlineReply = () => ({ headline: NEW_HEADLINE });
   }
 });
+
+test('a refusal from the headline writer is not used as the headline', async () => {
+  headlineReply = () => ({ headline: "I can't write a headline that sells a false claim as proven." });
+  try {
+    let ready = null;
+    await runPipeline('5G towers cause cancer', { onPageReady: (slug, articleData) => (ready = articleData) });
+    assert.equal(ready.headline, 'The 5G Files');
+  } finally {
+    headlineReply = () => ({ headline: NEW_HEADLINE });
+  }
+});

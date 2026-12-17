@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { getDb } from '../db/index.js';
 import { runWithInteractionContext } from '../../lib/interaction-context.js';
-import { writeHeadline, withHeadline, HEADLINE_VERSION } from '../../pipeline/stages/headline_writer/index.js';
+import { writeHeadline, withHeadline, HEADLINE_VERSION, REFUSAL } from '../../pipeline/stages/headline_writer/index.js';
 
 /* New clickbait headlines (pipeline/stages/headline_writer) for the listed public articles that
  * have one from older rules. Hidden, pending and private articles keep theirs. The headline an
@@ -40,11 +40,34 @@ export function stopHeadlineBackfill() {
   stopping = true;
 }
 
+/** Puts back the old headline where the model's refusal was saved as the headline (before refusals
+ * were caught). Returns how many were put back. */
+export async function restoreRefusedHeadlines(db) {
+  const { rows } = await db.execute(sql`
+    SELECT id, article_data->>'headline' AS headline FROM articles
+    WHERE article_data ? 'original_headline' AND coalesce(btrim(article_data->>'original_headline'), '') <> ''
+  `);
+  let restored = 0;
+  for (const row of rows.filter((r) => REFUSAL.test(r.headline ?? ''))) {
+    const { rows: updated } = await db.execute(sql`
+      UPDATE articles
+      SET article_data = article_data || jsonb_build_object('headline', article_data->'original_headline', 'headline_refused', true),
+          updated_at = now()
+      WHERE id = ${row.id} AND article_data->>'headline' = ${row.headline}
+      RETURNING id
+    `);
+    restored += updated.length;
+  }
+  if (restored > 0) console.log(`[headlines] put back ${restored} headline(s) where a refusal had been saved`);
+  return restored;
+}
+
 export async function backfillHeadlines({ write = writeHeadline, db = getDb() } = {}) {
   if (!db || !canBackfillHeadlines()) return;
   stopping = false;
+  await restoreRefusedHeadlines(db);
   let lastId = '00000000-0000-0000-0000-000000000000';
-  const counts = { done: 0, failed: 0 };
+  const counts = { done: 0, refused: 0, failed: 0 };
   while (!stopping) {
     const { rows } = await db.execute(sql`
       SELECT id, claim_text AS "claimText", article_data AS "articleData" FROM articles
@@ -67,7 +90,17 @@ export async function backfillHeadlines({ write = writeHeadline, db = getDb() } 
                 { interactionId: `headline-${row.id}`, visitorId: null, sessionId: null, trafficClass: 'backfill' },
                 () => write(row.articleData, row.claimText)
               ));
-            if (!headline) throw new Error('no headline came back');
+            if (!headline) {
+              // The model wouldn't write one (or answered with something that isn't one): the article
+              // keeps its headline, and isn't asked again at every start.
+              await db.execute(sql`
+                UPDATE articles
+                SET article_data = article_data || ${JSON.stringify({ headline_version: HEADLINE_VERSION, headline_refused: true })}::jsonb
+                WHERE id = ${row.id}
+              `);
+              counts.refused += 1;
+              return;
+            }
             const { headline: newHeadline, original_headline, headline_version } = withHeadline(row.articleData, headline);
             // Only onto the headline it replaces: a re-run (rerun.js) may have replaced the article meanwhile.
             const { rows: updated } = await db.execute(sql`
@@ -86,8 +119,10 @@ export async function backfillHeadlines({ write = writeHeadline, db = getDb() } 
       );
     }
   }
-  if (counts.done + counts.failed > 0) {
-    console.log(`[headlines] backfill pass: ${counts.done} headlines rewritten, ${counts.failed} failed (retried next start)`);
+  if (counts.done + counts.refused + counts.failed > 0) {
+    console.log(
+      `[headlines] backfill pass: ${counts.done} headlines rewritten, ${counts.refused} refused (kept), ${counts.failed} failed (retried next start)`
+    );
   }
   return counts;
 }

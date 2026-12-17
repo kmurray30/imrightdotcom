@@ -34,11 +34,15 @@ function articleText(article, topic) {
   return [`Claim: ${topic}`, `Intro: ${plain(article?.intro)}`, ...sections].join('\n\n');
 }
 
+// The model talking to us instead of writing one ("I can't write a headline that..."): not a headline.
+export const REFUSAL = /^(?:i\b|i'm\b|i’m\b|sorry\b|as an ai\b|unfortunately\b)|\b(?:i can(?:'|’)?t|i cannot|i won(?:'|’)t|i will not|i'm not able|i’m not able|i am not able|unable to)\b|\bheadline\b/i;
+
 /** A usable headline from the model's answer, or null: one line of text, without wrapping quotes. */
 export function cleanHeadline(value) {
   if (typeof value !== 'string') return null;
   const headline = value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').replace(/\s+/g, ' ').trim();
   if (!headline || headline.length > MAX_LENGTH || /[\r\n]/.test(value.trim())) return null;
+  if (REFUSAL.test(headline)) return null;
   return headline;
 }
 
