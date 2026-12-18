@@ -18,6 +18,20 @@ const SYSTEM_PROMPT = fs.readFileSync(
   'utf8'
 ).trim();
 
+/** One section's alert, from the model's JSON. A section that checks out
+ * (verdict 'clean') is marked `verdict: 'clean'` and has no error type;
+ * anything else is an ordinary alert, as before verdicts existed. */
+export function toCounterargument(parsed) {
+  const clean = asText(parsed?.verdict).trim().toLowerCase() === 'clean';
+  const item = {
+    type: clean ? '' : asText(parsed?.type),
+    blurb: asText(parsed?.blurb),
+    analysis: asText(parsed?.analysis),
+  };
+  if (clean) item.verdict = 'clean';
+  return item;
+}
+
 /**
  * Generate counterarguments for each body section of the article.
  * Uses one Grok call per section to guarantee exactly N results, all made at once.
@@ -30,7 +44,7 @@ const SYSTEM_PROMPT = fs.readFileSync(
  * @param {string} [options.systemPrompt] - System prompt override (defaults to system_prompt.txt's contents)
  * @param {function} [options.onText] - Streams each section's response: (textSoFar, { index, heading })
  * @param {function} [options.onRawCapture] - Called once (after the per-section loop) with { rawInput: {topic, sections}, rawOutput } — same data the disk-write branch below captures, for callers (e.g. Workshop) that need it without passing a slug
- * @returns {Promise<{ counterarguments: Array<{ type: string, blurb: string, analysis: string }> }>}
+ * @returns {Promise<{ counterarguments: Array<{ type: string, blurb: string, analysis: string, verdict?: 'clean' }> }>}
  */
 export async function generateCounterarguments(article, topic, slug = null, options = {}) {
   const sections = article?.sections ?? [];
@@ -60,7 +74,7 @@ This section only (debunk just this one):
 [Section ${index + 1}] ${heading}
 ${sectionText}
 
-Return the JSON object described in your instructions: type, blurb and analysis.`;
+Return the JSON object described in your instructions: verdict, type, blurb and analysis.`;
 
       const messages = [
         { role: 'system', content: systemPrompt },
@@ -79,7 +93,7 @@ Return the JSON object described in your instructions: type, blurb and analysis.
           rawInput,
           rawOutput: { sectionIndex: index, heading, rawContent },
           // Text, whatever shape the model used (a list of paragraphs, say): the article renders strings.
-          counterargument: { type: asText(parsed?.type), blurb: asText(parsed?.blurb), analysis: asText(parsed?.analysis) },
+          counterargument: toCounterargument(parsed),
         };
       } catch (sectionError) {
         console.error(`Warning: counterarguer failed for section ${index + 1} ("${heading}"): ${sectionError.message}`);

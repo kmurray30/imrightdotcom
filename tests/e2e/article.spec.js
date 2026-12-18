@@ -153,7 +153,7 @@ test.describe('Article page', () => {
     // The guest gate intercepts before any state change.
     await toggle.click();
     await expect(page.locator('.modal')).toBeVisible();
-    await expect(page.locator('.modal')).toContainText('Sign up to make this article public.');
+    await expect(page.locator('.modal')).toContainText('Make a free account to put your article on the public feed.');
     // Clicking never actually toggled it — still Private once the modal's dismissed.
     await page.locator('.modal button', { hasText: 'Not now' }).click();
     await expect(toggle).toContainText('Private');
@@ -289,7 +289,7 @@ test.describe('Article page', () => {
     await expect(bookmarkButton).toBeVisible();
     await bookmarkButton.click();
     await expect(page.locator('.modal')).toBeVisible();
-    await expect(page.locator('.modal')).toContainText('Sign up to bookmark this.');
+    await expect(page.locator('.modal')).toContainText('Make a free account to bookmark articles');
     await page.locator('.modal button', { hasText: 'Not now' }).click();
     await expect(bookmarkButton).not.toHaveClass(/is-bookmarked/);
   });
@@ -358,6 +358,26 @@ test.describe('Article page', () => {
     });
   });
 
+  test('D37b: a section that checks out gets a green "No BS detected" strip', async ({ page }) => {
+    const owner = await seedGuestUser();
+    const article = await seedArticle({ ownerUserId: owner.id, withCounterarguments: false });
+    await mergeArticleData(article.id, {
+      counterarguments: [
+        { verdict: 'clean', type: '', blurb: 'Yep, this part is true.', analysis: 'The source says exactly this.' },
+        { type: 'Strawman', blurb: 'Nobody said that.', analysis: 'a' },
+      ],
+    });
+    await page.goto(article.url);
+    await page.locator('.article-section').first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
+
+    const alert = page.locator('.article-section').first().locator('.rc-alert');
+    await expect(alert).toHaveClass(/is-clean/, { timeout: 20000 });
+    await expect(alert.locator('.rc-strip-text')).toHaveText('No BS detected: Checks out');
+    await alert.locator('.rc-strip').click();
+    await expect(alert.locator('.rc-report-head')).toHaveText('Yep, this part is true.');
+    await expect(alert.locator('.rc-check')).toBeVisible();
+  });
+
   test('D38+D41: guest sees the real comment composer, gated behind a sign-up prompt on submit, and an empty state with no comments', async ({
     page,
   }) => {
@@ -371,7 +391,7 @@ test.describe('Article page', () => {
     await composer.locator('textarea').fill('a guest comment attempt');
     await composer.getByRole('button', { name: 'Post' }).click();
     await expect(page.locator('.modal')).toBeVisible();
-    await expect(page.locator('.modal')).toContainText('Sign up to comment.');
+    await expect(page.locator('.modal')).toContainText('Make a free account to comment on articles.');
     await page.locator('.modal button', { hasText: 'Not now' }).click();
     // Dismissing the prompt never actually posted it.
     await expect(page.locator('.comment-item')).toHaveCount(0);

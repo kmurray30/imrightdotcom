@@ -15,6 +15,9 @@
   --rc-red: #c7261b;
   --rc-red-light: #e8562a;
   --rc-accent: #1f5fbf;
+  --rc-green: #24873f;
+  --rc-green-light: #45b765;
+  --rc-green-ink: #17652d;
   display: block;
   font-family: Tahoma, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   font-size: 14px;
@@ -171,6 +174,24 @@
   font-size: 14.5px;
   line-height: 1.55;
   color: var(--rc-ink-soft);
+}
+
+/* All clear: a section that checks out. Same window, green instead of red. */
+:is(#rc-none, .rc-scope) .rc-alert.is-clean {
+  border-left-color: var(--rc-green);
+}
+
+:is(#rc-none, .rc-scope) .is-clean .rc-strip-badge {
+  background: linear-gradient(to bottom, var(--rc-green-light), var(--rc-green));
+}
+
+:is(#rc-none, .rc-scope) .is-clean .rc-strip-kind,
+:is(#rc-none, .rc-scope) .is-clean .rc-report-blurb {
+  color: var(--rc-green-ink);
+}
+
+:is(#rc-none, .rc-scope) .rc-check {
+  flex: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

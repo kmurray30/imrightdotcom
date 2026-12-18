@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { alertChime } from '../../skins/crt/crtAudio.js';
+import { alertChime, cleanChime } from '../../skins/crt/crtAudio.js';
 import './realityCheck.css';
 
 /* RealityCheck: the counterarguments, shown as alerts from a fake antivirus.
@@ -18,6 +18,9 @@ import './realityCheck.css';
  *     it opens the rest right there, under the section, so the criticism and
  *     the text it criticises can be read together: the blunt correction by a
  *     warning sign, then the explanation. Clicking again folds it back.
+ *   - A section that actually checks out (verdict 'clean': people do try
+ *     true claims) gets a green strip instead: "No BS detected: Checks out",
+ *     opening to what holds up and why.
  *
  * Use: const rc = useRealityCheck(...), then a <SectionThreat> at the end of
  * every section. */
@@ -36,6 +39,11 @@ const TICK_MS = 250;
 const SLOT_MARGIN = 40;
 
 const FALLBACK_KIND = 'Suspicious Claim';
+const CLEAN_KIND = 'Checks out';
+
+function isClean(item) {
+  return item?.verdict === 'clean';
+}
 
 /** The kind of error ("Cherry-Picking"). Older alerts have a longer threat
  * name instead. */
@@ -46,6 +54,15 @@ function kindOf(item) {
 function skimMs(section) {
   const words = (section?.textContent ?? '').split(/\s+/).filter(Boolean).length;
   return Math.min(SKIM_MAX_MS, Math.max(SKIM_MIN_MS, (words / SKIM_WORDS_PER_SEC) * 1000));
+}
+
+function CheckIcon({ size = 34 }) {
+  return (
+    <svg className="rc-check" viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+      <circle cx="24" cy="24" r="21" fill="#2e9e4f" stroke="#1d6b34" strokeWidth="2" />
+      <path d="m14.5 24.5 6.5 6.5 12.5-13" fill="none" stroke="#fff" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 function ShieldIcon({ size = 16 }) {
@@ -107,7 +124,8 @@ export function useRealityCheck({ articleRef, counterarguments, ready = true }) 
         popped = true;
         nextAllowed = now + GAP_MS;
         setShown((list) => [...list, index]);
-        alertChime();
+        if (isClean(counterarguments[index])) cleanChime();
+        else alertChime();
       }
     };
 
@@ -124,6 +142,7 @@ export function SectionThreat({ index, item, rc }) {
   const [open, setOpen] = useState(false);
   const visible = Boolean(item?.blurb) && rc.shown.includes(index);
   const reportId = `rc-report-${index}`;
+  const clean = isClean(item);
 
   if (!visible) return <div className="rc-slot" data-index={index} />;
 
@@ -135,20 +154,31 @@ export function SectionThreat({ index, item, rc }) {
   return (
     <div className="rc-slot" data-index={index}>
       <div className="rc-scope">
-        <aside className={`rc-alert${open ? ' is-open' : ''}`} aria-label={`${PRODUCT_NAME} alert`}>
+        <aside
+          className={`rc-alert${clean ? ' is-clean' : ''}${open ? ' is-open' : ''}`}
+          aria-label={`${PRODUCT_NAME} ${clean ? 'all clear' : 'alert'}`}
+        >
           <button type="button" className="rc-strip" aria-expanded={open} aria-controls={reportId} onClick={() => setOpen((o) => !o)}>
             <span className="rc-strip-badge">
               <ShieldIcon size={13} />
             </span>
             <span className="rc-strip-text">
-              BS detected: <strong className="rc-strip-kind">{kindOf(item)}</strong>
+              {clean ? (
+                <>
+                  No BS detected: <strong className="rc-strip-kind">{CLEAN_KIND}</strong>
+                </>
+              ) : (
+                <>
+                  BS detected: <strong className="rc-strip-kind">{kindOf(item)}</strong>
+                </>
+              )}
             </span>
             <span className="rc-strip-action">{open ? 'Hide' : 'Why?'}</span>
           </button>
           {open && (
             <div className="rc-report" id={reportId}>
               <div className="rc-report-head">
-                <WarningIcon size={28} />
+                {clean ? <CheckIcon size={28} /> : <WarningIcon size={28} />}
                 <p className="rc-report-blurb">{item.blurb}</p>
               </div>
               {paragraphs.map((text, i) => (

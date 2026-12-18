@@ -469,6 +469,26 @@ export function alertChime() {
   });
 }
 
+/** RealityCheck giving a section the all clear: the alert's two notes,
+ * rising instead of falling. */
+export function cleanChime() {
+  if (!ctx || muted || !enabled || ctx.state !== 'running') return;
+  const t = ctx.currentTime + 0.01;
+  [
+    [740, 0],
+    [988, 0.13],
+  ].forEach(([freq, at]) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    envelope(g, t + at, 0.015, 0.45, 0.6);
+    osc.connect(g).connect(master);
+    osc.start(t + at);
+    osc.stop(t + at + 0.7);
+  });
+}
+
 /** A rubber stamp coming down on a case file (a stage of the article done):
  * a soft low thud with a papery slap on top. */
 export function stamp() {

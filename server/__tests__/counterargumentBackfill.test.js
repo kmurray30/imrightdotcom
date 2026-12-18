@@ -16,3 +16,8 @@ test('missing, short, or older alerts (no kind of error) are not', () => {
   assert.equal(counterargumentsComplete({ sections, counterarguments: [{ blurb: 'b', analysis: 'a' }, alert('X')] }), false);
   assert.equal(counterargumentsComplete({ sections, counterarguments: [alert(' '), alert('X')] }), false);
 });
+
+test('a section that checks out (no kind of error) is complete', () => {
+  const clean = { verdict: 'clean', type: '', blurb: 'Yep.', analysis: 'a' };
+  assert.equal(counterargumentsComplete({ sections, counterarguments: [clean, alert('X')] }), true);
+});

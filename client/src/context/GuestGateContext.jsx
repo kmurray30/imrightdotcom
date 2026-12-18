@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Modal } from '../components/ui/Modal.jsx';
 
 const GuestGateContext = createContext(null);
@@ -12,32 +12,68 @@ const GuestGateContext = createContext(null);
  * promptSignup() instead of performing the action, which pops this one
  * shared modal rather than hiding the control behind inline prompt text.
  */
+/* What each gated action says: a heading that names what they were after,
+ * and why an account gets it. Anything else gets the generic pair. */
+const PITCHES = {
+  'bookmark this': {
+    title: 'Save it for later',
+    body: 'Make a free account to bookmark articles and sort them into folders.',
+  },
+  comment: {
+    title: 'Join the conversation',
+    body: 'Make a free account to comment on articles.',
+  },
+  'follow people': {
+    title: 'Follow fellow researchers',
+    body: 'Make a free account to follow people and see what they uncover.',
+  },
+  'make this article public': {
+    title: 'Go public',
+    body: 'Make a free account to put your article on the public feed.',
+  },
+};
+
 export function GuestGateProvider({ children }) {
-  const [message, setMessage] = useState(null);
+  const [pitch, setPitch] = useState(null);
+  const location = useLocation();
 
   function promptSignup(actionText) {
-    setMessage(actionText ? `Sign up to ${actionText}.` : 'Sign up to do that.');
+    setPitch(
+      PITCHES[actionText] ?? {
+        title: 'Create a free account',
+        body: actionText ? `Sign up to ${actionText}.` : 'Sign up to do that.',
+      }
+    );
   }
 
   function close() {
-    setMessage(null);
+    setPitch(null);
   }
+
+  // Signing up or logging in comes straight back here.
+  const back = { from: `${location.pathname}${location.search}` };
 
   return (
     <GuestGateContext.Provider value={{ promptSignup }}>
       {children}
-      {message && (
-        <Modal onClose={close}>
-          <h3>Create a free account</h3>
-          <p>{message}</p>
+      {pitch && (
+        <Modal onClose={close} className="guest-gate" labelledBy="guest-gate-title">
+          <button type="button" className="guest-gate-close" aria-label="Close" onClick={close}>
+            ×
+          </button>
+          <h3 id="guest-gate-title">{pitch.title}</h3>
+          <p className="guest-gate-body">{pitch.body}</p>
           <div className="guest-gate-actions">
-            <Link to="/signup" className="button-primary" onClick={close}>
-              Sign up
+            <Link to="/signup" state={back} className="guest-gate-btn button-primary" onClick={close}>
+              Sign up free
             </Link>
-            <button type="button" onClick={close}>
-              Not now
-            </button>
+            <Link to="/login" state={back} className="guest-gate-btn guest-gate-login" onClick={close}>
+              Log in
+            </Link>
           </div>
+          <button type="button" className="guest-gate-dismiss" onClick={close}>
+            Not now
+          </button>
         </Modal>
       )}
     </GuestGateContext.Provider>

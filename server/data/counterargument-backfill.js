@@ -29,12 +29,15 @@ export function stopCounterargumentBackfill() {
   stopping = true;
 }
 
-/** True when every section has an alert that says what kind of error it is. */
+/** True when every section has an alert that says what kind of error it is,
+ * or that the section checks out (verdict 'clean', which has no kind). */
 export function counterargumentsComplete(articleData) {
   const sections = articleData?.sections ?? [];
   const alerts = articleData?.counterarguments;
   if (!Array.isArray(alerts) || alerts.length !== sections.length) return false;
-  return alerts.every((alert) => typeof alert?.type === 'string' && alert.type.trim() !== '');
+  return alerts.every(
+    (alert) => alert?.verdict === 'clean' || (typeof alert?.type === 'string' && alert.type.trim() !== '')
+  );
 }
 
 export async function backfillCounterarguments({ generate = generateCounterarguments } = {}) {
@@ -56,6 +59,7 @@ export async function backfillCounterarguments({ generate = generateCounterargum
           OR EXISTS (
             SELECT 1 FROM jsonb_array_elements(article_data->'counterarguments') AS alert
             WHERE coalesce(btrim(alert->>'type'), '') = ''
+              AND coalesce(alert->>'verdict', '') <> 'clean'
           )
         )
       ORDER BY id LIMIT ${BATCH}
