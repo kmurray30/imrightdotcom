@@ -62,6 +62,11 @@ const NO_CITATIONS = [];
 // The body's text blocks that decode as they scroll in (glitch-text skins).
 const DECODE_BLOCKS = '.article-intro, .article-section > h2, .article-paragraph, .article-conclusion';
 
+// A block resolves once its top is this far up from the bottom of the screen,
+// or after this long on screen.
+const DECODE_INTO_VIEW = '18%';
+const DECODE_ON_SCREEN_MS = 1200;
+
 /** In the glitch-text skins, each text block of the article starts as
  * scrambled glyphs and resolves as it scrolls into view (once). Blocks
  * already on screen are scrambled before the first paint and resolve in
@@ -72,10 +77,18 @@ function useDecodeOnScroll(articleRef, enabled, firstDelayMs = GLITCH.decodeFirs
     if (!enabled || !root || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return undefined;
     const started = new WeakSet();
     const cancels = [];
-    const run = (block, delay) => {
+    const held = new Map(); // block -> release, while it waits scrambled
+    const timers = [];
+    const run = (block, delay, hold = false) => {
       if (started.has(block)) return;
       started.add(block);
-      cancels.push(decodeElement(block, { delay, onTick: glitchTick }));
+      const cancel = decodeElement(block, { delay, onTick: glitchTick, held: hold });
+      cancels.push(cancel);
+      if (hold) held.set(block, cancel.release);
+    };
+    const release = (block) => {
+      held.get(block)?.();
+      held.delete(block);
     };
     const height = window.innerHeight;
     let order = 0;
@@ -83,23 +96,35 @@ function useDecodeOnScroll(articleRef, enabled, firstDelayMs = GLITCH.decodeFirs
       const r = block.getBoundingClientRect();
       if (r.top < height && r.bottom > 0) run(block, firstDelayMs + order++ * GLITCH.decodeStaggerMs);
     });
-    const observer = new IntersectionObserver(
-      (entries) => {
+    const watch = (options, onEnter) => {
+      const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            run(entry.target, 0);
-            observer.unobserve(entry.target);
-          }
+          if (!entry.isIntersecting) return;
+          onEnter(entry.target);
+          observer.unobserve(entry.target);
         });
-      },
-      // Start just before a block scrolls in, so it arrives scrambled.
-      { rootMargin: '0px 0px 8% 0px' }
-    );
+      }, options);
+      return observer;
+    };
+    const observers = [
+      // Scrambled just before a block scrolls in, so it arrives scrambled...
+      watch({ rootMargin: '0px 0px 8% 0px' }, (block) => run(block, 0, true)),
+      // ...and it resolves once it's well into view, where the reader sees it
+      watch({ rootMargin: `0px 0px -${DECODE_INTO_VIEW} 0px` }, (block) => {
+        run(block, 0);
+        release(block);
+      }),
+      // (or after a moment on screen, if it never gets that far up).
+      watch({}, (block) => {
+        timers.push(window.setTimeout(() => release(block), DECODE_ON_SCREEN_MS));
+      }),
+    ];
     root.querySelectorAll(DECODE_BLOCKS).forEach((block) => {
-      if (!started.has(block)) observer.observe(block);
+      if (!started.has(block)) observers.forEach((observer) => observer.observe(block));
     });
     return () => {
-      observer.disconnect();
+      observers.forEach((observer) => observer.disconnect());
+      timers.forEach((timer) => window.clearTimeout(timer));
       cancels.forEach((cancel) => cancel());
     };
   }, [articleRef, enabled, firstDelayMs]);

@@ -14,7 +14,7 @@ import './realityCheck.css';
  *   - Then it pops up only while its spot at the end of the section is on
  *     screen, so the reader sees it arrive. Alerts that come due together
  *     pop up in order, GAP_MS apart.
- *   - It arrives as a slim strip: "Threat detected: <kind of error>". Clicking
+ *   - It arrives as a slim strip: "BS detected: <kind of error>". Clicking
  *     it opens the rest right there, under the section, so the criticism and
  *     the text it criticises can be read together: the blunt correction by a
  *     warning sign, then the explanation. Clicking again folds it back.
@@ -141,7 +141,7 @@ export function SectionThreat({ index, item, rc }) {
               <ShieldIcon size={13} />
             </span>
             <span className="rc-strip-text">
-              Threat detected: <strong className="rc-strip-kind">{kindOf(item)}</strong>
+              BS detected: <strong className="rc-strip-kind">{kindOf(item)}</strong>
             </span>
             <span className="rc-strip-action">{open ? 'Hide' : 'Why?'}</span>
           </button>

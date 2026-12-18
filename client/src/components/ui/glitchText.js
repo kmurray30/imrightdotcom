@@ -89,7 +89,8 @@ function textNodes(root) {
  * The text is rewritten in place (spaces and punctuation widths stay put, so
  * in a monospace font nothing reflows) and put back exactly at the end. If
  * React changes a text node meanwhile, that node is left alone. Returns a
- * cancel function, which puts the text back.
+ * cancel function, which puts the text back. With `held`, it stays scrambled
+ * (flickering) until the returned function's release() is called.
  */
 export function decodeElement(
   el,
@@ -99,6 +100,7 @@ export function decodeElement(
     ms = GLITCH.decodeMs,
     scrambleMinMs = GLITCH.decodeScrambleMinMs,
     scrambleMaxMs = GLITCH.decodeScrambleMaxMs,
+    held = false,
   } = {}
 ) {
   const nodes = textNodes(el).filter((node) => !busy.has(node));
@@ -155,7 +157,13 @@ export function decodeElement(
     return done;
   };
 
+  let released = !held;
   const tick = (now) => {
+    if (!released) {
+      draw(-1, now);
+      raf = requestAnimationFrame(tick);
+      return;
+    }
     if (start === null) start = now;
     const t = now - start;
     const done = draw(t, now);
@@ -172,10 +180,14 @@ export function decodeElement(
 
   draw(-1, performance.now()); // scrambled before the next paint
   raf = requestAnimationFrame(tick);
-  return () => {
+  const cancel = () => {
     cancelAnimationFrame(raf);
     finish();
   };
+  cancel.release = () => {
+    released = true;
+  };
+  return cancel;
 }
 
 /**

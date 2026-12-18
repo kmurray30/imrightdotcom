@@ -326,7 +326,7 @@ test.describe('Article page', () => {
     // Then a slim strip, snapped to its own section.
     // A generic warning with the kind of error, and nothing more until it's opened.
     await expect(firstAlert).toBeVisible({ timeout: 15000 });
-    await expect(firstAlert.locator('.rc-strip-text')).toHaveText('Threat detected: Out of Context');
+    await expect(firstAlert.locator('.rc-strip-text')).toHaveText('BS detected: Out of Context');
     await expect(firstAlert.locator('.rc-report')).toHaveCount(0);
     const secondAlert = sections.nth(1).locator('.rc-alert');
     await expect(secondAlert).toContainText('Correlation Is Not Causation', { timeout: 15000 });
@@ -353,7 +353,7 @@ test.describe('Article page', () => {
       counterarguments: [{ type: 'Late Threat', blurb: 'Arrived late but arrived.', analysis: 'Polling caught it.' }],
     });
 
-    await expect(page.locator('.article-section').first().locator('.rc-alert')).toContainText('Threat detected: Late Threat', {
+    await expect(page.locator('.article-section').first().locator('.rc-alert')).toContainText('BS detected: Late Threat', {
       timeout: 20000,
     });
   });
