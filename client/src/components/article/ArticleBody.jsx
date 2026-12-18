@@ -64,8 +64,10 @@ const DECODE_BLOCKS = '.article-intro, .article-section > h2, .article-paragraph
 
 // A block resolves once its top is this far up from the bottom of the screen,
 // or after this long on screen.
-const DECODE_INTO_VIEW = '18%';
-const DECODE_ON_SCREEN_MS = 1200;
+const DECODE_INTO_VIEW = '10%';
+const DECODE_ON_SCREEN_MS = 800;
+// A block that scrolls in resolves quicker than the ones the page opens on.
+const DECODE_SCROLLED_MS = 500;
 
 /** In the glitch-text skins, each text block of the article starts as
  * scrambled glyphs and resolves as it scrolls into view (once). Blocks
@@ -79,10 +81,10 @@ function useDecodeOnScroll(articleRef, enabled, firstDelayMs = GLITCH.decodeFirs
     const cancels = [];
     const held = new Map(); // block -> release, while it waits scrambled
     const timers = [];
-    const run = (block, delay, hold = false) => {
+    const run = (block, delay, hold = false, scrolled = false) => {
       if (started.has(block)) return;
       started.add(block);
-      const cancel = decodeElement(block, { delay, onTick: glitchTick, held: hold });
+      const cancel = decodeElement(block, { delay, onTick: glitchTick, held: hold, ...(scrolled ? { ms: DECODE_SCROLLED_MS, scrambleMaxMs: 140 } : {}) });
       cancels.push(cancel);
       if (hold) held.set(block, cancel.release);
     };
@@ -108,10 +110,10 @@ function useDecodeOnScroll(articleRef, enabled, firstDelayMs = GLITCH.decodeFirs
     };
     const observers = [
       // Scrambled just before a block scrolls in, so it arrives scrambled...
-      watch({ rootMargin: '0px 0px 8% 0px' }, (block) => run(block, 0, true)),
+      watch({ rootMargin: '0px 0px 8% 0px' }, (block) => run(block, 0, true, true)),
       // ...and it resolves once it's well into view, where the reader sees it
       watch({ rootMargin: `0px 0px -${DECODE_INTO_VIEW} 0px` }, (block) => {
-        run(block, 0);
+        run(block, 0, false, true);
         release(block);
       }),
       // (or after a moment on screen, if it never gets that far up).
