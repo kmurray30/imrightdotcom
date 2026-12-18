@@ -59,7 +59,8 @@ test('a new article keeps going when the reader leaves: the corner shows it, the
 });
 
 test('going back to the home page shows the run’s card again, where it is', async ({ page }) => {
-  await scriptStreams(page, { 'back-run': stages(3) });
+  // Two stages' results: the third step waits for its own, so the card holds at two.
+  await scriptStreams(page, { 'back-run': stages(2) });
   await page.route('**/api/run', (route) => route.fulfill({ json: { runId: 'back-run' } }));
 
   await page.goto('/');
