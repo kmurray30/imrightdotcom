@@ -1,187 +1,118 @@
 /**
- * Image lab: tries hero-image searches for real claims and has a vision model judge the results,
- * so we can choose how the pipeline picks pictures. Not part of the site.
+ * Image lab, v2: one Serper search + two free Pixabay searches per article, one judge call for all the
+ * candidates, and several judge models scoring the SAME candidates so they can be compared.
  *
- *   NODE_USE_ENV_PROXY=1 node tools/image-lab/run.mjs <claims.json> <run-name>
+ *   NODE_USE_ENV_PROXY=1 node tools/image-lab/run.mjs <claims.json> <run-name> [judge name, ...]
  *
- * claims.json: [{ claim, liveImage? }]. Needs PIXABAY_API_KEY, XAI_API_KEY and a Serper key
- * (SERPER_API_KEY, or a proxy that injects it). Writes runs/<run-name>.json (everything: queries,
- * every image, scores, reasons, timings, costs) and runs/<run-name>.html (the contact sheet).
+ * Writes runs/<run-name>.json (prompts, searches, every image, every judge's scores, timings, costs).
+ * sheet.mjs turns that into a contact sheet. run-v1.mjs is the version runs 5 and 6 used.
  */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import sharp from 'sharp';
 import { callGrokJson } from '../../lib/grok.js';
 import { defaultModel } from '../../lib/llm-models.js';
+import { JUDGES } from './judge-models.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const [claimsFile, runName] = process.argv.slice(2);
-const N = 3;
-const JUDGE_MODEL = 'grok-4-1-fast-non-reasoning';
-const USABLE = /(^|\.)(wikimedia\.org|wikipedia\.org|pexels\.com|unsplash\.com|pixabay\.com|nasa\.gov|noaa\.gov|nih\.gov|cdc\.gov|usda\.gov|fws\.gov|nps\.gov)$/;
-const usable = (h) => h.domain && h.url && USABLE.test(h.domain.replace(/^www\./, '')) && !/plus\.unsplash\.com/.test(h.url);
-const SOURCES = ['Pixabay', 'Wikimedia Commons', 'Serper, free-to-use sites only'];
-const stats = { serperSearches: 0, pixabaySearches: 0, judgeCalls: 0, judgeCostUsd: 0, judgeMs: [], searchMs: [] };
+const [claimsFile, runName, ...only] = process.argv.slice(2);
+const judges = Object.entries(JUDGES).filter(([name]) => !only.length || only.includes(name))
+  .flatMap(([name, j]) => [...(name.startsWith('grok') ? [[name, j, false]] : []), [`${name} (quick)`, j, true]]);
 
-async function timed(list, fn) {
-  const t = Date.now();
-  try { return await fn(); } finally { list.push(Date.now() - t); }
-}
-async function serper(q) {
-  stats.serperSearches += 1;
-  return timed(stats.searchMs, async () => {
-    const r = await fetch('https://google.serper.dev/images', {
-      method: 'POST',
-      headers: { 'X-API-KEY': process.env.SERPER_API_KEY || 'proxy-injected', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ q, num: 10 }),
-    });
-    return ((await r.json()).images ?? []).map((i) => ({ url: i.imageUrl, thumb: i.thumbnailUrl, domain: i.domain, title: i.title }));
-  });
-}
-async function pixabay(q) {
-  stats.pixabaySearches += 1;
-  return timed(stats.searchMs, async () => {
-    const r = await fetch(`https://pixabay.com/api/?key=${process.env.PIXABAY_API_KEY}&q=${encodeURIComponent(q)}&image_type=photo&safesearch=true&per_page=${N}`);
-    return ((await r.json()).hits ?? []).map((h) => ({ url: h.largeImageURL, thumb: h.webformatURL, domain: 'pixabay.com', title: h.tags }));
-  });
-}
-async function serperUsable(q) {
-  const seen = new Set(), out = [];
-  for (const query of [q, `${q} site:pexels.com`, `${q} site:unsplash.com`]) {
-    for (const h of await serper(query)) if (usable(h) && !seen.has(h.url)) (seen.add(h.url), out.push(h));
-    if (out.length >= N) break;
-  }
-  return out.slice(0, N);
-}
+// Not wikipedia.org: its pages also hold non-free images. Commons files need a credit line.
+const FREE = /^(www\.)?(commons\.wikimedia\.org|pexels\.com|unsplash\.com)$/;
+const SITES = '(site:pexels.com OR site:unsplash.com OR site:commons.wikimedia.org)';
 
-const SEARCH_PROMPT = `You choose two image searches for the hero photo of a deadpan tabloid article "proving" a claim.
+export const SEARCH_PROMPT = `You choose the photo searches for the lead image of a tabloid article.
 
-"safe": ONE word, the claim's main subject.
-"stretch": 2-3 words: the main subject plus ONE twist from the claim that makes it look true. The ideal hero image, a slight stretch but simple: it keeps the subject recognisable and adds the one visual detail that sells the claim, preferably a sight people have actually photographed (a hat or outfit that marks a role, a colour, a material, a setting). At most 3 words. The twist must change how the subject normally looks: "cereal in bowl" is just cereal, not a twist. Not the claim's literal action or mechanism, which nobody photographs. Not a different subject. Nothing that would be disturbing.
-
-To choose it, first list 4 candidate stretches in "ideas", then pick the one most likely to exist as a real photo while still clearly showing the claim.
+"safe": ONE word, the main subject: whoever or whatever the claim is really about. If the claim puts something odd in an ordinary place, the subject is the odd thing, not the place or the people around it.
+"stretch": the subject plus ONE simple idea from the headline or claim. Two concepts at most, joined in the plainest words someone would type into a photo site, 2-4 words. Take the single most obvious leap and stop there: if the claim itself names a look (a colour, a material, a food), that is the idea; otherwise put the subject next to the one person, object or outfit the claim is about. It must be something a camera can see: for an idea that isn't visible (a soul, a belief, an illusion), use its plainest visible sign, such as a glow, or a person looking at the subject. Never search for the claim's action (controlling, plotting, pulling): nobody has photographed it, so show who does it, next to or dressed as what it affects. Never add a third concept, a metaphor, a pun or a prop the claim doesn't suggest.
 
 Examples (claim -> safe / stretch):
-"dogs secretly run the office" -> dog / dog in tie (not "dog typing at desk")
-"pigeons are government drones" -> pigeon / robot pigeon
-"the ocean is just a big soup" -> ocean / ocean soup bowl
 "grass is actually blue" -> grass / blue grass
-"cats are the real doctors" -> cat / cat in scrubs
+"the ocean is a soup" -> ocean / ocean soup
+"clouds are painted on" -> clouds / man painting clouds
+"dogs secretly run the office" -> dog / dog in suit
+"coffee makes you taller" -> coffee / tall man coffee
+"owls are spies" -> owl / owl binoculars
 
-Return {"ideas": ["..."], "safe": "...", "stretch": "..."}`;
+Return {"safe": "...", "stretch": "..."}`;
 
-// One call per search: every candidate side by side, so scores are relative and a much more
-// purple sky beats a slightly purple one.
-const JUDGE_PROMPT = (query, count) => `These are ${count} candidate hero images (numbered 1-${count} in order) for a tabloid article. The image search was: "${query}".
+export const JUDGE_PROMPT = (query, n) => `You are the photo editor of a glossy magazine choosing one lead image. The brief: "${query}". Below are ${n} candidates, each after its number.
 
-For each image give:
-- "match" 0-10: would a reader glancing at it read it as "${query}"? What it LOOKS like is what counts, not what it literally is: oil droplets that look like cells are a decent "cell" (6). Every part of the search counts: for "rat chefs hat", a rat alone is 4, a rat in a chef's hat is 10. A more vivid, more obvious version scores higher than a weak one: compare the images with each other. Photos, illustrations, 3D renders and cartoons are all fine; only score down for a visible watermark or for being mostly text.
-- "looks" 0-10: how striking it would be as a hero image: composition, colour, sharpness, a clear subject. Bland stock or muddy, cluttered or low-res images score low.
-- "why": under 12 words.
+For each, in order:
+- "sees": what is actually in the picture, 3-7 words.
+- "fit" 0-10: how clearly it shows the brief at a glance. Go by your own "sees": 10 = all of the brief, unmistakable; 5 = only the main subject, or one part missing or swapped (a bowl when the brief says mug); 0 = unrelated. What it looks like counts, not what it technically is. Between similar images, the stronger example scores higher. Photo, render or illustration doesn't matter.
+- "hero" 0-10: would you run it big above the story? One bold subject, good light and colour score high. A lead image is a picture, not a figure: anything the reader has to read or decode (labels, arrows, diagrams, charts, captions, watermarks, collages, product shots) scores 3 or less.
 
-Return {"images": [{"n": 1, "match": 0, "looks": 0, "why": "..."}, ...]}`;
+Return JSON: {"images": [{"n": 1, "sees": "...", "fit": 0, "hero": 0}, ...]} with all ${n}.`;
 
-async function judgeCall(query, images) {
-  stats.judgeCalls += 1;
-  const r = await fetch('https://api.x.ai/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${process.env.XAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: JUDGE_MODEL,
-      response_format: { type: 'json_object' },
-      messages: [{ role: 'user', content: [{ type: 'text', text: JUDGE_PROMPT(query, images.length) }, ...images.map((h) => ({ type: 'image_url', image_url: { url: h.thumb || h.url } }))] }],
-    }),
-  });
-  const d = await r.json();
-  if (!r.ok) throw new Error(JSON.stringify(d).slice(0, 200));
-  stats.judgeCostUsd += ((d.usage?.prompt_tokens ?? 0) * 0.2 + (d.usage?.completion_tokens ?? 0) * 0.5) / 1e6;
-  return JSON.parse(d.choices[0].message.content).images ?? [];
+/** The fast version: name the winner only. Same rules, a tenth of the output. */
+export const QUICK_PROMPT = (query, n) => JUDGE_PROMPT(query, n).split('Return JSON:')[0] + `Weigh fit 70% and hero 30%. Don't score them all: name the 3 strongest, compare those three with each other on how strongly they show the brief (for a colour, the deepest and purest colour; for an object, the clearest one), then choose. Return JSON: {"finalists": [{"n": 1, "sees": "..."}], "best": <the winner's number>, "fit": 0, "hero": 0}`;
+
+async function serper(q) {
+  const r = await fetch('https://google.serper.dev/images', { method: 'POST', headers: { 'X-API-KEY': process.env.SERPER_API_KEY || 'proxy-injected', 'Content-Type': 'application/json' }, body: JSON.stringify({ q: `${q} ${SITES}`, num: 10 }) });
+  return ((await r.json()).images ?? []).filter((i) => FREE.test(i.domain ?? '') && !/plus\.unsplash/.test(i.imageUrl))
+    .slice(0, 5).map((i) => ({ from: 'Google', url: i.imageUrl, page: i.link, thumb: i.thumbnailUrl, domain: i.domain, title: i.title }));
 }
-
-async function judge(query, images) {
-  if (!images.length) return;
-  const t = Date.now();
-  let verdicts;
+async function pixabay(q, from, max) {
+  const r = await fetch(`https://pixabay.com/api/?key=${process.env.PIXABAY_API_KEY}&q=${encodeURIComponent(q)}&image_type=photo&safesearch=true&per_page=3`);
+  return ((await r.json()).hits ?? []).slice(0, max).map((h) => ({ from, url: h.largeImageURL, page: h.pageURL, thumb: h.webformatURL.replace('_640', '_340'), domain: 'pixabay.com', title: h.tags }));
+}
+/** A 256px copy as a data URL, or null. Sent as data so no judge has to fetch a link. */
+async function shrink(h) {
   try {
-    verdicts = await judgeCall(query, images);
-  } catch (error) {
-    // One image the judge can't fetch fails the whole call: judge them one by one instead.
-    verdicts = [];
-    for (const [i, h] of images.entries()) {
-      try {
-        verdicts.push({ ...(await judgeCall(query, [h]))[0], n: i + 1 });
-      } catch {
-        verdicts.push({ n: i + 1, match: null, looks: null, why: 'judge could not open this image' });
-      }
+    const r = await fetch(h.thumb, { signal: AbortSignal.timeout(4000) });
+    const small = await sharp(Buffer.from(await r.arrayBuffer())).resize(256, 256, { fit: 'inside' }).jpeg({ quality: 75 }).toBuffer();
+    return `data:image/jpeg;base64,${small.toString('base64')}`;
+  } catch { return null; }
+}
+async function judge(j, query, images, quick = false) {
+  const content = [{ type: 'text', text: (quick ? QUICK_PROMPT : JUDGE_PROMPT)(query, images.length) }];
+  images.forEach((h, i) => content.push({ type: 'text', text: `Image ${i + 1}:` }, { type: 'image_url', image_url: { url: h.data } }));
+  const t = Date.now();
+  try {
+    const r = await fetch(j.url, { method: 'POST', signal: AbortSignal.timeout(15000), headers: { Authorization: `Bearer ${j.key()}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...j.body, model: j.model, temperature: 0, max_tokens: 1500, response_format: { type: 'json_object' }, messages: [{ role: 'user', content }] }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(`${r.status} ${JSON.stringify(d).slice(0, 120)}`);
+    const text = d.choices[0].message.content;
+    const answer = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+    const usage = { ms: Date.now() - t, tokensIn: d.usage.prompt_tokens, tokensOut: d.usage.completion_tokens, costUsd: (d.usage.prompt_tokens * j.in + d.usage.completion_tokens * j.out) / 1e6 };
+    if (quick) {
+      if (!images[answer.best - 1]) throw new Error('named no image');
+      return { ...usage, pick: answer.best - 1, scores: images.map((_, i) => (i === answer.best - 1 ? { ...answer, sees: answer.finalists?.find((f) => f.n === answer.best)?.sees } : {})) };
     }
-  }
-  stats.judgeMs.push(Date.now() - t);
-  images.forEach((h, i) => {
-    const v = verdicts.find((x) => Number(x.n) === i + 1) ?? verdicts[i] ?? {};
-    h.match = v.match == null ? null : Math.max(0, Math.min(10, Number(v.match)));
-    h.looks = v.looks == null ? null : Math.max(0, Math.min(10, Number(v.looks)));
-    h.why = v.why ?? '';
-  });
+    const list = answer.images;
+    const scores = images.map((_, i) => { const v = list.find((x) => Number(x.n) === i + 1); return v ? { sees: v.sees, fit: Number(v.fit), hero: Number(v.hero) } : null; });
+    const rank = (s) => (s ? s.fit * 0.7 + s.hero * 0.3 : -1);
+    const pick = scores.reduce((best, s, i) => (rank(s) > rank(scores[best]) ? i : best), 0);
+    return { ...usage, scores, pick };
+  } catch (error) { return { ms: Date.now() - t, error: String(error.message).slice(0, 200) }; }
 }
 
 const claims = JSON.parse(fs.readFileSync(claimsFile, 'utf8'));
-const started = Date.now();
 const rows = [];
-for (const { claim, liveImage } of claims) {
-  const t = Date.now();
-  const { parsed } = await callGrokJson([{ role: 'system', content: SEARCH_PROMPT }, { role: 'user', content: `Claim: ${claim}` }], { response_format: { type: 'json_object' } });
-  const searchWriteMs = Date.now() - t;
-  const cells = {};
-  // Both searches and all sources at once, as the site would.
-  await Promise.all(
-    [['Safe', parsed.safe], ['Stretch', parsed.stretch]].map(async ([name, q]) => {
-      const [p, c, s] = await Promise.all([
-        pixabay(q),
-        serper(`${q} site:commons.wikimedia.org`).then((hits) => hits.filter((h) => /wikimedia/.test(h.domain ?? '')).slice(0, N)),
-        serperUsable(q),
-      ]);
-      cells[name] = { q, Pixabay: p, 'Wikimedia Commons': c, 'Serper, free-to-use sites only': s };
-    })
-  );
-  const searchedMs = Date.now() - t;
-  await Promise.all(Object.values(cells).map((c) => judge(c.q, SOURCES.flatMap((s) => c[s]))));
-  // The pick: the best stretch image if it's a real match, else the best safe one.
-  const score = (h) => (h.match ?? 0) * 0.7 + (h.looks ?? 0) * 0.3;
-  const bestOf = (c) => SOURCES.flatMap((s) => c[s]).filter((h) => h.match != null).sort((a, b) => score(b) - score(a))[0];
-  const stretchBest = bestOf(cells.Stretch);
-  const pick = stretchBest && stretchBest.match >= 7 ? { ...stretchBest, from: 'Stretch' } : { ...(bestOf(cells.Safe) ?? {}), from: 'Safe' };
-  rows.push({ claim, liveImage, searches: parsed, cells, pick, timingsMs: { writeSearches: searchWriteMs, searchAndFetch: searchedMs - searchWriteMs, judge: Date.now() - t - searchedMs, total: Date.now() - t } });
-  console.log(`${claim} -> safe "${parsed.safe}", stretch "${parsed.stretch}" | pick ${pick.from} ${pick.match}/${pick.looks} | ${Date.now() - t} ms`);
+async function run({ claim, headline, liveImage }, index) {
+  const { parsed: s } = await callGrokJson([{ role: 'system', content: SEARCH_PROMPT }, { role: 'user', content: `Claim: ${claim}${headline ? `\nHeadline: ${headline}` : ''}` }], { response_format: { type: 'json_object' } });
+  let t = Date.now();
+  const found = (await Promise.all([serper(s.stretch), pixabay(s.stretch, 'Pixabay stretch', 3), pixabay(s.safe, 'Pixabay safe', 2)])).flat();
+  const searchMs = Date.now() - t;
+  t = Date.now();
+  const seen = new Set();
+  const images = (await Promise.all(found.filter((h) => !seen.has(h.page) && seen.add(h.page)).map(async (h) => ({ ...h, data: await shrink(h) })))).filter((h) => h.data);
+  const downloadMs = Date.now() - t;
+  const verdicts = Object.fromEntries(await Promise.all(judges.map(async ([name, j, quick]) => [name, await judge(j, s.stretch, images, quick)])));
+  rows[index] = { claim, headline, liveImage, searches: s, searchMs, downloadMs, images, verdicts };
+  console.log(`${claim.slice(0, 40).padEnd(40)} | ${s.safe} | ${s.stretch} | ${images.length} images | search ${searchMs} download ${downloadMs}`);
 }
-
-const summary = {
-  run: runName,
-  at: new Date().toISOString(),
-  searchModel: defaultModel(),
-  judgeModel: JUDGE_MODEL,
-  claims: rows.length,
-  ...stats,
-  judgeMsAvg: Math.round(stats.judgeMs.reduce((a, b) => a + b, 0) / (stats.judgeMs.length || 1)),
-  perClaimMsAvg: Math.round(rows.reduce((a, r) => a + r.timingsMs.total, 0) / rows.length),
-  wallMs: Date.now() - started,
-};
-delete summary.judgeMs;
-delete summary.searchMs;
-fs.mkdirSync(path.join(__dirname, 'runs'), { recursive: true });
-fs.writeFileSync(path.join(__dirname, 'runs', `${runName}.json`), JSON.stringify({ summary, prompts: { SEARCH_PROMPT, JUDGE_PROMPT: JUDGE_PROMPT('<query>', '<n>') }, rows }, null, 1));
-
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const color = (s) => (s == null ? '#555' : `hsl(${s * 12}, 85%, 50%)`);
-const img = (h, picked) => `<figure class="${picked ? 'picked' : ''}"><a href="${esc(h.url)}" target=_blank><img src="${esc(h.thumb || h.url)}" referrerpolicy="no-referrer" style="border-color:${color(h.match)}" title="${esc(h.title)}"></a><figcaption><b style="color:${color(h.match)}">match ${h.match ?? '?'}</b> · looks ${h.looks ?? '?'} · ${esc(h.domain.replace(/^www\./, ''))}${picked ? ' · <b class=pk>PICKED</b>' : ''}<br>${esc(h.why)}</figcaption></figure>`;
-const html = `<!doctype html><meta charset=utf-8><title>Image lab: ${esc(runName)}</title><style>
-body{font:13px system-ui;background:#111;color:#ddd;margin:16px}h2{margin:28px 0 6px}table{border-collapse:collapse}td,th{vertical-align:top;padding:4px 6px;border-top:1px solid #333}th{text-align:left;color:#9ab;font-weight:600}
-figure{display:inline-block;margin:0 4px 0 0;width:156px;vertical-align:top}figcaption{font-size:10px;color:#888;line-height:1.3}img{height:110px;width:150px;object-fit:cover;border-radius:6px;background:#222;border:3px solid #555}
-.picked img{outline:3px solid #fff;outline-offset:2px}.pk{color:#fff}.q{width:130px;font-size:12px}.q b{display:block;color:#9ab}.none{color:#666;font-size:11px}.live img{border-color:#333}.meta{color:#888}</style>
-<h1>Image lab: ${esc(runName)}</h1>
-<p>Every image is free to use. Border colour = <b>match</b> (would a reader see it as the search?): <b style="color:${color(10)}">green 10</b> → <b style="color:${color(7)}">yellow</b> → <b style="color:${color(4)}">orange</b> → <b style="color:${color(0)}">red 0</b>. <b>looks</b> = how striking it is as a hero image. The white outline is the image the site would pick: the best stretch image if its match is 7+, else the best safe one (best = 70% match, 30% looks).</p>
-<p class=meta>Judge: ${JUDGE_MODEL}, one call per search with all candidates side by side: ${summary.judgeCalls} calls, $${summary.judgeCostUsd.toFixed(4)} in all, ${summary.judgeMsAvg} ms a call. Per claim, all in parallel: ${summary.perClaimMsAvg} ms on average. Search writer: ${esc(summary.searchModel)}. Serper searches: ${summary.serperSearches}.</p>
-${rows.map((r) => `<h2>${esc(r.claim)}</h2><p class="live meta">${r.liveImage ? `Live on the site today: <img src="${esc(r.liveImage)}"> ` : ''}${r.timingsMs.total} ms (write searches ${r.timingsMs.writeSearches}, search ${r.timingsMs.searchAndFetch}, judge ${r.timingsMs.judge})</p><table><tr><th>Search</th>${SOURCES.map((s) => `<th>${s}</th>`).join('')}</tr>
-${Object.entries(r.cells).sort(([a], [b]) => (a === 'Safe' ? -1 : 1)).map(([name, c]) => `<tr><td class=q><b>${name}</b>"${esc(c.q)}"</td>${SOURCES.map((s) => `<td>${c[s].length ? c[s].map((h) => img(h, r.pick.url === h.url)).join('') : '<span class=none>no results</span>'}</td>`).join('')}</tr>`).join('')}</table>`).join('')}`;
-fs.writeFileSync(path.join(__dirname, 'runs', `${runName}.html`), html);
-console.log(JSON.stringify(summary));
-process.exit(0);
+const queue = claims.map((c, i) => [c, i]);
+await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) await run(...queue.shift()); }));
+const summary = judges.map(([name]) => {
+  const ok = rows.map((r) => r.verdicts[name]).filter((v) => !v.error);
+  const ms = ok.map((v) => v.ms).sort((a, b) => a - b);
+  return { judge: name, ok: ok.length, medianMs: ms[ms.length >> 1], maxMs: ms.at(-1), costPerArticle: ok.reduce((a, v) => a + v.costUsd, 0) / (ok.length || 1), missingScores: ok.reduce((a, v) => a + v.scores.filter((x) => !x).length, 0), error: rows.map((r) => r.verdicts[name].error).find(Boolean) };
+});
+console.table(summary);
+fs.writeFileSync(path.join(__dirname, 'runs', `${runName}.json`), JSON.stringify({ run: runName, at: new Date().toISOString(), searchModel: defaultModel(), prompts: { SEARCH_PROMPT, JUDGE_PROMPT: JUDGE_PROMPT('<stretch>', '<n>') }, summary, rows }, null, 1));

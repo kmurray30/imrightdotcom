@@ -12,3 +12,12 @@ name.
 | run4 | Safe and stretch searches (Kyle's examples in the prompt), one judge call per image, "real photo" scoring |
 | run5 | Judge: one call per search with all candidates side by side; "would a reader see it as X"; separate looks score; renders and illustrations allowed. Stretch prompt with examples from other claims |
 | run6 | Stretch prompt: the subject plus one twist that sells the claim, 4 candidates then the likeliest to exist. 12 claims |
+| run7 | `run.mjs` rewritten: one Serper search over Pexels, Unsplash and Commons + two Pixabay ones, one judge call, 256px images sent as data, 7 judge models on the same images. Stretch limited to two concepts |
+| run8 | 10 images; "quick" judge that only names the winner; more judge models |
+| run9 | Quick judge compares 3 finalists; the search keeps the odd subject and skips the claim's action; 6 unseen claims |
+
+`run-v1.mjs` made runs 5 and 6. `sheet.mjs` makes a run's contact sheet.
+
+Kyle's feedback: runs 5-6 stretches went too far (two concepts at most: "man stars", "glowing cell", "purple sky");
+labelled diagrams are bad heroes; the title should inform the search; the slowest call matters, not the average.
+Known weak spot in run9: "purple sky" still picks a weakly purple picture with Grok (Haiku 5.5 got it right).

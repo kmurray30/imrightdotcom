@@ -1,0 +1,5025 @@
+{
+ "run": "run9",
+ "at": "2026-12-22T21:00:25.317Z",
+ "searchModel": "venice:deepseek-v4-1-flash-1214",
+ "prompts": {
+  "SEARCH_PROMPT": "You choose the photo searches for the lead image of a tabloid article.\n\n\"safe\": ONE word, the main subject: whoever or whatever the claim is really about. If the claim puts something odd in an ordinary place, the subject is the odd thing, not the place or the people around it.\n\"stretch\": the subject plus ONE simple idea from the headline or claim. Two concepts at most, joined in the plainest words someone would type into a photo site, 2-4 words. Take the single most obvious leap and stop there: if the claim itself names a look (a colour, a material, a food), that is the idea; otherwise put the subject next to the one person, object or outfit the claim is about. It must be something a camera can see: for an idea that isn't visible (a soul, a belief, an illusion), use its plainest visible sign, such as a glow, or a person looking at the subject. Never search for the claim's action (controlling, plotting, pulling): nobody has photographed it, so show who does it, next to or dressed as what it affects. Never add a third concept, a metaphor, a pun or a prop the claim doesn't suggest.\n\nExamples (claim -> safe / stretch):\n\"grass is actually blue\" -> grass / blue grass\n\"the ocean is a soup\" -> ocean / ocean soup\n\"clouds are painted on\" -> clouds / man painting clouds\n\"dogs secretly run the office\" -> dog / dog in suit\n\"coffee makes you taller\" -> coffee / tall man coffee\n\"owls are spies\" -> owl / owl binoculars\n\nReturn {\"safe\": \"...\", \"stretch\": \"...\"}",
+  "JUDGE_PROMPT": "You are the photo editor of a glossy magazine choosing one lead image. The brief: \"<stretch>\". Below are <n> candidates, each after its number.\n\nFor each, in order:\n- \"sees\": what is actually in the picture, 3-7 words.\n- \"fit\" 0-10: how clearly it shows the brief at a glance. Go by your own \"sees\": 10 = all of the brief, unmistakable; 5 = only the main subject, or one part missing or swapped (a bowl when the brief says mug); 0 = unrelated. What it looks like counts, not what it technically is. Between similar images, the stronger example scores higher. Photo, render or illustration doesn't matter.\n- \"hero\" 0-10: would you run it big above the story? One bold subject, good light and colour score high. A lead image is a picture, not a figure: anything the reader has to read or decode (labels, arrows, diagrams, charts, captions, watermarks, collages, product shots) scores 3 or less.\n\nReturn JSON: {\"images\": [{\"n\": 1, \"sees\": \"...\", \"fit\": 0, \"hero\": 0}, ...]} with all <n>."
+ },
+ "summary": [
+  {
+   "judge": "grok-4-1-fast",
+   "ok": 18,
+   "medianMs": 3647,
+   "maxMs": 4704,
+   "costPerArticle": 0.00036206666666666667,
+   "missingScores": 0
+  },
+  {
+   "judge": "grok-4-1-fast (quick)",
+   "ok": 18,
+   "medianMs": 1537,
+   "maxMs": 2187,
+   "costPerArticle": 0.00028890000000000003,
+   "missingScores": 0
+  },
+  {
+   "judge": "deepinfra llama-4-scout (quick)",
+   "ok": 18,
+   "medianMs": 1935,
+   "maxMs": 3533,
+   "costPerArticle": 0.00018258888888888895,
+   "missingScores": 0
+  },
+  {
+   "judge": "venice gpt-6-luna (quick)",
+   "ok": 18,
+   "medianMs": 2612,
+   "maxMs": 6387,
+   "costPerArticle": 0.00011974444444444445,
+   "missingScores": 0
+  },
+  {
+   "judge": "venice haiku-5-5 (quick)",
+   "ok": 17,
+   "medianMs": 3067,
+   "maxMs": 7622,
+   "costPerArticle": 0.0002150823529411765,
+   "missingScores": 0,
+   "error": "Unexpected non-whitespace character after JSON at position 219 (line 6 column 1)"
+  }
+ ],
+ "rows": [
+  {
+   "claim": "stars are just hallucinations",
+   "headline": "NASA Already Renders Space in CGI. Some Are Asking How Much of the Night Sky Is Real.",
+   "liveImage": "https://imright.com/article-images/stars-are-just-hallucinations-b3255b67/hero.webp",
+   "searches": {
+    "safe": "stars",
+    "stretch": "person looking at stars"
+   },
+   "searchMs": 1104,
+   "downloadMs": 167,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/38173714/pexels-photo-38173714/free-photo-of-silhouetted-figure-under-starry-night-sky.jpeg?cs=tinysrgb&dpr=1&w=500",
+     "page": "https://www.pexels.com/search/person%20looking%20at%20stars/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKP0svP_IQTrF0t6KkFoy5pLoR69VIbL6YXfDdGZPqRA&s=10",
+     "domain": "www.pexels.com",
+     "title": "Person Looking At Stars Photos, Download The BEST Free Person Looking At  Stars Stock Photos & HD Images"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1483356256511-b48749959172?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDE3fHx8ZW58MHx8fHx8",
+     "page": "https://unsplash.com/photos/silhouette-of-man-standing-on-hill-during-starry-night-C6duwascOEA",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcST1FXXqK6vyXEJByNRXVriBq_bpkz7FXw9WUJbZ9Ynkg&s=10",
+     "domain": "unsplash.com",
+     "title": "Person in silhouette under starry sky - Free Photo on Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1780239800189-b782569a4f60?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+     "page": "https://unsplash.com/s/photos/looking-at-stars",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQlpBC1k6pHsxMykDkUtQtfi2VKdmVidqpyqRPItgvb3A&s=10",
+     "domain": "unsplash.com",
+     "title": "Looking At Stars Pictures | Download Free Images on Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/18287865/pexels-photo-18287865.jpeg?cs=srgb&dl=pexels-hai-phan-389234342-18287865.jpg&fm=jpg",
+     "page": "https://www.pexels.com/photo/a-person-sitting-on-a-chair-and-looking-at-the-stars-18287865/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlxlI-mA9xUmgZyHLdtkRmWfCvRZevMS2gjSxwBo7RQQ&s=10",
+     "domain": "www.pexels.com",
+     "title": "A Person Sitting on a Chair and Looking at the Stars · Free Stock Photo"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/30728951/pexels-photo-30728951/free-photo-of-stargazing-under-the-milky-way-in-jaisalmer-desert.jpeg?cs=tinysrgb&dpr=1&w=500",
+     "page": "https://www.pexels.com/photo/silhouette-of-a-person-looking-at-the-stars-in-the-sky-using-a-binocular-8495483/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxxnSeRaYdy-4usdg_ztGIaGxn2tSh3Aa9rKZALEUrQw&s=10",
+     "domain": "www.pexels.com",
+     "title": "Silhouette of a Person Looking at the Stars in the Sky Using a Binocular ·  Free Stock Photo"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/gd1c52fe4a7d2385bfbffa5cdf56ea11be9888c81460a0923afd286b24ac56af9c73995278141a2eb3d4c09d799986eb04fe5717fc838dbabb1fa768684f29811_1280.jpg",
+     "page": "https://pixabay.com/photos/smile-happy-people-fun-young-2072907/",
+     "thumb": "https://pixabay.com/get/gebe949fbb4abba691d7ea778a2e48e187709d8216afcfc1e2c3d877a08dc01dd7c7735aa2332db3bce056975734c10b4bd32de999f96e7442a6016afeddc565d_340.jpg",
+     "domain": "pixabay.com",
+     "title": "smile, happy, portrait, woman, female, person, face, cheerful, beauty, fashion, lifestyle, summer, curly-hair, natural-hair, laugh, joy, close-up, looking-at-camera, glamour, outdoor"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g55f7a7f363cf72e59e7d20259c5d3e901d4da2ea78451165b7a1a6cebcbb1cbf936961ffce74141aa46eb34bb9ece7070ee46469a99aa6fd2724e7d8af9e2590_1280.jpg",
+     "page": "https://pixabay.com/photos/woman-beauty-face-portrait-facial-3289372/",
+     "thumb": "https://pixabay.com/get/g0fc8a4d6c170cc8665a0fd597f315f18950368c9204f059358ec7e6484b3e09c7fae43841e4de53ba745b3e0328e2aa31420ad77c24489cd2d545c7e03bcd067_340.jpg",
+     "domain": "pixabay.com",
+     "title": "woman, portrait, face, female, beauty, headshot, outdoor, brunette, hair, long-hair, young-adult, natural, smile, fashion, casual, close-up, looking-at-camera, person, soft-light, bokeh"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/gc8eaf8529c4c39a1217d75f3c4fcf8bedc6a1b4d816616dfb716e8cb26e353cbabb41f794d577403c0dff68c3b785c236a12765f83e31c8dbc54886523940a8e_1280.jpg",
+     "page": "https://pixabay.com/photos/man-potrait-afro-4711375/",
+     "thumb": "https://pixabay.com/get/gf2430a01f3fa3b142a784f51a2bdb51e8f06e503018d3d8f1752f3544f981926da5040642004bcc5336d80a8beb84ec7e4a737e758f4e362969f0ab0da425f02_340.jpg",
+     "domain": "pixabay.com",
+     "title": "man, potrait, afro, potrait, potrait, potrait, potrait, potrait, afro, afro"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/gce05e49e787aff77b70caa52919c29abd2f5b007e65ee8eda0991b0a31598b028660a8061d9bdbba0cdc358023195729e7f5e62d1f90e24a5448a073110ffbe1_1280.jpg",
+     "page": "https://pixabay.com/photos/milky-way-night-sky-stars-559641/",
+     "thumb": "https://pixabay.com/get/g8eed941070340d27645c6281450a952ba9be120dcfdd33801920e872afc53d3e8a0ce7a9bd2f1f2936cf8a2bb6d31fa2_340.jpg",
+     "domain": "pixabay.com",
+     "title": "milky-way, meteor, shooting-star, night-sky, star, galaxy, astronomy, cosmos, universe, stargazing, nightscape, landscape, silhouette, mountain, horizon, blue, dark, long-exposure, space, celestial"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g2bfa04fcb7777ef6f7f239d0c5408e916fb52c05268ad9957e19fdc788bb6a5c3ab32f7a34b5c3901c6312c37efc01aed1cb6767efe090d64e1deec8fd6b18eb_1280.jpg",
+     "page": "https://pixabay.com/photos/astronomy-constellation-dark-1866822/",
+     "thumb": "https://pixabay.com/get/gac2eef99a096cea9c08357102ea11c06fc82a6fe209f66399e061b65f952da078251c2f4a29f19034113caaebd656547b5e21c945f3905e6156f2e09ec0dc95b_340.jpg",
+     "domain": "pixabay.com",
+     "title": "milky-way, night-sky, star, galaxy, astrophotography, starlight, space, cosmos, constellation, shooting-star, meteor, forest, silhouette, night, long-exposure, sky, dark, blue, landscape, nature"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 4167,
+     "tokensIn": 1332,
+     "tokensOut": 321,
+     "costUsd": 0.0004269,
+     "scores": [
+      {
+       "sees": "person in blanket looking up at stars",
+       "fit": 9,
+       "hero": 7
+      },
+      {
+       "sees": "silhouetted person on mountain under stars",
+       "fit": 10,
+       "hero": 9
+      },
+      {
+       "sees": "silhouetted person against starry sky",
+       "fit": 8,
+       "hero": 6
+      },
+      {
+       "sees": "person in yellow jacket sitting in field at night",
+       "fit": 9,
+       "hero": 8
+      },
+      {
+       "sees": "silhouetted person on hill under Milky Way",
+       "fit": 10,
+       "hero": 9
+      },
+      {
+       "sees": "smiling woman with curly hair",
+       "fit": 0,
+       "hero": 8
+      },
+      {
+       "sees": "woman with long brown hair outdoors",
+       "fit": 0,
+       "hero": 7
+      },
+      {
+       "sees": "man with afro in orange shirt",
+       "fit": 0,
+       "hero": 7
+      },
+      {
+       "sees": "shooting star over silhouetted landscape",
+       "fit": 2,
+       "hero": 8
+      },
+      {
+       "sees": "Milky Way over dark forest landscape",
+       "fit": 0,
+       "hero": 9
+      }
+     ],
+     "pick": 1
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 2187,
+     "tokensIn": 1392,
+     "tokensOut": 96,
+     "costUsd": 0.0003264,
+     "pick": 4,
+     "scores": [
+      {},
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 2,
+         "sees": "silhouetted person on mountain ridge under starry sky"
+        },
+        {
+         "n": 5,
+         "sees": "silhouetted person on hilltop under Milky Way"
+        },
+        {
+         "n": 10,
+         "sees": "Milky Way over dark forest with shooting star"
+        }
+       ],
+       "best": 5,
+       "fit": 9,
+       "hero": 9,
+       "sees": "silhouetted person on hilltop under Milky Way"
+      },
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 1935,
+     "tokensIn": 1849,
+     "tokensOut": 71,
+     "costUsd": 0.00020620000000000002,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "person looking at stars"
+        },
+        {
+         "n": 2,
+         "sees": "person looking at stars"
+        },
+        {
+         "n": 3,
+         "sees": "person looking at stars"
+        }
+       ],
+       "best": 2,
+       "fit": 9,
+       "hero": 8,
+       "sees": "person looking at stars"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 2538,
+     "tokensIn": 984,
+     "tokensOut": 68,
+     "costUsd": 0.0001324,
+     "pick": 4,
+     "scores": [
+      {},
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 5,
+         "sees": "Person beneath a bright Milky Way"
+        },
+        {
+         "n": 2,
+         "sees": "Silhouette beneath a starry sky"
+        },
+        {
+         "n": 1,
+         "sees": "Person looking up at stars"
+        }
+       ],
+       "best": 5,
+       "fit": 9,
+       "hero": 9,
+       "sees": "Person beneath a bright Milky Way"
+      },
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 2442,
+     "tokensIn": 1255,
+     "tokensOut": 119,
+     "costUsd": 0.000185,
+     "pick": 4,
+     "scores": [
+      {},
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 5,
+         "sees": "silhouetted figure gazing at Milky Way"
+        },
+        {
+         "n": 2,
+         "sees": "silhouette on ridge under starry sky"
+        },
+        {
+         "n": 1,
+         "sees": "head silhouette looking up at stars"
+        }
+       ],
+       "best": 5,
+       "fit": 9,
+       "hero": 9,
+       "sees": "silhouetted figure gazing at Milky Way"
+      },
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "Cereal is soup",
+   "headline": "Your Morning Cereal May Just Be Cold Soup in a Bowl",
+   "liveImage": "https://imright.com/article-images/cereal-is-soup-7af427de/hero.webp",
+   "searches": {
+    "safe": "cereal",
+    "stretch": "cereal soup"
+   },
+   "searchMs": 889,
+   "downloadMs": 280,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1588710920403-dacfbae1a640?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+     "page": "https://unsplash.com/photos/white-ceramic-bowl-with-soup-hGsq0aOZM_w",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQxNqlBGoButqp3cKvR_lfzeWESHIx4VlCVISo9De2GQ&s=10",
+     "domain": "unsplash.com",
+     "title": "White ceramic bowl with soup - Free Photo on Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1592804795689-144e92367c6b?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+     "page": "https://unsplash.com/photos/white-soup-on-stainless-steel-bowl-lVIY7U6KaEo?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTacdABUeHjUoxNjg9o-DMBVsaUr9efwri2Pci1ifAzw&s=10",
+     "domain": "unsplash.com",
+     "title": "White soup on stainless steel bowl - Free Photo on Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/0_%C5%9Bl%C4%85ski_%C5%BCur_03.jpg/1280px-0_%C5%9Bl%C4%85ski_%C5%BCur_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+     "page": "https://commons.wikimedia.org/wiki/File:0_%C5%9Bl%C4%85ski_%C5%BCur_03.jpg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1Uc37cgacD0O940YHRiaXqXa4uA0yTKbH7FvRGyY9nw&s",
+     "domain": "commons.wikimedia.org",
+     "title": "File:0 śląski żur 03.jpg - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/9824585/pexels-photo-9824585.jpeg?auto=compress&w=1260&h=750&dpr=1",
+     "page": "https://www.pexels.com/photo/a-bowl-of-soup-with-small-pieces-of-bread-and-white-flakes-9824585/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCrvsIXSh6JrWHkZTdkPK87qU9aKcTp25-E_mqEbBT8Q&s=10",
+     "domain": "www.pexels.com",
+     "title": "A Bowl of Soup with Small Pieces of Bread and White Flakes · Free Stock  Photo"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/15201565/pexels-photo-15201565/free-photo-of-sesame-soup-with-croutons.jpeg",
+     "page": "https://www.pexels.com/photo/15201565/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTVZxOXspA51o7-IKn_cZ17JBQpTM_q6Qe3jwCwr8vE0A&s=10",
+     "domain": "www.pexels.com",
+     "title": "Sesame Soup with Croutons · Free Stock Photo"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/gffa8c47bacfcee6ce2054f8466086a34795738263d61242352d702c49c0c02b6b3fc6b5d732ea27a09867f37ec16f47ccaa37bfff507c7ba77594e9fe3dcffd4_1280.jpg",
+     "page": "https://pixabay.com/photos/food-soup-meal-healthy-spoon-4936947/",
+     "thumb": "https://pixabay.com/get/gae33fbe9e22b2c3baefd66163c8abccc392366295ca2ed6a41ac8411c92e9e24ef5264533a0192b9f4697242cec2fc1bfbd534d23cd51fc3f622eac61426ecb7_340.jpg",
+     "domain": "pixabay.com",
+     "title": "soup, pumpkin-soup, cream-soup, appetizer, gourmet, fine-dining, bread, crouton, tomato, blueberry, rosemary, table-setting, top-view, flat-lay, bowl, spoon, plate, linen, restaurant, food"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g7e1ed6592abc71ed03d8b3c1ea8a454de762108d8786727064a5e2120da678e81dd2ac6e3f821f9715a3b76ed47ea40d47de21b029ac602de4d64fcfcc46f77b_1280.jpg",
+     "page": "https://pixabay.com/photos/pumpkin-soup-soup-4508015/",
+     "thumb": "https://pixabay.com/get/gb35141960c1b94ed834d5fd9c4f053649666eec293126bba4d9d5a0ad2cd17f0bebee8f637d811fcd50cc5db06201ce179b33e82567d5b7e0a043021256be503_340.jpg",
+     "domain": "pixabay.com",
+     "title": "pumpkin soup, soup, hokkaido soup ginger, carrot, ingredients, cook, kitchen, preparation, spicy, meal, yummy, autumn soup, coconut milk, food photo, soup, soup, soup, soup, soup"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g64eab10891758a1b1cc470f9d9577393e8b92ce03eafc894f170f6722e2fbeabeec12045cd40a15a548570caae693533c643cd0566f95d228d519f7b321b0ca1_1280.jpg",
+     "page": "https://pixabay.com/photos/food-dishes-meals-cuisine-soup-366875/",
+     "thumb": "https://pixabay.com/get/g1aa1642584055db52739e65ac0f3ad5cf48252596a6b0bafa6c23c34ea477aa0f0ef2656fb98f469bf35702b3d9a673b_340.jpg",
+     "domain": "pixabay.com",
+     "title": "food, meal, dish, soup, pasta, spaghetti, egg, croissant, breakfast, plate, flat-lay, copy-space, assortment, tomato, cream-soup, fried-egg, pastry, top-view, dark-background, gourmet"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g021d7a308221b2f18390dfa2cfe7f9246b0b91205e9dfefcd33e54f089262fdd8c2278e5dd6f01d8e691c200f00d0213d71cb0dbffd417d0130bc3e5adb8894c_1280.jpg",
+     "page": "https://pixabay.com/photos/cereal-spoon-milk-cheerios-morning-1444495/",
+     "thumb": "https://pixabay.com/get/gd39f43972ca98c2aad862f6e70bc662ece6a34fa5560cc5eee3ed684f7799b8268c547840f7003d8ddd1d6e5efaf0407848fc28f769ecd4980802964f5bb6fa1_340.jpg",
+     "domain": "pixabay.com",
+     "title": "cereal, breakfast, bowl, spoon, milk, oat, ring, colorful, food, close-up, morning, snack, crunchy, sweet, pastel, tableware, serving, meal, breakfast-cereal, macro"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g405bb95dc641527c0b54703a2dd8b31511a33365622d128f35dd8989bbefc9c7ee163bfe5254d3a81f126f76b1ec700efd5042d984544b28d41c63ac76f2cddf_1280.jpg",
+     "page": "https://pixabay.com/photos/poppy-wheat-field-wheat-ears-grain-10560478/",
+     "thumb": "https://pixabay.com/get/gea79f142223aa9d584352363b20ac0f25d6ce9094b8458787e99ca250741c961694a89d07b213fa3b426f739c201ea684930e5a0673eef13211eaf37c97a432c_340.jpg",
+     "domain": "pixabay.com",
+     "title": "poppy, wheat, grain, field, agriculture, crop, red, flower, wildflower, summer, harvest, golden, nature, stalk, ear, cereal, countryside, contrast, close-up, rural"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 4704,
+     "tokensIn": 1315,
+     "tokensOut": 323,
+     "costUsd": 0.0004245,
+     "scores": [
+      {
+       "sees": "bowl of cereal with milk and spoon",
+       "fit": 9,
+       "hero": 8
+      },
+      {
+       "sees": "close-up of milk pouring into cereal",
+       "fit": 10,
+       "hero": 9
+      },
+      {
+       "sees": "bowl of beige porridge with nuts",
+       "fit": 2,
+       "hero": 5
+      },
+      {
+       "sees": "bowl of beige soup with granola and coconut",
+       "fit": 7,
+       "hero": 7
+      },
+      {
+       "sees": "bowl of soup with croutons and seeds",
+       "fit": 6,
+       "hero": 6
+      },
+      {
+       "sees": "table setting with soup and appetizers",
+       "fit": 1,
+       "hero": 3
+      },
+      {
+       "sees": "pumpkin soup in ornate bowl with squash",
+       "fit": 0,
+       "hero": 4
+      },
+      {
+       "sees": "row of five small bowls of different foods",
+       "fit": 0,
+       "hero": 2
+      },
+      {
+       "sees": "spoonful of colorful cereal above bowl",
+       "fit": 8,
+       "hero": 7
+      },
+      {
+       "sees": "wheat field with red poppy flower",
+       "fit": 0,
+       "hero": 6
+      }
+     ],
+     "pick": 1
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 2021,
+     "tokensIn": 1375,
+     "tokensOut": 85,
+     "costUsd": 0.0003175,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "bowl of cereal with milk and spoon"
+        },
+        {
+         "n": 2,
+         "sees": "milk pouring into cereal bowl"
+        },
+        {
+         "n": 9,
+         "sees": "spoon lifting cereal from bowl"
+        }
+       ],
+       "best": 2,
+       "fit": 10,
+       "hero": 9,
+       "sees": "milk pouring into cereal bowl"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 2274,
+     "tokensIn": 1848,
+     "tokensOut": 75,
+     "costUsd": 0.00020730000000000002,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "bowl of cereal with milk"
+        },
+        {
+         "n": 2,
+         "sees": "milk pouring into cereal"
+        },
+        {
+         "n": 9,
+         "sees": "spoonful of cereal"
+        }
+       ],
+       "best": 1,
+       "fit": 8,
+       "hero": 7,
+       "sees": "bowl of cereal with milk"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 3201,
+     "tokensIn": 964,
+     "tokensOut": 69,
+     "costUsd": 0.0001309,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 2,
+         "sees": "Milk pouring over cereal in bowl"
+        },
+        {
+         "n": 1,
+         "sees": "Bowl of cereal with milk and spoon"
+        },
+        {
+         "n": 9,
+         "sees": "Spoon lifting cereal from bowl"
+        }
+       ],
+       "best": 2,
+       "fit": 10,
+       "hero": 9,
+       "sees": "Milk pouring over cereal in bowl"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 7622,
+     "tokensIn": 1234,
+     "tokensOut": 121,
+     "costUsd": 0.0001839,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "cereal with milk in bowl, spoon"
+        },
+        {
+         "n": 2,
+         "sees": "milk being poured over cereal flakes"
+        },
+        {
+         "n": 9,
+         "sees": "colourful cereal rings in spoon over bowl"
+        }
+       ],
+       "best": 2,
+       "fit": 8,
+       "hero": 7,
+       "sees": "milk being poured over cereal flakes"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "The moon is made of cheese",
+   "headline": "Many Believe the Moon Is Made of Cheese, and NASA Has Never Run the One Test That Would Rule It Out",
+   "liveImage": "https://imright.com/article-images/the-moon-is-made-of-cheese-19a0bf0b/hero.webp",
+   "searches": {
+    "safe": "moon",
+    "stretch": "cheese moon"
+   },
+   "searchMs": 1019,
+   "downloadMs": 402,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/CheeseMoon.jpg/1280px-CheeseMoon.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+     "page": "https://commons.wikimedia.org/wiki/File:CheeseMoon.jpg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqz8IiGwOce4kHblHt7hChZ76-mbI7wANfmlTfVK3NhQ&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:CheeseMoon.jpg - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/vector-1756708634328-bb495193e325?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGVsb258ZW58MHwwfDR8fHww",
+     "page": "https://unsplash.com/illustrations/rocket-ship-launching-past-a-cheese-moon-7fdN-2DuPWw",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ32Jz10Bho4MtrjyUhC1O-i8JgpMDCehRU7kD79hqtGg&s=10",
+     "domain": "unsplash.com",
+     "title": "Rocket ship launching past a cheese moon - Free Vector Illustration on  Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Le_loup_et_le_renard_Chauveau.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled",
+     "page": "https://commons.wikimedia.org/wiki/Category:The_Moon_is_made_of_green_cheese",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbTBJhfSdupJYYJYD2MiGh07wnRULCi-kBwfDckKBzqg&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "Category:The Moon is made of green cheese - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/vector-1756773357351-30f08bb24f9f?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjB8fG1vbGR8ZW58MHx8Mnx8fDI%3D",
+     "page": "https://unsplash.com/illustrations/round-yellow-cheese-wheel-with-holes-hQ8KyXlylbs",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPy2ToF8RX1RFQV16sYP9GSmp7xWifVRJ3Yr9VllTE8g&s=10",
+     "domain": "unsplash.com",
+     "title": "Round yellow cheese wheel with holes - Free Vector Illustration on Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/vector-1756708634369-bc443571dbeb?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGNsb25pbmd8ZW58MHwwfDJ8fHww",
+     "page": "https://unsplash.com/illustrations/round-piece-of-swiss-cheese-x7rjGXPAc68",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJ0ZyJNeSrj0b9NLhK9Qc-F2SCe7cuU-bpKFp5K54UrA&s=10",
+     "domain": "unsplash.com",
+     "title": "Round piece of Swiss cheese - Free Vector Illustration on Unsplash"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g664aa9fcbd4f08d3c2025ff936b6e916668768a5b1f5d0d0102b733a4e1d7f637d7fc780c8ec933161010981814d2f536a05ae3a9ea5a0549626012b19067379_1280.jpg",
+     "page": "https://pixabay.com/photos/moon-dark-clouds-rain-storm-9451602/",
+     "thumb": "https://pixabay.com/get/g9bb011a7d7958c598f510d1ba6bfea03b8b9d261b8fd35c4d8128342772b83e11f310a3a2af6bb4dfac8d66680e42a5a05c46be846b9238a433499790c21e55e_340.jpg",
+     "domain": "pixabay.com",
+     "title": "moon, dark clouds, rain, storm, thunderstorm, weather, nature, design, cheese moon"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g1c29e99203977778c1b9f2cd179a4602eb21a66c2d3c2e63c871f12a061430c0c1281147c6f580983fcef888af7a047c7baf40bc0547a1bf2365fc4264b610e7_1280.jpg",
+     "page": "https://pixabay.com/photos/deco-mouse-moon-cheese-symbol-5191396/",
+     "thumb": "https://pixabay.com/get/g1164ce360a4c1bd960ecfe61939ceb164791147702f100bc9fc858c2c8b7279ea461abf1502510ee817631c99626e8fc43fb1e4eba89e7e862fee10ab213b521_340.jpg",
+     "domain": "pixabay.com",
+     "title": "deco, mouse, moon, cheese, symbol, decoration, cute, figure, symbolic, fun"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g30cbaca6789c37831e69ab0604173cc7d940f753ef946a45b8d792ba7ff19cd07e9118f9238746962035a01efd3c19abf2fe7a5f01d535f709c0ed811e28778e_1280.jpg",
+     "page": "https://pixabay.com/photos/cheese-grater-grated-grated-cheese-8379082/",
+     "thumb": "https://pixabay.com/get/g5d7d073f8dbdd2bf9899365a9a092cf6d43c1a9ec074790b2ed1e5b2e6e44eab36115dcb05660a31f6eac977f159a0b92e301ce527f0538463c01aa4beccbcf9_340.jpg",
+     "domain": "pixabay.com",
+     "title": "cheese, grater, grated, grated cheese, dairy product, gouda, food, cheese, cheese, cheese, cheese, cheese"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g3c831e002b150fdc4b3d9e6cf0b581289e3ef6843e0d311b284d00663f7d481fb51cbbd77e29f4fec8ff9ee4cc75cb4b47c45493688bf3ba92b28126864ab064_1280.jpg",
+     "page": "https://pixabay.com/photos/full-moon-night-sky-luna-moon-1869760/",
+     "thumb": "https://pixabay.com/get/g5c27fb7bc2493ab721839088a41245c33593bf82c3bc327094e63b54a7e5604ad1ef12e4a8f81c6d614c9c30f4484528fa0107bf0aff33a5ab5517d267565d62_340.jpg",
+     "domain": "pixabay.com",
+     "title": "moon, full-moon, lunar, satellite, astronomy, space, night, sky, night-sky, crater, celestial, orb, glow, moonlight, luna, sphere, cosmos, astrophotography, isolated, black"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g9a99f15233fc39f746be3c8eafcf85de9911c01936ed3845975649c92e2aebbd693dbc03402194d77284ac26b14b91ca7eb2ce9f9549a4b47076f1804c0dd9bc_1280.jpg",
+     "page": "https://pixabay.com/photos/moon-full-mystical-mysterious-7845194/",
+     "thumb": "https://pixabay.com/get/g35907cf246ecc14b923d01702687bab1b0dd73958dd620f7fcb543cb0dbbc28579a2a4c2eb2403e691bb8758d4936c565190e00cb6d6bf63b07ce8a3c5ce198b_340.jpg",
+     "domain": "pixabay.com",
+     "title": "moon, full, mystical, nature, mysterious, cosmos, lunar, universe, moonlight, astronomy, twilight, sky, night sky, closeup, space"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 3647,
+     "tokensIn": 1346,
+     "tokensOut": 303,
+     "costUsd": 0.0004207,
+     "scores": [
+      {
+       "sees": "painted rock with yellow moon",
+       "fit": 8,
+       "hero": 7
+      },
+      {
+       "sees": "cartoon rocket flying past moon",
+       "fit": 3,
+       "hero": 6
+      },
+      {
+       "sees": "wolf at well with moon",
+       "fit": 0,
+       "hero": 2
+      },
+      {
+       "sees": "yellow cheese wheel with holes",
+       "fit": 9,
+       "hero": 8
+      },
+      {
+       "sees": "yellow cheese wheel with holes",
+       "fit": 9,
+       "hero": 9
+      },
+      {
+       "sees": "yellow moon with clouds and rain",
+       "fit": 2,
+       "hero": 5
+      },
+      {
+       "sees": "mouse with cheese and moon",
+       "fit": 7,
+       "hero": 6
+      },
+      {
+       "sees": "cheese grater with shredded cheese",
+       "fit": 0,
+       "hero": 3
+      },
+      {
+       "sees": "full moon in dark sky",
+       "fit": 4,
+       "hero": 7
+      },
+      {
+       "sees": "full moon in dark sky",
+       "fit": 4,
+       "hero": 8
+      }
+     ],
+     "pick": 4
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1516,
+     "tokensIn": 1406,
+     "tokensOut": 84,
+     "costUsd": 0.0003232,
+     "pick": 3,
+     "scores": [
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "painted rock with yellow moon"
+        },
+        {
+         "n": 2,
+         "sees": "cartoon rocket flying past moon"
+        },
+        {
+         "n": 4,
+         "sees": "yellow cheese wheel with holes"
+        }
+       ],
+       "best": 4,
+       "fit": 10,
+       "hero": 9,
+       "sees": "yellow cheese wheel with holes"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 2087,
+     "tokensIn": 1848,
+     "tokensOut": 71,
+     "costUsd": 0.00020610000000000002,
+     "pick": 5,
+     "scores": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 6,
+         "sees": "cheese moon"
+        },
+        {
+         "n": 5,
+         "sees": "cheese moon"
+        },
+        {
+         "n": 1,
+         "sees": "painted cheese moon rock"
+        }
+       ],
+       "best": 6,
+       "fit": 10,
+       "hero": 9,
+       "sees": "cheese moon"
+      },
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 2581,
+     "tokensIn": 1001,
+     "tokensOut": 69,
+     "costUsd": 0.00013460000000000002,
+     "pick": 5,
+     "scores": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 6,
+         "sees": "Cheese-like moon behind rain clouds"
+        },
+        {
+         "n": 4,
+         "sees": "Yellow cartoon moon with cheese holes"
+        },
+        {
+         "n": 1,
+         "sees": "Handmade cheese moon with dark sky"
+        }
+       ],
+       "best": 6,
+       "fit": 9,
+       "hero": 7,
+       "sees": "Cheese-like moon behind rain clouds"
+      },
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 2066,
+     "tokensIn": 1304,
+     "tokensOut": 119,
+     "costUsd": 0.0001899,
+     "pick": 3,
+     "scores": [
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "painted rock: cheese moon in night sky"
+        },
+        {
+         "n": 4,
+         "sees": "flat yellow cheese-textured moon, clean background"
+        },
+        {
+         "n": 5,
+         "sees": "orange-yellow cheese moon with holes"
+        }
+       ],
+       "best": 4,
+       "fit": 9,
+       "hero": 7,
+       "sees": "flat yellow cheese-textured moon, clean background"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "Every cell in your body has its own soul",
+   "headline": "Science Treats Your Cells Like Disposable Parts. Each One May Have Its Own Soul.",
+   "liveImage": "https://imright.com/article-images/every-cell-in-your-body-has-its-own-soul-9665489f/hero.webp",
+   "searches": {
+    "safe": "cell",
+    "stretch": "glowing cell"
+   },
+   "searchMs": 895,
+   "downloadMs": 319,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/videos/29851224/pexels-photo-29851224.jpeg",
+     "page": "https://www.pexels.com/video/microscopic-view-of-blue-glowing-cells-29851224/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1BV3Z3_fhZtipKExKUX3v8M-63KcLiAZk0jwwEnpbXw&s=10",
+     "domain": "www.pexels.com",
+     "title": "Microscopic View of Blue Glowing Cells Free Stock Video Footage,  Royalty-Free 4K & HD Video Clip"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/videos/34734065/pexels-photo-34734065.jpeg?auto=compress&w=1260&h=750&dpr=1",
+     "page": "https://www.pexels.com/video/abstract-3d-rotating-glowing-cell-animation-34734065/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRUL0HskSF9YR-JnAq5JPI-2I9Lnnzb0PM4Nq59fo-iA&s=10",
+     "domain": "www.pexels.com",
+     "title": "Abstract 3D Rotating Glowing Cell Animation Free Stock Video Footage,  Royalty-Free 4K & HD Video Clip"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1576086213369-97a306d36557?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDN8fHxlbnwwfHx8fHw%3D",
+     "page": "https://unsplash.com/photos/purple-cells-L7en7Lb-Ovc",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRIgm18i9rx88Xqg6HgSACCHUJPCmIROpjg80V1zG0w1g&s=10",
+     "domain": "unsplash.com",
+     "title": "Fluorescent cells with glowing blue nuclei - Free Photo on Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1784322059725-2183126a4adc?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+     "page": "https://unsplash.com/s/photos/cancer-cell",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBZ-3-Vyt2Pb7-6WKH6Jh539XWs9KXibB5kjHBC-y81Q&s=10",
+     "domain": "unsplash.com",
+     "title": "Cancer Cell Pictures | Download Free Images on Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/videos/34914411/pexels-photo-34914411.jpeg?auto=compress&w=1260&h=750&dpr=1",
+     "page": "https://www.pexels.com/video/abstract-glowing-cells-animation-34914411/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGNpm1lbdZ2OPDmLxRRDTAkM9_fnTvJyEr2h6yrvNNJw&s=10",
+     "domain": "www.pexels.com",
+     "title": "Abstract Glowing Cells Animation Free Stock Video Footage, Royalty-Free 4K  & HD Video Clip"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g7040589d2c3ec9dd8540594eca45804e31a6c0f7bb3ec0d22ec8db299d50758c603918d908a2faaa1f348251ee99b1f5c880cb74aa3597a5f5b79964c36ebafd_1280.jpg",
+     "page": "https://pixabay.com/photos/annoy-cells-stars-dendrites-sepia-2926087/",
+     "thumb": "https://pixabay.com/get/gf4f4e715d63467c5413df6ad3bf284d55dda0ed903243bd502f3470d4f8464f88bc1a2300c9ad362d7dc139ed72443a8c5cf9d7ef25b32cb33baceec7f58adf8_340.jpg",
+     "domain": "pixabay.com",
+     "title": "neuron, synapse, dendrite, axon, nerve, brain, network, signal, impulse, neural, neuroscience, connection, electric, glowing, abstract, fractal, colorful, energy, cell, structure"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g960c2934ab892a07388afdac7e2ebe492ec6152be153e4e6f46028321ddf72e6d3a1ca94cc63daa2e7db3320cbc639a73a2635600e4673e9815902185a346d6b_1280.jpg",
+     "page": "https://pixabay.com/photos/hexagon-pattern-honeycomb-geometric-8886622/",
+     "thumb": "https://pixabay.com/get/gcfb87755aa474029d6fd674325cf573685269b1a78890dc1bddd104bbfb72562abc41e56626ca9c614b189af056422d683f14a1a68f0fb302304120ee4bf7dd3_340.jpg",
+     "domain": "pixabay.com",
+     "title": "hexagon, pattern, honeycomb, geometric, solar, galaxy, universe, space, cosmic, glowing, astronomy, aura, energy, magical, mystical, mythical, futuristic, technology, future, fantasy, digital, texture"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g2597de1cabf64d31d6221f638358de07f282fe190106df140c20b3a6af1065a3d08942e129112800d69d84a082123ae766a196a9f81b10806d3a725bd54837f1_1280.jpg",
+     "page": "https://pixabay.com/photos/sperium-sperm-winner-first-2505952/",
+     "thumb": "https://pixabay.com/get/gb00655ca584937b81e2c3add0667d62c431f58cdba8bac0ec312add9e69266c638a0f6c32887e12e9bb71e80f6f2958b6a1fc99fe582726ad26a8d8dcefd0abd_340.jpg",
+     "domain": "pixabay.com",
+     "title": "sperm, spermatozoon, semen, fertility, fertilization, reproduction, conception, cell, gamete, swimming, microscopic, biology, medical, healthcare, glowing, neon, abstract, black-background, competition, leader"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g613369e852ef92ae710b480421a948270f799b58366ce9d0a4a67b1f28dea033498aa05c179d0f14144e8b4396aeed99c4a5ca20fa2f491181c2a92df369b0fe_1280.jpg",
+     "page": "https://pixabay.com/photos/red-blood-cells-blood-vessel-4256710/",
+     "thumb": "https://pixabay.com/get/gcdb33c50cc0d1b34e2191fc26cf56473f222eb66a8a0a126d78a54903ac478cd4324a7cdceef9aa094540fbd9bb2d158609358f4be060770851b4914f2ca829c_340.jpg",
+     "domain": "pixabay.com",
+     "title": "red blood cells, blood vessel, blood flow, science, 3d mockup, 3d render, blood vessel, blood vessel, blood vessel, blood vessel, blood vessel, blood flow, blood flow, blood flow, blood flow, science, science"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g213e76feefecf07ffc43837499ac84c08f773d485e7f5d9c89990d5c3ff0ec2c3cd45edd0c8682b406f2efc495f23656b194435fdd17e985e13d3dbe463f303c_1280.jpg",
+     "page": "https://pixabay.com/photos/oil-abstract-bubble-background-6915740/",
+     "thumb": "https://pixabay.com/get/gb5eb59c81995cb241105535f19924a6472d198ceaee96c2a4c4cf98a165d3eab21edd6458eddb267cb4c8a680342e860a5e6afd72cf8ac3a91d55ca133acb84c_340.jpg",
+     "domain": "pixabay.com",
+     "title": "oil, bubble, abstract, background, macro, liquid, texture, pattern, orange, yellow, brown, close-up, droplet, cell, foam, glossy, colorful, surface, fluid, backlit"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 3479,
+     "tokensIn": 1283,
+     "tokensOut": 293,
+     "costUsd": 0.00040310000000000004,
+     "scores": [
+      {
+       "sees": "blue glowing cell clusters",
+       "fit": 9,
+       "hero": 8
+      },
+      {
+       "sees": "single glowing cell sphere",
+       "fit": 10,
+       "hero": 9
+      },
+      {
+       "sees": "fluorescent cells on black",
+       "fit": 8,
+       "hero": 6
+      },
+      {
+       "sees": "many floating blue cells",
+       "fit": 7,
+       "hero": 5
+      },
+      {
+       "sees": "green orange neuron network",
+       "fit": 2,
+       "hero": 3
+      },
+      {
+       "sees": "colorful abstract light streaks",
+       "fit": 1,
+       "hero": 2
+      },
+      {
+       "sees": "blue glowing hexagons",
+       "fit": 3,
+       "hero": 4
+      },
+      {
+       "sees": "green glowing sperm cells",
+       "fit": 4,
+       "hero": 5
+      },
+      {
+       "sees": "red blood cells in vessel",
+       "fit": 2,
+       "hero": 3
+      },
+      {
+       "sees": "colorful oil bubble pattern",
+       "fit": 0,
+       "hero": 1
+      }
+     ],
+     "pick": 1
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1666,
+     "tokensIn": 1343,
+     "tokensOut": 86,
+     "costUsd": 0.00031160000000000004,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 2,
+         "sees": "single glowing cell with purple nuclei"
+        },
+        {
+         "n": 4,
+         "sees": "many glowing blue cells floating in dark"
+        },
+        {
+         "n": 8,
+         "sees": "glowing green sperm cells swimming"
+        }
+       ],
+       "best": 2,
+       "fit": 10,
+       "hero": 9,
+       "sees": "single glowing cell with purple nuclei"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 2058,
+     "tokensIn": 1848,
+     "tokensOut": 71,
+     "costUsd": 0.00020610000000000002,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 2,
+         "sees": "glowing cell"
+        },
+        {
+         "n": 1,
+         "sees": "blue glowing cells"
+        },
+        {
+         "n": 3,
+         "sees": "glowing purple and blue cells"
+        }
+       ],
+       "best": 2,
+       "fit": 10,
+       "hero": 8,
+       "sees": "glowing cell"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 4287,
+     "tokensIn": 927,
+     "tokensOut": 63,
+     "costUsd": 0.0001242,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 2,
+         "sees": "single glowing outlined cell"
+        },
+        {
+         "n": 1,
+         "sees": "cluster of glowing blue cells"
+        },
+        {
+         "n": 3,
+         "sees": "scattered colorful glowing cells"
+        }
+       ],
+       "best": 2,
+       "fit": 10,
+       "hero": 9,
+       "sees": "single glowing outlined cell"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 12106,
+     "error": "Unexpected non-whitespace character after JSON at position 219 (line 6 column 1)"
+    }
+   }
+  },
+  {
+   "claim": "Most restaurants have a rat controlling the chefs by pulling their hair to make them move",
+   "headline": "Chefs Keep Jerking Their Heads in Kitchens. Nobody Has Checked What Is Pulling Their Hair.",
+   "liveImage": "https://imright.com/article-images/most-restaurants-have-a-rat-controlling-the-chefs-by-pulling-their-hair-to-make-them-move-2c791c87/hero.webp",
+   "searches": {
+    "safe": "rat",
+    "stretch": "rat chef"
+   },
+   "searchMs": 1003,
+   "downloadMs": 358,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1797395547452-cc53e5f48f8b?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+     "page": "https://unsplash.com/s/photos/ratatouille",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPeH9csqDGItgms_6oMEv9dm8l32P5NqO6qHtwPXfOiQ&s=10",
+     "domain": "unsplash.com",
+     "title": "Ratatouille Pictures | Download Free Images on Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Examining_Rats_for_Bubonic_Plague_New_Olreans_1914_a024245.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+     "page": "https://commons.wikimedia.org/wiki/File:Examining_Rats_for_Bubonic_Plague_New_Olreans_1914_a024245.jpg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzMP_v4gNtmaLBiT5RJ7ZH7Pk2uN0_l9jnwSa4QeYDcg&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Examining Rats for Bubonic Plague New Olreans 1914 a024245.jpg -  Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Dead_rat.JPG/1280px-Dead_rat.JPG?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+     "page": "https://commons.wikimedia.org/wiki/File:Dead_rat.JPG",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuz9H9RJ3ymEeDVYZa8ur7ckouCsdN6il099l-y4ShOQ&s",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Dead rat.JPG - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/36863876/pexels-photo-36863876/free-photo-of-colorful-ratatouille-in-rustic-baking-dish.jpeg?cs=tinysrgb&dpr=1&w=500",
+     "page": "https://www.pexels.com/search/ratatouille/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqh4jN0orHXpg-SFHBKe7EGE5NeKER50mVef9C6KubbA&s=10",
+     "domain": "www.pexels.com",
+     "title": "Ratatouille Photos, Download The BEST Free Ratatouille Stock Photos & HD  Images"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g02ad0dbc6f9b3c0069a47119b3ec5336fba4c7bf38a263689c15b6187fa82d7e789eba685d246552d95caa40e6152231b85d200e28649a14546437ce48cea9fe_1280.jpg",
+     "page": "https://pixabay.com/photos/baby-costume-asian-cooking-kitchen-775503/",
+     "thumb": "https://pixabay.com/get/ge7fb40fc1d54295e89fec7953d822e3e3172be61bd3ddf8fa5ed3f08dfc56a848928e9bc95add4f7138910de043e5bc3_340.jpg",
+     "domain": "pixabay.com",
+     "title": "baby, toddler, chef, chef-hat, costume, apron, yellow, lemon, fruit, kitchen, portrait, cute, adorable, eating, infant, indoor, child, cook, playful, home"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g6be07da48e0083f3d2d1dcbf17d461fbebe1e77def762726355931d8b549a53b87bf1fa29a20f0502b4218f4e7f85042f8c20fc263c0eb10e609670fa1ccd0e8_1280.jpg",
+     "page": "https://pixabay.com/photos/man-cook-cooking-cut-food-meat-890885/",
+     "thumb": "https://pixabay.com/get/gcbc1c72c92aafb8dca2299118b41ff3ecfb63f9d569e1d36b41f37942fddeee70a4a0886a28c472fe224aa1566dc4698_340.jpg",
+     "domain": "pixabay.com",
+     "title": "chef, cook, kitchen, meat, roast, beef, knife, tray, baking-tray, apronless, portrait, male, food, cooking, preparation, uniform, chef-hat, white-shirt, indoor, studio"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g13245041339329729d2fbd2ebaddcc45ffeb530a669051a5b939a55c294e05b6c95d99ec83cb76a533964312dcad657d6e493f762ea65e302739c282b149f643_1280.jpg",
+     "page": "https://pixabay.com/photos/rat-pet-animal-adorable-box-color-7713508/",
+     "thumb": "https://pixabay.com/get/g823d9063a3a54cb01baf163ceb10d0179ed900ee17e7a0ef5765f4faafc56e9f8c093c35814c23a186bc41a90e2ea06f6be0c7b1c0a4df3907555f1c6fe4fcf7_340.jpg",
+     "domain": "pixabay.com",
+     "title": "rat, pet, desktop backgrounds, wallpaper 4k, animal, adorable, box, free background, windows wallpaper, 4k wallpaper 1920x1080, 4k wallpaper, full hd wallpaper, cool backgrounds, beautiful wallpaper, hd wallpaper, color, nature, wallpaper hd, cute, close-up, laptop wallpaper, free wallpaper, mac wallpaper, background"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/gfdbcc7cc9758633e29764aa0ebc2c52017f9fdce1b976d2c59df9a28dd4fcfbda7374de5ed2038012d1d90eb8a9c031eab0581a3b407e23e0b0bbb9355358da1_1280.jpg",
+     "page": "https://pixabay.com/photos/brown-rat-animal-rodent-rat-feed-2115585/",
+     "thumb": "https://pixabay.com/get/g87a061ca56a25a8b288c221f686ff6b29bd95c907f61f65eede5278272d2096b4314b25e72fcaa8466bfb19889f90a467c54afa6c1373952f5e6f628d2b094c3_340.jpg",
+     "domain": "pixabay.com",
+     "title": "brown-rat, rat, rodent, animal, wildlife, mammal, foraging, feeding, seed, whisker, tail, close-up, nature, outdoor, fur, stone, bokeh, small, pest, wandering-rat"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g1d86d3669bb7011b407810122b1af225500cd73d3a319e84723fdf504adcb7ad8a9d867fe8969616768dcf83a46575e18f2dba57ffab47a806e054664dc0724a_1280.jpg",
+     "page": "https://pixabay.com/photos/animal-rodent-rat-rat-tail-food-9498452/",
+     "thumb": "https://pixabay.com/get/g5ca7255e7bf44789d2549e7b95ffd1338f622a7bfce4a29076c6c4bad5a0a71602a92f5ca9cd1b16ff4473f4624c56c281b9d756e2eaa82818a237d968aa92c6_340.jpg",
+     "domain": "pixabay.com",
+     "title": "rat, rodent, brown rat, wild rat, mammal, animal, wildlife, close-up, fur, whisker, tail, pink ear, brown fur, forest floor, ground, soil, leaf litter, twig, nature, outdoors"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 3751,
+     "tokensIn": 1221,
+     "tokensOut": 266,
+     "costUsd": 0.00037720000000000006,
+     "scores": [
+      {
+       "sees": "chef puppet holding rat cake",
+       "fit": 9,
+       "hero": 8
+      },
+      {
+       "sees": "three chefs butchering meat",
+       "fit": 0,
+       "hero": 2
+      },
+      {
+       "sees": "dead rat on pavement",
+       "fit": 2,
+       "hero": 1
+      },
+      {
+       "sees": "ratatouille vegetable dish",
+       "fit": 1,
+       "hero": 7
+      },
+      {
+       "sees": "baby in chef hat",
+       "fit": 1,
+       "hero": 6
+      },
+      {
+       "sees": "chef grilling steak",
+       "fit": 0,
+       "hero": 7
+      },
+      {
+       "sees": "white rat peeking from circle",
+       "fit": 8,
+       "hero": 9
+      },
+      {
+       "sees": "rat eating seeds on rock",
+       "fit": 3,
+       "hero": 5
+      },
+      {
+       "sees": "rat on forest floor",
+       "fit": 2,
+       "hero": 4
+      }
+     ],
+     "pick": 0
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1990,
+     "tokensIn": 1281,
+     "tokensOut": 83,
+     "costUsd": 0.00029769999999999997,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "chef puppet holding rat cake"
+        },
+        {
+         "n": 6,
+         "sees": "chef grilling steak in pan"
+        },
+        {
+         "n": 7,
+         "sees": "white rat peeking from circle"
+        }
+       ],
+       "best": 1,
+       "fit": 10,
+       "hero": 9,
+       "sees": "chef puppet holding rat cake"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 2172,
+     "tokensIn": 1696,
+     "tokensOut": 72,
+     "costUsd": 0.0001912,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "statue of rat chef"
+        },
+        {
+         "n": 5,
+         "sees": "baby in chef hat"
+        },
+        {
+         "n": 6,
+         "sees": "man in chef hat"
+        }
+       ],
+       "best": 1,
+       "fit": 7,
+       "hero": 9,
+       "sees": "statue of rat chef"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 2898,
+     "tokensIn": 891,
+     "tokensOut": 69,
+     "costUsd": 0.0001236,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Cartoon chef holding a rat cake"
+        },
+        {
+         "n": 7,
+         "sees": "White rat peeking beside a table"
+        },
+        {
+         "n": 6,
+         "sees": "Chef cooking meat in a pan"
+        }
+       ],
+       "best": 1,
+       "fit": 5,
+       "hero": 6,
+       "sees": "Cartoon chef holding a rat cake"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 3120,
+     "tokensIn": 1164,
+     "tokensOut": 129,
+     "costUsd": 0.0001809,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Chef-costumed figure holding plate with roasted rat-like creature"
+        },
+        {
+         "n": 7,
+         "sees": "White rat peering from pink backdrop, no chef"
+        },
+        {
+         "n": 2,
+         "sees": "Three chefs in whites preparing fish on counter"
+        }
+       ],
+       "best": 1,
+       "fit": 9,
+       "hero": 7,
+       "sees": "Chef-costumed figure holding plate with roasted rat-like creature"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "Tequila keeps you young",
+   "headline": "Americans Are Dying Younger. In Tequila Country, They're Hitting 110.",
+   "liveImage": "https://imright.com/article-images/tequila-keeps-you-young-60d29760/hero.webp",
+   "searches": {
+    "safe": "tequila",
+    "stretch": "tequila old woman"
+   },
+   "searchMs": 1366,
+   "downloadMs": 175,
+   "images": [
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g0088270d72a10575131c99935aff8336314498e53a6911a6baed29a3301f36537a9a7790ea880e779a77628e41ddcee86f483fe6d6819563574ad090dc66fe05_1280.jpg",
+     "page": "https://pixabay.com/photos/alcoholic-beverages-bar-beer-1845295/",
+     "thumb": "https://pixabay.com/get/g60ec5e342912e7ee6500d23d994df76246d40c4b571ff7ba085804e555d8543542431c6fefb6e7ab3073a1dd766c1757d5ee56d47b98de84c7a80370be926e6c_340.jpg",
+     "domain": "pixabay.com",
+     "title": "bar, bottle, liquor, spirit, whiskey, vodka, tequila, gin, rum, cocktail, drink, beverage, pub, counter, shelf, glassware, interior, nightlife, restaurant, mixology"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g2c05638846e632b72db26cb6ce6712c90af2f6e0012d5508390a18c39730b25fc6343d922834cafcd80db9fe5b56ea9fb84492bac48d505c43f80ea672f52d1b_1280.jpg",
+     "page": "https://pixabay.com/photos/margarita-cocktail-cold-drink-bar-1839361/",
+     "thumb": "https://pixabay.com/get/g66f28d75650204f3a33ef043097cd11478f3d1499536ebecbe4dc24de83a50b9c1fcd0a48d11dc9af7ca94d0a439d9001b5816c9698185c29760f87adcda2c04_340.jpg",
+     "domain": "pixabay.com",
+     "title": "margarita, cocktail, blue, drink, beverage, glass, ice, lime, salt-rim, alcohol, liquor, refreshment, bar, tropical, cold, frozen, mixed-drink, tequila, closeup, garnish"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g65c0321ffde2a6b8e3f476075e7a4b94f0d0589bb5486d0bdd53b850f6a45aaa1ac91893aa114c5ebbf98004f8bdd539850418f5aecbd7520d61de3aaeabb3bb_1280.jpg",
+     "page": "https://pixabay.com/photos/bottles-alcohol-drinks-bar-liquor-3623317/",
+     "thumb": "https://pixabay.com/get/g1975f221967a3d31498c0d9b3064b34de0002030acf2da99b487f6c0db901da96bff0257765a8e2c71b9a7f02cca97ddba8bdcc29729779026e4c678c048c483_340.jpg",
+     "domain": "pixabay.com",
+     "title": "bottles, alcohol, drinks, bar, liquor, beverages, mixed drinks, cocktails, alcohol bottles, glass bottles, alcoholic drinks, alcoholic beverages, shelf, restaurant, alcohol, alcohol, alcohol, alcohol, alcohol, bar, liquor"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 1706,
+     "tokensIn": 718,
+     "tokensOut": 101,
+     "costUsd": 0.0001941,
+     "scores": [
+      {
+       "sees": "well-stocked bar with many liquor bottles",
+       "fit": 0,
+       "hero": 7
+      },
+      {
+       "sees": "blue margarita cocktail with lime",
+       "fit": 0,
+       "hero": 9
+      },
+      {
+       "sees": "shelf of assorted liquor bottles",
+       "fit": 0,
+       "hero": 6
+      }
+     ],
+     "pick": 1
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1491,
+     "tokensIn": 778,
+     "tokensOut": 85,
+     "costUsd": 0.00019810000000000002,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "bar counter with many liquor bottles"
+        },
+        {
+         "n": 2,
+         "sees": "blue margarita cocktail with lime"
+        },
+        {
+         "n": 3,
+         "sees": "shelf of assorted liquor bottles"
+        }
+       ],
+       "best": 2,
+       "fit": 3,
+       "hero": 8,
+       "sees": "blue margarita cocktail with lime"
+      },
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 2034,
+     "tokensIn": 792,
+     "tokensOut": 78,
+     "costUsd": 0.0001026,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 2,
+         "sees": "margarita glass with tequila"
+        },
+        {
+         "n": 3,
+         "sees": "liquor bottles on a bar"
+        },
+        {
+         "n": 1,
+         "sees": "liquor bottles on shelves"
+        }
+       ],
+       "best": 2,
+       "fit": 7,
+       "hero": 8,
+       "sees": "margarita glass with tequila"
+      },
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 1930,
+     "tokensIn": 520,
+     "tokensOut": 67,
+     "costUsd": 0.0000855,
+     "pick": 2,
+     "scores": [
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Bar shelves lined with liquor bottles"
+        },
+        {
+         "n": 2,
+         "sees": "Bright blue cocktail with salted rim"
+        },
+        {
+         "n": 3,
+         "sees": "Sunlit display of tequila bottles"
+        }
+       ],
+       "best": 3,
+       "fit": 3,
+       "hero": 5,
+       "sees": "Sunlit display of tequila bottles"
+      }
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 2907,
+     "tokensIn": 692,
+     "tokensOut": 254,
+     "costUsd": 0.0001962,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "crowded back bar of many liquor bottles"
+        },
+        {
+         "n": 2,
+         "sees": "blue cocktail in salted glass with lime"
+        },
+        {
+         "n": 3,
+         "sees": "row of spirit bottles, labels visible, shelf"
+        }
+       ],
+       "best": 2,
+       "fit": 3,
+       "hero": 8,
+       "note": "No old woman appears in any of the three images, so the brief's 'old woman' element is missing from all candidates. Image 2 is the strongest visual, with a bold saturated blue drink and lime garnish, but it shows a cocktail rather than tequila specifically. Image 1 and Image 3 show bottles, but they are generic spirits and cluttered, which makes them weaker lead images.",
+       "sees": "blue cocktail in salted glass with lime"
+      },
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "Is the sky purple?",
+   "headline": "They Told You the Sky Is Blue. The Horizon Turns Purple Every Night.",
+   "liveImage": "https://imright.com/article-images/is-the-sky-purple-32764b12/hero.webp",
+   "searches": {
+    "safe": "sky",
+    "stretch": "purple sky"
+   },
+   "searchMs": 1130,
+   "downloadMs": 277,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/videos/30362373/sunset-30362373.jpeg?cs=tinysrgb&dpr=1&w=500",
+     "page": "https://www.pexels.com/search/videos/purple%20sky/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0f5RQWepJ5-bFQ56a9cr5I0ylhE0zKJZ59aW9Zd2q4Q&s=10",
+     "domain": "www.pexels.com",
+     "title": "Purple Sky Videos, Download The BEST Free 4k Stock Video Footage & Purple  Sky HD Video Clips"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+     "page": "https://unsplash.com/s/photos/purple-sky",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRnJ97O88Y2pmoIB_W0_mqjnBFn_WtvABJRkqX2QGRf1g&s=10",
+     "domain": "unsplash.com",
+     "title": "100+ Purple Sky Pictures | Download Free Images on Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/14617608/pexels-photo-14617608.jpeg",
+     "page": "https://www.pexels.com/search/purple%20sky/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT78xhXI2YSFIQtaHpvaoUsi5b0TCn13AimOD2-n1fByA&s=10",
+     "domain": "www.pexels.com",
+     "title": "Purple Sky Photos, Download The BEST Free Purple Sky Stock Photos & HD  Images"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/4382898/pexels-photo-4382898.jpeg",
+     "page": "https://www.pexels.com/photo/lightning-on-a-purple-sky-4382898/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNBxaslDJJTNXgAvTEFaIJxafHaknNNsh5T4EEAEU0Hw&s=10",
+     "domain": "www.pexels.com",
+     "title": "Lightning on a Purple Sky · Free Stock Photo"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/38602715/pexels-photo-38602715/free-photo-of-vibrant-sunset-sky-with-colorful-clouds.jpeg?cs=tinysrgb&dpr=1&w=500",
+     "page": "https://www.pexels.com/search/pink%20purple%20skies/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQk-Su0BuXYLT_vAjbHUAH2bVDmVP7ALIF623XgR1Dyyw&s=10",
+     "domain": "www.pexels.com",
+     "title": "Pink Purple Skies Photos, Download The BEST Free Pink Purple Skies Stock  Photos & HD Images"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/gb4dc205b622acf526c76209b9a33742f6b71cbda8b079ad2fc58e96115bffa181b04dd7e2c34cdbcfc41e2caee3d5cf06925aa8bc539c4308644ef23e3b67519_1280.png",
+     "page": "https://pixabay.com/photos/mountains-snow-peaks-fjord-water-10397342/",
+     "thumb": "https://pixabay.com/get/g6971476b1039fb296e7def623485ce4aa2de20e90d2e99c24f6df6af66935db99f8bf7ce75e034e406fa06406205f757017e16bf21ba1dc030872216cc57ba0e_340.png",
+     "domain": "pixabay.com",
+     "title": "mountain, snow, peak, fjord, water, twilight, sunset, dusk, moon, sky, pink-sky, purple-sky, winter, landscape, wilderness, alpine, rugged, snow-capped, nature, panorama"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g2f795e00624027c3f999a542c662accb36b8d5fd68bae67f3db62ff09f40f8d3b6ee83f0b5b983f99d1e164ce4fd459811ea574e1aee7ba60504b0436510cf7e_1280.jpg",
+     "page": "https://pixabay.com/photos/astronomy-astrophotography-milky-way-10412513/",
+     "thumb": "https://pixabay.com/get/g6607e34f1f3738a6a0232a1a13e42acf14e57f89e2592d165293c6b1d20e75fd9509c93afdefe3a24cba2d76e35b74473841b75d179875c99ed1163134c8687c_340.jpg",
+     "domain": "pixabay.com",
+     "title": "astrophotography, astronomy, Milky Way, star, night sky, Mount Damavand, Iran, mountain, volcano, galaxy, cosmos, universe, landscape, stargazing, celestial, wilderness, dark sky, blue, purple, nature"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/gcef77f540a18478b8e8ffb234cb7ad8fadb1ba2805741c86fa7feb3c1be26729fd79010d4b45c20f3e280c4750522ac3c624161f5843ea22938fac38b3a21084_1280.jpg",
+     "page": "https://pixabay.com/photos/stars-sky-night-starry-sky-1837306/",
+     "thumb": "https://pixabay.com/get/g705d6dd60f76f6dc606cd9cf61a780f548c7051ff3bd5206a1c4d99a660f52ad288c4701c816fc0008d4e9afe9aeaa65c979cfff993be351b08870b8a2e555d3_340.jpg",
+     "domain": "pixabay.com",
+     "title": "milky-way, galaxy, star, night, night-sky, starry-sky, cosmos, space, astronomy, astrophotography, universe, nebula, constellation, deep-space, celestial, starlight, outer-space, dark, blue, purple"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/ge07af32842d7996367539e54e5d23876ebe5d8ab6557fda957469627e429906baecca94c933a62aa16e250701d17679292696d23338a4b443dc1316a0300d92a_1280.jpg",
+     "page": "https://pixabay.com/photos/clouds-sky-atmosphere-blue-sky-7050884/",
+     "thumb": "https://pixabay.com/get/ga5c3e4abb509a36869c05c404b68ddd4ddbf3ba8ea59d3ddc8c33fb7a25731e9bddd51c1d1d324b3afc076e2424fc810a4a5f12910ec34ba05bb840623038c7f_340.jpg",
+     "domain": "pixabay.com",
+     "title": "cloud, sky, blue-sky, cloudscape, cumulus, white-cloud, weather, atmosphere, daylight, nature, outdoor, fluffy, dramatic-sky, summer, background, copy-space"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g5bfd57118848e165df0abdfc25d46c8afa56aa7d49aa4c43ec418a1c7e1987e8073d87905b93c58871031dad2367b23a07c8d34ff32581f455d1474c560e1242_1280.jpg",
+     "page": "https://pixabay.com/photos/christmas-background-aurora-1197753/",
+     "thumb": "https://pixabay.com/get/gf1a3fde53b85bba73c5216da6fcf40a5091e7f42ebb63c9b21e6d7d6ae1e375e010cc773d792c6f1d19271ac256eb62dc46adcd4354114a4932a27d9acd494c0_340.jpg",
+     "domain": "pixabay.com",
+     "title": "aurora, aurora-borealis, northern-light, night-sky, starry-sky, snow, snowfield, winter, arctic, landscape, mountain, frozen, cold, nature, sky, green, blue, wilderness, polar, scenic"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 4614,
+     "tokensIn": 1298,
+     "tokensOut": 310,
+     "costUsd": 0.00041460000000000005,
+     "scores": [
+      {
+       "sees": "purple-pink sunset clouds with blue",
+       "fit": 9,
+       "hero": 8
+      },
+      {
+       "sees": "starry night sky with purple Milky Way",
+       "fit": 8,
+       "hero": 9
+      },
+      {
+       "sees": "purple clouds with pink highlights",
+       "fit": 8,
+       "hero": 7
+      },
+      {
+       "sees": "purple lightning storm over city",
+       "fit": 7,
+       "hero": 9
+      },
+      {
+       "sees": "orange-pink sunset clouds at dusk",
+       "fit": 3,
+       "hero": 7
+      },
+      {
+       "sees": "snowy mountains at pink dusk",
+       "fit": 2,
+       "hero": 8
+      },
+      {
+       "sees": "Milky Way over mountain at night",
+       "fit": 7,
+       "hero": 9
+      },
+      {
+       "sees": "purple-blue starry Milky Way band",
+       "fit": 8,
+       "hero": 8
+      },
+      {
+       "sees": "white fluffy clouds in blue sky",
+       "fit": 0,
+       "hero": 6
+      },
+      {
+       "sees": "green aurora over snowy landscape",
+       "fit": 0,
+       "hero": 8
+      }
+     ],
+     "pick": 0
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1489,
+     "tokensIn": 1358,
+     "tokensOut": 80,
+     "costUsd": 0.00031160000000000004,
+     "pick": 6,
+     "scores": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "purple-pink sunset clouds"
+        },
+        {
+         "n": 4,
+         "sees": "purple lightning over city"
+        },
+        {
+         "n": 7,
+         "sees": "purple starry sky over mountain"
+        }
+       ],
+       "best": 7,
+       "fit": 9,
+       "hero": 9,
+       "sees": "purple starry sky over mountain"
+      },
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 3533,
+     "tokensIn": 1847,
+     "tokensOut": 183,
+     "costUsd": 0.00023960000000000002,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "purple sky with clouds"
+        },
+        {
+         "n": 2,
+         "sees": "purple sky with stars"
+        },
+        {
+         "n": 3,
+         "sees": "purple cloudy sky"
+        },
+        {
+         "n": 4,
+         "sees": "purple sky with lightning"
+        },
+        {
+         "n": 5,
+         "sees": "orange and purple sky"
+        },
+        {
+         "n": 6,
+         "sees": "pink and purple sky"
+        },
+        {
+         "n": 7,
+         "sees": "purple and pink sky"
+        },
+        {
+         "n": 8,
+         "sees": "purple and blue galaxy"
+        },
+        {
+         "n": 9,
+         "sees": "blue sky with clouds"
+        },
+        {
+         "n": 10,
+         "sees": "green and purple sky"
+        }
+       ],
+       "best": 1,
+       "fit": 8,
+       "hero": 9,
+       "sees": "purple sky with clouds"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 2494,
+     "tokensIn": 943,
+     "tokensOut": 65,
+     "costUsd": 0.00012680000000000002,
+     "pick": 4,
+     "scores": [
+      {},
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 5,
+         "sees": "pink and purple sunset clouds"
+        },
+        {
+         "n": 1,
+         "sees": "purple-pink sky with clouds"
+        },
+        {
+         "n": 3,
+         "sees": "purple sky with dark clouds"
+        }
+       ],
+       "best": 5,
+       "fit": 9,
+       "hero": 9,
+       "sees": "pink and purple sunset clouds"
+      },
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 2588,
+     "tokensIn": 1213,
+     "tokensOut": 118,
+     "costUsd": 0.00018030000000000002,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Purple and blue dusky sky with clouds"
+        },
+        {
+         "n": 2,
+         "sees": "Purple starry night sky over mountains"
+        },
+        {
+         "n": 4,
+         "sees": "Purple lightning storm over city lights"
+        }
+       ],
+       "best": 2,
+       "fit": 9,
+       "hero": 9,
+       "sees": "Purple starry night sky over mountains"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "birds are government drones",
+   "searches": {
+    "safe": "bird",
+    "stretch": "robot bird"
+   },
+   "searchMs": 837,
+   "downloadMs": 353,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Robop_R-Falcon_Bird_Deterrent.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+     "page": "https://commons.wikimedia.org/wiki/File:Robop_R-Falcon_Bird_Deterrent.jpg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSH_qz1FzLsSn2jlDXuD4uw6gDGF-LYSwnqwKm4j81nOQ&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Robop R-Falcon Bird Deterrent.jpg - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Nano_Hummingbird.jpg/330px-Nano_Hummingbird.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+     "page": "https://commons.wikimedia.org/wiki/File:Nano_Hummingbird.jpg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4ehDxzJ3urUAt1KKxMUe4ZxKgTJX-xhe7Et-zne4K6w&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Nano Hummingbird.jpg - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1782676194468-c497488e003e?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+     "page": "https://unsplash.com/photos/black-bird-like-toy-with-purple-decepticon-symbol-on-stand-XBBFpoK4j7U",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQu-7LPNTRjrzjMJs5H0IZFuJ4Cr6W7-u6uESWGVGtgEw&s=10",
+     "domain": "unsplash.com",
+     "title": "Black bird-like toy with purple decepticon symbol on stand - Free Photo on  Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/videos/8979540/4k-abstract-accomplishment-ai-8979540.jpeg?cs=tinysrgb&dpr=1&w=500",
+     "page": "https://www.pexels.com/search/videos/robot%20bird/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTz4fCGbl17MtFOwoM9aMiNeSs8C7xfW5HGyKLKwbm0Hw&s=10",
+     "domain": "www.pexels.com",
+     "title": "Robot Bird Videos, Download The BEST Free 4k Stock Video Footage & Robot  Bird HD Video Clips"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g14274ddcd6249e46d387b0ec0025d0ee1a3f465cc3ebc4cbb95f354aa399455587e4e77868a58361fdfb23f62a473b0f4a417d380bbb2ff8e73bd8bbc9fb438c_1280.jpg",
+     "page": "https://pixabay.com/photos/owl-steampunk-art-ai-art-bird-7431340/",
+     "thumb": "https://pixabay.com/get/g857b0e67cbdc3b6846eca23120473f9ed8c0b4396eb538674dbde06d18a885b42537d213354693062f4f69684a139be0637bc4a297d3174c26087b2e4612dce4_340.jpg",
+     "domain": "pixabay.com",
+     "title": "owl, nature, steampunk, art, ai art, bird"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/ge64084d08c72b4c2e70604a938bc20149c745e8f7bb42a7ad077ac7e33b991d9ed5122ed65f7e34ce52c19b1037086d772fe09b87a71cb8bd372a4db2af98f81_1280.jpg",
+     "page": "https://pixabay.com/photos/bastion-overwatch-vinyl-toy-figurine-4242468/",
+     "thumb": "https://pixabay.com/get/gb22118c0760c47617d9d97d97e155dad4771dedb263213fe4cddc1ace6c5d0d4e0e47cb7aec155635efd1c5c1633fbc3bc4838e22534deec612736f0e7a801d0_340.jpg",
+     "domain": "pixabay.com",
+     "title": "bastion overwatch vinyl, toy, figurine, six, inch, funko, pop, vinyl, over, watch, bastion, digital, anime, video, character, 6, plastic, brown video, brown anime, brown videos, brown watch, brown animation, funko, funko, anime, anime, anime, anime, anime"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/ge3c7b6d445d4e91716389a6aef5c7117276874d0a379c8794509e09b8240d2e64de4f9199bfdaf5dc87c5200787d2413ed1da5181b7dbd690820c1a293dd783b_1280.jpg",
+     "page": "https://pixabay.com/photos/danbo-toy-flight-bird-eagle-4993434/",
+     "thumb": "https://pixabay.com/get/gf904599a7583ee3a48c3c526f3072cdcf0c8da31bef23fff08809d03e487e136a716fdd593d9d8510e72faac9839810bb8673ea4f8380177ecad71d56fb850c1_340.jpg",
+     "domain": "pixabay.com",
+     "title": "danbo, toy, flight, bird, nature, eagle, danboard, doll, toys, figurine"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g46d64a4d7e913c061af8d4cb628760860a1e20f82527e74e6b414f07841ac87810d4a8cb22d61223977ab9ba90ead08a772be96263e192b36f0d9c52af12dc0b_1280.jpg",
+     "page": "https://pixabay.com/photos/blue-tit-nuthatch-bird-animal-8024809/",
+     "thumb": "https://pixabay.com/get/g63caf464ecbb59ea6d6c89c23b3602d9a7204772a0564f18b30bb3520b83dfd8a42c280bf50e5bb5960f498f8d109e2eea0b436c1be7fc919a20921487feb076_340.jpg",
+     "domain": "pixabay.com",
+     "title": "blue tit, nuthatch, bird, animal, wildlife, plumage, branch, perched, nature, birdwatching, wildlife photography, nature photography, bird photography, nature, nature, nature, nature, nature"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/gb7adb5f6a0aa16cbfe6c9f30d308af0dc0ebf05512ae2b35ce712beed1b58d459894baf33551e0ab182b8010a5193456fdb2b207622e7cf57a5b8d06457eccbc_1280.jpg",
+     "page": "https://pixabay.com/photos/owl-bird-animal-eagle-owl-377192/",
+     "thumb": "https://pixabay.com/get/g3eefc9bedde104c72da59170ebdd54c8cd36c8215fc7c842c95ff57d7e00bd4a00c20869540b523d7128c487bed8a323_340.jpg",
+     "domain": "pixabay.com",
+     "title": "owl, eagle-owl, bird, bird-of-prey, raptor, animal, wildlife, animal-portrait, portrait, plumage, feather, eye, orange, perched, stump, nature, nocturnal-bird, alert, close-up, european"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 4439,
+     "tokensIn": 1229,
+     "tokensOut": 278,
+     "costUsd": 0.00038480000000000003,
+     "scores": [
+      {
+       "sees": "realistic falcon sculpture on stand",
+       "fit": 0,
+       "hero": 2
+      },
+      {
+       "sees": "small hummingbird model on hand",
+       "fit": 0,
+       "hero": 3
+      },
+      {
+       "sees": "black and red toy robot figure",
+       "fit": 0,
+       "hero": 2
+      },
+      {
+       "sees": "white robotic arm with glowing rings",
+       "fit": 0,
+       "hero": 4
+      },
+      {
+       "sees": "steampunk owl with mechanical parts",
+       "fit": 8,
+       "hero": 9
+      },
+      {
+       "sees": "green and white Lego robot figure",
+       "fit": 0,
+       "hero": 3
+      },
+      {
+       "sees": "cardboard robot riding eagle",
+       "fit": 5,
+       "hero": 7
+      },
+      {
+       "sees": "blue and yellow bird on branch",
+       "fit": 0,
+       "hero": 5
+      },
+      {
+       "sees": "real owl perched on log",
+       "fit": 0,
+       "hero": 6
+      }
+     ],
+     "pick": 4
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1405,
+     "tokensIn": 1289,
+     "tokensOut": 86,
+     "costUsd": 0.0003008,
+     "pick": 4,
+     "scores": [
+      {},
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 3,
+         "sees": "black and red robot bird toy"
+        },
+        {
+         "n": 4,
+         "sees": "white robot bird with glowing wings"
+        },
+        {
+         "n": 5,
+         "sees": "steampunk owl robot with goggles"
+        }
+       ],
+       "best": 5,
+       "fit": 10,
+       "hero": 9,
+       "sees": "steampunk owl robot with goggles"
+      },
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 2082,
+     "tokensIn": 1696,
+     "tokensOut": 70,
+     "costUsd": 0.00019060000000000003,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "robot falcon bird"
+        },
+        {
+         "n": 2,
+         "sees": "hand holding robot bird"
+        },
+        {
+         "n": 3,
+         "sees": "robot flying machine"
+        }
+       ],
+       "best": 1,
+       "fit": 10,
+       "hero": 8,
+       "sees": "robot falcon bird"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 6387,
+     "tokensIn": 900,
+     "tokensOut": 73,
+     "costUsd": 0.0001265,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Realistic robotic falcon perched on stand"
+        },
+        {
+         "n": 5,
+         "sees": "Ornate mechanical owl in steampunk setting"
+        },
+        {
+         "n": 7,
+         "sees": "Cardboard robot riding a flying bird"
+        }
+       ],
+       "best": 1,
+       "fit": 9,
+       "hero": 8,
+       "sees": "Realistic robotic falcon perched on stand"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 6337,
+     "tokensIn": 1164,
+     "tokensOut": 122,
+     "costUsd": 0.0001774,
+     "pick": 4,
+     "scores": [
+      {},
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 2,
+         "sees": "mechanical hummingbird with spread wings in palm"
+        },
+        {
+         "n": 5,
+         "sees": "steampunk owl robot with gears and goggles"
+        },
+        {
+         "n": 7,
+         "sees": "cardboard robot riding a mechanical eagle"
+        }
+       ],
+       "best": 5,
+       "fit": 9,
+       "hero": 7,
+       "sees": "steampunk owl robot with gears and goggles"
+      },
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "my cat is plotting to kill me",
+   "searches": {
+    "safe": "cat",
+    "stretch": "cat staring at camera"
+   },
+   "searchMs": 1142,
+   "downloadMs": 250,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Black_cat_staring_at_the_camera_%282023-07-16%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+     "page": "https://commons.wikimedia.org/wiki/File:Black_cat_staring_at_the_camera_(2023-07-16).jpg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8efKic3Q-14QleezOyK5JQ6AUAsQrx-mjFFwNlsMPOg&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Black cat staring at the camera (2023-07-16).jpg - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/20757298/pexels-photo-20757298/free-photo-of-orange-cat-staring-at-camera.jpeg",
+     "page": "https://www.pexels.com/photo/orange-cat-staring-at-camera-20757298/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_2XbeSWvsAs78IaRtEGI-NsGw8lhuXmVzqcJlgGn1ZA&s=10",
+     "domain": "www.pexels.com",
+     "title": "Orange Cat Staring at Camera · Free Stock Photo"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1677030960206-249628309d11?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDE0fHx8ZW58MHx8fHx8",
+     "page": "https://unsplash.com/photos/a-close-up-of-a-cat-looking-at-the-camera-rj4KLIcDwwc",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYEE4I-gjTRgUegWxkmG_Ch49ESNRAzXXIUw4f4elrnw&s=10",
+     "domain": "unsplash.com",
+     "title": "A close up of a cat looking at the camera - Free Photo on Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1656582838748-dcc681291d6d?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+     "page": "https://unsplash.com/photos/a-cat-looking-at-the-camera-kKLusOWbkLE",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGF0lj4Bnog0eOYboBSF8FDxOMIpVcwq3GBDjQLgFHag&s=10",
+     "domain": "unsplash.com",
+     "title": "A cat looking at the camera - Free Photo on Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1663000372328-01a250654120?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+     "page": "https://unsplash.com/photos/a-cat-looking-at-the-camera-Hp7VOscp5Iw",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQDn5UaombxO_QYtPYzZhCk22q2MUJkYJijB-3vUeRdXA&s=10",
+     "domain": "unsplash.com",
+     "title": "A cat looking at the camera - Free Photo on Unsplash"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/gcb3c1c1ae5acec3c276ca3f4aec7705ea728ba6ed7932eea85d11b40503e5abe9880d17f693dedcd478c8c07cda991ef3a20b027a8e35d717344919e4b86c1eb_1280.jpg",
+     "page": "https://pixabay.com/photos/cat-black-cat-animal-pet-feline-5580343/",
+     "thumb": "https://pixabay.com/get/gdf99d0b26ce6a56636f175a26dac5d97159e13553913eb997582be2f824f231d32ed1cc184bf98b1e36424b580afacf26ad3ded06f600fcd38b89e27b2406bb9_340.jpg",
+     "domain": "pixabay.com",
+     "title": "cat, black cat, animal, pet, feline, domestic cat, mammal, nature, portrait"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g7ee7d9d8aab855284697e44166f0866e51fa1a20a109b15e0bcc8ddbf0d27badcace03aa18948eabc66d6e37b9aa0198b5557fb9e378c3267e7bc90a42bffd6e_1280.jpg",
+     "page": "https://pixabay.com/photos/cats-feline-staring-animal-5270653/",
+     "thumb": "https://pixabay.com/get/ged774c536c60bbda01ae3717c84aca3573c57a4c7d0f83be6a7aa44fb3fb92eb2010f26b5abf5d9830881d39f6bbfa7cdada47542520050b7c089b848c62eaec_340.jpg",
+     "domain": "pixabay.com",
+     "title": "cats, feline, staring, animal, portrait, pet, black and white, bw, cute, nature, curious, focused, hungry"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g43c685558b7693cebdeba37e1d7ebe9cf086412e5934ed7ec1ee00869df766b6ed3fc2759409a4a97abdfbb1f35b3518a9ad4d2f75753406189d78c236219eb9_1280.jpg",
+     "page": "https://pixabay.com/photos/maine-coon-cat-cats-eyes-black-cat-694730/",
+     "thumb": "https://pixabay.com/get/g99e3082d4a1f58c6a3a368db5244271f78651fe3ba5c03d13771eade1a3ba0d416a7be3fdc44212ee4c89b7acbcb9aba_340.jpg",
+     "domain": "pixabay.com",
+     "title": "black-cat, cat, feline, pet, domestic-cat, longhair, fluffy, fur, whisker, yellow-eye, amber-eye, animal-portrait, studio, dark, shadow, close-up, looking-at-camera, elegant, mysterious, cute"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/gaf0725ec8ec09dc0cb121b2e933db92c90d8bb840a003f8e071748e3191fc84d802fcc366947bc6d21dac3e530f29665206374cc8d7743baec3dcabed0ccc928_1280.jpg",
+     "page": "https://pixabay.com/photos/cat-kitten-pet-striped-young-1192026/",
+     "thumb": "https://pixabay.com/get/g84cd9634151b32ef271470db14b1deae24260d5dda30f0be3da7325251f09aba81c49048c0b5c8d89d4a4fbd71c33e49f03c8073f3bd09f542910e7b02f78bc2_340.jpg",
+     "domain": "pixabay.com",
+     "title": "kitten, cat, tabby, feline, pet, domestic-cat, striped, fur, whisker, paw, portrait, cute, young, adorable, animal, mammal, lying, isolated, white-background, short-hair"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g9220441adc294e886e0dc9126bd09d02adb3e8df21f46e42fad186f346563a92ba0d9689d7bae2fefb6a1032c3b5666105cdde629277150ad25788ef396a76c7_1280.jpg",
+     "page": "https://pixabay.com/photos/cat-pet-feline-animal-fur-kitty-4260536/",
+     "thumb": "https://pixabay.com/get/gc4aa881207edd7042eb6a795309fa5fe296455486cece85b591a1b4014d93553fcdb0806438dfac96fa2b5b73ff7c20f1d99e7f91ace57dcce51b8cb91f40a5e_340.jpg",
+     "domain": "pixabay.com",
+     "title": "cat, feline, pet, domestic-cat, tuxedo-cat, black-and-white, portrait, whisker, fur, animal, mammal, cute, sitting, looking, studio, gray-background, indoor, closeup, companion, adorable"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 3556,
+     "tokensIn": 1316,
+     "tokensOut": 307,
+     "costUsd": 0.0004167,
+     "scores": [
+      {
+       "sees": "black cat looking up at camera",
+       "fit": 9,
+       "hero": 8
+      },
+      {
+       "sees": "orange tabby cat looking aside",
+       "fit": 4,
+       "hero": 7
+      },
+      {
+       "sees": "tabby kitten staring at camera",
+       "fit": 10,
+       "hero": 9
+      },
+      {
+       "sees": "ginger cat looking sideways",
+       "fit": 3,
+       "hero": 6
+      },
+      {
+       "sees": "tabby cat looking at camera",
+       "fit": 9,
+       "hero": 8
+      },
+      {
+       "sees": "black cat with collar facing camera",
+       "fit": 9,
+       "hero": 7
+      },
+      {
+       "sees": "two cats outdoors, one looking up",
+       "fit": 2,
+       "hero": 3
+      },
+      {
+       "sees": "black cat staring at camera",
+       "fit": 10,
+       "hero": 9
+      },
+      {
+       "sees": "tabby kitten looking aside",
+       "fit": 4,
+       "hero": 7
+      },
+      {
+       "sees": "black and white cat looking aside",
+       "fit": 3,
+       "hero": 8
+      }
+     ],
+     "pick": 2
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1456,
+     "tokensIn": 1376,
+     "tokensOut": 87,
+     "costUsd": 0.0003187,
+     "pick": 2,
+     "scores": [
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 3,
+         "sees": "tabby kitten staring at camera"
+        },
+        {
+         "n": 5,
+         "sees": "tabby cat lying staring at camera"
+        },
+        {
+         "n": 6,
+         "sees": "black cat with collar staring at camera"
+        }
+       ],
+       "best": 3,
+       "fit": 10,
+       "hero": 9,
+       "sees": "tabby kitten staring at camera"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 1722,
+     "tokensIn": 1849,
+     "tokensOut": 75,
+     "costUsd": 0.0002074,
+     "pick": 2,
+     "scores": [
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 3,
+         "sees": "tabby cat staring at camera"
+        },
+        {
+         "n": 1,
+         "sees": "black cat staring at camera"
+        },
+        {
+         "n": 2,
+         "sees": "orange cat staring at camera"
+        }
+       ],
+       "best": 3,
+       "fit": 10,
+       "hero": 10,
+       "sees": "tabby cat staring at camera"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 3519,
+     "tokensIn": 965,
+     "tokensOut": 70,
+     "costUsd": 0.0001315,
+     "pick": 2,
+     "scores": [
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 3,
+         "sees": "wide-eyed tabby staring at camera"
+        },
+        {
+         "n": 6,
+         "sees": "black cat with yellow eyes facing camera"
+        },
+        {
+         "n": 1,
+         "sees": "close-up black cat looking at camera"
+        }
+       ],
+       "best": 3,
+       "fit": 10,
+       "hero": 9,
+       "sees": "wide-eyed tabby staring at camera"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 4910,
+     "tokensIn": 1246,
+     "tokensOut": 362,
+     "costUsd": 0.0003056,
+     "pick": 2,
+     "scores": [
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 3,
+         "sees": "Tabby kitten staring wide-eyed at camera"
+        },
+        {
+         "n": 8,
+         "sees": "Black cat with glowing eyes staring from dark backdrop"
+        },
+        {
+         "n": 6,
+         "sees": "Black cat with yellow eyes staring directly at camera"
+        }
+       ],
+       "best": 3,
+       "fit": 9,
+       "hero": 8,
+       "sees": "Tabby kitten staring wide-eyed at camera"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "pineapple belongs on pizza",
+   "searches": {
+    "safe": "pineapple",
+    "stretch": "pineapple pizza"
+   },
+   "searchMs": 989,
+   "downloadMs": 70,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1778449726826-8b0c92e4624e?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+     "page": "https://unsplash.com/s/photos/pineapple-pizza",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbgoWKAOFd2HFii08ddj30X6RqMuDWeMB38EKdJsxfew&s=10",
+     "domain": "unsplash.com",
+     "title": "Pineapple Pizza Pictures | Download Free Images on Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Pizza_with_pineapple.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+     "page": "https://commons.wikimedia.org/wiki/File:Pizza_with_pineapple.jpg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_L1TNAwBR-AbQ9Q3wJOo3RyWpoluFfQWkogBVQx9Xkw&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Pizza with pineapple.jpg - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/11710527/pexels-photo-11710527.jpeg?cs=tinysrgb&dpr=1&w=500",
+     "page": "https://www.pexels.com/search/pineapple%20pizza/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSoFfwabc2scldLYdXUld7Ec5SrOOUZe8B911I_F8z2jg&s=10",
+     "domain": "www.pexels.com",
+     "title": "Pineapple Pizza Photos, Download The BEST Free Pineapple Pizza Stock Photos  & HD Images"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/ga30025d26fc4a24dd124d13257e42b9f9efa49f828979afb3fd179ce60f674f156936e7783cbdc12c23f5c335f6338c15ad9a2a41bf75a3a06fe2f141df45ba4_1280.jpg",
+     "page": "https://pixabay.com/photos/pizza-hawaiian-pizza-food-snack-5501075/",
+     "thumb": "https://pixabay.com/get/g6bf165cdfad3b196c1e08836f97fb7b26c5f87b0246ebcee8db61ccaed372767604dbe5c26575a7ea1434b70bee7baffc7a57add1c1bf2471e37691e2bc763a3_340.jpg",
+     "domain": "pixabay.com",
+     "title": "pizza, hawaiian pizza, food, snack, meal, lunch, dinner, delicious, nutrition, basil, tomato, baked, cuisine, gourmet, hawaiian pizza, hawaiian pizza, hawaiian pizza, hawaiian pizza, hawaiian pizza"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/gdb1bcc11214e3fe9377417aa90c52d2fae9cdc3e1ced64193cced2b1d4b47b871ff29aca68c4cc60a235f121aeded4d9c1ef964b7c854a4fbfb5b0c061f8b6a9_1280.jpg",
+     "page": "https://pixabay.com/photos/pizza-lunch-meal-food-baked-522485/",
+     "thumb": "https://pixabay.com/get/ge56677be46d176b4032ca984ba3ef1bd9b19c7930840891e1d53be7067bc360703abf6ae2b114bd0f3a72be7297afb79_340.jpg",
+     "domain": "pixabay.com",
+     "title": "pizza, cheese, ham, pineapple, slice, baked, crust, savory, italian, meal, lunch, dinner, board, wooden, table, homemade, melted, tomato, round, closeup, Tasmania, Sheffield, Australia"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g261b3c83c8012fb472e2573c292df2db8932ecf2c69ebb7c8f92ffc213d66073b1b063f0e5a42c1855ba6fa2d816bfd510be0e169a1bb9145420ec0d08ad6f67_1280.jpg",
+     "page": "https://pixabay.com/photos/pizza-plate-food-fast-food-lunch-3949945/",
+     "thumb": "https://pixabay.com/get/g463f7d21c1fd0eaf5b9b69adfe338168b02088ef63d806c979786fae983025e9bdb4cce7d1fb343b578b82eee227c9f8f6e8883b2c5abff84e734396bef607f4_340.jpg",
+     "domain": "pixabay.com",
+     "title": "pizza, plate, food, fast food, lunch, italian, tomato, pizza, pizza, pizza, pizza, pizza"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g16e91f186d16c850e0d1bb4901d13d34ea8e02e755fe49141be592fea7ff23dccfe0c551c28e59c408c39fc50dda7e4abbea64d90ad616d2754b19b572c7483b_1280.jpg",
+     "page": "https://pixabay.com/photos/pineapple-beach-tropical-coast-1834329/",
+     "thumb": "https://pixabay.com/get/g5e0f027315991f51ba1e757b93fc84caa1cf20a0474bc31c2a916f24d07856459774a3ceaa06cbf0e76a04c564e600cc162bf7d9635e8e7867d493ad5566adc9_340.jpg",
+     "domain": "pixabay.com",
+     "title": "pineapple, beach, shoreline, seaside, ocean, sea, water, sand, tropical, fruit, fresh, ripe, summer, coast, seascape, wave, sunlight, vacation, island, nature"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g9b5fc38b816ceeceac4302550bfc9d184b167c0bc70f72451707c9361f38dac6509c652a2ed143ab2cf430f9b54e760eebc83b210ed99683127a13d61b51e0c5_1280.jpg",
+     "page": "https://pixabay.com/photos/pineapple-fruit-tropical-fresh-10255724/",
+     "thumb": "https://pixabay.com/get/g1cfa3b855f9494cb7404a7207aa912830bfcc65d0f41506d085135a33df72c88acbbe6feb3da63a1228abe501286253403038f718f62d2c0a1ba3a55d2dd9af8_340.jpg",
+     "domain": "pixabay.com",
+     "title": "pineapple, fruit, tropical, fresh, ripe, organic, healthy, sweet, plant, nature, delicious, harvest, sale, green, vitamins, spiky, yellow, texture, crown, exotic, agriculture, natural"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 3067,
+     "tokensIn": 1138,
+     "tokensOut": 248,
+     "costUsd": 0.00035160000000000004,
+     "scores": [
+      {
+       "sees": "whole Hawaiian pizza on dark surface",
+       "fit": 10,
+       "hero": 9
+      },
+      {
+       "sees": "close-up Hawaiian pizza in box",
+       "fit": 9,
+       "hero": 7
+      },
+      {
+       "sees": "pineapple next to Hawaiian pizza",
+       "fit": 7,
+       "hero": 6
+      },
+      {
+       "sees": "Hawaiian pizza with vegetables",
+       "fit": 9,
+       "hero": 8
+      },
+      {
+       "sees": "pepperoni pizza on wooden board",
+       "fit": 0,
+       "hero": 4
+      },
+      {
+       "sees": "Hawaiian pizza on white plate",
+       "fit": 10,
+       "hero": 8
+      },
+      {
+       "sees": "pineapple on beach shoreline",
+       "fit": 0,
+       "hero": 5
+      },
+      {
+       "sees": "close-up of pineapples",
+       "fit": 0,
+       "hero": 3
+      }
+     ],
+     "pick": 0
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1828,
+     "tokensIn": 1198,
+     "tokensOut": 81,
+     "costUsd": 0.00028010000000000003,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "whole sliced Hawaiian pizza"
+        },
+        {
+         "n": 2,
+         "sees": "close-up Hawaiian pizza slice"
+        },
+        {
+         "n": 6,
+         "sees": "whole Hawaiian pizza on plate"
+        }
+       ],
+       "best": 1,
+       "fit": 10,
+       "hero": 9,
+       "sees": "whole sliced Hawaiian pizza"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 1875,
+     "tokensIn": 1546,
+     "tokensOut": 69,
+     "costUsd": 0.0001753,
+     "pick": 3,
+     "scores": [
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 4,
+         "sees": "pineapple pizza"
+        },
+        {
+         "n": 6,
+         "sees": "pineapple pizza"
+        },
+        {
+         "n": 1,
+         "sees": "pizza with pineapple"
+        }
+       ],
+       "best": 4,
+       "fit": 10,
+       "hero": 9,
+       "sees": "pineapple pizza"
+      },
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 3218,
+     "tokensIn": 829,
+     "tokensOut": 71,
+     "costUsd": 0.0001184,
+     "pick": 3,
+     "scores": [
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 4,
+         "sees": "Pineapple and ham pizza with garnishes"
+        },
+        {
+         "n": 2,
+         "sees": "Close-up of pineapple and ham pizza"
+        },
+        {
+         "n": 1,
+         "sees": "Whole cheese pizza with golden toppings"
+        }
+       ],
+       "best": 4,
+       "fit": 10,
+       "hero": 8,
+       "sees": "Pineapple and ham pizza with garnishes"
+      },
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 3269,
+     "tokensIn": 1088,
+     "tokensOut": 130,
+     "costUsd": 0.00017380000000000002,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Whole ham-and-pineapple pizza on dark surface"
+        },
+        {
+         "n": 2,
+         "sees": "Close-up of pineapple and ham pizza slices"
+        },
+        {
+         "n": 6,
+         "sees": "Pizza with ham and pineapple on white"
+        }
+       ],
+       "best": 1,
+       "fit": 9,
+       "hero": 8,
+       "sees": "Whole ham-and-pineapple pizza on dark surface"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "the earth is hollow",
+   "searches": {
+    "safe": "Earth",
+    "stretch": "hollow Earth"
+   },
+   "searchMs": 917,
+   "downloadMs": 151,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Map_of_the_Interior_World_%281892%2C_B%26W_version%29.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled",
+     "page": "https://commons.wikimedia.org/wiki/Category:Hollow-earth_theories",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAMUcG9F5KeuZWUYYaOOA8LUVgn3GJQr066HxxUrN_Rw&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "Category:Hollow-earth theories - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Symmes_Concentric_Spheres.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+     "page": "https://commons.wikimedia.org/wiki/File:Symmes_Concentric_Spheres.png",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTizc_04K8o8clw_NR3B1JCA9ZN1THMCKH--gIfEMmuZQ&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Symmes Concentric Spheres.png - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Mercator_Septentrionalium_Terrarum_descriptio.jpg/1280px-Mercator_Septentrionalium_Terrarum_descriptio.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+     "page": "https://commons.wikimedia.org/wiki/File:Mercator_Septentrionalium_Terrarum_descriptio.jpg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUoAJHY5wKp5gwBd2iTVLoT_1ECLto_Sv75bNWT69ccA&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Mercator Septentrionalium Terrarum descriptio.jpg - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Concave_hollow_Earths.svg/3840px-Concave_hollow_Earths.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+     "page": "https://commons.wikimedia.org/wiki/File:Concave_hollow_Earths.svg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLbqYvRj-G4l7mNUUKS2KYHPQa2rMuqO3jZjIAKb6UlQ&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Concave hollow Earths.svg - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Hohlwelt_Abbildung1932.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+     "page": "https://commons.wikimedia.org/wiki/File:Hohlwelt_Abbildung1932.jpg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5YPoJISaXYEZGXXZ4WoiT-r-cGogj4PGxhMIv0qc0Bw&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Hohlwelt Abbildung1932.jpg - Wikimedia Commons"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g9753b07d94b445afbadf5cd4bc8c17cad3554efbd85faab01d049b1f14a588584b6eb0dfa7003238fedb3b3c332671223c6146f3ee3085589fea779eba88ca51_1280.jpg",
+     "page": "https://pixabay.com/photos/tunnel-hole-view-beyond-sky-5835453/",
+     "thumb": "https://pixabay.com/get/g01f4cd489cb6b96b164a413caad9a98645c97051873dcbceacea13635b8c82b54149d02407d8ece4c13a886d049b1f1056258d69a64f7a820b6b1b8d07bd7425_340.jpg",
+     "domain": "pixabay.com",
+     "title": "tunnel, hole, view, beyond, nature, sky, sunlight"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g4c21677cb47ea5dcd686d290a39b65bfd7bc233321d90011b638ae9bd39c21709003d7c4f383ae90a1a7552dd1e023d2bcbcfddc4e4813aff73152fe5659b846_1280.jpg",
+     "page": "https://pixabay.com/photos/nature-sculp-termite-made-2880828/",
+     "thumb": "https://pixabay.com/get/g0e15671a1507280f69567a8675e6c2895c25ff409d1c4cd1063fc707a34bbdde9ac169a7caf4584ba4f38769a1c295a740e37c2ee15a4ba93e10c5b43cc11ab3_340.jpg",
+     "domain": "pixabay.com",
+     "title": "termite, nest, mound, structure, mud, earth, clay, texture, organic, natural, fragile, hollow, branching, intricate, macro, closeup, indoor, beige, brown, sculpture"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g688eaf3b6c0b34c873a2ddcbd0c6a63fb39747387be183e28c1bd4470c9fdafff7f1d90436e22e3b21b677c75a924f1e51cf060c0b8978b3b55bcf61639acff2_1280.jpg",
+     "page": "https://pixabay.com/photos/sand-dune-landscape-beach-erosion-5227340/",
+     "thumb": "https://pixabay.com/get/g902aa00b6ab92b794b511901aad3d9f8cfeda1814de3bb64548d3fcc4490bde09a566adbe95d64f0ba951defde0730dfb871518a03f9291639f526482a70050f_340.jpg",
+     "domain": "pixabay.com",
+     "title": "sand, nature, dune, landscape, beach, erosion"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g47623902b5c4165a0d3e6d27cb15cfb7a6024584d1a9d38505d759399bc47bab32847b259f55d526824a9caa171efd69_1280.jpg",
+     "page": "https://pixabay.com/photos/earth-globe-planet-world-space-11015/",
+     "thumb": "https://pixabay.com/get/g4a99928c91cceb88844681484a15da3c2b5c3dae4393a064c955097c911074d916f0a8f30ab2b660d2353482b8fad2d3_340.jpg",
+     "domain": "pixabay.com",
+     "title": "earth, globe, planet, world, space, america, north-america, south-america, atlantic, pacific, ocean, continent, global, environment, nature, atmosphere, cloud, blue, satellite, astronomy"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g893f31c765b67fe6eefc59fb7e9e2b0725ffe41a59af81e47ebd5a81046a0aef17d4f56e0aa21c2ab2dceb4b9e5a1ddc2bff56386016ff3cc54325aac1c5d566_1280.jpg",
+     "page": "https://pixabay.com/photos/soil-cracks-clay-earth-dry-desert-5342049/",
+     "thumb": "https://pixabay.com/get/g4b95e4435ffb44bdafe3d3499afb8cd1d55711d8a81064142d75492a33cd94183abec2fee6fa7db4b7d49f18a254d5d5d62d33b3df97b75b5fad62b8d21df740_340.jpg",
+     "domain": "pixabay.com",
+     "title": "soil, cracks, clay, earth, dry, desert, ground, dirt, texture, mud, crack, nature, cracked, land, dehydrated, broken, surface, terrain, environment, soil, soil, soil, soil, cracks, cracks, clay, earth, earth, desert, ground, ground, ground, dirt, dirt, dirt, dirt, dirt, texture, mud, mud, mud, crack, land, land, broken, environment"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 4281,
+     "tokensIn": 1387,
+     "tokensOut": 305,
+     "costUsd": 0.00042990000000000004,
+     "scores": [
+      {
+       "sees": "flat-Earth map with central sun",
+       "fit": 8,
+       "hero": 7
+      },
+      {
+       "sees": "cutaway globe showing inner layers",
+       "fit": 9,
+       "hero": 9
+      },
+      {
+       "sees": "antique polar-centered world map",
+       "fit": 7,
+       "hero": 6
+      },
+      {
+       "sees": "diagram of hollow Earth with cities",
+       "fit": 10,
+       "hero": 3
+      },
+      {
+       "sees": "two hemispheres with central tunnel",
+       "fit": 9,
+       "hero": 8
+      },
+      {
+       "sees": "bright light at end of tunnel",
+       "fit": 6,
+       "hero": 9
+      },
+      {
+       "sees": "dry coral-like branching structure",
+       "fit": 0,
+       "hero": 4
+      },
+      {
+       "sees": "sandstone cave entrance in cliff",
+       "fit": 3,
+       "hero": 7
+      },
+      {
+       "sees": "full-color Earth from space",
+       "fit": 0,
+       "hero": 10
+      },
+      {
+       "sees": "cracked dry earth texture",
+       "fit": 0,
+       "hero": 5
+      }
+     ],
+     "pick": 1
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1908,
+     "tokensIn": 1447,
+     "tokensOut": 86,
+     "costUsd": 0.00033240000000000006,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 2,
+         "sees": "cutaway globe showing hollow interior"
+        },
+        {
+         "n": 3,
+         "sees": "antique polar map with central sea"
+        },
+        {
+         "n": 5,
+         "sees": "two hemispheres with tunnel through core"
+        }
+       ],
+       "best": 2,
+       "fit": 10,
+       "hero": 9,
+       "sees": "cutaway globe showing hollow interior"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 1409,
+     "tokensIn": 1848,
+     "tokensOut": 70,
+     "costUsd": 0.00020580000000000002,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 2,
+         "sees": "Hollow Earth globe"
+        },
+        {
+         "n": 4,
+         "sees": "Hollow Earth diagram"
+        },
+        {
+         "n": 1,
+         "sees": "Flat Earth map"
+        }
+       ],
+       "best": 2,
+       "fit": 7,
+       "hero": 9,
+       "sees": "Hollow Earth globe"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 2155,
+     "tokensIn": 1049,
+     "tokensOut": 68,
+     "costUsd": 0.00013890000000000002,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 2,
+         "sees": "Cutaway globe with hollow interior"
+        },
+        {
+         "n": 5,
+         "sees": "Earth split open around inner core"
+        },
+        {
+         "n": 6,
+         "sees": "View up a deep earthen shaft"
+        }
+       ],
+       "best": 2,
+       "fit": 9,
+       "hero": 8,
+       "sees": "Cutaway globe with hollow interior"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 4531,
+     "tokensIn": 1365,
+     "tokensOut": 121,
+     "costUsd": 0.000197,
+     "pick": 4,
+     "scores": [
+      {},
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Old engraved map of hollow Earth with inner continents"
+        },
+        {
+         "n": 5,
+         "sees": "Split hollow globe cut open showing inner world"
+        },
+        {
+         "n": 6,
+         "sees": "Looking up through a tunnel opening into light"
+        }
+       ],
+       "best": 5,
+       "fit": 9,
+       "hero": 5,
+       "sees": "Split hollow globe cut open showing inner world"
+      },
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "Squidward is the greatest cartoon character",
+   "searches": {
+    "safe": "Squidward",
+    "stretch": "Squidward cartoon"
+   },
+   "searchMs": 851,
+   "downloadMs": 78,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Squidward_Tentacles.svg/960px-Squidward_Tentacles.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+     "page": "https://commons.wikimedia.org/wiki/File:Squidward_Tentacles.svg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSF6K4BZ98A8Z1BSJujpiVRkuKr8h6Var9BLrYKhxJsbg&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Squidward Tentacles.svg - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Squidward_Tentacles_character.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+     "page": "https://commons.wikimedia.org/wiki/File:Squidward_Tentacles_character.png",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfxRYMO8NfzJcrbnDxfBLaSwd2oK63z0JM8veJSMvdzw&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Squidward Tentacles character.png - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Squidward_Future.webm/250px-Squidward_Future.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=parser",
+     "page": "https://commons.wikimedia.org/wiki/Category:Squidward_Tentacles",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtKKzcsu4GUwmHIZg1IaF-G4xdYKAZ7NgWAucfG4pg0Q&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "Category:Squidward Tentacles - Wikimedia Commons"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g467aea2378f1305044db15d2878ec594b7a379e9f72b3f7a89f348d479e4114472b7dcf1c53daf8018742f5b4dc6316b565819e3409020010562bd5d71513189_1280.jpg",
+     "page": "https://pixabay.com/photos/cartoon-characters-spongbob-2062914/",
+     "thumb": "https://pixabay.com/get/gc9d2f93cf68f9de114cf15b2892d3622c57ad1954e51c37c3a9f714db9ffbe7f6f5a0724043617b9ec62d817628e877f70ef46d83f72bc33939b907814f90e2b_340.jpg",
+     "domain": "pixabay.com",
+     "title": "figurine, toy, cartoon, character, animation, collectible, plastic, colorful, spongebob, patrick, squidward, crab, plankton, group, smile, childhood, entertainment, white-background, studio, isolated"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/ga55799e34f7482cf604e279fe23e19e204ba2c342914392c9b65ce49448e9aee6384d8e18f5c72e9c91d66db95afcdc07b510973074bbf7e9a44dc8440b37ada_1280.png",
+     "page": "https://pixabay.com/photos/sloth-sleeping-animal-rest-sleep-5043324/",
+     "thumb": "https://pixabay.com/get/geb58c27da9720bbd3aad6cb8b791206d08391972bb277c3f4331dfe9231c86300e0ca140e51001817131caa70881596902e775f9e6318143d5eda9aa05591201_340.png",
+     "domain": "pixabay.com",
+     "title": "sloth, sleeping, sofa, couch, cartoon, cute, relaxation, nap, lazy, animal, mammal, brown, green, cozy, rest, smile, character, illustration, furniture, indoors"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/ge1de327446097c52f686de3b65793983e32b5b24589508137eacbc2360a4773a622a669e6ad7bd78abe1e053102c4949336d12eea9ae6f681e365dfe7e70b9cf_1280.jpg",
+     "page": "https://pixabay.com/photos/graffiti-wall-mural-painting-569265/",
+     "thumb": "https://pixabay.com/get/gd3ace384ef0dceee0c7b22babbbc0d3e72f504b5d27288536174ccafbfde636ac0dbee6410399a65a70c9ea8ee3728ed_340.jpg",
+     "domain": "pixabay.com",
+     "title": "graffiti, mural, street-art, wall, urban, colorful, abstract, cartoon, character, blue, red, yellow, spray-paint, painted, creative, modern, illustration, pattern, texture, artwork"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 2261,
+     "tokensIn": 946,
+     "tokensOut": 174,
+     "costUsd": 0.00027620000000000005,
+     "scores": [
+      {
+       "sees": "Squidward standing hands on hips",
+       "fit": 10,
+       "hero": 9
+      },
+      {
+       "sees": "Squidward standing with smoke",
+       "fit": 10,
+       "hero": 8
+      },
+      {
+       "sees": "Squidward lying on floor",
+       "fit": 9,
+       "hero": 7
+      },
+      {
+       "sees": "SpongeBob group toys",
+       "fit": 0,
+       "hero": 2
+      },
+      {
+       "sees": "Sloth sleeping on couch",
+       "fit": 0,
+       "hero": 3
+      },
+      {
+       "sees": "Colorful abstract graffiti",
+       "fit": 0,
+       "hero": 1
+      }
+     ],
+     "pick": 0
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1266,
+     "tokensIn": 1006,
+     "tokensOut": 89,
+     "costUsd": 0.0002457,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Squidward standing hands on hips"
+        },
+        {
+         "n": 2,
+         "sees": "Squidward standing hands on hips"
+        },
+        {
+         "n": 3,
+         "sees": "Squidward lying on floor in panic"
+        }
+       ],
+       "best": 2,
+       "fit": 10,
+       "hero": 9,
+       "sees": "Squidward standing hands on hips"
+      },
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 1537,
+     "tokensIn": 1245,
+     "tokensOut": 57,
+     "costUsd": 0.0001416,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Squidward cartoon"
+        },
+        {
+         "n": 2,
+         "sees": "Squidward cartoon orange background"
+        }
+       ],
+       "best": 1,
+       "fit": 10,
+       "hero": 8,
+       "sees": "Squidward cartoon"
+      },
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 1617,
+     "tokensIn": 678,
+     "tokensOut": 70,
+     "costUsd": 0.00010279999999999999,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 2,
+         "sees": "Squidward standing against orange background"
+        },
+        {
+         "n": 1,
+         "sees": "Squidward standing on white background"
+        },
+        {
+         "n": 3,
+         "sees": "Squidward reclining in a chair"
+        }
+       ],
+       "best": 2,
+       "fit": 10,
+       "hero": 9,
+       "sees": "Squidward standing against orange background"
+      },
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 2769,
+     "tokensIn": 891,
+     "tokensOut": 284,
+     "costUsd": 0.00023110000000000003,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Squidward cartoon standing, hands on hips, white background"
+        },
+        {
+         "n": 2,
+         "sees": "Squidward cartoon standing on orange background"
+        },
+        {
+         "n": 4,
+         "sees": "Toy figures of SpongeBob characters including Squidward"
+        }
+       ],
+       "best": 1,
+       "fit": 10,
+       "hero": 7,
+       "sees": "Squidward cartoon standing, hands on hips, white background"
+      },
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "Naps are better than sleep",
+   "searches": {
+    "safe": "napping",
+    "stretch": "napping person"
+   },
+   "searchMs": 1001,
+   "downloadMs": 360,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/3771069/pexels-photo-3771069.jpeg",
+     "page": "https://www.pexels.com/photo/photo-of-sleeping-man-3771069/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRwC8JNDDQcUS_GKIb-f60L5ZuVsRFpBBoLUHoD7VG7mQ&s=10",
+     "domain": "www.pexels.com",
+     "title": "Photo of Sleeping Man · Free Stock Photo"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/8560285/pexels-photo-8560285.jpeg",
+     "page": "https://www.pexels.com/photo/close-up-of-a-young-man-sleeping-8560285/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJgGE1CCh_T7Ou6r8ZR-1API87u28mCujimPkZo9wjWQ&s=10",
+     "domain": "www.pexels.com",
+     "title": "Close-up of a Young Man Sleeping · Free Stock Photo"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/7445323/pexels-photo-7445323.jpeg?cs=tinysrgb&dpr=1&w=500",
+     "page": "https://www.pexels.com/search/sleeping%20person/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTZSr5fWFspbCIpCDB40C-Ysr540oVkQQQk4gpT_Rjh2A&s=10",
+     "domain": "www.pexels.com",
+     "title": "Sleeping Person Photos, Download The BEST Free Sleeping Person Stock Photos  & HD Images"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/5591473/pexels-photo-5591473.jpeg?auto=compress&w=1260&h=750&dpr=1",
+     "page": "https://www.pexels.com/photo/man-sleeping-on-sofa-5591473/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSiGRHS5x0h9fRK2hI1cIC63C7JccZTn9xfVDudphzWfg&s=10",
+     "domain": "www.pexels.com",
+     "title": "Man Sleeping on Sofa · Free Stock Photo"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g2e46dfc29b005311cbbe84ad1d4066bab5d8f75089c8bd749ab7435d210b7a310f8cc9104525081783d9145a493a8c6e26010f152bd2a062e2df86d88b767bd7_1280.jpg",
+     "page": "https://pixabay.com/photos/puppy-sleeping-dog-pet-animal-5017114/",
+     "thumb": "https://pixabay.com/get/gbda66078ae0a2666384500abb2bced0fdad20e804414cf480b812d677e6901cb7c710ed593d76fb515ec58f424115bda97a850abc7dcbddb982cf25423e9ef35_340.jpg",
+     "domain": "pixabay.com",
+     "title": "puppy, sleeping, dog, pet, animal, cute, puppies, adorable, pets, nap, sweet, tired, nature, eyes, black, gray dog, gray sleep, gray sleeping, gray puppy"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g63b8bded4529374a0520802da6e3851cad9b175dd0c348a05a30cd07606baf9d5286d2db5352ec2d11f98041a1cf77a6_1280.jpg",
+     "page": "https://pixabay.com/photos/sleep-relax-lie-rest-races-62531/",
+     "thumb": "https://pixabay.com/get/g8f0997d10cf7cea47b95592b0b80d7c9f164325d3bda50cc5dbc3188f20064ecbc95b1421b271072ebf8074a248fc3f0_340.jpg",
+     "domain": "pixabay.com",
+     "title": "sleep, rest, nap, relaxation, hoodie, covered, lying, outdoor, grass, lawn, blanket, person, hood, sunlight, closeup, leisure, fatigue, recovery, casual, comfort"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g5728522977af9805d5068f4b2769ad7ffdfd23f5548d0efbcd6f10a12d89b601755c391a4fed57d53a7aa0a3a7884a333dde72f50ec644f50d1fba3fb6171a15_1280.jpg",
+     "page": "https://pixabay.com/photos/park-take-a-nap-bike-813937/",
+     "thumb": "https://pixabay.com/get/g72df9f567567e8b4070dee9ccf5059cd657087d2f1a0d06c0bbda5c25d8f86929028650eff11e44950e29d4c59b3b9e3_340.jpg",
+     "domain": "pixabay.com",
+     "title": "bicycle, bike, bench, park, rest, relaxation, nap, lying, outdoor, urban, plaza, summer, daytime, leisure, person, pavement, commute, city, handlebar, seat"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g05772e287195690723b2ba55bbcad9655957d3b604226f9a4b1f74fdefad8f64d7f55ea565ff9d523fa84f472b8e5f7f5b1616072b32a17324326fa68981a21f_1280.jpg",
+     "page": "https://pixabay.com/photos/koala-sleeping-animal-adorable-8874351/",
+     "thumb": "https://pixabay.com/get/gba917fb8c1f468e3b2430bdfe70a28aaf25053825519cef8c6238f4f436d468cd41fa31720358d7fc0220fa430308aab94adfb7f19a3565fa7246d42972451fb_340.jpg",
+     "domain": "pixabay.com",
+     "title": "koala, sleeping, marsupial, wildlife, animal, mammal, australia, tree, eucalyptus, leaf, fur, gray, cute, adorable, resting, napping, nature, closeup, outdoor, arboreal"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/gbea7762a1a34c0b127a3571e223b56d0421aff06cb25198d6ec3eaeb4face46b3caeab17d320ac91a66ee028f13ee4d02467d421305d8fd00c4c4733088bdf53_1280.jpg",
+     "page": "https://pixabay.com/photos/kittens-pets-sleeping-cats-animal-1916542/",
+     "thumb": "https://pixabay.com/get/ge91194261934d9fa13d014a523e7436bbe26485336a85eea31608da0614cb9954690c11e495f4f01b1777f1225d623d2cdfdb5a5a7fb360866c5400b2e68b3cb_340.jpg",
+     "domain": "pixabay.com",
+     "title": "kitten, cat, sleeping, ginger, tabby, pet, feline, domestic, cute, fur, resting, napping, pair, animal, young, cozy, basket, wicker, indoors, adorable"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 3747,
+     "tokensIn": 1222,
+     "tokensOut": 274,
+     "costUsd": 0.0003814,
+     "scores": [
+      {
+       "sees": "man sleeping in bed hugging pillow",
+       "fit": 10,
+       "hero": 9
+      },
+      {
+       "sees": "man napping on couch with pillow",
+       "fit": 10,
+       "hero": 8
+      },
+      {
+       "sees": "woman resting on white pillow",
+       "fit": 10,
+       "hero": 8
+      },
+      {
+       "sees": "man asleep on sofa with strap",
+       "fit": 9,
+       "hero": 7
+      },
+      {
+       "sees": "black puppy sleeping on arm",
+       "fit": 0,
+       "hero": 0
+      },
+      {
+       "sees": "person napping under blue blanket",
+       "fit": 10,
+       "hero": 7
+      },
+      {
+       "sees": "man lying on bench outdoors",
+       "fit": 9,
+       "hero": 6
+      },
+      {
+       "sees": "koala sleeping in tree",
+       "fit": 0,
+       "hero": 0
+      },
+      {
+       "sees": "two kittens sleeping together",
+       "fit": 0,
+       "hero": 0
+      }
+     ],
+     "pick": 0
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1320,
+     "tokensIn": 1282,
+     "tokensOut": 88,
+     "costUsd": 0.00030040000000000004,
+     "pick": 2,
+     "scores": [
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "man sleeping in bed hugging pillow"
+        },
+        {
+         "n": 2,
+         "sees": "man sleeping on couch with hand on face"
+        },
+        {
+         "n": 3,
+         "sees": "woman sleeping on white pillow in bed"
+        }
+       ],
+       "best": 3,
+       "fit": 10,
+       "hero": 9,
+       "sees": "woman sleeping on white pillow in bed"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 1336,
+     "tokensIn": 1697,
+     "tokensOut": 71,
+     "costUsd": 0.00019100000000000003,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "man sleeping on bed"
+        },
+        {
+         "n": 2,
+         "sees": "man sleeping on sofa"
+        },
+        {
+         "n": 3,
+         "sees": "woman sleeping on bed"
+        }
+       ],
+       "best": 2,
+       "fit": 9,
+       "hero": 8,
+       "sees": "man sleeping on sofa"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 4978,
+     "tokensIn": 891,
+     "tokensOut": 67,
+     "costUsd": 0.0001226,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 2,
+         "sees": "man napping on a couch"
+        },
+        {
+         "n": 3,
+         "sees": "person napping in a white bed"
+        },
+        {
+         "n": 1,
+         "sees": "man asleep hugging a pillow"
+        }
+       ],
+       "best": 2,
+       "fit": 10,
+       "hero": 9,
+       "sees": "man napping on a couch"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 1836,
+     "tokensIn": 1163,
+     "tokensOut": 129,
+     "costUsd": 0.0001808,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Man sleeping on striped pillow, bed"
+        },
+        {
+         "n": 3,
+         "sees": "Man with dreadlocks asleep on white bed"
+        },
+        {
+         "n": 2,
+         "sees": "Curly-haired man sleeping on fluffy pillow"
+        }
+       ],
+       "best": 1,
+       "fit": 9,
+       "hero": 8,
+       "sees": "Man sleeping on striped pillow, bed"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "Penguins are just failed birds",
+   "searches": {
+    "safe": "penguin",
+    "stretch": "penguin sad"
+   },
+   "searchMs": 763,
+   "downloadMs": 148,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Lonely_Penguin_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+     "page": "https://commons.wikimedia.org/wiki/File:Lonely_Penguin_(Unsplash).jpg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWPZHFShnhkL2SYko1acODAh4pzUoQzwgo1juSpG6O7g&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Lonely Penguin (Unsplash).jpg - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/13521153/pexels-photo-13521153.jpeg?h=1000&w=1500&fit=crop",
+     "page": "https://www.pexels.com/search/sad%20penguin/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_GzqVKKyipEh5m797tL9rQXBFicronkPxcYhONpJE7w&s=10",
+     "domain": "www.pexels.com",
+     "title": "Sad Penguin Photos, Download The BEST Free Sad Penguin Stock Photos & HD  Images"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/videos/31750543/penguin-zoo-31750543.jpeg?cs=tinysrgb&dpr=1&w=500",
+     "page": "https://www.pexels.com/search/videos/lonely%20penguin/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQssPKwEYbLzjaOGUGQsyJK5ntGcKLBmqVFDh08IC_SrQ&s=10",
+     "domain": "www.pexels.com",
+     "title": "Lonely Penguin Videos, Download The BEST Free 4k Stock Video Footage &  Lonely Penguin HD Video Clips"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g19c5ffcc49dc55fb83fd72b79d2edf0c5d7be29318f017ad763cdabe7bef8f407cf244a14836c09166f959f439885bb556ca1b676cbe9246f994f547bbd626f4_1280.jpg",
+     "page": "https://pixabay.com/photos/birds-penguin-ornithology-7108368/",
+     "thumb": "https://pixabay.com/get/g98f1357ec26a00a1c115abc981eb172df9e9717ddf2341e0f40923a6f5554e63ce4f33e3b7f7dc0e86c684b10d554b4fef1212b158d73919c440571d75b06cce_340.jpg",
+     "domain": "pixabay.com",
+     "title": "birds, penguin, ornithology, african penguins, species, fauna, bird, nature, animal, flightless, south africa, water bird, glasses penguin"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/gd4e9dc74251ff83752e017ac6fb8b2b3584545942990be70157105dd4d588cdce2b4ec27240e3acc23c180dd743fc73f7ffa24cdd9d94be5b495083f26e87a2b_1280.jpg",
+     "page": "https://pixabay.com/photos/penguin-bird-fairy-pinguin-bicheno-7962192/",
+     "thumb": "https://pixabay.com/get/gfa5804b71a3aac130a32bcdfdeaa46d7352a2b35d0e7950c605d10f43d83ba94c8aa69bd1aefce061731177df59414c8ecb96a72cf17f157597a988b541437a7_340.jpg",
+     "domain": "pixabay.com",
+     "title": "penguin, little-penguin, fairy-penguin, bird, seabird, wildlife, animal, avian, swimming, water, blue, beak, feather, nature, marine, flightless, closeup, aquatic, eudyptula-minor, australia"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/ga5487aece93f9583da114493655e3c19c19da31a124f9d133f0290c26d7e86084d65b8912ba366f3e23dfef48ced0c16b059042f8347683f7402595fd33a704e_1280.jpg",
+     "page": "https://pixabay.com/photos/cape-town-boulder-beach-penguin-5741110/",
+     "thumb": "https://pixabay.com/get/gb5accee5ab44ed161b5bd2b8649dc7a3263e9a0c924e825a3f920588dcb1ad58e70fec63dd8e7946e098e322b9917d2eb87242e8d9ecc03088091ffe52e1ebf1_340.jpg",
+     "domain": "pixabay.com",
+     "title": "cape town, boulder beach, penguin, africa, nature, african penguin, cape penguin, beach, shore, seashore, bird, aquatic bird, flightless bird, aquatic flightless bird, seabird, flightless seabird, fauna, wilderness, wildlife, wild"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/gc09c37391c39b08d06c0ea4835cbe952a4b336269079d062e724a3c7b401c7d165957df6397562515ed00d6a76705cc384a3fbfa8390ba418f1bf23008c8f3ab_1280.jpg",
+     "page": "https://pixabay.com/photos/emperor-penguins-baby-penguin-birds-429128/",
+     "thumb": "https://pixabay.com/get/g94d92e4f8fb623fbbbb24653c04af7b49d94b6aca82261a4bf873333c8c98f131ea845236e05218abfd9470289e21f67_340.jpg",
+     "domain": "pixabay.com",
+     "title": "emperor penguin, penguin, chick, seabird, bird, colony, antarctica, antarctic, snow, ice, winter, wildlife, animal, nature, cold, parent, family, flightless, black-and-white, outdoor"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/gcea3233d921f569700a3aa3737b8dbf3b7c133b812258fbf64787700dfac3037a315a074aff2992753ae003b5387cb1d2eae9453d18805f3c943152b9b702a48_1280.jpg",
+     "page": "https://pixabay.com/photos/penguins-emperor-penguins-baby-429134/",
+     "thumb": "https://pixabay.com/get/g0916c725eeb479e3117046fb4dae5b229f3103e4f94c6adc779eeaa712375b17a45d2149bdaa5895efcc6a2c4150ed52_340.jpg",
+     "domain": "pixabay.com",
+     "title": "emperor penguin, penguin, chick, parent, antarctica, antarctic, bird, flightless, wildlife, nature, snow, ice, cold, polar, colony, baby, animal, winter, outdoor, tundra"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 3825,
+     "tokensIn": 1130,
+     "tokensOut": 245,
+     "costUsd": 0.0003485,
+     "scores": [
+      {
+       "sees": "single penguin standing on pebbles",
+       "fit": 3,
+       "hero": 7
+      },
+      {
+       "sees": "two penguins on sand, one preening",
+       "fit": 2,
+       "hero": 6
+      },
+      {
+       "sees": "single penguin on rocky ground",
+       "fit": 2,
+       "hero": 5
+      },
+      {
+       "sees": "two penguins on beach sand",
+       "fit": 1,
+       "hero": 6
+      },
+      {
+       "sees": "penguin swimming underwater",
+       "fit": 0,
+       "hero": 8
+      },
+      {
+       "sees": "penguin walking on sandy beach",
+       "fit": 2,
+       "hero": 7
+      },
+      {
+       "sees": "group of emperor penguins with chick",
+       "fit": 1,
+       "hero": 9
+      },
+      {
+       "sees": "adult emperor penguin with chick",
+       "fit": 5,
+       "hero": 9
+      }
+     ],
+     "pick": 7
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1977,
+     "tokensIn": 1190,
+     "tokensOut": 87,
+     "costUsd": 0.0002815,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "single penguin standing on pebbles"
+        },
+        {
+         "n": 2,
+         "sees": "two penguins on sand, one lying down"
+        },
+        {
+         "n": 8,
+         "sees": "adult penguin with small chick on ice"
+        }
+       ],
+       "best": 2,
+       "fit": 9,
+       "hero": 7,
+       "sees": "two penguins on sand, one lying down"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 1432,
+     "tokensIn": 1546,
+     "tokensOut": 91,
+     "costUsd": 0.00018190000000000003,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "penguin standing on rocks"
+        },
+        {
+         "n": 2,
+         "sees": "penguin sitting on ground"
+        },
+        {
+         "n": 6,
+         "sees": "penguin on beach"
+        },
+        {
+         "n": 8,
+         "sees": "penguin bent over chick"
+        }
+       ],
+       "best": 2,
+       "fit": 7,
+       "hero": 9,
+       "sees": "penguin sitting on ground"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 2612,
+     "tokensIn": 820,
+     "tokensOut": 74,
+     "costUsd": 0.000119,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Penguin bowing its head on gravel"
+        },
+        {
+         "n": 2,
+         "sees": "Penguin bending over another lying down"
+        },
+        {
+         "n": 3,
+         "sees": "Lone penguin standing in a dim rocky space"
+        }
+       ],
+       "best": 1,
+       "fit": 8,
+       "hero": 7,
+       "sees": "Penguin bowing its head on gravel"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 6381,
+     "tokensIn": 1076,
+     "tokensOut": 123,
+     "costUsd": 0.00016910000000000002,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Gentoo penguin with head bowed on gravel"
+        },
+        {
+         "n": 8,
+         "sees": "Emperor penguin beside fluffy chick on snow"
+        },
+        {
+         "n": 2,
+         "sees": "Penguin bowing over another lying on sand"
+        }
+       ],
+       "best": 1,
+       "fit": 7,
+       "hero": 7,
+       "sees": "Gentoo penguin with head bowed on gravel"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "Homework should be illegal",
+   "searches": {
+    "safe": "homework",
+    "stretch": "homework protest"
+   },
+   "searchMs": 1089,
+   "downloadMs": 167,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1552395599-0aced1169753?mark=https%3A%2F%2Fimages.unsplash.com%2Fopengraph%2Flogo.png&mark-w=64&mark-align=top%2Cleft&mark-pad=50&h=630&w=1200&crop=faces%2Cedges&blend-w=1&blend=000000&blend-mode=normal&blend-alpha=10&auto=format&fit=crop&q=60&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+     "page": "https://unsplash.com/photos/person-holding-sign-board-_BfG3aGhKmI",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQocUzpPrHTAPp3L-aH2cjoKMx4SbhxvwJAcrhBLl3EtQ&s=10",
+     "domain": "unsplash.com",
+     "title": "Person holding sign board - Free Photo on Unsplash"
+    },
+    {
+     "from": "Google",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Climate_change_is_worse_than_homework_-_Melbourne_climate_strike_-_IMG_4122_%2847385231041%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+     "page": "https://commons.wikimedia.org/wiki/File:Climate_change_is_worse_than_homework_-_Melbourne_climate_strike_-_IMG_4122_(47385231041).jpg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQxEWHFz5HUS-1QEPdtBJZ2tI9EGLmVfRvEgMF5-4YNUw&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Climate change is worse than homework - Melbourne climate strike - IMG  4122 (47385231041).jpg - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.unsplash.com/photo-1551517333-41b24d939d34?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+     "page": "https://unsplash.com/photos/group-of-people-holding-signboards-DwgPkR02Wpc",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShrYcAbJtV7gz8W541E9TzUhJct6WxkuQp83O1i3-HFg&s=10",
+     "domain": "unsplash.com",
+     "title": "Group of people holding signboards - Free Photo on Unsplash"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/gf51cebc22c27e2aa917d8683f222dbe6faca6d154f5f30071b39a92b23f0f7ca2ae2c983cc4d397667b12dc161c5a7e7edb95d1516a84e8d4baf7d2ddf52ad5a_1280.jpg",
+     "page": "https://pixabay.com/photos/laptop-woman-education-study-young-3087585/",
+     "thumb": "https://pixabay.com/get/ge11b0aa27d4baa2e06f28130481f759d3e648d5206aed51103d583d327f9065027f62fb253f65624fe6bebb3f8df6088fb56afd928597ea020e90527e6822d51_340.jpg",
+     "domain": "pixabay.com",
+     "title": "student, woman, laptop, stress, anxiety, study, learning, homework, education, glasses, desk, pencil, biting, tension, frustration, overwork, burnout, computer, indoor, workspace"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g0ac8fbccb4d50f22f4f22f49e81be73615747f4fad8d52b31b6c9f2ce3fa6b905a709ec2c29bca16d79c87a93d4d86aadf23c0d533a976091cbcfd94757dbefe_1280.jpg",
+     "page": "https://pixabay.com/photos/merry-christmas-kids-girls-writing-1093758/",
+     "thumb": "https://pixabay.com/get/g2deab24438a136b8e884e462848e94aad70f843a7b1f7d0c82e93968b748d6cc2eca39b7ea85500a8e64a3622c96d65b696f5626f827863f9425e41683b2e87b_340.jpg",
+     "domain": "pixabay.com",
+     "title": "child, girl, student, education, learning, writing, drawing, pencil, notebook, book, classroom, school, study, homework, friendship, togetherness, focus, closeup, indoors, childhood"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g262e763d535d8f2f15e525c0221aaeb6981f340e0a84980fd2cc3bf197538882ec8a39c207a8e4f1816e286378ac60dcddfa97216ee002578df20e7da95a28be_1280.jpg",
+     "page": "https://pixabay.com/photos/school-work-write-still-life-851328/",
+     "thumb": "https://pixabay.com/get/g51db00a6ce513a20d7b34832749dd528d0cb107fbedf3ce5fc1a96ae725f1b3e09fa5d607d67981fbaebf4d9b6a01c06_340.jpg",
+     "domain": "pixabay.com",
+     "title": "school, education, study, desk, notebook, handwriting, ink, inkwell, pencil, clock, alarm-clock, satchel, table, stationery, vintage, retro, still-life, classroom, learning, homework"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 2314,
+     "tokensIn": 961,
+     "tokensOut": 188,
+     "costUsd": 0.00028620000000000007,
+     "scores": [
+      {
+       "sees": "protesters with climate homework sign",
+       "fit": 10,
+       "hero": 9
+      },
+      {
+       "sees": "protesters with education sign",
+       "fit": 7,
+       "hero": 8
+      },
+      {
+       "sees": "crowd with climate protest signs",
+       "fit": 9,
+       "hero": 8
+      },
+      {
+       "sees": "woman with laptop and pencil",
+       "fit": 2,
+       "hero": 7
+      },
+      {
+       "sees": "two children doing homework",
+       "fit": 3,
+       "hero": 6
+      },
+      {
+       "sees": "vintage desk with books and clock",
+       "fit": 1,
+       "hero": 5
+      }
+     ],
+     "pick": 0
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1976,
+     "tokensIn": 1021,
+     "tokensOut": 85,
+     "costUsd": 0.00024670000000000003,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "protesters with climate signs"
+        },
+        {
+         "n": 2,
+         "sees": "protesters with climate signs"
+        },
+        {
+         "n": 3,
+         "sees": "protesters with climate signs"
+        }
+       ],
+       "best": 2,
+       "fit": 9,
+       "hero": 8,
+       "sees": "protesters with climate signs"
+      },
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 1389,
+     "tokensIn": 1244,
+     "tokensOut": 46,
+     "costUsd": 0.00013820000000000003,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "protest sign 'homework later'"
+        }
+       ],
+       "best": 1,
+       "fit": 10,
+       "hero": 8,
+       "sees": "protest sign 'homework later'"
+      },
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 1734,
+     "tokensIn": 696,
+     "tokensOut": 69,
+     "costUsd": 0.00010410000000000001,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Protesters holding climate homework signs"
+        },
+        {
+         "n": 2,
+         "sees": "Protesters holding education protest signs"
+        },
+        {
+         "n": 3,
+         "sees": "Crowd holding climate homework signs"
+        }
+       ],
+       "best": 1,
+       "fit": 9,
+       "hero": 7,
+       "sees": "Protesters holding climate homework signs"
+      },
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 1555,
+     "tokensIn": 907,
+     "tokensOut": 124,
+     "costUsd": 0.0001527,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Protest sign reading 'Climate Now, Homework Later'"
+        },
+        {
+         "n": 3,
+         "sees": "Crowd marching with homework-strike placards"
+        },
+        {
+         "n": 2,
+         "sees": "Colourful signs about climate and educated politicians"
+        }
+       ],
+       "best": 1,
+       "fit": 9,
+       "hero": 6,
+       "sees": "Protest sign reading 'Climate Now, Homework Later'"
+      },
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "Ghosts are real and live in my fridge",
+   "searches": {
+    "safe": "ghost",
+    "stretch": "ghost in fridge"
+   },
+   "searchMs": 893,
+   "downloadMs": 212,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/36048496/pexels-photo-36048496/free-photo-of-mysterious-figure-searching-fridge-at-night.jpeg",
+     "page": "https://www.pexels.com/photo/36048496/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwXkvd646H0qmp15hWyvQ8rdljjPZQgLGbdNpCIIykbw&s=10",
+     "domain": "www.pexels.com",
+     "title": "Mysterious Figure Searching Fridge at Night · Free Stock Photo"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/4113954/pexels-photo-4113954.jpeg?cs=tinysrgb&dpr=1&w=500",
+     "page": "https://www.pexels.com/photo/woman-in-white-hijab-standing-near-white-top-mount-refrigerator-4113949/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQr75C4sCqUDF--DLskBPs6Dzxz9dC2xmNZPOf_Dni-LQ&s=10",
+     "domain": "www.pexels.com",
+     "title": "Woman in White Hijab Standing Near White Top Mount Refrigerator · Free  Stock Photo"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/4113947/pexels-photo-4113947.jpeg",
+     "page": "https://www.pexels.com/photo/woman-covering-her-face-with-white-blanket-4113947/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqy96A1ZY1siBpMEARwxmLIk_l5DReAU6XS3N9RE7pUw&s=10",
+     "domain": "www.pexels.com",
+     "title": "Woman Covering Her Face With White Blanket · Free Stock Photo"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/14207924/pexels-photo-14207924.jpeg",
+     "page": "https://www.pexels.com/photo/photo-of-two-abandoned-telephone-booths-14207924/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLCPnrpqt_IkmGHa15FUYb23tRUVWLHpaaRzNtZF1tSQ&s=10",
+     "domain": "www.pexels.com",
+     "title": "Photo of Two Abandoned Telephone Booths · Free Stock Photo"
+    },
+    {
+     "from": "Google",
+     "url": "https://images.pexels.com/photos/32186138/pexels-photo-32186138/free-photo-of-emotional-black-and-white-portrait-in-fridge.jpeg?cs=tinysrgb&dpr=1&w=500",
+     "page": "https://www.pexels.com/search/broken%20girl/",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJmWGKr9OSsHBWRqsNWeB7-3IJ1HQaKDK5IJc5I81D4Q&s=10",
+     "domain": "www.pexels.com",
+     "title": "Broken Girl Photos, Download The BEST Free Broken Girl Stock Photos & HD  Images"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/ga4160efde928ff295c5b6fb5c39fde8ac331a16cbedb862c98389516b426143e73eec41cbea3d7a67295915f8aa88a2a95854a5773c95420c63ed906c32fdaea_1280.jpg",
+     "page": "https://pixabay.com/photos/castle-building-fortress-facade-1483681/",
+     "thumb": "https://pixabay.com/get/gb828524122cf573dedadd06468cc78233ccd331bfb6e14107e2671efd786536e74dc64c9186bf67c412092c79df01c8a4bc45db448bfdc0e8145b0593cb78f70_340.jpg",
+     "domain": "pixabay.com",
+     "title": "castle, fortress, medieval, gothic, haunted, spooky, mysterious, fog, mist, moonlight, night, dark, old, stone, tower, architecture, fantasy, eerie, moon, ghost"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/ge08dc34f474c9c871ec990439ada5d099fb026f2b57dc22d64f181d9ff992a0d6bada279d0cc02bcd352188369f720ea13180ddbaa30dcb6734916e10b029cbe_1280.jpg",
+     "page": "https://pixabay.com/photos/fantasy-spirit-nightmare-dream-2847724/",
+     "thumb": "https://pixabay.com/get/g38a9c42bb45d06610665af95afc7cdb864263930940a8ef36e5d733b124edc69f0d55db1ebe297647516b968a58bcc4a372765095d3efe2736d04a72cace5186_340.jpg",
+     "domain": "pixabay.com",
+     "title": "horror, creature, silhouette, fog, mist, forest, glowing-eye, monster, scary, spooky, dark, eerie, mysterious, nightmare, supernatural, paranormal, ghost, humanoid, handprint, fantasy"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g6c8eedf166c0e48ee2fe28a3714c89580fbde4ea0741bb67e10fc37de43c062fc813293c0010e54fcf27d5f92d5b4109a203d0974cc0cffe667abe5c2536fe15_1280.jpg",
+     "page": "https://pixabay.com/photos/children-siblings-brother-sister-817365/",
+     "thumb": "https://pixabay.com/get/ge5997f9095731434cfb92991fbf09f50a4908117153b09266d7851702295102cae01853396f4986a4a967ea080fbb64a_340.jpg",
+     "domain": "pixabay.com",
+     "title": "child, toddler, sibling, brother, sister, girl, boy, family, friendship, love, childhood, together, hand-in-hand, portrait, smile, outdoor, sunset, sunlight, road, cute"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g7f5331c2aaf91f33e38195bfde06cd2a52bdd5d2470c6865c110e4333a3df21c390afe1ffc595ebfd1511567dc45d09b5a4546f030a3d2c07b712d3f9b2834e1_1280.jpg",
+     "page": "https://pixabay.com/photos/silhouette-ghost-horror-halloween-3777403/",
+     "thumb": "https://pixabay.com/get/g80b345a416a78b8630690f37a531f888940814ae2cb9ec8ccc4cc5c4547bc5bf9f489e463e3c512274c03d0ec51c6b1a3a76d2931b7e5fa4f49e661fa0c9a726_340.jpg",
+     "domain": "pixabay.com",
+     "title": "silhouette, ghost, horror, halloween, hands, scary, creepy, nightmare, dark, ghost, ghost, ghost, ghost, horror, horror, horror, horror, horror, halloween, scary"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 3424,
+     "tokensIn": 1214,
+     "tokensOut": 267,
+     "costUsd": 0.0003763,
+     "scores": [
+      {
+       "sees": "sheet ghost by open fridge",
+       "fit": 9,
+       "hero": 8
+      },
+      {
+       "sees": "sheet ghost at open fridge",
+       "fit": 9,
+       "hero": 7
+      },
+      {
+       "sees": "man wrapped in white sheet",
+       "fit": 6,
+       "hero": 6
+      },
+      {
+       "sees": "two empty phone booths",
+       "fit": 0,
+       "hero": 3
+      },
+      {
+       "sees": "person curled in fridge",
+       "fit": 7,
+       "hero": 5
+      },
+      {
+       "sees": "moonlit castle in mist",
+       "fit": 0,
+       "hero": 8
+      },
+      {
+       "sees": "silhouetted figure facing ghost",
+       "fit": 2,
+       "hero": 7
+      },
+      {
+       "sees": "two children at sunset",
+       "fit": 0,
+       "hero": 7
+      },
+      {
+       "sees": "hands pressing on fabric",
+       "fit": 1,
+       "hero": 4
+      }
+     ],
+     "pick": 0
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1537,
+     "tokensIn": 1274,
+     "tokensOut": 86,
+     "costUsd": 0.00029780000000000003,
+     "pick": 2,
+     "scores": [
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 2,
+         "sees": "person in white sheet at open fridge"
+        },
+        {
+         "n": 3,
+         "sees": "man wrapped in white sheet inside fridge"
+        },
+        {
+         "n": 5,
+         "sees": "person curled inside open fridge"
+        }
+       ],
+       "best": 3,
+       "fit": 10,
+       "hero": 9,
+       "sees": "man wrapped in white sheet inside fridge"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 1466,
+     "tokensIn": 1697,
+     "tokensOut": 71,
+     "costUsd": 0.00019100000000000003,
+     "pick": 1,
+     "scores": [
+      {},
+      {
+       "finalists": [
+        {
+         "n": 2,
+         "sees": "person in white sheet"
+        },
+        {
+         "n": 3,
+         "sees": "person in white sheet"
+        },
+        {
+         "n": 1,
+         "sees": "person in white sheet"
+        }
+       ],
+       "best": 2,
+       "fit": 7,
+       "hero": 6,
+       "sees": "person in white sheet"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 2250,
+     "tokensIn": 882,
+     "tokensOut": 69,
+     "costUsd": 0.0001227,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "Draped figure beside glowing fridge"
+        },
+        {
+         "n": 2,
+         "sees": "Sheeted figure standing by open fridge"
+        },
+        {
+         "n": 3,
+         "sees": "Man wrapped in sheet beside fridge"
+        }
+       ],
+       "best": 1,
+       "fit": 8,
+       "hero": 7,
+       "sees": "Draped figure beside glowing fridge"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 6684,
+     "tokensIn": 1157,
+     "tokensOut": 818,
+     "costUsd": 0.0005247,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "sheet-draped figure beside lit open fridge"
+        },
+        {
+         "n": 5,
+         "sees": "dark-clad figure crouched inside open fridge"
+        },
+        {
+         "n": 2,
+         "sees": "sheet-wrapped person beside open fridge"
+        }
+       ],
+       "best": 1,
+       "fit": 9,
+       "hero": 7,
+       "sees": "sheet-draped figure beside lit open fridge"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "Coffee is basically bean juice",
+   "searches": {
+    "safe": "coffee",
+    "stretch": "coffee beans juice"
+   },
+   "searchMs": 1152,
+   "downloadMs": 270,
+   "images": [
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/ge43d109738616a9aceace3820f70c6e346ffdab394a168cb96c5aaf56656f1b50ff4dfef8242a61dce0b4804f574304189be064a1e5a8e5f54e721af7a82750d_1280.jpg",
+     "page": "https://pixabay.com/photos/breakfast-eggs-cheese-food-morning-1359445/",
+     "thumb": "https://pixabay.com/get/g5935d8e6545f4ff3c2da3874a357168190ed71470e8da33a6d65c360dc44b21a071953bb2b1650defdfca474d25ebdcd03f9b530f079092ba7180d1d1970dd07_340.jpg",
+     "domain": "pixabay.com",
+     "title": "breakfast, brunch, pancake, egg, fried-egg, omelet, bacon, sausage, refried-bean, potato, avocado, tomato, orange-juice, coffee, butter, tortilla, plate, meal, restaurant, mexican"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/gf2543d8d2b2067f28077ef729d0fd7592bfd00d1b1886e8f43584f02d34863cede6827f21278cc48f81d1a8e68ab6f0a5ddd7697f4fb8b143eb6c7158fe7afd7_1280.jpg",
+     "page": "https://pixabay.com/photos/food-plate-meal-dinner-lunch-3277485/",
+     "thumb": "https://pixabay.com/get/g8e0a6a9b08fec2461b9fe9a213304fc6825bc42506ab275338566d9fd0beec4e50ca5f6d15107142d9545d28ad9e9ea1011e25925541cd406580052c410a435e_340.jpg",
+     "domain": "pixabay.com",
+     "title": "breakfast, english-breakfast, fry-up, sausage, bacon, scrambled-egg, baked-bean, tomato, black-pudding, toast, coffee, orange-juice, plate, meal, brunch, cafe, table, indoor, traditional, hearty"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g8d1b0e84060fe3b7f50b56a071b01796230d499dbcae32c7f264575256ce5de283901315c6ea0c27d0a96f182566a904bddf742287da4aca67c81277613f0333_1280.jpg",
+     "page": "https://pixabay.com/photos/coffee-coffee-cup-cup-drink-beans-2714970/",
+     "thumb": "https://pixabay.com/get/ga969d69793dd5ca6fa098fc3e6d0dc2e053691415fd0162256d5995b3f4e5f5af6448fa5376fc6b0bc3a15ce7313247a00b26e246e993cfd2196cf678e963d1c_340.jpg",
+     "domain": "pixabay.com",
+     "title": "coffee, coffee-cup, cup, black-coffee, espresso, beverage, caffeine, breakfast, morning, hot-drink, bean, coffee-bean, saucer, spoon, wood, wooden-table, rustic, still-life, overhead, brown"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g656db5a5e64ae2cd79da72ca2463acd3f0fbc431502355abca69fcd3777f8e24bb06965a58d6b822cb7f464fc6694ebee2092448962b06e0bac700b7ef95beb1_1280.jpg",
+     "page": "https://pixabay.com/photos/coffee-milk-coffee-beans-563800/",
+     "thumb": "https://pixabay.com/get/g6cc8485a3cedc161cb859c3fa8def679f53b6752f7a2c3ff01d9021f97952c935ed3244bb05704bd457835502fcb7eb0_340.jpg",
+     "domain": "pixabay.com",
+     "title": "coffee, milk, coffee-bean, coffee-cup, cup, creamer, pouring, latte, espresso, caffeine, beverage, hot-drink, saucer, ceramic, brown, white, cafe, breakfast, closeup, aroma"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/g6612ddc0817bb0b030e275d7ed81572fdfa08807a73399f9c9b9e92f791c98c96f68d16ab7510c2abef298ef0322d951381877d8ea030e628a9e81349a74d646_1280.jpg",
+     "page": "https://pixabay.com/photos/coffee-coffee-grinds-cafe-206142/",
+     "thumb": "https://pixabay.com/get/gad9eb34ec3268bde9add563e9a25e860fd789ee9e15b8d4f4197194e0a4a32f52f228604b6e80b038aa4a086e3ec7c8b_340.jpg",
+     "domain": "pixabay.com",
+     "title": "coffee, ground-coffee, coffee-ground, portafilter, espresso, coffee-bean, barista, cafe, aroma, roasted, brown, closeup, macro, beverage, ingredient, powder, fresh, brewing, caffeine, equipment"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 2243,
+     "tokensIn": 885,
+     "tokensOut": 158,
+     "costUsd": 0.000256,
+     "scores": [
+      {
+       "sees": "pancakes, eggs, bacon, beans, juice",
+       "fit": 2,
+       "hero": 7
+      },
+      {
+       "sees": "full English breakfast, coffee, juice",
+       "fit": 3,
+       "hero": 8
+      },
+      {
+       "sees": "black coffee, beans, spoon, wood",
+       "fit": 8,
+       "hero": 9
+      },
+      {
+       "sees": "coffee cup, milk pour, beans",
+       "fit": 9,
+       "hero": 10
+      },
+      {
+       "sees": "coffee grounds, portafilter, beans",
+       "fit": 7,
+       "hero": 8
+      }
+     ],
+     "pick": 3
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1484,
+     "tokensIn": 945,
+     "tokensOut": 83,
+     "costUsd": 0.0002305,
+     "pick": 2,
+     "scores": [
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 3,
+         "sees": "black coffee cup on wood"
+        },
+        {
+         "n": 4,
+         "sees": "pouring milk into coffee cup"
+        },
+        {
+         "n": 5,
+         "sees": "coffee grounds in portafilter"
+        }
+       ],
+       "best": 3,
+       "fit": 9,
+       "hero": 8,
+       "sees": "black coffee cup on wood"
+      },
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 1743,
+     "tokensIn": 1093,
+     "tokensOut": 65,
+     "costUsd": 0.00012880000000000001,
+     "pick": 2,
+     "scores": [
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 3,
+         "sees": "coffee beans"
+        },
+        {
+         "n": 4,
+         "sees": "coffee beans"
+        },
+        {
+         "n": 5,
+         "sees": "coffee beans"
+        }
+       ],
+       "best": 3,
+       "fit": 7,
+       "hero": 8,
+       "sees": "coffee beans"
+      },
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 3995,
+     "tokensIn": 643,
+     "tokensOut": 64,
+     "costUsd": 0.0000963,
+     "pick": 3,
+     "scores": [
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 4,
+         "sees": "Coffee pouring over scattered beans"
+        },
+        {
+         "n": 3,
+         "sees": "Black coffee with scattered beans"
+        },
+        {
+         "n": 1,
+         "sees": "Breakfast plates with orange juice"
+        }
+       ],
+       "best": 4,
+       "fit": 9,
+       "hero": 9,
+       "sees": "Coffee pouring over scattered beans"
+      },
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 3067,
+     "tokensIn": 851,
+     "tokensOut": 356,
+     "costUsd": 0.0002631,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "breakfast plate with pancakes, eggs, beans, glass of orange juice, coffee"
+        },
+        {
+         "n": 2,
+         "sees": "full English breakfast with orange juice and coffee on table"
+        },
+        {
+         "n": 3,
+         "sees": "cup of black coffee on wooden stump with beans"
+        },
+        {
+         "n": 4,
+         "sees": "cream being poured into coffee cup surrounded by beans"
+        },
+        {
+         "n": 5,
+         "sees": "portafilter full of ground coffee with scattered beans"
+        }
+       ],
+       "best": 1,
+       "fit": 7,
+       "hero": 4,
+       "sees": "breakfast plate with pancakes, eggs, beans, glass of orange juice, coffee"
+      },
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  {
+   "claim": "The Titanic was sunk on purpose",
+   "searches": {
+    "safe": "Titanic",
+    "stretch": "Titanic iceberg"
+   },
+   "searchMs": 782,
+   "downloadMs": 162,
+   "images": [
+    {
+     "from": "Google",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Titanic_iceberg.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+     "page": "https://commons.wikimedia.org/wiki/File:Titanic_iceberg.jpg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTlJxTuTBHY9WXW1Qo0pYQBnbxxYjmMnFVWLnalVvk3jA&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Titanic iceberg.jpg - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Titanic_Iceberg_1912.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+     "page": "https://commons.wikimedia.org/wiki/File:Titanic_Iceberg_1912.jpg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3KaFlrLJO3HjJdIryx7rCGtx8MM3zjGcmx7UWVjhUJA&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Titanic Iceberg 1912.jpg - Wikimedia Commons"
+    },
+    {
+     "from": "Google",
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Iceberg_and_titanic_%28en%29.svg/960px-Iceberg_and_titanic_%28en%29.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+     "page": "https://commons.wikimedia.org/wiki/File:Iceberg_and_titanic_(en).svg",
+     "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7btp8e-WKWij2TxDQxf3vWSkoAnSCyFbEL1X5veSHVQ&s=10",
+     "domain": "commons.wikimedia.org",
+     "title": "File:Iceberg and titanic (en).svg - Wikimedia Commons"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g775cf46f0698d89ef4272fe7dc56c8988e57c40f9dfb4a4bb74887e83eeaae75662a7cc7727d3468501eaad6e491c333ba09beee3ab01e7d02ca2269e7abc710_1280.jpg",
+     "page": "https://pixabay.com/photos/landscape-sea-ice-darling-clouds-8336497/",
+     "thumb": "https://pixabay.com/get/g9a3940d3dd5ec4e79c4b666bea91d2341de6f46267f95f7a199cd52b44d8ef54b6394e0340f5c739b4cb94ab45ae4a83864f33564b95c77042a0c8a742f27d65_340.jpg",
+     "domain": "pixabay.com",
+     "title": "landscape, sea, ice, darling, clouds, star, night, nature, water, ocean, landscape, landscape, landscape, landscape, landscape"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g3a6f31f7eee01c253791fb9efea5be646ef54cfedba54961943200bb907ecb15f79093e9e6c33f9a85ad02f855fd56b6786ac55db200b21a4d76d146eddfd147_1280.jpg",
+     "page": "https://pixabay.com/photos/iceberg-antarctica-polar-ice-sea-404966/",
+     "thumb": "https://pixabay.com/get/g14d124969928a9ac355b64e876f70561745024b81d353dfa1109cb20dfa4b391e59401960a50ed368c6229bc9d8d1faf_340.jpg",
+     "domain": "pixabay.com",
+     "title": "iceberg, antarctica, polar, ice, sea, ocean, glacier, frozen, cold, snow, mountain, coastline, landscape, nature, wilderness, blue, water, sky, remote, scenic"
+    },
+    {
+     "from": "Pixabay stretch",
+     "url": "https://pixabay.com/get/g3df2e1c1d20d9299b5e2473bcb903aed4bd3861b3b48745f934f2370552d027ff71cae8533276cfd6c366edf68d17859e13ea478b9a3e2ed3c94be9581484e59_1280.jpg",
+     "page": "https://pixabay.com/photos/iceland-sky-clouds-beautiful-1995039/",
+     "thumb": "https://pixabay.com/get/g1c571f9eed08d08c07c144e4892806a6bde564f09d58d4eb86c8ef363be68f2748cfd98a3493de52d5e23e3f40d128752d4567a81e4d20b0f95c7ec3a46554ce_340.jpg",
+     "domain": "pixabay.com",
+     "title": "iceland, glacier, lagoon, iceberg, reflection, sunset, sunrise, cloud, sky, water, mountain, landscape, nature, scenic, travel, outdoor, arctic, golden, blue, remote"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/gf57c7b09e4b8bcad0b9bce3145d12d747dc1c138d9fa524a15f3f06f7e4d063cb63618edacaa65e665ff4b19633035f2d2b4c7076ee895b11c7a3b82e6c4f4c5_1280.jpg",
+     "page": "https://pixabay.com/photos/titanic-sunset-ocean-ship-6972725/",
+     "thumb": "https://pixabay.com/get/g2d5c9a99e34228391c7f8f623d941f4315a63d94ea03a2b4cfb157faef98c4aacc51cac7f554cc2b6b4059727c6333d1eb15d59428cdb1f7cb9df3a278262de1_340.jpg",
+     "domain": "pixabay.com",
+     "title": "titanic, sunset, ocean, ship, water vessel, sunrise, nature, landscape"
+    },
+    {
+     "from": "Pixabay safe",
+     "url": "https://pixabay.com/get/gf26855c64aaa928f06d620103aed49a136d252cd32816e0786b9bff8e2ba75c699b00d706212dbde518fe4d80785f60fbf0e2f62c6c02e728a72c3fdf97158bc_1280.png",
+     "page": "https://pixabay.com/photos/bell-jar-ship-bell-maritime-2632130/",
+     "thumb": "https://pixabay.com/get/g0d7ed08d9a788c7d81277b16657ee4ffde3a5eaf552d0e805b683f1a361396ba6daab22eba96cbeefc6855012d5dfe2f650a3d02026f4f738ececa8ad8518d05_340.png",
+     "domain": "pixabay.com",
+     "title": "bell, ship-bell, maritime, nautical, metal, bronze, brass, antique, vintage, wall-mounted, closeup, isolated, object, decoration, engraved, titanic, nineteen-twelve, gray, patina, hardware"
+    }
+   ],
+   "verdicts": {
+    "grok-4-1-fast": {
+     "ms": 2869,
+     "tokensIn": 1130,
+     "tokensOut": 245,
+     "costUsd": 0.0003485,
+     "scores": [
+      {
+       "sees": "black-and-white iceberg in water",
+       "fit": 7,
+       "hero": 6
+      },
+      {
+       "sees": "sepia iceberg with handwritten caption",
+       "fit": 8,
+       "hero": 4
+      },
+      {
+       "sees": "diagram of iceberg hitting Titanic",
+       "fit": 9,
+       "hero": 2
+      },
+      {
+       "sees": "night sky over icy water",
+       "fit": 2,
+       "hero": 8
+      },
+      {
+       "sees": "blue iceberg in sunny water",
+       "fit": 9,
+       "hero": 9
+      },
+      {
+       "sees": "sunset over city and mountains",
+       "fit": 0,
+       "hero": 7
+      },
+      {
+       "sees": "Titanic ship at sunset",
+       "fit": 3,
+       "hero": 9
+      },
+      {
+       "sees": "Titanic bell on black background",
+       "fit": 1,
+       "hero": 5
+      }
+     ],
+     "pick": 4
+    },
+    "grok-4-1-fast (quick)": {
+     "ms": 1497,
+     "tokensIn": 1190,
+     "tokensOut": 83,
+     "costUsd": 0.0002795,
+     "pick": 4,
+     "scores": [
+      {},
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "iceberg floating in calm water"
+        },
+        {
+         "n": 3,
+         "sees": "diagram of iceberg hitting ship"
+        },
+        {
+         "n": 5,
+         "sees": "large iceberg in blue water"
+        }
+       ],
+       "best": 5,
+       "fit": 9,
+       "hero": 8,
+       "sees": "large iceberg in blue water"
+      },
+      {},
+      {},
+      {}
+     ]
+    },
+    "deepinfra llama-4-scout (quick)": {
+     "ms": 2201,
+     "tokensIn": 1546,
+     "tokensOut": 71,
+     "costUsd": 0.00017590000000000005,
+     "pick": 0,
+     "scores": [
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "iceberg in water"
+        },
+        {
+         "n": 2,
+         "sees": "old photo of iceberg"
+        },
+        {
+         "n": 5,
+         "sees": "large iceberg in water"
+        }
+       ],
+       "best": 1,
+       "fit": 7,
+       "hero": 8,
+       "sees": "iceberg in water"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice gpt-6-luna (quick)": {
+     "ms": 2362,
+     "tokensIn": 821,
+     "tokensOut": 65,
+     "costUsd": 0.00011460000000000001,
+     "pick": 4,
+     "scores": [
+      {},
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 5,
+         "sees": "large blue iceberg in ocean"
+        },
+        {
+         "n": 1,
+         "sees": "black and white iceberg at sea"
+        },
+        {
+         "n": 2,
+         "sees": "old photograph of an iceberg"
+        }
+       ],
+       "best": 5,
+       "fit": 9,
+       "hero": 9,
+       "sees": "large blue iceberg in ocean"
+      },
+      {},
+      {},
+      {}
+     ]
+    },
+    "venice haiku-5-5 (quick)": {
+     "ms": 2370,
+     "tokensIn": 1079,
+     "tokensOut": 114,
+     "costUsd": 0.0001649,
+     "pick": 4,
+     "scores": [
+      {},
+      {},
+      {},
+      {},
+      {
+       "finalists": [
+        {
+         "n": 1,
+         "sees": "grey iceberg rising from dark sea"
+        },
+        {
+         "n": 5,
+         "sees": "large blue iceberg in clear water"
+        },
+        {
+         "n": 2,
+         "sees": "sepia iceberg with handwritten annotations below"
+        }
+       ],
+       "best": 5,
+       "fit": 9,
+       "hero": 9,
+       "sees": "large blue iceberg in clear water"
+      },
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  }
+ ]
+}
