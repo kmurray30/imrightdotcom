@@ -536,6 +536,7 @@
   border-radius: 0;
 }
 
+:root[data-skin='peerreview'] .photo-frame-section + .photo-credit + .article-paragraph::before,
 :root[data-skin='peerreview'] .photo-frame-section + .article-paragraph::before {
   content: 'Figure ' counter(pr-fig) '. Further evidence.';
   display: block;

@@ -3,6 +3,10 @@
 Tries hero-image searches for real claims and has a vision model judge every result, to decide how the
 pipeline picks pictures. Not part of the site. See `run.mjs` for how to run it.
 
+The picker is live on the site: its code and prompts are in `lib/hero-photo/`, and the lab runs that same code
+(`picker.mjs`). The search for animals that are secretly machines (kind C, "birds are drones -> bird camera") was
+added without a `check-searches.mjs` run; run that before the next change to `SEARCH_PROMPT`.
+
 `runs/` keeps every run: the prompts, every search, every image with its scores and the judge's reason,
 timings and costs (`<run>.json`), and the contact sheet (`<run>.html`). Feedback on a run refers to it by
 name.

@@ -99,7 +99,17 @@ export function buildFixtureArticleData({ slug, claim, withImages = true, withCo
   };
 
   if (withImages) {
-    articleData.images = { hero: 'hero.png', 'section-0': 'section-0.png' };
+    articleData.images = {
+      hero: 'hero.png',
+      'hero-credit': {
+        site: 'Wikimedia Commons',
+        url: 'https://commons.wikimedia.org/wiki/File:Example.jpg',
+        by: 'Jane Doe',
+        license: 'CC BY-SA 4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+      },
+      'section-0': 'section-0.png',
+    };
   }
   if (withCounterarguments) {
     articleData.counterarguments = [
@@ -125,7 +135,7 @@ export function buildFixtureArticleData({ slug, claim, withImages = true, withCo
 export function writeFixtureImages(slug, images) {
   const dir = path.join(getArticleImagesRoot(), slug);
   fs.mkdirSync(dir, { recursive: true });
-  for (const filename of Object.values(images ?? {})) {
+  for (const filename of Object.values(images ?? {}).filter((value) => typeof value === 'string')) {
     fs.writeFileSync(path.join(dir, filename), PLACEHOLDER_PNG);
   }
 }

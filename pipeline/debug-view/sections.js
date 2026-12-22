@@ -754,6 +754,33 @@ export function renderTabloid(ctx) {
   return html;
 }
 
+/** The lead photo: what was searched, every photo found and what the judge made of it. */
+export function renderHeroPhoto({ heroPhoto }) {
+  if (!heroPhoto) return '';
+  const { search = {}, photos = [], picked, ms = {}, judgeFailed, error } = heroPhoto;
+  const link = (url, text) => (/^https?:\/\//.test(url ?? '') ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${text}</a>` : text);
+  const rows = photos
+    .map((photo) => {
+      const thumb = /^https?:\/\//.test(photo.thumb ?? '') ? `<img src="${escapeHtml(photo.thumb)}" alt="" height="90" loading="lazy">` : '';
+      const score = photo.sees
+        ? `${escapeHtml(photo.sees)}<br>fit ${Number(photo.fit)}, hero ${Number(photo.hero)}, ${escapeHtml(String(photo.type ?? ''))}${photo.clash ? ', misleading words' : ''}`
+        : 'not a finalist';
+      return `<tr><td>${thumb}</td><td>${photo.id === picked ? '<strong>Winner.</strong> ' : ''}${score}</td><td>${link(photo.page, escapeHtml(photo.from ?? ''))}</td></tr>`;
+    })
+    .join('\n');
+  return `
+    <section id="hero-photo">
+      <h2 class="section-toggle">Lead photo (${photos.length} found)</h2>
+      <div class="section-content">
+        <p class="section-blurb">Chosen from the claim alone while the article was being written. Search: <strong>${escapeHtml(search.stretch ?? '')}</strong> (subject: ${escapeHtml(search.subject ?? '')}; the point: ${escapeHtml(search.point ?? '')}). Writing the search took ${Number(ms.plan ?? 0)} ms, searching ${Number(ms.search ?? 0)} ms, judging ${Number(ms.judge ?? 0)} ms.${judgeFailed ? ` The judge failed: ${escapeHtml(judgeFailed)}.` : ''}${error ? ` It failed: ${escapeHtml(error)}.` : ''}</p>
+        <table>
+${rows}
+        </table>
+      </div>
+    </section>
+`;
+}
+
 /** Stage 7: the counterarguer's (RealityCheck's) input and output. */
 export function renderCounterarguer(ctx) {
   const { stages, counterarguerRawInput, counterarguerRawOutput } = ctx;

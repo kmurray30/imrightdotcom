@@ -660,13 +660,14 @@ ${conclusionHtml}
  * @param {object} articleResult - From generateArticle: { article, condensed, idToUrl, topic }
  * @param {string} slug - Filename-safe slug
  * @param {string} projectRoot - Absolute path to project root
+ * @param {object} [options] - { hero }: the photo lib/hero-photo picked, if it did
  * @returns {Promise<{ html: string, imagePaths: Map<string, string> }>} - HTML plus the
  *   key->filename map (needed by callers that persist article_data with images, e.g.
  *   pipeline/index.js's Postgres integration — generateHtml alone can't reconstruct this).
  */
-export async function renderWithImages(articleResult, slug, projectRoot) {
+export async function renderWithImages(articleResult, slug, projectRoot, { hero = null } = {}) {
   const { article, condensed, idToUrl, topic } = articleResult;
-  const imagePaths = await fetchAndDownloadImages(article, slug);
+  const imagePaths = await fetchAndDownloadImages(article, slug, { hero });
   const bunkyDataUrl = (slug && (article?.sections ?? []).length > 0) ? getBunkyDataUrl(projectRoot) : null;
   const html = generateHtml(article, topic, slug, condensed, idToUrl, imagePaths, bunkyDataUrl);
   return { html, imagePaths };

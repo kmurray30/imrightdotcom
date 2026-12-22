@@ -37,6 +37,9 @@ test.describe('Article page', () => {
     // The hero image actually resolves (durable per-article storage, not a 404).
     const heroResponse = await page.request.get(await page.locator('img.article-hero-image').getAttribute('src'));
     expect(heroResponse.status()).toBe(200);
+    // Who took it, with a link to its page; the section's photo has no credit saved, so shows none.
+    await expect(page.locator('.photo-credit')).toHaveText('Photo: Jane Doe, CC BY-SA 4.0, via Wikimedia Commons');
+    await expect(page.locator('.photo-credit a').last()).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:Example.jpg');
 
     await expect(page.locator('.article-section')).toHaveCount(2);
     await expect(page.locator('.article-conclusion')).toBeVisible();

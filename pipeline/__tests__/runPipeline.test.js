@@ -14,6 +14,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'yaml';
 import { addTokenUsage } from '../../lib/interaction-context.js';
+import { buildHtml as buildDebugHtml } from '../debug-view/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '../..');
@@ -92,6 +93,13 @@ mock.module(import.meta.resolve('../../lib/image-cache.js'), {
     backfillImageEmbeddings: async () => {},
     getArticleImagesRoot: () => imagesRoot,
   },
+});
+
+// What the hero photo picker answers: null, as when it can't run, unless a test gives it a photo.
+let heroReply = async () => null;
+const stocked = [];
+mock.module(import.meta.resolve('../../lib/hero-photo/index.js'), {
+  namedExports: { pickHeroPhoto: (claim) => heroReply(claim), stockPhotoCache: async (picked) => stocked.push(picked) },
 });
 
 const { runPipeline } = await import('../index.js');
@@ -178,6 +186,38 @@ test('a CLI run (saveFiles) also writes the files --regenerate and the debug pag
     assert.ok(debugHtml.includes('5G cancer'));
   } finally {
     for (const filePath of files) fs.rmSync(filePath, { force: true });
+  }
+});
+
+test('the photo picked from the claim leads the article, with its credit and its cost', async () => {
+  const filePath = path.join(imagesRoot, 'picked.webp');
+  fs.writeFileSync(filePath, 'photo');
+  const credit = { site: 'Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:T.jpg', by: 'Jane', required: true };
+  const picked = {
+    photo: { id: -5, filePath, credit },
+    details: { search: { stretch: '5G tower' }, photos: [{ id: -5, thumb: 'https://t.example/1', page: 'https://p.example', from: 'Google', sees: 'a <tower>', fit: 8, hero: 7, type: 'photo' }], picked: -5, ms: {} },
+    usage: { inputTokens: 300, outputTokens: 40, costUsd: 0.0005 },
+  };
+  let asked = null;
+  heroReply = async (claim) => ((asked = claim), picked);
+  try {
+    let ready = null;
+    const steps = [];
+    const result = await runPipeline('5G towers cause cancer', {
+      onPageReady: (slug, articleData) => (ready = articleData),
+      onStepComplete: (step, total, name, delta) => steps.push(delta),
+    });
+    assert.equal(asked, '5G towers cause cancer');
+    assert.equal(ready.images.hero, 'hero.webp');
+    assert.deepEqual(ready.images['hero-credit'], { site: credit.site, url: credit.url, by: 'Jane' });
+    assert.equal(fs.readFileSync(path.join(imagesRoot, ready.slug, 'hero.webp'), 'utf8'), 'photo');
+    assert.equal(steps[0].inputTokens, 2000, 'stage 1 is not billed for the photo');
+    assert.equal(steps[5].inputTokens, 1300, 'stage 6 is');
+    assert.equal(stocked.at(-1), picked);
+    const debugHtml = buildDebugHtml(result.debugData);
+    assert.ok(debugHtml.includes('id="hero-photo"') && debugHtml.includes('a &lt;tower&gt;'));
+  } finally {
+    heroReply = async () => null;
   }
 });
 

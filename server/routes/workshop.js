@@ -15,6 +15,7 @@ import * as Articles from '../data/articles.js';
 import { listProviders, getProviderAdapter } from '../../pipeline/workshop/providers/index.js';
 import { runWorkshopStage, workshopLiveOutput } from '../../pipeline/workshop/run-workshop.js';
 import { stageOutputs } from '../../pipeline/workshop/outputs.js';
+import { pickHeroPhoto } from '../../lib/hero-photo/index.js';
 import { runWithInteractionContext } from '../../lib/interaction-context.js';
 import { currentSystemPrompts, systemPromptsFromDebugData } from '../../pipeline/workshop/prompts.js';
 import { workbenchStage, normalizeStageState, stageInputSource } from '../../pipeline/workshop/stages.js';
@@ -217,7 +218,7 @@ workshopRouter.post('/runs/:id/publish', requireAdmin, async (req, res, next) =>
       const tabloidInput = stageState.stages.tabloid.output.inputFrom === 'run' ? resultData : sourceDebugData;
       const citations = resultData.tabloidCitations ?? condenseForLlm(flattenAndDedupeCitations(tabloidInput?.extracted ?? {}));
       slug = `${slugify(run.claimText)}-${crypto.randomBytes(4).toString('hex')}`;
-      const images = await fetchAndDownloadImages(content, slug).catch((error) => {
+      const images = await fetchAndDownloadImages(content, slug, { hero: (await pickHeroPhoto(run.claimText))?.photo }).catch((error) => {
         console.error('[workshop] publish: images failed:', error?.message ?? error);
         return new Map();
       });

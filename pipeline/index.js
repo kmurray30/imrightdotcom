@@ -21,7 +21,9 @@ import {
   usageCost,
 } from '../lib/grok.js';
 import { backfillImageEmbeddings } from '../lib/image-cache.js';
+import { pickHeroPhoto, stockPhotoCache } from '../lib/hero-photo/index.js';
 import { log } from '../lib/observability.js';
+import { addTokenUsage, addTraceEvent } from '../lib/interaction-context.js';
 import { cleanTestimony } from '../lib/testimony.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -176,6 +178,10 @@ export async function runPipeline(claim, options = {}) {
     return result;
   }
 
+  // The lead photo is chosen from the claim alone, while stages 1 to 5 write the article: it's
+  // ready long before they are, so stage 6 only has to collect it. Never rejects.
+  const heroPromise = pickHeroPhoto(claim);
+
   const conspiracy = await runStage(
     1,
     'Generating bad-faith angles...',
@@ -234,6 +240,7 @@ export async function runPipeline(claim, options = {}) {
   // out of time the article keeps the headline it was written with). The static HTML page is only
   // for the CLI; the site renders article data.
   let html = null;
+  let picked = null;
   const imagePaths = await runStage(6, 'Fetching images...', async () => {
     const headlinePromise = writeHeadline(articleResult.article, claim, {
       testimony,
@@ -245,13 +252,29 @@ export async function runPipeline(claim, options = {}) {
       log('warn', 'headline writer failed; keeping the article headline', { error: error?.message ?? String(error) });
       return null;
     });
+    const waitStart = performance.now();
+    picked = await heroPromise;
+    if (picked) {
+      // It ran alongside the other stages; its cost is counted here.
+      addTokenUsage(picked.usage.inputTokens, picked.usage.outputTokens, picked.usage.costUsd);
+      raw.heroPhoto = picked.details;
+      addTraceEvent('hero_photo', {
+        found: Boolean(picked.photo),
+        search: picked.details.search?.stretch,
+        waitedMs: Math.round(performance.now() - waitStart),
+        ...picked.details.ms,
+        ...(picked.details.judgeFailed && { judgeFailed: picked.details.judgeFailed }),
+        ...(picked.details.error && { error: picked.details.error }),
+      });
+    }
+    const hero = picked?.photo ?? null;
     if (!saveFiles) {
-      const [paths, headline] = await Promise.all([fetchAndDownloadImages(articleResult.article, slug), headlinePromise]);
+      const [paths, headline] = await Promise.all([fetchAndDownloadImages(articleResult.article, slug, { hero }), headlinePromise]);
       articleResult.article = withHeadline(articleResult.article, headline);
       return paths;
     }
     articleResult.article = withHeadline(articleResult.article, await headlinePromise);
-    const rendered = await renderWithImages(articleResult, slug, PROJECT_ROOT);
+    const rendered = await renderWithImages(articleResult, slug, PROJECT_ROOT, { hero });
     html = rendered.html;
     const htmlPath = path.join(PROJECT_ROOT, 'pipeline', 'stages', 'tabloid_generator', 'output', `${slug}.html`);
     fs.mkdirSync(path.dirname(htmlPath), { recursive: true });
@@ -275,9 +298,12 @@ export async function runPipeline(claim, options = {}) {
   // embeddings for any images this run downloaded but hasn't embedded yet. It runs alongside
   // step 7 and is awaited once at the very end, only so it can't outlive the process. Failures
   // are logged, never thrown: this only helps future image lookups.
-  const embeddingBackfillPromise = backfillImageEmbeddings().catch((err) => {
-    log('warn', 'image embedding backfill failed', { error: err?.message ?? String(err) });
-  });
+  // First the photos the picker liked but didn't use are downloaded, and a few are captioned.
+  const embeddingBackfillPromise = stockPhotoCache(picked)
+    .then(() => backfillImageEmbeddings())
+    .catch((err) => {
+      log('warn', 'image embedding backfill failed', { error: err?.message ?? String(err) });
+    });
 
   // Step 7: counterarguments. A failure here doesn't fail the run: the article is already out.
   let counterarguments = null;
@@ -329,6 +355,8 @@ export async function runPipeline(claim, options = {}) {
     counterarguerRawOutput: raw.counterarguerRawOutput ?? null,
     headlineRawInput: raw.headlineRawInput ?? null,
     headlineRawOutput: raw.headlineRawOutput ?? null,
+    // Everything the hero photo picker searched, found and scored (absent when it didn't run).
+    ...(raw.heroPhoto && { heroPhoto: raw.heroPhoto }),
   };
 
   if (saveFiles) {

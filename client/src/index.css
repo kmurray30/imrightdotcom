@@ -1421,6 +1421,20 @@ button.engage-btn:hover:not(:disabled) .engage-icon {
   margin: 1rem 0;
 }
 
+/* Who took the photo, tucked under it. */
+.photo-credit {
+  display: block;
+  margin: -0.6rem 0 1rem;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.photo-credit a {
+  color: inherit;
+}
+
 .citation-link {
   color: var(--link);
   text-decoration: none;
@@ -2949,7 +2963,7 @@ select {
  * types, everything else waits; then the author card and action bar print in
  * left to right and the photo loads top-down like a 90s modem; then the body
  * decodes. */
-.article-body[data-boot='title'] :is(.article-byline, .engage-bar, .article-status, .photo-frame-hero, .article-hero-image),
+.article-body[data-boot='title'] :is(.article-byline, .engage-bar, .article-status, .photo-frame-hero, .article-hero-image, .photo-credit),
 .article-body:is([data-boot='title'], [data-boot='header']) :is(.article-intro, .article-section, .article-conclusion, .article-paragraph) {
   visibility: hidden;
 }

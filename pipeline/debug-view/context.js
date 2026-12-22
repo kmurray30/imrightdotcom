@@ -291,6 +291,7 @@ export function buildContext(data) {
       id: 'tabloid',
       label: `Tabloid (${tabloidSectionCount} sections, ${tabloidLinkCount} links)`,
     },
+    ...(data.heroPhoto ? [{ id: 'hero-photo', label: 'Lead photo' }] : []),
     {
       id: 'counterarguer',
       label: `Counterarguer (RealityCheck) ${counterarguerRawInput?.sections?.length ?? 0} sections`,
@@ -339,6 +340,7 @@ export function buildContext(data) {
     rawExtractedCount,
     conspiratorStage,
     tabloidStage,
+    heroPhoto: data.heroPhoto,
     navItems,
   };
 }

@@ -8,7 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { callGrokJson } from '../../../lib/grok.js';
 import { parseJsonFromLlmResponse } from '../../../lib/parse-json.js';
-import { getCachedImage, getArticleImagesRoot } from '../../../lib/image-cache.js';
+import { getCachedImage, getArticleImagesRoot, photoCredit } from '../../../lib/image-cache.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -125,6 +125,8 @@ export function loadArticleData(slug) {
   }
 }
 
+const shownCredit = ({ required, ...credit }) => credit;
+
 /**
  * Resolve images for article photo_queries via the shared Pixabay cache
  * (lib/image-cache.js) and copy them into this article's local images dir.
@@ -133,9 +135,14 @@ export function loadArticleData(slug) {
  * @param {object} article - Parsed article with photo_query/photo_description
  *   (top-level) and sections[].photo_query/photo_description
  * @param {string} slug - Filename-safe slug
- * @returns {Promise<Map<string, string>>} - Map of 'hero'|'section-0'|... -> filename (e.g. 'hero.webp')
+ * @param {object} [options]
+ * @param {{ id: number, filePath: string, credit?: object }|null} [options.hero] - The photo
+ *   lib/hero-photo picked; without one the hero comes from the article's own photo_query.
+ * @returns {Promise<Map<string, string|object>>} - Map of 'hero'|'section-0'|... -> filename (e.g.
+ *   'hero.webp'), plus 'hero-credit'|'section-0-credit'|... -> { site, url, by?, license?, licenseUrl? }
+ *   for photos that show one
  */
-export async function fetchAndDownloadImages(article, slug) {
+export async function fetchAndDownloadImages(article, slug, { hero = null } = {}) {
   const imagePaths = new Map();
   // Permanent, per-article location — a sibling of the shared Pixabay cache
   // on the same mounted volume in prod (IMAGE_CACHE_DIR), not the ephemeral
@@ -146,7 +153,12 @@ export async function fetchAndDownloadImages(article, slug) {
   const queries = [];
 
   const heroQuery = article?.photo_query;
-  if (heroQuery && typeof heroQuery === 'string' && heroQuery.trim()) {
+  if (hero) {
+    fs.mkdirSync(imagesDir, { recursive: true });
+    fs.copyFileSync(hero.filePath, path.join(imagesDir, 'hero.webp'));
+    imagePaths.set('hero', 'hero.webp');
+    if (hero.credit) imagePaths.set('hero-credit', shownCredit(hero.credit));
+  } else if (heroQuery && typeof heroQuery === 'string' && heroQuery.trim()) {
     queries.push({ key: 'hero', simpleQuery: heroQuery.trim(), richDescription: article?.photo_description });
   }
 
@@ -171,13 +183,14 @@ export async function fetchAndDownloadImages(article, slug) {
   const results = await Promise.all(
     queries.map(async ({ key, simpleQuery, richDescription }) => {
       try {
-        const cached = await getCachedImage({ richDescription, simpleQuery });
+        const cached = await getCachedImage({ richDescription, simpleQuery, excludeId: hero?.id });
         if (!cached) return null;
         const filename = `${key}.webp`;
         const destPath = path.join(imagesDir, filename);
         fs.mkdirSync(imagesDir, { recursive: true });
         fs.copyFileSync(cached.filePath, destPath);
-        return { key, filename };
+        const credit = photoCredit(cached.id);
+        return { key, filename, credit: credit?.required ? shownCredit(credit) : null };
       } catch (err) {
         console.error(`Image cache lookup failed for "${simpleQuery}":`, err.message);
         return null;
@@ -186,7 +199,9 @@ export async function fetchAndDownloadImages(article, slug) {
   );
 
   for (const result of results) {
-    if (result) imagePaths.set(result.key, result.filename);
+    if (!result) continue;
+    imagePaths.set(result.key, result.filename);
+    if (result.credit) imagePaths.set(`${result.key}-credit`, result.credit);
   }
 
   return imagePaths;
