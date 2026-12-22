@@ -4,15 +4,10 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { callGrokJson } from '../../lib/grok.js';
+import { planSearch } from './picker.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const times = Number(process.argv[2] ?? 4);
-// run.mjs runs a test when imported, so take the search part from its text.
-const src = fs.readFileSync(path.join(here, 'run.mjs'), 'utf8');
-const from = src.indexOf('export const SEARCH_PROMPT'), to = src.indexOf('const BRIEF =');
-const planSearch = new Function('callGrokJson', `${src.slice(from, to).replaceAll('export ', '')}; return planSearch;`)(callGrokJson);
-
 const approved = JSON.parse(fs.readFileSync(path.join(here, 'approved-searches.json'), 'utf8'));
 const extra = ['Godzilla was framed', 'Target is a cult', 'Snakes are just tails', 'Breakfast is a scam', 'Legos are a weapon', 'Clouds taste like cotton candy', 'Walmart is a social experiment', 'Clowns control the weather', 'Lamps are judging me', 'Bread is a conspiracy', 'Ducks are better than dogs', 'Batman is a villain'];
 const queue = [...Object.entries(approved), ...extra.map((c) => [c, null])];
