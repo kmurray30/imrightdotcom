@@ -7,5 +7,6 @@ export const JUDGES = {
   'venice mistral-5-nano': { url: 'https://api.venice.ai/api/v1/chat/completions', key: () => 'proxy-injected', model: 'mistral-5-nano', in: 0.042, out: 0.12, body: { venice_parameters: { include_venice_system_prompt: false } } },
   'venice gpt-6-luna': { url: 'https://api.venice.ai/api/v1/chat/completions', key: () => 'proxy-injected', model: 'openai-gpt-6-luna', in: 0.1, out: 0.5, body: { venice_parameters: { include_venice_system_prompt: false }, reasoning_effort: 'none' } },
   'venice haiku-5-5': { url: 'https://api.venice.ai/api/v1/chat/completions', key: () => 'proxy-injected', model: 'claude-haiku-5-5', in: 0.1, out: 0.5, body: { venice_parameters: { include_venice_system_prompt: false }, reasoning_effort: 'none' } },
+  'openai gpt-6-luna': { url: 'https://api.openai.com/v1/chat/completions', key: () => process.env.OPENAI_API_KEY, model: 'gpt-6-luna', in: 0.1, out: 0.5, body: { reasoning_effort: 'none' }, maxTokensKey: 'max_completion_tokens' },
 };
 // Tried in run7 and dropped for speed: deepinfra Qwen3-VL-30B (19 s) and gemma-3-27b (13 s), venice gemma-4-31b (31 s).

@@ -74,7 +74,7 @@ async function judge(j, query, images, quick = false) {
   const t = Date.now();
   try {
     const r = await fetch(j.url, { method: 'POST', signal: AbortSignal.timeout(15000), headers: { Authorization: `Bearer ${j.key()}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...j.body, model: j.model, temperature: 0, max_tokens: 1500, response_format: { type: 'json_object' }, messages: [{ role: 'user', content }] }) });
+      body: JSON.stringify({ ...j.body, model: j.model, ...(j.maxTokensKey ? { [j.maxTokensKey]: 1500 } : { temperature: 0, max_tokens: 1500 }), response_format: { type: 'json_object' }, messages: [{ role: 'user', content }] }) });
     const d = await r.json();
     if (!r.ok) throw new Error(`${r.status} ${JSON.stringify(d).slice(0, 120)}`);
     const text = d.choices[0].message.content;

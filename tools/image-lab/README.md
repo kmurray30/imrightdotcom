@@ -15,6 +15,7 @@ name.
 | run7 | `run.mjs` rewritten: one Serper search over Pexels, Unsplash and Commons + two Pixabay ones, one judge call, 256px images sent as data, 7 judge models on the same images. Stretch limited to two concepts |
 | run8 | 10 images; "quick" judge that only names the winner; more judge models |
 | run9 | Quick judge compares 3 finalists; the search keeps the odd subject and skips the claim's action; 6 unseen claims |
+| run10 | GPT-6 Luna called directly at OpenAI: faster than Grok and 60% cheaper, picks about as good (right on purple sky, wrong on rat chef). The judge to use |
 
 `run-v1.mjs` made runs 5 and 6. `sheet.mjs` makes a run's contact sheet.
 
