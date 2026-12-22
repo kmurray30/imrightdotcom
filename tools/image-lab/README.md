@@ -24,7 +24,10 @@ name.
 | run16 | "sign" field: what the idea looks like in a photo; person looking at X only when there is none |
 | run17 | Winner rule applied in code. Replaying run14's line-ups 6 times each: whole pineapple 6/6, googly eyes 6/6, "Monday 17" graphic 0/6. Picked a preserved cat in a jar |
 | run18 | "brand"/"kind" fields, swapped in code. A symbolic example made searches poetic (chains, handcuffs) and lost the stargazer |
-| run19 | No symbols; claims that something isn't real always get a person looking at it (4/4 for stars); nothing dead, preserved or upsetting. The version to build |
+| run19 | No symbols; claims that something isn't real always get a person looking at it (4/4 for stars); nothing dead, preserved or upsetting. |
+| run20 | Captions say only what is there (run19: 67 of 89 had a negative, now 0 of 84). Unfair run: Pixabay refused 48 photos (429, about 100 requests a minute) |
+| run21 | Pixabay cached on disk and waited for; "type" per image, so art, graffiti and signs lose to any photo of the subject; fit scored from the caption. Broke the pineapple (0/6 on replay) |
+| run22 | Shortlist = best fit, most personality, next best: pineapple back to 6/6. The version to build |
 
 `run-v1.mjs` made runs 5 and 6. `sheet.mjs` makes a run's contact sheet.
 

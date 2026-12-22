@@ -7,6 +7,8 @@
  * Writes runs/<run-name>.json (prompts, searches, every image, every judge's scores, timings, costs).
  * sheet.mjs turns that into a contact sheet. run-v1.mjs is the version runs 5 and 6 used.
  */
+import os from 'os';
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -60,8 +62,8 @@ Pictures that would work: ${ideal.map((x) => `"${x}"`).join('; ')}; or simply "$
 
 Those are examples of what to look for, not a checklist: a picture that makes the claim look true in some other way is just as good. Look at each of the ${n} candidates below (each comes after its number) with the claim in mind, and check for exactly the details that would support it: the shape, the material, the colour, and for people and animals the expression and mood.
 
-- "fit" 0-10: how much it makes the claim look true at a glance. 9-10 = it shows one of those, or something as good; the claim's two halves side by side count in full; 6-8 = the claim's idea is there but weak; 3-5 = only the subject, nothing about the claim; 0-2 = unrelated. What it looks like counts, not what it technically is. Don't argue a picture's case: if a reader wouldn't connect it to the claim's subject without you explaining, its fit is 0-2 and it can't win over one they would.
-- "hero" 0-10: would it stop someone scrolling and make them smile? Personality scores high: a character with an expression, a telling or absurd pairing of objects, a deadpan visual joke, a striking scene. A correct but ordinary picture of the thing (a plain product shot, food on a plate, someone at a desk) is 5 at most, however well it fits. It has to pass as straight news, so fantasy art, heavy stylisation and clip art score 4 at most. Anything with words, labels or arrows as the main content (diagrams, charts, a calendar page, a sign), graffiti, watermarks and collages score 2 at most. (An old engraving, globe or model without labels is fine: it looks like evidence.)
+- "fit" 0-10: how much it makes the claim look true at a glance. 9-10 = it shows one of those, or something as good; the claim's two halves side by side count in full; 6-8 = the claim's idea is there but weak; 3-5 = only the subject, nothing about the claim; 0-2 = unrelated. What it looks like counts, not what it technically is. Don't argue a picture's case: if a reader wouldn't connect it to the claim's subject without you explaining, its fit is 0-2 and it can't win over one they would. Score from your caption: a claim about rats needs a picture whose caption says "rat". If the caption names neither the claim's subject nor an everyday stand-in for it, fit is 5 at most. A picture that is clearly about something else (a sport, a different shop) is 3 at most.
+- "hero" 0-10: would it stop someone scrolling and make them smile? Personality scores high: a character with an expression, the claim's two things posed side by side as separate objects, a deadpan visual joke, a striking scene: 7-9. A correct but ordinary picture of the thing (a plain product shot, food on a plate, someone at a desk) is 5 at most, however well it fits. It has to pass as straight news, so fantasy art, heavy stylisation and clip art score 4 at most. Anything with words, labels or arrows as the main content (diagrams, charts, a calendar page, a sign), graffiti, watermarks and collages score 2 at most. (An old engraving, globe or model without labels is fine: it looks like evidence.)
 
 Never choose a dead, injured or preserved animal or person (a specimen in a jar, taxidermy, a body), gore, or anything upsetting: fit 0, hero 0. If you can't tell whether an animal is alive, don't choose it.
 
@@ -69,36 +71,55 @@ Choosing the winner: fit gets a picture into the running, hero wins it. Among al
 
 export const JUDGE_PROMPT = (brief, n) => `${BRIEF(brief, n)}
 
-For each, first "sees": 5-12 words on what's in it that matters for the claim, including any expression or mood. Return JSON: {"images": [{"n": 1, "sees": "...", "fit": 0, "hero": 0}, ...]} with all ${n}.`;
+For each, first "sees": 5-12 words, a plain caption of what is in the picture, including any expression or mood, written as if you had never heard the claim; only things that are there, never what is absent. Return JSON: {"images": [{"n": 1, "sees": "...", "fit": 0, "hero": 0}, ...]} with all ${n}.`;
 
 /** The fast version, which the site would use: compares the 3 strongest and names the winner. */
 export const QUICK_PROMPT = (brief, n) => `${BRIEF(brief, n)}
 
-Don't score them all: name the 3 strongest, each with "sees" (5-12 words: what is plainly in it, including any expression or mood, and what part of the claim is missing), score each, then apply the rule for the winner. Return JSON: {"finalists": [{"n": 1, "sees": "...", "fit": 0, "hero": 0}], "best": <the winner's number>}`;
+Don't score them all: name the 3 strongest: the best fit, the one with the most personality, and the next best (at least one a real photo of the claim's subject), each with "sees" (5-12 words: a plain caption of what is in the picture, including any expression or mood, written as if you had never heard the claim; only things that are there, never what is absent), "type" (photo: a real photo, also of a toy, model or costume; print: an old engraving, painting or map; art: a drawing, clip art, graffiti, 3D render or collage; text: a diagram, chart, calendar page or sign that is mostly words), score each, then apply the rule for the winner. Return JSON: {"finalists": [{"n": 1, "sees": "...", "type": "photo", "fit": 0, "hero": 0}], "best": <the winner's number>}`;
 
+/** Pixabay allows about 100 requests a minute and asks for results to be cached; a test run needs more, so keep them on disk and wait when refused. */
+const CACHE = path.join(os.tmpdir(), 'image-lab-cache');
+fs.mkdirSync(CACHE, { recursive: true });
+async function pixabayFetch(url) {
+  const file = path.join(CACHE, createHash('sha256').update(url).digest('hex'));
+  if (fs.existsSync(file)) return fs.readFileSync(file);
+  for (let tries = 0; ; tries++) {
+    const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (r.ok) { const body = Buffer.from(await r.arrayBuffer()); fs.writeFileSync(file, body); return body; }
+    if (r.status !== 429 || tries >= 8) throw new Error(`HTTP ${r.status}`);
+    await new Promise((ok) => setTimeout(ok, 8000 + Math.random() * 4000));
+  }
+}
 async function serper(q) {
   const r = await fetch('https://google.serper.dev/images', { method: 'POST', headers: { 'X-API-KEY': process.env.SERPER_API_KEY || 'proxy-injected', 'Content-Type': 'application/json' }, body: JSON.stringify({ q: `${q} ${SITES}`, num: 10 }) });
   return ((await r.json()).images ?? []).filter((i) => FREE.test(i.domain ?? '') && !/plus\.unsplash/.test(i.imageUrl))
     .slice(0, 5).map((i) => ({ from: 'Google', url: i.imageUrl, page: i.link, thumb: i.thumbnailUrl, domain: i.domain, title: i.title }));
 }
 async function pixabay(q, from, max) {
-  const r = await fetch(`https://pixabay.com/api/?key=${process.env.PIXABAY_API_KEY}&q=${encodeURIComponent(q)}&image_type=photo&safesearch=true&per_page=3`);
-  return ((await r.json()).hits ?? []).slice(0, max).map((h) => ({ from, url: h.largeImageURL, page: h.pageURL, thumb: h.webformatURL.replace('_640', '_340'), domain: 'pixabay.com', title: h.tags }));
+  const body = await pixabayFetch(`https://pixabay.com/api/?key=${process.env.PIXABAY_API_KEY}&q=${encodeURIComponent(q)}&image_type=photo&safesearch=true&per_page=3`);
+  return (JSON.parse(body).hits ?? []).slice(0, max).map((h) => ({ from, url: h.largeImageURL, page: h.pageURL, thumb: h.webformatURL.replace('_640', '_340'), domain: 'pixabay.com', title: h.tags }));
 }
 /** A 256px copy as a data URL, or null. Sent as data so no judge has to fetch a link. */
 async function shrink(h) {
   try {
-    const r = await fetch(h.thumb, { signal: AbortSignal.timeout(4000) });
-    const small = await sharp(Buffer.from(await r.arrayBuffer())).resize(256, 256, { fit: 'inside' }).jpeg({ quality: 75 }).toBuffer();
+    let body;
+    if (h.domain === 'pixabay.com') body = await pixabayFetch(h.thumb);
+    else {
+      const r = await fetch(h.thumb, { signal: AbortSignal.timeout(4000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      body = Buffer.from(await r.arrayBuffer());
+    }
+    const small = await sharp(body).resize(256, 256, { fit: 'inside' }).jpeg({ quality: 75 }).toBuffer();
     return `data:image/jpeg;base64,${small.toString('base64')}`;
-  } catch { return null; }
+  } catch (error) { h.dropped = String(error.message).slice(0, 80); return null; }
 }
 const QUICK_SCHEMA = { type: 'json_schema', json_schema: { name: 'pick', strict: true, schema: { type: 'object', additionalProperties: false, required: ['finalists', 'best'], properties: {
-  finalists: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['n', 'sees', 'fit', 'hero'], properties: { n: { type: 'integer' }, sees: { type: 'string' }, fit: { type: 'integer' }, hero: { type: 'integer' } } } },
+  finalists: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['n', 'sees', 'type', 'fit', 'hero'], properties: { n: { type: 'integer' }, sees: { type: 'string' }, type: { type: 'string', enum: ['photo', 'print', 'art', 'text'] }, fit: { type: 'integer' }, hero: { type: 'integer' } } } },
   best: { type: 'integer' } } } } };
 
-/** Fit gets a picture into the running, hero wins it. */
-const rank = (s) => (!s ? -1 : s.hero <= 2 ? s.fit / 10 : s.fit >= 7 ? 100 + s.hero * 2 + s.fit / 10 : s.fit);
+/** Fit gets a picture into the running, hero wins it. Art and text lose to any photo of the subject, but beat unrelated ones. */
+const rank = (s) => (!s ? -1 : s.type === 'art' || s.type === 'text' ? s.fit * 0.29 : s.hero <= 2 ? s.fit / 10 : s.fit >= 7 ? 100 + s.hero * 2 + s.fit / 10 : s.fit);
 
 /** Quick verdicts get one retry, then fall back to the first image (Google's top result). */
 async function judge(j, brief, images, quick = false) {
@@ -149,10 +170,11 @@ async function run({ claim, headline, liveImage }, index) {
   const searchMs = Date.now() - t;
   t = Date.now();
   const seen = new Set();
-  const images = (await Promise.all(found.filter((h) => !seen.has(h.page) && seen.add(h.page)).map(async (h) => ({ ...h, data: await shrink(h) })))).filter((h) => h.data);
+  const images = (await Promise.all(found.filter((h) => !seen.has(h.page) && seen.add(h.page)).map(async (h) => { const data = await shrink(h); return { ...h, data }; }))).filter((h) => h.data);
   const downloadMs = Date.now() - t;
   const verdicts = Object.fromEntries(await Promise.all(judges.map(async ([name, j, quick]) => [name, await judge(j, { claim, headline, stretch: s.stretch, ideal: s.ideal ?? [] }, images, quick)])));
-  rows[index] = { claim, headline, liveImage, searches: s, searchMs, downloadMs, images, verdicts };
+  const dropped = found.filter((h) => h.dropped).map(({ from, thumb, dropped: why }) => ({ from, thumb, why }));
+  rows[index] = { claim, headline, liveImage, searches: s, searchMs, downloadMs, images, dropped, verdicts };
   console.log(`${claim.slice(0, 40).padEnd(40)} | ${s.safe} | ${s.stretch} | ${images.length} images | search ${searchMs} download ${downloadMs}`);
 }
 const queue = claims.map((c, i) => [c, i]);
