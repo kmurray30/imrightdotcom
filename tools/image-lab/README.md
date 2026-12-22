@@ -27,7 +27,10 @@ name.
 | run19 | No symbols; claims that something isn't real always get a person looking at it (4/4 for stars); nothing dead, preserved or upsetting. |
 | run20 | Captions say only what is there (run19: 67 of 89 had a negative, now 0 of 84). Unfair run: Pixabay refused 48 photos (429, about 100 requests a minute) |
 | run21 | Pixabay cached on disk and waited for; "type" per image, so art, graffiti and signs lose to any photo of the subject; fit scored from the caption. Broke the pineapple (0/6 on replay) |
-| run22 | Shortlist = best fit, most personality, next best: pineapple back to 6/6. The version to build |
+| run22 | Shortlist = best fit, most personality, next best: pineapple back to 6/6. |
+| run23 | 36 claims (Naruto, Homer, Walmart, 3 more). Searches: temperature 0, numbered rules, names always kept, "proof" (what photo would prove it). Judge: gets the subject and the proof instead of the search words, reports readable words, misleading ones lose, captions say the mood. The search instructions had not changed since run19: run22's odd searches were chance |
+| run24 | Rule order and wording. "Naruto fan happy" found nothing, so a bridge won |
+| run25 | Fewer than 3 photos from Google: one more search with the best of the wish list (7 of 36 claims). The version to build |
 
 `run-v1.mjs` made runs 5 and 6. `sheet.mjs` makes a run's contact sheet.
 

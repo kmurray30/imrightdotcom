@@ -26,44 +26,46 @@ const judges = Object.entries(JUDGES).filter(([name]) => !only.length || only.in
 const FREE = /^(www\.)?(commons\.wikimedia\.org|pexels\.com|unsplash\.com)$/;
 const SITES = '(site:pexels.com OR site:unsplash.com OR site:commons.wikimedia.org)';
 
-export const SEARCH_PROMPT = `You choose the photo searches for the lead image of a tabloid article. They run on free photo sites, so think of photos that plenty of people have taken. 
-"brand": the company, shop or product named in the claim, exactly as written, or null. Free photo sites don't have brands. Famous people, places, ships and fictional characters aren't brands.
+export const SEARCH_PROMPT = `You choose the photo searches for the lead image of a tabloid article. They run on free photo sites, so think of photos that plenty of people have taken.
+
+"brand": the company, shop or product named in the claim, exactly as written, or null. Shops, chains, clothes and gadgets sold under a name are all brands, and free photo sites don't have them. Famous people, places, ships, films and fictional characters aren't brands.
 "kind": what that brand is, in one or two everyday words ("coffee shop", "sneakers"), or null. Use it instead of the brand in everything below.
 
-"safe": ONE word, the main subject: whoever or whatever the claim is really about. If the claim puts something odd in an ordinary place, the subject is the odd thing, not the place or the people around it.
+"safe": ONE word (a name can be longer), the main subject: whoever or whatever the claim is really about. If the claim puts something odd in an ordinary place, the subject is the odd thing, not the place or the people around it.
 
-"idea": the one other thing the claim says about the subject, in a word or two (X is Y, X is made of Y, X is run by Y: the idea is Y).
+"proof": one short phrase: if the claim were true, the everyday photo people would hold up as proof of it.
 
-"sign": what the idea looks like in a photo, in one or two everyday words.
-- A thing, food, animal, colour, shape or physical state is its own sign, in the same word (cake -> cake, purple -> purple, flat -> flat, broken -> broken).
-- A trait, mood or behaviour is shown by its usual prop or look (genius -> glasses, evil -> angry, spying -> binoculars, holy -> glowing). "More X than Y" is just X.
-- null when there is no such sign, and always null when the claim is that something isn't real (fake, imaginary, a trick of the mind), was done or invented on purpose, is simply better or worse, or ought to be banned or allowed. Symbols that stand for an idea (chains, handcuffs, spirals, candles) are not signs.
+"stretch": the search for that photo, 2-3 plain words: the subject, in the claim's own word, plus one thing. Use the first of these that fits:
+1. The claim names a character, ship, building or famous event: the name, plus what kind of character it is ("Bugs Bunny cartoon", "Godzilla movie") or, for a thing, what happened to it ("Hindenburg fire"). Never swap the name for a description. This comes first even when the claim calls it good, bad or the best.
+2. The claim calls a living thing or object a material or a machine (a liquid, a vacuum cleaner), so the two words together would only find something literal and beside the point: the shape, place or habit it's really photographed in that makes people say so, never the comparison word or a verb that goes with it ("dogs are vacuum cleaners" -> "dog eating crumbs", "snakes are rope" -> "coiled snake").
+3. The claim joins two words that can each be photographed or drawn (a food, thing, device, place, colour, shape or state like hollow or round), however absurd together: exactly those two words from the claim, nothing else ("flat earth", "blue grass", "dog office"; for "wine is just grape water", "wine grapes"). No person, no verb.
+4. The claim gives the subject a trait, mood or behaviour: the subject plus one word for the usual prop or look, not an action or a second person (genius -> glasses, evil -> angry, spying -> binoculars, holy -> glowing).
+5. The claim says something is better or best: a person visibly happy with it or its result, in the plainest words ("happy person camping").
+6. The claim says something should be banned or is a punishment: a person suffering it ("stressed commuter").
+7. The claim says something isn't real or is a trick: a person looking at the subject ("man looking at clouds").
+Take the most obvious leap and stop there: no third thing, metaphor, pun, or symbol that stands for an idea (chains, handcuffs, spirals, candles).
 
-"stretch": the search, 2-4 plain words.
-- With a sign: the subject and the sign together, nothing else ("flat earth", "angry swan"). No person added.
-- With null: a person looking at or reacting to the subject.
-Take the most obvious leap and stop there: no third concept, metaphor, pun, or action nobody has photographed (controlling, plotting).
-
-"ideal": 4 other searches you would try next, 2-6 words each, for the photo editor to look out for in the results. Same rules: ordinary photos that really exist, one simple twist each, and each different from the others. A pose, an expression or a mood is a good twist; a staged scene with several props is not.
+"ideal": 4 other searches you would try next, the surest to find photos first, 2-6 words each, for the photo editor to look out for in the results: other ways to show the proof, not rewordings of the claim. Same rules: ordinary photos that really exist, one simple twist each, and each different from the others. A pose, an expression or a mood is a good twist; a staged scene with several props is not.
 
 Examples:
-"grass is actually blue" -> {"brand": null, "kind": null, "safe": "grass", "idea": "blue", "sign": "blue", "stretch": "blue grass", "ideal": ["blue meadow", "blue lawn close up", "field at blue hour", "person lying in blue grass"]}
-"dogs secretly run the office" -> {"brand": null, "kind": null, "safe": "dog", "idea": "runs the office", "sign": "office", "stretch": "dog office", "ideal": ["dog in suit", "dog at desk", "stern dog", "dog in meeting"]}
-"clouds are a lie" -> {"brand": null, "kind": null, "safe": "clouds", "idea": "a lie", "sign": null, "stretch": "man looking at clouds", "ideal": ["person pointing at sky", "strange cloud", "suspicious man looking up", "perfectly round cloud"]}
-"hamsters are geniuses" -> {"brand": null, "kind": null, "safe": "hamster", "idea": "genius", "sign": "glasses", "stretch": "hamster glasses", "ideal": ["hamster with book", "hamster in tiny hat", "curious hamster", "hamster on keyboard"]}
-"Starbucks is a hoax" -> {"brand": "Starbucks", "kind": "coffee shop", "safe": "coffee", "idea": "a hoax", "sign": null, "stretch": "person staring at coffee", "ideal": ["suspicious barista", "man inspecting coffee cup", "empty coffee shop", "person sniffing coffee"]}
+"grass is actually blue" -> {"brand": null, "kind": null, "safe": "grass", "proof": "a lawn that is plainly blue", "stretch": "blue grass", "ideal": ["blue meadow", "blue lawn close up", "field at blue hour", "person lying in blue grass"]}
+"dogs secretly run the office" -> {"brand": null, "kind": null, "safe": "dog", "proof": "a dog sitting at an office desk", "stretch": "dog office", "ideal": ["dog in suit", "dog at desk", "stern dog", "dog in meeting"]}
+"clouds are a lie" -> {"brand": null, "kind": null, "safe": "clouds", "proof": "someone squinting at the sky", "stretch": "man looking at clouds", "ideal": ["person pointing at sky", "strange cloud", "suspicious man looking up", "perfectly round cloud"]}
+"hamsters are geniuses" -> {"brand": null, "kind": null, "safe": "hamster", "proof": "a hamster in reading glasses", "stretch": "hamster glasses", "ideal": ["hamster with book", "hamster in tiny hat", "curious hamster", "hamster on keyboard"]}
+"Starbucks is a hoax" -> {"brand": "Starbucks", "kind": "coffee shop", "safe": "coffee", "proof": "someone peering into their cup", "stretch": "person staring at coffee", "ideal": ["suspicious barista", "man inspecting coffee cup", "empty coffee shop", "person sniffing coffee"]}
 
-Return JSON with exactly those eight keys.`;
+Return JSON with exactly those seven keys.`;
 
-const BRIEF = ({ claim, headline, stretch, ideal }, n) => `You are the photo editor of a newspaper that reports absurd claims with a completely straight face. Choose the lead image for this story.
+const BRIEF = ({ claim, headline, subject, proof, ideal }, n) => `You are the photo editor of a newspaper that reports absurd claims with a completely straight face. Choose the lead image for this story.
 
 Claim: ${claim}${headline ? `\nHeadline: ${headline}` : ''}
-Pictures that would work: ${ideal.map((x) => `"${x}"`).join('; ')}; or simply "${stretch}".
+Pictures that would work: ${ideal.map((x) => `"${x}"`).join('; ')}.
+The point to get across: ${proof}. The subject is "${subject}": it has to be plainly recognisable, and the centre of the picture rather than a detail or a prop.
 
 Those are examples of what to look for, not a checklist: a picture that makes the claim look true in some other way is just as good. Look at each of the ${n} candidates below (each comes after its number) with the claim in mind, and check for exactly the details that would support it: the shape, the material, the colour, and for people and animals the expression and mood.
 
-- "fit" 0-10: how much it makes the claim look true at a glance. 9-10 = it shows one of those, or something as good; the claim's two halves side by side count in full; 6-8 = the claim's idea is there but weak; 3-5 = only the subject, nothing about the claim; 0-2 = unrelated. What it looks like counts, not what it technically is. Don't argue a picture's case: if a reader wouldn't connect it to the claim's subject without you explaining, its fit is 0-2 and it can't win over one they would. Score from your caption: a claim about rats needs a picture whose caption says "rat". If the caption names neither the claim's subject nor an everyday stand-in for it, fit is 5 at most. A picture that is clearly about something else (a sport, a different shop) is 3 at most.
-- "hero" 0-10: would it stop someone scrolling and make them smile? Personality scores high: a character with an expression, the claim's two things posed side by side as separate objects, a deadpan visual joke, a striking scene: 7-9. A correct but ordinary picture of the thing (a plain product shot, food on a plate, someone at a desk) is 5 at most, however well it fits. It has to pass as straight news, so fantasy art, heavy stylisation and clip art score 4 at most. Anything with words, labels or arrows as the main content (diagrams, charts, a calendar page, a sign), graffiti, watermarks and collages score 2 at most. (An old engraving, globe or model without labels is fine: it looks like evidence.)
+- "fit" 0-10: how much it makes the claim look true at a glance. 9-10 = it shows one of those, or something as good; the claim's two halves side by side count in full; 6-8 = the claim's idea is there but weak; at most 6 if it leaves out a main thing in the claim that another candidate shows; 3-5 = only the subject, nothing about the claim; 0-2 = unrelated. What it looks like counts, not what it technically is. Don't argue a picture's case: if a reader wouldn't connect it to the claim's subject without you explaining, its fit is 0-2 and it can't win over one they would. Judge the point of the claim, not its wording: a literal match on a word that misses the point is 5 at most. Score from your caption: a claim about rats needs a picture whose caption says "rat". If the caption names neither the claim's subject nor an everyday stand-in for it, fit is 5 at most. A picture that is clearly about something else (a sport, a different shop) is 3 at most.
+- "hero" 0-10: would it stop someone scrolling and make them smile? Funny beats eerie or merely striking. Personality scores high: a character with an expression, the claim's two things posed side by side as separate objects, a deadpan visual joke, a striking scene: 7-9. A correct but ordinary picture of the thing (a plain product shot, food on a plate, someone at a desk) is 5 at most, however well it fits. It has to pass as straight news, so fantasy art, heavy stylisation and clip art score 4 at most. Anything with words, labels or arrows as the main content (diagrams, charts, a calendar page, a sign), graffiti, watermarks and collages score 2 at most. (An old engraving, globe or model without labels is fine: it looks like evidence.)
 
 Never choose a dead, injured or preserved animal or person (a specimen in a jar, taxidermy, a body), gore, or anything upsetting: fit 0, hero 0. If you can't tell whether an animal is alive, don't choose it.
 
@@ -76,7 +78,7 @@ For each, first "sees": 5-12 words, a plain caption of what is in the picture, i
 /** The fast version, which the site would use: compares the 3 strongest and names the winner. */
 export const QUICK_PROMPT = (brief, n) => `${BRIEF(brief, n)}
 
-Don't score them all: name the 3 strongest: the best fit, the one with the most personality, and the next best (at least one a real photo of the claim's subject), each with "sees" (5-12 words: a plain caption of what is in the picture, including any expression or mood, written as if you had never heard the claim; only things that are there, never what is absent), "type" (photo: a real photo, also of a toy, model or costume; print: an old engraving, painting or map; art: a drawing, clip art, graffiti, 3D render or collage; text: a diagram, chart, calendar page or sign that is mostly words), score each, then apply the rule for the winner. Return JSON: {"finalists": [{"n": 1, "sees": "...", "type": "photo", "fit": 0, "hero": 0}], "best": <the winner's number>}`;
+Don't score them all: name the 3 strongest: the best fit, the one with the most personality, and the next best (at least one a real photo of the claim's subject), each with "sees" (5-12 words: a plain caption of what is in the picture, including any expression or mood, and the feeling it gives (refreshed, smug, menacing), written as if you had never heard the claim; only things that are there, never what is absent), "words" (any words readable in the picture, exactly as written, or ""), "clash" (true if those words are about something other than the claim, like the name of a hotel, so they would confuse readers), "type" (photo: a real photo, also of a toy, model or costume; print: an old engraving, painting or map; art: a drawing, clip art, graffiti, 3D render or collage; text: a diagram, chart, calendar page or sign that is mostly words), score each, then apply the rule for the winner. Return JSON: {"finalists": [{"n": 1, "sees": "...", "words": "", "clash": false, "type": "photo", "fit": 0, "hero": 0}], "best": <the winner's number>}`;
 
 /** Pixabay allows about 100 requests a minute and asks for results to be cached; a test run needs more, so keep them on disk and wait when refused. */
 const CACHE = path.join(os.tmpdir(), 'image-lab-cache');
@@ -115,11 +117,11 @@ async function shrink(h) {
   } catch (error) { h.dropped = String(error.message).slice(0, 80); return null; }
 }
 const QUICK_SCHEMA = { type: 'json_schema', json_schema: { name: 'pick', strict: true, schema: { type: 'object', additionalProperties: false, required: ['finalists', 'best'], properties: {
-  finalists: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['n', 'sees', 'type', 'fit', 'hero'], properties: { n: { type: 'integer' }, sees: { type: 'string' }, type: { type: 'string', enum: ['photo', 'print', 'art', 'text'] }, fit: { type: 'integer' }, hero: { type: 'integer' } } } },
+  finalists: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['n', 'sees', 'words', 'clash', 'type', 'fit', 'hero'], properties: { n: { type: 'integer' }, sees: { type: 'string' }, words: { type: 'string' }, clash: { type: 'boolean' }, type: { type: 'string', enum: ['photo', 'print', 'art', 'text'] }, fit: { type: 'integer' }, hero: { type: 'integer' } } } },
   best: { type: 'integer' } } } } };
 
-/** Fit gets a picture into the running, hero wins it. Art and text lose to any photo of the subject, but beat unrelated ones. */
-const rank = (s) => (!s ? -1 : s.type === 'art' || s.type === 'text' ? s.fit * 0.29 : s.hero <= 2 ? s.fit / 10 : s.fit >= 7 ? 100 + s.hero * 2 + s.fit / 10 : s.fit);
+/** Fit gets a picture into the running, hero wins it. Art, text and photos with misleading words lose to any photo of the subject, but beat unrelated ones. */
+const rank = (s) => (!s ? -1 : s.type === 'art' || s.type === 'text' || s.clash ? s.fit * 0.29 : s.hero <= 2 ? s.fit / 10 : s.fit >= 7 ? 100 + s.hero * 2 + s.fit : s.fit);
 
 /** Quick verdicts get one retry, then fall back to the first image (Google's top result). */
 async function judge(j, brief, images, quick = false) {
@@ -160,19 +162,26 @@ async function judgeOnce(j, brief, images, quick) {
 const claims = JSON.parse(fs.readFileSync(claimsFile, 'utf8'));
 const rows = [];
 async function run({ claim, headline, liveImage }, index) {
-  const { parsed: s } = await callGrokJson([{ role: 'system', content: SEARCH_PROMPT }, { role: 'user', content: `Claim: ${claim}${headline ? `\nHeadline: ${headline}` : ''}` }], { response_format: { type: 'json_object' } });
+  const { parsed: s } = await callGrokJson([{ role: 'system', content: SEARCH_PROMPT }, { role: 'user', content: `Claim: ${claim}${headline ? `\nHeadline: ${headline}` : ''}` }], { temperature: 0, response_format: { type: 'json_object' } });
   if (s.brand && s.kind) {
     const swap = (q) => q.replace(new RegExp(s.brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), s.kind);
-    Object.assign(s, { safe: swap(s.safe), stretch: swap(s.stretch), ideal: (s.ideal ?? []).map(swap) });
+    Object.assign(s, { safe: swap(s.safe), proof: swap(s.proof ?? ''), stretch: swap(s.stretch), ideal: (s.ideal ?? []).map(swap) });
   }
   let t = Date.now();
-  const found = (await Promise.all([serper(s.stretch), pixabay(s.stretch, 'Pixabay stretch', 3), pixabay(s.safe, 'Pixabay safe', 2)])).flat();
+  const google = async () => {
+    const first = await serper(s.stretch);
+    if (first.length >= 3 || !s.ideal?.[0]) return first;
+    // Too little to choose from: one more try, with the next-best search.
+    s.second = s.ideal[0];
+    return [...first, ...(await serper(s.second))].slice(0, 6);
+  };
+  const found = (await Promise.all([google(), pixabay(s.stretch, 'Pixabay stretch', 3), pixabay(s.safe, 'Pixabay safe', 2)])).flat();
   const searchMs = Date.now() - t;
   t = Date.now();
   const seen = new Set();
   const images = (await Promise.all(found.filter((h) => !seen.has(h.page) && seen.add(h.page)).map(async (h) => { const data = await shrink(h); return { ...h, data }; }))).filter((h) => h.data);
   const downloadMs = Date.now() - t;
-  const verdicts = Object.fromEntries(await Promise.all(judges.map(async ([name, j, quick]) => [name, await judge(j, { claim, headline, stretch: s.stretch, ideal: s.ideal ?? [] }, images, quick)])));
+  const verdicts = Object.fromEntries(await Promise.all(judges.map(async ([name, j, quick]) => [name, await judge(j, { claim, headline, subject: s.safe, proof: s.proof, ideal: s.ideal ?? [] }, images, quick)])));
   const dropped = found.filter((h) => h.dropped).map(({ from, thumb, dropped: why }) => ({ from, thumb, why }));
   rows[index] = { claim, headline, liveImage, searches: s, searchMs, downloadMs, images, dropped, verdicts };
   console.log(`${claim.slice(0, 40).padEnd(40)} | ${s.safe} | ${s.stretch} | ${images.length} images | search ${searchMs} download ${downloadMs}`);
@@ -185,4 +194,4 @@ const summary = judges.map(([name]) => {
   return { judge: name, ok: ok.length, medianMs: ms[ms.length >> 1], maxMs: ms.at(-1), costPerArticle: ok.reduce((a, v) => a + v.costUsd, 0) / (ok.length || 1), missingScores: ok.reduce((a, v) => a + v.scores.filter((x) => !x).length, 0), error: rows.map((r) => r.verdicts[name].error).find(Boolean) };
 });
 console.table(summary);
-fs.writeFileSync(path.join(__dirname, 'runs', `${runName}.json`), JSON.stringify({ run: runName, at: new Date().toISOString(), searchModel: defaultModel(), prompts: { SEARCH_PROMPT, JUDGE_PROMPT: QUICK_PROMPT({ claim: '<claim>', headline: '<headline>', stretch: '<stretch>', ideal: ['<ideal>'] }, '<n>') }, summary, rows }, null, 1));
+fs.writeFileSync(path.join(__dirname, 'runs', `${runName}.json`), JSON.stringify({ run: runName, at: new Date().toISOString(), searchModel: defaultModel(), prompts: { SEARCH_PROMPT, JUDGE_PROMPT: QUICK_PROMPT({ claim: '<claim>', headline: '<headline>', subject: '<subject>', proof: '<proof>', ideal: ['<ideal>'] }, '<n>') }, summary, rows }, null, 1));
