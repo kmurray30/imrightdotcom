@@ -30,7 +30,11 @@ name.
 | run22 | Shortlist = best fit, most personality, next best: pineapple back to 6/6. |
 | run23 | 36 claims (Naruto, Homer, Walmart, 3 more). Searches: temperature 0, numbered rules, names always kept, "proof" (what photo would prove it). Judge: gets the subject and the proof instead of the search words, reports readable words, misleading ones lose, captions say the mood. The search instructions had not changed since run19: run22's odd searches were chance |
 | run24 | Rule order and wording. "Naruto fan happy" found nothing, so a bridge won |
-| run25 | Fewer than 3 photos from Google: one more search with the best of the wish list (7 of 36 claims). The version to build |
+| run25 | Fewer than 3 photos from Google: one more search with the best of the wish list (7 of 36 claims). |
+| run26-29 | Search prompt rewritten: seven kinds of claim with example searches, instead of a list of rules, and the wanted photo is written after the search so it can't steer it. Two concepts at most, the claim's own words first, the headline no longer sent. One Google search again (run25's second one is gone) |
+| run30 | A photo with misleading words no longer gets the judge's favourite bonus ("HOTEL"). The version to build |
+
+`check-searches.mjs` asks for every claim's search several times and compares it with `approved-searches.json`, the searches known to work. Run it after any change to `SEARCH_PROMPT`, and keep those claims out of the prompt. run30's version: 164 of 170 match.
 
 `run-v1.mjs` made runs 5 and 6. `sheet.mjs` makes a run's contact sheet.
 
