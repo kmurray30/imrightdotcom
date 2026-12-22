@@ -19,7 +19,12 @@ name.
 | run11 | Judge gets the claim, the headline and a wish list of 4 ideal pictures (never searched); mood and expression; art and clip art capped. 24 claims, 12 unseen |
 | run12 | Search kept to "X Y" when the claim says X is Y; printed words lose |
 | run13 | An unphotographable Y becomes a person reacting to X |
-| run14 | Neutral descriptions and "no explaining needed": stops the judge talking itself into unrelated pictures. The version to build |
+| run14 | Neutral descriptions and "no explaining needed": stops the judge talking itself into unrelated pictures. |
+| run15 | 30 claims (6 new). Simpler wish lists; fit gets a picture into the running and hero wins it; strict reply format, one retry, then Google's first result (a cut-off reply left run14's ghost with no winner). "Person looking at X" overused |
+| run16 | "sign" field: what the idea looks like in a photo; person looking at X only when there is none |
+| run17 | Winner rule applied in code. Replaying run14's line-ups 6 times each: whole pineapple 6/6, googly eyes 6/6, "Monday 17" graphic 0/6. Picked a preserved cat in a jar |
+| run18 | "brand"/"kind" fields, swapped in code. A symbolic example made searches poetic (chains, handcuffs) and lost the stargazer |
+| run19 | No symbols; claims that something isn't real always get a person looking at it (4/4 for stars); nothing dead, preserved or upsetting. The version to build |
 
 `run-v1.mjs` made runs 5 and 6. `sheet.mjs` makes a run's contact sheet.
 
