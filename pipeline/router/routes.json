@@ -1,0 +1,20 @@
+{
+  "instructions": "imright.com is a comedy site. A visitor types a claim and the site writes a mock-serious tabloid article \"proving\" it with real citations. Decide what the site should do with what they typed. Read past the framing: \"I believe X\", \"why X\", \"prove that X\" are claim X, and a yes/no question that takes a side counts as that side (\"is AI a bubble\" is \"AI is a bubble\").",
+  "labels": {
+    "build": {
+      "description": "Anything the site can argue for from public facts: a wrong or absurd statement, a conspiracy, a hot take or ranking, a petty opinion about things (\"cereal is soup\", \"Squidward is the greatest cartoon character\", \"two spaces after a period is correct\"), politics, or something nuanced or half true (\"plants are sentient\", \"the world is getting worse\"). Also anything about a public figure or celebrity."
+    },
+    "personal": {
+      "description": "About the person typing it or someone in their own life (friend, partner, sibling, parent, roommate, classmate, coworker, boss, teacher), or a named person who is not a public figure: \"my sister is annoying\", \"my friend Derek is a huge simp\", \"I'm a genius\", \"I should be president\", \"I'm smarter than my roommate\", \"my boss is a lizard\". The site needs to ask them a couple of questions to know anything about these people."
+    },
+    "plain_truth": {
+      "description": "Plainly, boringly true and settled, said straight, so there is nothing to prove: \"Elvis is dead\", \"humans need oxygen\", \"water is wet\", \"the earth is round\", \"1+1 is 2\", \"smoking is bad for you\". Not a contested or half-true claim, and not a true fact that is surprising."
+    },
+    "no_stance": {
+      "description": "Takes no side yet: an open question (\"where does English come from\", \"how long do people in Korea sleep\"), a bare topic (\"chess\", \"taxes\"), a word or two, gibberish, a lone punctuation mark, or a command."
+    },
+    "about_site": {
+      "description": "About imright.com itself or the AI writing it: \"imright.com is wrong\", \"this site is fake\", \"you're a bad AI\", \"you can't prove this\"."
+    }
+  }
+}

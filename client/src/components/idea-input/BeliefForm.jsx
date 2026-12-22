@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CaseBuilder, VERDICT_MS } from './CaseBuilder.jsx';
+import { TriageCard } from './TriageCard.jsx';
+import { triageClaim } from './triage.js';
 import { dismissTask, startNewArticle, useTasks, watchTask } from '../../tasks/taskStore.js';
 import { useAnimatedPlaceholder } from './useAnimatedPlaceholder.js';
 import { backspaceDown, backspaceUp, key as keystrokeSound } from '../../skins/crt/crtAudio.js';
@@ -19,7 +21,10 @@ export function BeliefForm({ holdExamples = false }) {
   const task = tasks.find((t) => t.key === taskKey) ?? null;
   const [claim, setClaim] = useState(() => task?.claim ?? '');
   const [isFocused, setIsFocused] = useState(false);
-  const isSubmitting = Boolean(task) && !task.error;
+  // The site's answer before writing (TriageCard), or 'checking' while it's asked.
+  const [triage, setTriage] = useState(null);
+  const triageClaimRef = useRef(null);
+  const isSubmitting = (Boolean(task) && !task.error) || triage === 'checking';
   const error = task?.error ?? null;
   const formRef = useRef(null);
   const placeholderOverlayRef = useRef(null);
@@ -46,7 +51,7 @@ export function BeliefForm({ holdExamples = false }) {
     }
   }
 
-  useAnimatedPlaceholder(placeholderOverlayRef, isFocused || claim !== '' || isSubmitting, holdExamples);
+  useAnimatedPlaceholder(placeholderOverlayRef, isFocused || claim !== '' || isSubmitting || Boolean(triage), holdExamples);
 
   const openedRef = useRef(false);
   // justGenerated tells the article page to wait for the counterarguments (RealityCheck's alerts).
@@ -69,13 +74,29 @@ export function BeliefForm({ holdExamples = false }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [task?.ready]);
 
-  function handleSubmit(event) {
-    event.preventDefault();
-    const trimmed = claim.trim();
-    if (!trimmed) return;
+  function build(text, options = {}) {
     if (taskKey) dismissTask(taskKey);
     openedRef.current = false;
-    setTaskKey(startNewArticle(trimmed));
+    setTriage(null);
+    setTaskKey(startNewArticle(text, options));
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const trimmed = claim.trim();
+    if (!trimmed || triage === 'checking') return;
+    // "Try again" after a failure, or the same claim sent again: no need to ask twice.
+    if (triageClaimRef.current === trimmed) {
+      build(trimmed, task?.options);
+      return;
+    }
+    if (taskKey) dismissTask(taskKey);
+    setTaskKey(null);
+    setTriage('checking');
+    const result = await triageClaim(trimmed);
+    triageClaimRef.current = trimmed;
+    if (result.route === 'build') build(trimmed);
+    else setTriage(result);
   }
 
   return (
@@ -114,9 +135,25 @@ export function BeliefForm({ holdExamples = false }) {
           </div>
         </div>
         <button type="submit" className="button-primary" disabled={isSubmitting}>
-          {isSubmitting ? 'Working…' : 'Go'}
+          {triage === 'checking' ? 'Checking…' : isSubmitting ? 'Working…' : 'Go'}
         </button>
       </form>
+      {triage && triage !== 'checking' && (
+        <TriageCard
+          key={triageClaimRef.current}
+          triage={triage}
+          onBuild={(options) => build(claim.trim(), options)}
+          onPickStance={(stance) => {
+            setClaim(stance);
+            triageClaimRef.current = stance;
+            build(stance);
+          }}
+          onCancel={() => {
+            setTriage(null);
+            triageClaimRef.current = null;
+          }}
+        />
+      )}
       {/* A failure shows on the card, with "Try again". */}
       {task && (
         <CaseBuilder

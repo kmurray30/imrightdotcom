@@ -22,6 +22,7 @@ import {
 } from '../lib/grok.js';
 import { backfillImageEmbeddings } from '../lib/image-cache.js';
 import { log } from '../lib/observability.js';
+import { cleanTestimony } from '../lib/testimony.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
@@ -126,6 +127,8 @@ export async function runPipeline(claim, options = {}) {
   const onPageReady = options.onPageReady ?? (() => {});
   const onCounterarguments = options.onCounterarguments ?? (() => {});
   const saveFiles = options.saveFiles === true;
+  // What the claimant told us when asked (personal claims; lib/testimony.js), or none.
+  const testimony = cleanTestimony(options.testimony);
   const totalSteps = 7;
   // A short random suffix, not just slugify(claim): the article's images are stored under this
   // value, and two submissions of the same claim must never collide.
@@ -179,6 +182,7 @@ export async function runPipeline(claim, options = {}) {
     () =>
       generateAngles(claim, {
         slug: fileSlug,
+        testimony,
         onRawCapture: ({ rawInput, rawOutput }) => {
           raw.conspiratorRawInput = rawInput;
           raw.conspiratorRawOutput = rawOutput;
@@ -218,6 +222,7 @@ export async function runPipeline(claim, options = {}) {
 
   const articleResult = await runStage(5, 'Generating tabloid article...', () =>
     generateArticle(claim, extracted, fileSlug, {
+      testimony,
       onRawCapture: ({ rawInput, rawOutput }) => {
         raw.tabloidRawInput = rawInput;
         raw.tabloidRawOutput = rawOutput;
@@ -231,6 +236,7 @@ export async function runPipeline(claim, options = {}) {
   let html = null;
   const imagePaths = await runStage(6, 'Fetching images...', async () => {
     const headlinePromise = writeHeadline(articleResult.article, claim, {
+      testimony,
       onRawCapture: ({ rawInput, rawOutput }) => {
         raw.headlineRawInput = rawInput;
         raw.headlineRawOutput = rawOutput;
@@ -262,6 +268,7 @@ export async function runPipeline(claim, options = {}) {
     condensed: articleResult.condensed,
     images: Object.fromEntries(imagePaths),
   });
+  if (testimony.length) articleDataForPersistence.testimony = testimony;
   onPageReady(slug, articleDataForPersistence);
 
   // Fire-and-forget, kicked off only now (never before the page is shown): compute CLIP

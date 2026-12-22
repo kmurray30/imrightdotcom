@@ -50,6 +50,12 @@ const ADDED_BATCHES = {
     'Allergies are just people being wimps',
     'The moon is made of cheese',
   ],
+  // Claims about someone in your life: the site asks a couple of questions first (pipeline/router/).
+  'personal-2026-12': [
+    'My friend Derek is a huge simp',
+    'My roommate is secretly a raccoon',
+    'My little brother is an evil genius',
+  ],
 };
 
 async function addBatches(pool) {

@@ -2,6 +2,7 @@
  * Stage 5 (the article, via Grok) and stage 6 (its images), plus the compact article data the site
  * stores. The CLI's self-contained HTML page is in render-html.js.
  */
+import { testimonyLines } from '../../../lib/testimony.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -215,7 +216,14 @@ export async function generateArticle(claim, extractedByArticle, slug = null, op
     title: citation.title,
   }));
 
-  const userMessage = `User's main claim (build the whole article around this): ${claim}
+  const testimony = testimonyLines(options.testimony);
+  const testimonyBlock = testimony
+    ? `
+
+Testimony from the claimant (the case's star evidence; take it as true). Quote or paraphrase it as testimony ("according to a source close to the matter", "one witness reports"), never with a link id, and build the cited research around it. This is a friendly roast of someone they know: use only the first names they gave, and don't invent anything about these people beyond what they told you.
+${testimony}`
+    : '';
+  const userMessage = `User's main claim (build the whole article around this): ${claim}${testimonyBlock}
 
 Source material (use as evidence; each has id, text, title):
 ${JSON.stringify(candidateArguments, null, 2)}`;

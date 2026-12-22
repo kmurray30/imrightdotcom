@@ -3052,3 +3052,85 @@ select {
 .ab-test-default {
   color: var(--muted);
 }
+
+/* ---------- The site's answer before it writes (TriageCard.jsx) ---------- */
+
+.triage-card {
+  max-width: 460px;
+  margin: 1rem auto 0;
+  padding: 0.9rem 1rem 1rem;
+  text-align: left;
+  background: var(--card-bg);
+  border: var(--surface-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  animation: case-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.triage-kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.triage-card.is-plain_truth .triage-kicker {
+  color: var(--hk-green, #2e9d5b);
+}
+
+.triage-reply {
+  margin: 0 0 0.8rem;
+  line-height: 1.45;
+}
+
+.triage-question {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.7rem;
+  font-size: 0.92rem;
+}
+
+.triage-question textarea {
+  resize: vertical;
+}
+
+.triage-note {
+  margin: -0.2rem 0 0.8rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.triage-stances {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 0.8rem;
+}
+
+.triage-stance {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.triage-stance:hover,
+.triage-stance:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.triage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.triage-cancel {
+  font-size: 0.85rem;
+}

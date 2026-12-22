@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { testimonyLines } from '../../../lib/testimony.js';
 import { callGrokJson } from '../../../lib/grok.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -49,6 +50,13 @@ export function extractAnglesArray(parsed) {
  */
 const DEFAULT_SYSTEM_PROMPT = fs.readFileSync(path.join(__dirname, 'system_prompt.txt'), 'utf8').trim();
 
+/** The claimant's own testimony (personal claims), for the angles to build on. */
+function testimonyBlock(testimony) {
+  const lines = testimonyLines(testimony);
+  if (!lines) return '';
+  return `The claimant's testimony about the people involved (take it as true; it is the case's star evidence, and Wikipedia can't search for it). Build angles that connect these specifics to real, searchable facts (the psychology, history or science of what they describe), not searches for the people themselves:\n${lines}\n\n`;
+}
+
 export async function generateAngles(topic, options = {}) {
   const slug = options.slug ?? null;
   const SYSTEM_PROMPT = options.systemPrompt ?? DEFAULT_SYSTEM_PROMPT;
@@ -58,7 +66,7 @@ export async function generateAngles(topic, options = {}) {
     { role: 'system', content: SYSTEM_PROMPT },
     {
       role: 'user',
-      content: `Topic: ${topic}\n\nGenerate bad-faith argument angles and search queries for this topic. Return a JSON array of objects, each with "argument" (string) and "search_queries" (array of strings).`,
+      content: `Topic: ${topic}\n\n${testimonyBlock(options.testimony)}Generate bad-faith argument angles and search queries for this topic. Return a JSON array of objects, each with "argument" (string) and "search_queries" (array of strings).`,
     },
   ];
 

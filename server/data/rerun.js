@@ -79,10 +79,14 @@ export async function rerunArticle({ articleId, claimText, batch = RERUN_BATCH, 
   const db = getDb();
   if (!(await archiveArticle(db, batch, articleId))) throw new Error('the article is gone');
 
+  // What the claimant told us when the article was first made (personal claims), used again.
+  const { rows: [current] = [] } = await db.execute(sql`SELECT article_data->'testimony' AS testimony FROM articles WHERE id = ${articleId}`);
+  const testimony = current?.testimony ?? undefined;
+
   let articleData = null;
   const result = await runWithInteractionContext(
     { interactionId: `rerun-${articleId}`, visitorId: null, sessionId: null, trafficClass: 'rerun' },
-    () => pipeline(claimText, { onProgress, onStepComplete, onPageReady: (_slug, data) => (articleData = data) })
+    () => pipeline(claimText, { onProgress, onStepComplete, testimony, onPageReady: (_slug, data) => (articleData = data) })
   );
   if (!articleData) throw new Error('the pipeline made no article');
   // An article without its rebuttal would be worse than the old one: keep the old one and try again.

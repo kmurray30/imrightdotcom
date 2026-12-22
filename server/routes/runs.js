@@ -3,6 +3,8 @@
  * home pages call: citation-link healing and the placeholder ideas.
  */
 
+import { triageClaim } from '../../pipeline/router/index.js';
+import { cleanTestimony } from '../../lib/testimony.js';
 import crypto from 'crypto';
 import { Router } from 'express';
 import { runPipeline } from '../../pipeline/index.js';
@@ -38,7 +40,7 @@ import { activeRuns, createRunState, broadcastEvent, finishRun, progressCallback
  * and whether runId already had a pipeline_runs row (either way, this
  * function's UPDATEs just find it and don't care how it got there).
  */
-function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, trafficClass, suspectedAbuse = false, duplicateRequest = false }) {
+function startPipelineRun({ runId, ownerUserId, claim, testimony = [], personal = false, visitorId, sessionId, trafficClass, suspectedAbuse = false, duplicateRequest = false }) {
   const runState = createRunState(runId);
 
   recordSubmit(claim);
@@ -47,7 +49,7 @@ function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, tra
   // The editor judges the claim while the article is made, so the verdict (listed on the public
   // feeds or not) is in by the time the article is saved. Outside the run's interaction context: its
   // tokens aren't a pipeline stage's. Null on failure: the article stays pending (unlisted).
-  const verdictPromise = hasEditor()
+  const verdictPromise = hasEditor() && !personal
     ? judgeClaim(claim).catch((error) => {
         console.error('[listing] could not judge the claim:', error?.message ?? error);
         return null;
@@ -70,7 +72,7 @@ function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, tra
     // Not awaited here (onPageReady is a synchronous callback into
     // runPipeline) — but the promise is kept, and awaited below in
     // .finally(), so the counterarguments merge can never race ahead of it.
-    articlePersistedPromise = createArticle({ ownerUserId, claimText: claim, articleData })
+    articlePersistedPromise = createArticle({ ownerUserId, claimText: claim, articleData, ...(personal && { isPublic: false }) })
       .then(async (row) => {
         articleRow = row;
         recordVerdict(row.id, verdictPromise);
@@ -132,7 +134,7 @@ function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, tra
     setClaimText(claim);
     decideVerboseSampling({ visitorId });
 
-    return runPipeline(claim, { onProgress, onStepComplete, onPageReady, onCounterarguments })
+    return runPipeline(claim, { testimony, onProgress, onStepComplete, onPageReady, onCounterarguments })
       .then(async (result) => {
         pipelineResult = result;
         completeInteraction(true);
@@ -213,6 +215,11 @@ async function handleApiRun(request, response) {
     return;
   }
 
+  // Personal claims (pipeline/router/): what the claimant told us, and the article stays off
+  // the public feeds (it opens by its link, for sending to the people in it).
+  const testimony = cleanTestimony(request.body?.testimony);
+  const personal = request.body?.personal === true || testimony.length > 0;
+
   const owner = await ensureOwner(request, response);
   const { visitorId, sessionId, trafficClassBase } = request.identity;
   const clientIp = getClientIp(request);
@@ -248,6 +255,8 @@ async function handleApiRun(request, response) {
     runId: interactionId,
     ownerUserId: owner.id,
     claim,
+    testimony,
+    personal,
     visitorId,
     sessionId,
     trafficClass,
@@ -396,6 +405,16 @@ export function pipelineRunsInFlight() {
 
 export const runsRouter = Router();
 runsRouter.post('/run', (req, res, next) => handleApiRun(req, res).catch(next));
+// Before a run: whether to write the article straight away or answer first (pipeline/router/).
+runsRouter.post('/triage', async (req, res, next) => {
+  try {
+    const claim = typeof req.body?.claim === 'string' ? req.body.claim.trim().slice(0, 500) : '';
+    if (!claim) return res.status(400).json({ error: 'missing_claim' });
+    res.json(await triageClaim(claim));
+  } catch (error) {
+    next(error);
+  }
+});
 runsRouter.get('/stream/:runId', (req, res, next) => handleApiStream(req, res).catch(next));
 runsRouter.post('/link-status', (req, res, next) => handleApiLinkStatus(req, res).catch(next));
 // Read-only list of example beliefs for the belief input's animated

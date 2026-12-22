@@ -60,9 +60,12 @@ async function getArticleRow(dbOrTx, id) {
 // Articles
 // ---------------------------------------------------------------------------
 
-export async function createArticle({ ownerUserId, claimText, articleData }) {
+export async function createArticle({ ownerUserId, claimText, articleData, isPublic }) {
   const db = getDb();
-  const [row] = await db.insert(schema.articles).values({ ownerUserId, claimText, articleData }).returning();
+  const [row] = await db
+    .insert(schema.articles)
+    .values({ ownerUserId, claimText, articleData, ...(isPublic === false && { isPublic: false }) })
+    .returning();
   return row;
 }
 

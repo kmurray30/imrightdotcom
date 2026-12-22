@@ -134,7 +134,7 @@ function addTask(task) {
  * network blip, or the server switching over in a deploy. An answer that's an error is not
  * retried. Every try carries the same requestId, so a try that did get through but lost its answer
  * isn't started twice: the server hands back the run it already started. */
-async function postRun(claim) {
+async function postRun(claim, { testimony, personal } = {}) {
   const requestId = crypto.randomUUID();
   for (let attempt = 0; ; attempt += 1) {
     let response;
@@ -143,7 +143,7 @@ async function postRun(claim) {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ claim, requestId }),
+        body: JSON.stringify({ claim, requestId, ...(testimony?.length && { testimony }), ...(personal && { personal: true }) }),
       });
     } catch {
       if (attempt >= START_RETRIES) throw new Error(CONNECTION_LOST);
@@ -159,10 +159,11 @@ async function postRun(claim) {
 }
 
 /** Starts making an article from the claim. Returns the task's key. */
-export function startNewArticle(claim) {
+/** options: { testimony, personal } from the triage card (TriageCard.jsx), for personal claims. */
+export function startNewArticle(claim, options = {}) {
   const key = `new-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  addTask({ key, kind: 'new', claim, startedAt: Date.now() });
-  postRun(claim)
+  addTask({ key, kind: 'new', claim, options, startedAt: Date.now() });
+  postRun(claim, options)
     .then((runId) => {
       update(key, { runId });
       follow(key, runId, 0);

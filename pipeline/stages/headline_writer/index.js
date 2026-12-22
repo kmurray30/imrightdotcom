@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url';
 import { callGrokJson } from '../../../lib/grok.js';
 import { asText } from '../../../lib/as-text.js';
 import { headlineModel } from '../../../lib/llm-models.js';
+import { testimonyLines } from '../../../lib/testimony.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -25,13 +26,14 @@ const MAX_LENGTH = 160;
 export const HEADLINE_VERSION = 1;
 
 /** The article as the model reads it: the claim, intro and sections, without citation link markup. */
-function articleText(article, topic) {
+function articleText(article, topic, testimony) {
   const plain = (value) => asText(value).replace(/\[([^\]]+)\]\(\d+\)/g, '$1').trim();
   const sections = (article?.sections ?? []).map((section) => {
     const paragraphs = (section.paragraphs ?? []).map((p) => plain(typeof p === 'string' ? p : p?.text)).join(' ');
     return `## ${plain(section.heading)}\n${paragraphs}`;
   });
-  return [`Claim: ${topic}`, `Intro: ${plain(article?.intro)}`, ...sections].join('\n\n');
+  const told = testimonyLines(testimony);
+  return [`Claim: ${topic}`, ...(told ? [`What the claimant told us (the funniest specifics are here):\n${told}`] : []), `Intro: ${plain(article?.intro)}`, ...sections].join('\n\n');
 }
 
 // The model talking to us instead of writing one ("I can't write a headline that..."): not a headline.
@@ -57,7 +59,7 @@ export function cleanHeadline(value) {
 export async function writeHeadline(article, topic, options = {}) {
   const messages = [
     { role: 'system', content: SYSTEM_PROMPT },
-    { role: 'user', content: articleText(article, topic) },
+    { role: 'user', content: articleText(article, topic, options.testimony) },
   ];
   const { parsed, rawContent } = await callGrokJson(messages, {
     model: options.model ?? headlineModel(),
