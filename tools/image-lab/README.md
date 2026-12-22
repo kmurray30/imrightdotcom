@@ -16,6 +16,10 @@ name.
 | run8 | 10 images; "quick" judge that only names the winner; more judge models |
 | run9 | Quick judge compares 3 finalists; the search keeps the odd subject and skips the claim's action; 6 unseen claims |
 | run10 | GPT-6 Luna called directly at OpenAI: faster than Grok and 60% cheaper, picks about as good (right on purple sky, wrong on rat chef). The judge to use |
+| run11 | Judge gets the claim, the headline and a wish list of 4 ideal pictures (never searched); mood and expression; art and clip art capped. 24 claims, 12 unseen |
+| run12 | Search kept to "X Y" when the claim says X is Y; printed words lose |
+| run13 | An unphotographable Y becomes a person reacting to X |
+| run14 | Neutral descriptions and "no explaining needed": stops the judge talking itself into unrelated pictures. The version to build |
 
 `run-v1.mjs` made runs 5 and 6. `sheet.mjs` makes a run's contact sheet.
 
