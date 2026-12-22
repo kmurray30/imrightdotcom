@@ -1,0 +1,1362 @@
+{
+ "summary": {
+  "run": "run5",
+  "at": "2026-12-22T20:26:49.726Z",
+  "searchModel": "venice:deepseek-v4-1-flash-1214",
+  "judgeModel": "grok-4-1-fast-non-reasoning",
+  "claims": 7,
+  "serperSearches": 42,
+  "pixabaySearches": 14,
+  "judgeCalls": 23,
+  "judgeCostUsd": 0.010765299999999998,
+  "judgeMsAvg": 3851,
+  "perClaimMsAvg": 8026,
+  "wallMs": 56188
+ },
+ "prompts": {
+  "SEARCH_PROMPT": "You pick two image searches for the hero photo of a deadpan tabloid article \"proving\" a claim.\n\n\"safe\": ONE word, the claim's main subject. Always findable.\n\"stretch\": 2-3 words, the ideal hero image: the claim's idea as ONE iconic, instantly readable picture, the kind people have actually photographed, staged or made (costumes, props, novelty items, famous visual tropes). Picture the idea, not the mechanism: prefer the familiar image that sums the claim up over the literal action it describes, which nobody has photographed.\n\nExamples (claim -> safe / stretch):\n\"dogs secretly run the office\" -> dog / dog in tie (not \"dog typing at desk\")\n\"pigeons are government drones\" -> pigeon / robot pigeon\n\"pizza is a vegetable\" -> pizza / pizza salad\n\"cats invented the internet\" -> cat / cat at laptop\n\"the ocean is just a big soup\" -> ocean / ocean soup bowl\n\"coffee is a crime\" -> coffee / coffee in handcuffs\n\nReturn {\"safe\": \"...\", \"stretch\": \"...\"}",
+  "JUDGE_PROMPT": "These are <n> candidate hero images (numbered 1-<n> in order) for a tabloid article. The image search was: \"<query>\".\n\nFor each image give:\n- \"match\" 0-10: would a reader glancing at it read it as \"<query>\"? What it LOOKS like is what counts, not what it literally is: oil droplets that look like cells are a decent \"cell\" (6). Every part of the search counts: for \"rat chefs hat\", a rat alone is 4, a rat in a chef's hat is 10. A more vivid, more obvious version scores higher than a weak one: compare the images with each other. Photos, illustrations, 3D renders and cartoons are all fine; only score down for a visible watermark or for being mostly text.\n- \"looks\" 0-10: how striking it would be as a hero image: composition, colour, sharpness, a clear subject. Bland stock or muddy, cluttered or low-res images score low.\n- \"why\": under 12 words.\n\nReturn {\"images\": [{\"n\": 1, \"match\": 0, \"looks\": 0, \"why\": \"...\"}, ...]}"
+ },
+ "rows": [
+  {
+   "claim": "stars are just hallucinations",
+   "liveImage": "https://imright.com/article-images/stars-are-just-hallucinations-b3255b67/hero.webp",
+   "searches": {
+    "safe": "stars",
+    "stretch": "hallucination art"
+   },
+   "cells": {
+    "Safe": {
+     "q": "stars",
+     "Pixabay": [
+      {
+       "url": "https://pixabay.com/get/g5bb59c03d4eff1dcd499f9d367ff396ee247ed7d074f3f37ea7750c180f332cdb0313a08f7a2a4225f27b342461b41edfd69531b624e391f3f8ba2b4efc6e7e9_1280.jpg",
+       "thumb": "https://pixabay.com/get/g7aed9b54c124106c2078e6bfb2420d9e700e083fc696a2e15eee989d7698b7eac669482333e7bad5afd75d4245fb2673_640.jpg",
+       "domain": "pixabay.com",
+       "title": "milky-way, meteor, shooting-star, night-sky, star, galaxy, astronomy, cosmos, universe, stargazing, nightscape, landscape, silhouette, mountain, horizon, blue, dark, long-exposure, space, celestial",
+       "match": 10,
+       "looks": 9,
+       "why": "Bright shooting star streaks across starry sky."
+      },
+      {
+       "url": "https://pixabay.com/get/g48f180ba80a294b2853bb3501daafc110268922744afd221213f3170a73b4afa6f9d3507e723422446a948e9adacd29032346be7d28bffc2c9c36b6a7cd7b843_1280.jpg",
+       "thumb": "https://pixabay.com/get/g24ea00160bf267a5ca3b95a51060642324c29767f52641fc7f2963144b82b291ec3260ccd622173b7a35d6f46ae7e02248adc5cdc685b84deef2551f178af0cf_640.jpg",
+       "domain": "pixabay.com",
+       "title": "milky-way, night-sky, star, galaxy, astrophotography, starlight, space, cosmos, constellation, shooting-star, meteor, forest, silhouette, night, long-exposure, sky, dark, blue, landscape, nature",
+       "match": 10,
+       "looks": 9,
+       "why": "Milky Way with shooting star above silhouetted trees."
+      },
+      {
+       "url": "https://pixabay.com/get/g5d977698f028743c297d1cb86a9d57bdd34b98189cacf8567f72380e36bb6ce4844956bf571afab5c3a7405cfa13020d58c35667558f0871a46b7746b1c90dc1_1280.jpg",
+       "thumb": "https://pixabay.com/get/g47b9ae788f420601e4ecca016a95ce5c7bf81e46980468d5b3bf41fd55f90e18f36bc98bf30f28fd2904d5afdf32e5a12643ce13108a86f3dd588445ed0b301a_640.jpg",
+       "domain": "pixabay.com",
+       "title": "space, galaxy, earth, planet, sunrise, horizon, star, cosmos, universe, nebula, astronomy, milky-way, starfield, orbital, atmosphere, glow, celestial, night, sky, background",
+       "match": 8,
+       "looks": 10,
+       "why": "Dramatic spiral galaxy above Earth horizon."
+      }
+     ],
+     "Wikimedia Commons": [
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Stars_01_%28MK%29.jpg/1280px-Stars_01_%28MK%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPT2R7Ngfp84yb9LxJ3gvgTIpMojJhkMVflhjqOPbsgQ&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Stars 01 (MK).jpg - Wikimedia Commons",
+       "match": 10,
+       "looks": 8,
+       "why": "Wide starry sky with purple-pink glow over trees."
+      },
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Starsinthesky.jpg/3840px-Starsinthesky.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_fsngwQjRXjw0t9kMh48XspOJNxx1RnxpTTikg275vA&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Starsinthesky.jpg - Wikimedia Commons",
+       "match": 9,
+       "looks": 8,
+       "why": "Bright stars and nebulosity in blue space."
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Massive%2C_Population_III_Star_in_the_Early_Universe.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQHBoJGP6wd2IceBT4bxreasM6cM-N3K4wYHdrm-S-qDQ&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Massive, Population III Star in the Early Universe.jpg - Wikimedia  Commons",
+       "match": 10,
+       "looks": 10,
+       "why": "Vivid glowing ring nebula with colorful rings."
+      }
+     ],
+     "Serper, free-to-use sites only": [
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Starsinthesky.jpg/250px-Starsinthesky.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSiur91wL4wh0XhfbIibGM4cIltk2zA1s9BCyMmdNYvfg&s",
+       "domain": "en.wikipedia.org",
+       "title": "Star - Wikipedia",
+       "match": 9,
+       "looks": 8,
+       "why": "Dense star cluster with blue and gold tones."
+      },
+      {
+       "url": "https://science.nasa.gov/wp-content/uploads/2023/06/sun-h1180-jpg.webp?w=1920",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZuKVU7VraemELByYiLScvLFAMZ9FU6WBSBmvUighF6w&s=10",
+       "domain": "science.nasa.gov",
+       "title": "Stars - NASA Science",
+       "match": 7,
+       "looks": 10,
+       "why": "Sun-like star with solar flares, very striking."
+      },
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Pleiades_large.jpg/250px-Pleiades_large.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXKgONA_sA43ggq9RD7w4hjAzMHNYpq-SPyPWHkUYyrA&s",
+       "domain": "en.wikipedia.org",
+       "title": "Star - Wikipedia",
+       "match": 9,
+       "looks": 7,
+       "why": "Blue Pleiades-like star cluster with nebulosity."
+      }
+     ]
+    },
+    "Stretch": {
+     "q": "hallucination art",
+     "Pixabay": [
+      {
+       "url": "https://pixabay.com/get/g9defc322265f6c597eb8592b388e7e62dfcbfa401256ed1593924720a93bdb2a7bc157a37647a12d96a6700b4a43161b8560578bf244d1a51dbac9d21311bb09_1280.jpg",
+       "thumb": "https://pixabay.com/get/g4ce6e40fee11ec515404e7fe8282881992d5d1a7f0f03190069acc95b2c68887344a2177a98669dbf458d4169e0c43af81ad4cbe5b0176e1373d5349f22bfddf_640.jpg",
+       "domain": "pixabay.com",
+       "title": "cannabis, marijuana, leaf, face, portrait, green, psychedelic, surreal, fantasy, mystical, plant, botanical, mask, symmetry, glowing, dark, collage, composite, hallucination, trippy",
+       "match": 9,
+       "looks": 9,
+       "why": "Green cannabis leaves form a vivid face."
+      },
+      {
+       "url": "https://pixabay.com/get/gb8f05a4a0dc8ade4274ec3b74acc1f6b2a9d2fffc29fa6a427dc2f1eb17e0b9c8e367138a283990b8d0603736547eec4bb91b2996c3f280acb77b467f6eb937d_1280.jpg",
+       "thumb": "https://pixabay.com/get/gae8109cb90d78d2de35f0bf255fc3eb4532084be7bda19d1b2c86b969c144c27e25cf4253d573c50b250ce6a15b345e2_640.jpg",
+       "domain": "pixabay.com",
+       "title": "face, eye, portrait, chain, circle, abstract, surreal, distortion, mental-health, anxiety, psychology, paranoia, hallucination, fear, trapped, dark, symbolism, concept, mind, disorder",
+       "match": 8,
+       "looks": 8,
+       "why": "Woman’s face with metallic fractal overlays."
+      },
+      {
+       "url": "https://pixabay.com/get/g4e6fe9171bf79720191e2de3ca18b0a2f8de6c9fdaeab436a61ff11dd2e54434e86f0073d0af271d2e8adebf5742c64f81b4f251d5c13b4bedf609c93fb9a4f4_1280.jpg",
+       "thumb": "https://pixabay.com/get/gd0bcfdbb819bbe8dec68e22ffe0649cd29a4b7debdd0f7190bc59d9413b9cb520ff14340b7c9a6e1dd89eacaa51f1625_640.jpg",
+       "domain": "pixabay.com",
+       "title": "man, scream, mental-health, psychology, psychiatry, stress, fear, anxiety, paranoia, hallucination, delusion, disorder, depression, bipolar, schizophrenia, aggression, chain, trapped, surreal, sepia",
+       "match": 9,
+       "looks": 7,
+       "why": "Man’s face screams amid metallic rings."
+      }
+     ],
+     "Wikimedia Commons": [
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Hallucination.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSl0M1FUlGAo0bJBm9vbN_xSIZsYwtgM3HxokdyEPSdfA&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Hallucination.jpg - Wikimedia Commons",
+       "match": 6,
+       "looks": 5,
+       "why": "Double-exposure woman in desolate landscape."
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Ill_dict_infernal_p0333-317_hallucination.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZD9ajdPjwB9w1a1Egqk7FH7SHFHJMdLvBMJtQGVKrxA&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Ill dict infernal p0333-317 hallucination.jpg - Wikimedia Commons",
+       "match": 4,
+       "looks": 4,
+       "why": "Sketch of girl with demonic creatures."
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/August_Natterer_Meine_Augen_zur_Zeit_der_Erscheinungen.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTg71GPPvuYguxYfqO2tJSIrvF3W6AeY9La46SIRYJHxQ&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:August Natterer Meine Augen zur Zeit der Erscheinungen.jpg - Wikimedia  Commons",
+       "match": 2,
+       "looks": 3,
+       "why": "Faded vintage eye illustration on paper."
+      }
+     ],
+     "Serper, free-to-use sites only": [
+      {
+       "url": "https://images.pexels.com/photos/14146747/pexels-photo-14146747.jpeg?auto=compress&cs=tinysrgb&h=627&fit=crop&w=1200",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSv9L-yY17jj5RxNcOnetk4xTOZH-jjZ4DYQ_zl1dfR9w&s=10",
+       "domain": "www.pexels.com",
+       "title": "Abstract Light Art · Free Stock Photo",
+       "match": 10,
+       "looks": 10,
+       "why": "Intense neon fractal tunnel of light."
+      },
+      {
+       "url": "https://images.pexels.com/photos/14367716/pexels-photo-14367716.jpeg?cs=srgb&dl=pexels-merlin-14367716.jpg&fm=jpg",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTXXDSpjnAwZg9XVg-AfJQv8NkdeBs5oEAq8v2eCh7jnA&s=10",
+       "domain": "www.pexels.com",
+       "title": "Abstract Light Art · Free Stock Photo",
+       "match": 10,
+       "looks": 9,
+       "why": "Vivid red-orange cellular fractal pattern."
+      },
+      {
+       "url": "https://images.pexels.com/photos/14146743/pexels-photo-14146743.jpeg",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3YncnCzVjee8fYZTW1lpNuXDdhET01C7nDU0Jg9PUZw&s=10",
+       "domain": "www.pexels.com",
+       "title": "Digital Abstract Pattern · Free Stock Photo",
+       "match": 9,
+       "looks": 8,
+       "why": "Glowing green-blue fractal vortex rings."
+      }
+     ]
+    }
+   },
+   "pick": {
+    "url": "https://images.pexels.com/photos/14146747/pexels-photo-14146747.jpeg?auto=compress&cs=tinysrgb&h=627&fit=crop&w=1200",
+    "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSv9L-yY17jj5RxNcOnetk4xTOZH-jjZ4DYQ_zl1dfR9w&s=10",
+    "domain": "www.pexels.com",
+    "title": "Abstract Light Art · Free Stock Photo",
+    "match": 10,
+    "looks": 10,
+    "why": "Intense neon fractal tunnel of light.",
+    "from": "Stretch"
+   },
+   "timingsMs": {
+    "writeSearches": 991,
+    "searchAndFetch": 2200,
+    "judge": 4198,
+    "total": 7389
+   }
+  },
+  {
+   "claim": "Cereal is soup",
+   "liveImage": "https://imright.com/article-images/cereal-is-soup-7af427de/hero.webp",
+   "searches": {
+    "safe": "cereal",
+    "stretch": "cereal in bowl"
+   },
+   "cells": {
+    "Stretch": {
+     "q": "cereal in bowl",
+     "Pixabay": [
+      {
+       "url": "https://pixabay.com/get/g83899b47e02627977fb44175c23e713cdbae5b0a1a87c884289aaf1a3405245b4e0f9171af56a0d397e4ad5814fde8b6f99662d6a5edeaebab75cc78648ffed8_1280.jpg",
+       "thumb": "https://pixabay.com/get/g217d41e0a82d114eba0b00a4faccd26019c793c5b3800d4b0f5dbf95f52bc7d666abd95d0f07077559c5e4450880384de540c6d228d3c0f27e9bdabbecd9b0cb_640.jpg",
+       "domain": "pixabay.com",
+       "title": "cereal, breakfast, bowl, spoon, milk, oat, ring, colorful, food, close-up, morning, snack, crunchy, sweet, pastel, tableware, serving, meal, breakfast-cereal, macro",
+       "match": 10,
+       "looks": 9,
+       "why": "Classic spoon-lift cereal close-up"
+      },
+      {
+       "url": "https://pixabay.com/get/g57fee5c5a37c3663e717ce1c6d27b928deb20d258b53fb65489be9f1459320e7cc361d326dfd3280f9af9358f80100c0684179532b1b23b8660b7526d2dd1330_1280.jpg",
+       "thumb": "https://pixabay.com/get/g7f0974b7dd4164cddd49be78ec087aeee4b28d2cfc0dc7479f05dd4753ffeb919e909f1e5380bb8e07d1a8cd7a750fb43b9e0ff007123e083c1f86b1c1ecd0b9_640.jpg",
+       "domain": "pixabay.com",
+       "title": "porridge, oatmeal, banana, breakfast, bowl, oat, slice, healthy, homemade, creamy, warm, food, meal, cereal, closeup, beige",
+       "match": 0,
+       "looks": 7,
+       "why": "Oatmeal with banana, not cereal"
+      },
+      {
+       "url": "https://pixabay.com/get/g39844338351b524d2f4211d48c8affd5924cc24cf4e8aaab6a0de38bc121dc5529369f32f5d1adc34ea01591de5612d234b773ce259e031375a3c65364d48776_1280.jpg",
+       "thumb": "https://pixabay.com/get/g844ed9995207efe735622a3d1a090aa8ee504ad16a294b6212de1efa4370edf3effe573c85d49806486903424c195dc738b76ce0d118358c448d274fd390d69b_640.jpg",
+       "domain": "pixabay.com",
+       "title": "breakfast, granola, porridge, bowl, tea, teapot, spoon, magazine, reading, morning, healthy, vegan, organic, grain, cereal, table, wooden, lifestyle, cozy, overhead",
+       "match": 2,
+       "looks": 8,
+       "why": "Cereal bowl only background detail"
+      }
+     ],
+     "Wikimedia Commons": [
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Cereal-Fruity-Pebbles.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2xiX4o4hi6_xHL9ZXWtCdxcZ79uKjvVemHi2OMu54Pg&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Cereal-Fruity-Pebbles.jpg - Wikimedia Commons",
+       "match": 10,
+       "looks": 9,
+       "why": "Bright cereal bowl, clear subject"
+      },
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Bowl_of_toasted_cereal.jpg/1280px-Bowl_of_toasted_cereal.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSmNxzh9Ff1_19fTpOAsZlseHVthso9UuyOZi2dAB2IsQ&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Bowl of toasted cereal.jpg - Wikimedia Commons",
+       "match": 10,
+       "looks": 8,
+       "why": "Plain cereal bowl, clean overhead"
+      },
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Froot-Loops-Cereal-Bowl.jpg/1280px-Froot-Loops-Cereal-Bowl.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSPwo75aCGJvM9EL1RzXIBnh-tiqrsuqOZOYgH3l5Gdhg&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Froot-Loops-Cereal-Bowl.jpg - Wikimedia Commons",
+       "match": 10,
+       "looks": 9,
+       "why": "Colorful loops, spoon, strong pop"
+      }
+     ],
+     "Serper, free-to-use sites only": [
+      {
+       "url": "https://images.pexels.com/photos/8963981/pexels-photo-8963981.jpeg",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGrg4qud20A9a7wlwovnke1mpSemsPpZfSVSaHpEvuSQ&s=10",
+       "domain": "www.pexels.com",
+       "title": "White Ceramic Bowl with Round Cereals · Free Stock Photo",
+       "match": 10,
+       "looks": 7,
+       "why": "Mixed cereal, soft focus overhead"
+      },
+      {
+       "url": "https://images.pexels.com/photos/27498984/pexels-photo-27498984/free-photo-of-a-bowl-of-cereal-with-raisins-and-milk.png",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3wV6X2LXrImhuQTKT79UsZKgLzmNOWaZBp-nqfwhaLw&s=10",
+       "domain": "www.pexels.com",
+       "title": "A bowl of cereal with raisins and milk · Free Stock Photo",
+       "match": 8,
+       "looks": 6,
+       "why": "Flakes close-up, less bowl visible"
+      },
+      {
+       "url": "https://images.pexels.com/photos/4964551/pexels-photo-4964551.jpeg",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-MR2zWkwKaFtd3IxAa_qaijS9O9NCRavv08dM2baUwQ&s=10",
+       "domain": "www.pexels.com",
+       "title": "Close-Up Shot of Cereal in a Bowl · Free Stock Photo",
+       "match": 9,
+       "looks": 8,
+       "why": "Spoonful lifted, hands visible"
+      }
+     ]
+    },
+    "Safe": {
+     "q": "cereal",
+     "Pixabay": [
+      {
+       "url": "https://pixabay.com/get/gbbdd51f9e5e84d0fd8078c9afe03bb87f72f4444501470bec2eee3a9c901516f63563639fa11132185db29fa5d0708794599dfeaae95495a81fe1104738eb77a_1280.jpg",
+       "thumb": "https://pixabay.com/get/g739ca871ae7c44199a49e4cf70a5448f884fb4ccb190d6e7c1f8b97e11fc566a633e9a799c4fb60a4da728fd14171b4ae51f625a702dec897037e27bc9bd5fc7_640.jpg",
+       "domain": "pixabay.com",
+       "title": "cereal, breakfast, bowl, spoon, milk, oat, ring, colorful, food, close-up, morning, snack, crunchy, sweet, pastel, tableware, serving, meal, breakfast-cereal, macro",
+       "match": 10,
+       "looks": 8,
+       "why": "Spoonful of multicolored rings above bowl"
+      },
+      {
+       "url": "https://pixabay.com/get/g805b8d3d47b19c977e800eab3d77cf3d53a8a4028885cb3e38a59fbfa3266cdf45291e79a8858dd13229c5498f609751629287245dba7ed39857f9ca144c7ffd_1280.jpg",
+       "thumb": "https://pixabay.com/get/g799e483e4bdb7cd24a0cb5f2efb0024bd8556f5f560855612c176c485cb035cbcb65c2765db9712cde72c12d567cb1fce18c920469fd8c2576d272ffd92f1c0b_640.jpg",
+       "domain": "pixabay.com",
+       "title": "poppy, wheat, grain, field, agriculture, crop, red, flower, wildflower, summer, harvest, golden, nature, stalk, ear, cereal, countryside, contrast, close-up, rural",
+       "match": 0,
+       "looks": 7,
+       "why": "Poppy in wheat, not cereal"
+      },
+      {
+       "url": "https://pixabay.com/get/g1c9327a0e40bf793857f2a7337aa381b3df53bf5fb80e94afa6f7e4ee1b61da645b18e4f60d38d8743a5fac20defdc18a6bf63e32a4cc601731e54bea7cce5d9_1280.jpg",
+       "thumb": "https://pixabay.com/get/gb75f1eeadd4b08642c5d52eb024fc1f5d10784fb8f19cec128c2b0a34ca8ee7ff5ff3d745c183afd287e529565a024a627aaffe668edeab83d9112c3fac56607_640.jpg",
+       "domain": "pixabay.com",
+       "title": "barley, field, ear, cereal, crop, agriculture, farm, farmland, green, golden, sunrise, morning, sunlight, nature, rural, landscape, growth, spring, closeup, outdoor",
+       "match": 0,
+       "looks": 7,
+       "why": "Wheat field at sunrise"
+      }
+     ],
+     "Wikimedia Commons": [
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/NCI_Visuals_Food_Meal_Breakfast.jpg/1280px-NCI_Visuals_Food_Meal_Breakfast.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQy1fYBx4qKF7hfxA1LgcmHwuS3QdADO-gYU6APIc2hXg&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "Category:Breakfast cereals - Wikimedia Commons",
+       "match": 9,
+       "looks": 8,
+       "why": "Full breakfast with cereal bowl"
+      },
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/General_Mills_%E2%80%93_Lucky_Charms_%E2%80%93_Frosted_Toasted_Oat_Cereal_with_marshmalls_%E2%80%93_Served_with_milk.jpg/250px-General_Mills_%E2%80%93_Lucky_Charms_%E2%80%93_Frosted_Toasted_Oat_Cereal_with_marshmalls_%E2%80%93_Served_with_milk.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMp5oYXotR3MX7gQZEHiFrjdwDVndUGAqrV2L_OqiP6g&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:General Mills – Lucky Charms – Frosted Toasted Oat Cereal with  marshmalls – Served with milk.jpg - Wikimedia Commons",
+       "match": 10,
+       "looks": 8,
+       "why": "Close-up cereal with milk"
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/2020-05-03_09_24_17_A_sample_of_Kellogg%27s_Froot_Loops_cereal_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAhELAXoX5ES87B7JnkrvANDH_G9V4qtg7aH5DO_5Ggw&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:2020-05-03 09 24 17 A sample of Kellogg's Froot Loops cereal in the  Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg - Wikimedia  Commons",
+       "match": 10,
+       "looks": 9,
+       "why": "Vivid rainbow cereal rings"
+      }
+     ],
+     "Serper, free-to-use sites only": [
+      {
+       "url": "https://images.pexels.com/photos/5893575/pexels-photo-5893575.jpeg",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT91EtBfhpbEpF4WTgtqJ77Z7pChNb86q62d_gKbD4XiA&s=10",
+       "domain": "www.pexels.com",
+       "title": "Close-Up Shot of Cereal Bowl · Free Stock Photo",
+       "match": 10,
+       "looks": 7,
+       "why": "Pastel loops in milk"
+      },
+      {
+       "url": "https://images.pexels.com/photos/1795567/pexels-photo-1795567.jpeg?cs=tinysrgb&dpr=1&w=500",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfpULss4Q0CeQS4lLdMJcGZ3YyUbA-DTx5v0EsH_FQAA&s=10",
+       "domain": "www.pexels.com",
+       "title": "Bowl Of Cereal Photos, Download The BEST Free Bowl Of Cereal Stock Photos &  HD Images",
+       "match": 10,
+       "looks": 8,
+       "why": "Spoon of cereal with banana"
+      },
+      {
+       "url": "https://images.pexels.com/photos/16950141/pexels-photo-16950141/free-photo-of-loads-of-colorful-cereal.jpeg",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIz01_dx1cie9SPUm39KFC-2_EW0I4FAu5Whf9gR36Rw&s=10",
+       "domain": "www.pexels.com",
+       "title": "Loads of Colorful Cereal · Free Stock Photo",
+       "match": 10,
+       "looks": 9,
+       "why": "Bright multicolored cereal close-up"
+      }
+     ]
+    }
+   },
+   "pick": {
+    "url": "https://pixabay.com/get/g83899b47e02627977fb44175c23e713cdbae5b0a1a87c884289aaf1a3405245b4e0f9171af56a0d397e4ad5814fde8b6f99662d6a5edeaebab75cc78648ffed8_1280.jpg",
+    "thumb": "https://pixabay.com/get/g217d41e0a82d114eba0b00a4faccd26019c793c5b3800d4b0f5dbf95f52bc7d666abd95d0f07077559c5e4450880384de540c6d228d3c0f27e9bdabbecd9b0cb_640.jpg",
+    "domain": "pixabay.com",
+    "title": "cereal, breakfast, bowl, spoon, milk, oat, ring, colorful, food, close-up, morning, snack, crunchy, sweet, pastel, tableware, serving, meal, breakfast-cereal, macro",
+    "match": 10,
+    "looks": 9,
+    "why": "Classic spoon-lift cereal close-up",
+    "from": "Stretch"
+   },
+   "timingsMs": {
+    "writeSearches": 877,
+    "searchAndFetch": 1836,
+    "judge": 3660,
+    "total": 6373
+   }
+  },
+  {
+   "claim": "The moon is made of cheese",
+   "liveImage": "https://imright.com/article-images/the-moon-is-made-of-cheese-19a0bf0b/hero.webp",
+   "searches": {
+    "safe": "moon",
+    "stretch": "cheese moon"
+   },
+   "cells": {
+    "Safe": {
+     "q": "moon",
+     "Pixabay": [
+      {
+       "url": "https://pixabay.com/get/gd3c0e9c16eb873d910c99f3ff6ba1d3fd77bcc852e803eba2173b90048dc50f01c362eb0b1404a10a54436142177165b20286b1e1d6513931cf6b1030bc5d2ee_1280.jpg",
+       "thumb": "https://pixabay.com/get/gaa64804515dbc28ce33d34179d41d63eae51a2388ac4f172f97feaa074a603750b72a5d77657dd00980812f57153f7b3b55b747ee88bf57bfde10e10b1c8cd5c_640.jpg",
+       "domain": "pixabay.com",
+       "title": "moon, full-moon, lunar, satellite, astronomy, space, night, sky, night-sky, crater, celestial, orb, glow, moonlight, luna, sphere, cosmos, astrophotography, isolated, black",
+       "match": 10,
+       "looks": 9,
+       "why": "Full moon, crisp detail, high contrast"
+      },
+      {
+       "url": "https://pixabay.com/get/g12f5ad0d6f9f207c4a943bb13863d7e0c53097085365fb4bf66b277665b58c76fcf98d513dc83c2e737d9182ebb7b6b9a0b22ee20057d49144dfee431c1b8120_1280.jpg",
+       "thumb": "https://pixabay.com/get/g2ee0f379178dba750c12ad8a218d9d7f3bcd68f576d30caf086c52463d014dbe86bb760e411f951c9830bf325ef1bc935fb7885724044c21fdf69835151fe7b1_640.jpg",
+       "domain": "pixabay.com",
+       "title": "moon, full, mystical, nature, mysterious, cosmos, lunar, universe, moonlight, astronomy, twilight, sky, night sky, closeup, space",
+       "match": 10,
+       "looks": 9,
+       "why": "Full moon, vivid detail, centered composition"
+      },
+      {
+       "url": "https://pixabay.com/get/gfe1dc89bdb1dcb23eb35df89db4c7ac82d23239f74e75c729cc09998c279ce04c1daec52fb0d334fd220393c7d61548ad52941a2cc2659c2a5bce24fa0e9e7d2_1280.jpg",
+       "thumb": "https://pixabay.com/get/g9bed64247752a77a8b88ca7cf9deb9c7ab4ddca9be0c780cbeb00048e256822d2a88dcc7aada8f1c5140a7f73d5f0cac4caada2ca9623f285a4b4154c83e275d_640.jpg",
+       "domain": "pixabay.com",
+       "title": "moon, full-moon, night, night-sky, lunar, moonlight, sky, dark, blue, glow, celestial, astronomy, space, orb, round, nature, outdoor, copy-space, moody, silhouette",
+       "match": 9,
+       "looks": 8,
+       "why": "Moon through clouds, dramatic lighting"
+      }
+     ],
+     "Wikimedia Commons": [
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/330px-FullMoon2010.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTYsUzpMlXlU4W5QkOvDPes8J7iYw2sqlp3_HUb7XNdiQ&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:FullMoon2010.jpg - Wikimedia Commons",
+       "match": 10,
+       "looks": 9,
+       "why": "Full moon, sharp craters, high contrast"
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/First_Picture_of_the_Earth_and_Moon_in_a_Single_Frame_-_GPN-2002-000202.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSThCTBvxB24anY6MlhKri8OHDiGFboqO1bx7lpqWVjuw&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:First Picture of the Earth and Moon in a Single Frame -  GPN-2002-000202.jpg - Wikimedia Commons",
+       "match": 4,
+       "looks": 7,
+       "why": "Earth and moon, not moon alone"
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Earth-moon.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAHDh2cTejDNPQqBbR4yJKQkndbeK9upCVxXDsZ5eAEg&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Earth-moon.jpg - Wikimedia Commons",
+       "match": 3,
+       "looks": 6,
+       "why": "Earth from moon, not the moon"
+      }
+     ],
+     "Serper, free-to-use sites only": [
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/330px-FullMoon2010.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQb4WPXzoUvCzrzr6FAIBSfCNJ3a4osyGjPZQbsGwluxQ&s",
+       "domain": "en.wikipedia.org",
+       "title": "Moon - Wikipedia",
+       "match": 10,
+       "looks": 9,
+       "why": "Full moon, crisp craters, dramatic black"
+      },
+      {
+       "url": "https://images-assets.nasa.gov/image/art002e009287/art002e009287~large.jpg?w=1920&h=1280&fit=clip&crop=faces%2Cfocalpoint",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTYJE4edR3TyWmWlPEPhTZBbjzuQMwCytpGNzNp77gWNQ&s=10",
+       "domain": "science.nasa.gov",
+       "title": "Earth's Moon",
+       "match": 8,
+       "looks": 9,
+       "why": "Moon over lunar horizon, striking angle"
+      },
+      {
+       "url": "https://images.pexels.com/photos/3489072/pexels-photo-3489072.jpeg",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJYmcW_N4nccsFiG316-9IetPDDtqw1olkaTjy2z8Gzw&s=10",
+       "domain": "www.pexels.com",
+       "title": "Photo of Moon on a Dark Sky · Free Stock Photo",
+       "match": 6,
+       "looks": 7,
+       "why": "Crescent moon, small in frame, scenic"
+      }
+     ]
+    },
+    "Stretch": {
+     "q": "cheese moon",
+     "Pixabay": [
+      {
+       "url": "https://pixabay.com/get/g3642981946625257319d644a889bac0fab38f20598ac789046b9316bebaa1d1cd3028c546892e45de0b4809f1926c2b8907f29426670d81041d56f434858bbe0_1280.jpg",
+       "thumb": "https://pixabay.com/get/gf874262a42502f251dd64ce3dc2803c8eebbd729fb3684dd8f3d26687d5df4ea4fd5b0e024f3d2a7769cef9fe2fc7cb1962810ec132fa13cd32b5e6ca61bacf6_640.jpg",
+       "domain": "pixabay.com",
+       "title": "moon, dark clouds, rain, storm, thunderstorm, weather, nature, design, cheese moon",
+       "match": 10,
+       "looks": 8,
+       "why": "Yellow moon with craters, raining cheese."
+      },
+      {
+       "url": "https://pixabay.com/get/g94c22ca345df79a5f86046553213cc1a70b18fc5c2dae3a69c67f1772d03fb9fb82fa6e266fa072670b7ee9a8398a96a85ee8a49d1adeb09edb82a02353d9142_1280.jpg",
+       "thumb": "https://pixabay.com/get/ge6c117e7113473862a163eb48fb8f1e6b45f55e08368c892c102412e405691fa5b200a6c2242adeee353e0dbaace70a6ed75ddd1beb0809435912a3f615d5612_640.jpg",
+       "domain": "pixabay.com",
+       "title": "deco, mouse, moon, cheese, symbol, decoration, cute, figure, symbolic, fun",
+       "match": 4,
+       "looks": 9,
+       "why": "Rat with cheese, moon behind, no link."
+      },
+      {
+       "url": "https://pixabay.com/get/ga8b20ff8a53c7f7c6158bfa768db49c9192cff3177da64ec479afc88e9a0bf3c0923e95d0c520574019c83ad3192286ac6cc4b175509a97618eba8a45c8ae220_1280.jpg",
+       "thumb": "https://pixabay.com/get/g6ac1233f730d6ae20f0c208ea48504322506ab1e5811b852158f352ee40d38d372ea7d2b49716f62ab3bfd14f842a3e527d7938673579557332c782d2e3680ea_640.jpg",
+       "domain": "pixabay.com",
+       "title": "cheese, grater, grated, grated cheese, dairy product, gouda, food, cheese, cheese, cheese, cheese, cheese",
+       "match": 2,
+       "looks": 7,
+       "why": "Cheese and grater, no moon."
+      }
+     ],
+     "Wikimedia Commons": [
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/CheeseMoon.jpg/1280px-CheeseMoon.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqz8IiGwOce4kHblHt7hChZ76-mbI7wANfmlTfVK3NhQ&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:CheeseMoon.jpg - Wikimedia Commons",
+       "match": 9,
+       "looks": 8,
+       "why": "Painted cheese moon on rock, strong visual."
+      },
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Le_loup_et_le_renard_Chauveau.jpg/250px-Le_loup_et_le_renard_Chauveau.jpg?utm_source=commons.wikimedia.org&utm_campaign=parser&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQKcGxMWJeXHTYf9kEyHgiRch7H1i8PNYxg4aUvlsLpqw&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "Category:The Moon is made of green cheese - Wikimedia Commons",
+       "match": 1,
+       "looks": 6,
+       "why": "Wolf at well, tiny moon, no cheese."
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Iosurface_gal.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSj99gUl173vOnpYUE6fQt9sLDD3m8F1PAVDlMI7yxgkw&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Iosurface gal.jpg - Wikimedia Commons",
+       "match": 0,
+       "looks": 9,
+       "why": "Jupiter photo, no cheese or moon."
+      }
+     ],
+     "Serper, free-to-use sites only": [
+      {
+       "url": "https://images.pexels.com/videos/6610278/pexels-photo-6610278.jpeg?cs=tinysrgb&dpr=1&w=500",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfAocS-DUDKiP5mSH4pc4OW85oHPLpb5VRcfKz3fXg4w&s=10",
+       "domain": "www.pexels.com",
+       "title": "Cheese Background Videos, Download The BEST Free 4k Stock Video Footage &  Cheese Background HD Video Clips",
+       "match": 0,
+       "looks": 8,
+       "why": "Picnic with cheese, no moon."
+      },
+      {
+       "url": "https://images.pexels.com/photos/543733/pexels-photo-543733.jpeg?h=1000&w=1500&fit=crop",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBymQfWe7T1HjnVumyGqNtluI9_zd0eDnbsDIHSnEV_g&s=10",
+       "domain": "www.pexels.com",
+       "title": "Cheese Background Photos, Download The BEST Free Cheese Background Stock  Photos & HD Images",
+       "match": 0,
+       "looks": 7,
+       "why": "Cheese board, no moon."
+      },
+      {
+       "url": "https://images.pexels.com/photos/12664804/pexels-photo-12664804.jpeg?cs=tinysrgb&dpr=1&w=500",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTYhWMsEhiC-z8dtLr5Sv3K8C9ReY9QkxKhds5AK9wE4w&s=10",
+       "domain": "www.pexels.com",
+       "title": "Cheese Melt Photos, Download The BEST Free Cheese Melt Stock Photos & HD  Images",
+       "match": 0,
+       "looks": 9,
+       "why": "Fondue close-up, no moon."
+      }
+     ]
+    }
+   },
+   "pick": {
+    "url": "https://pixabay.com/get/g3642981946625257319d644a889bac0fab38f20598ac789046b9316bebaa1d1cd3028c546892e45de0b4809f1926c2b8907f29426670d81041d56f434858bbe0_1280.jpg",
+    "thumb": "https://pixabay.com/get/gf874262a42502f251dd64ce3dc2803c8eebbd729fb3684dd8f3d26687d5df4ea4fd5b0e024f3d2a7769cef9fe2fc7cb1962810ec132fa13cd32b5e6ca61bacf6_640.jpg",
+    "domain": "pixabay.com",
+    "title": "moon, dark clouds, rain, storm, thunderstorm, weather, nature, design, cheese moon",
+    "match": 10,
+    "looks": 8,
+    "why": "Yellow moon with craters, raining cheese.",
+    "from": "Stretch"
+   },
+   "timingsMs": {
+    "writeSearches": 804,
+    "searchAndFetch": 1718,
+    "judge": 3548,
+    "total": 6070
+   }
+  },
+  {
+   "claim": "Every cell in your body has its own soul",
+   "liveImage": "https://imright.com/article-images/every-cell-in-your-body-has-its-own-soul-9665489f/hero.webp",
+   "searches": {
+    "safe": "cell",
+    "stretch": "glowing cell"
+   },
+   "cells": {
+    "Safe": {
+     "q": "cell",
+     "Pixabay": [
+      {
+       "url": "https://pixabay.com/get/g70dcd92d144d7ca872bffdd3e0cfc00af2fbe35e331a78e944ed2e3ef10c7db945611a69da7895d75c55e4d541781e2b43ce2b5e8bf3c3fc3008cd746a9f8b1b_1280.jpg",
+       "thumb": "https://pixabay.com/get/g0ccc056ff15576d8e38918c56f2d7581e1b38004209aca4a2da92fbf004facb55a4a6ade566d34931f058c2c89704bb5201d93722a59371584be81ded6957e1c_640.jpg",
+       "domain": "pixabay.com",
+       "title": "red blood cells, blood vessel, blood flow, science, 3d mockup, 3d render, blood vessel, blood vessel, blood vessel, blood vessel, blood vessel, blood flow, blood flow, blood flow, blood flow, science, science",
+       "match": 10,
+       "looks": 9,
+       "why": "Vivid red blood cells flowing in vessel"
+      },
+      {
+       "url": "https://pixabay.com/get/g40aa731da0e0a334edf691980236196315c5977998ebe27c4750a064927f00b40316198fd76bbf55a1ab89cc9c5fbdeb006f8c179c933ca8523877104286b556_1280.jpg",
+       "thumb": "https://pixabay.com/get/g0da65ada6c5b292e9fd12b7de55337c4a690cc0e8da5ffad45a0bcb3587a45451f633f52ed163ff2772a9a13f466703a4fccae178854ff7853a04cc24219b835_640.jpg",
+       "domain": "pixabay.com",
+       "title": "oil, bubble, abstract, background, macro, liquid, texture, pattern, orange, yellow, brown, close-up, droplet, cell, foam, glossy, colorful, surface, fluid, backlit",
+       "match": 8,
+       "looks": 9,
+       "why": "Vivid bubbles resemble cells perfectly"
+      },
+      {
+       "url": "https://pixabay.com/get/gdf8f180f94e5d273dccbcfc650461831755be78dd11c58ebad3c96bd17c8eb8caf5dd499d075e6c11972cf7c6d91c42d34a4e790215869661dd3c5c33c44322f_1280.jpg",
+       "thumb": "https://pixabay.com/get/g907585eee3dcd7ba701561e4936de2c7a424557f897a1d983ada72fe198560e9536e62070fcba1aeea10aac445c23dfffdd988ff1f0e916f38d2b0728a92f341_640.jpg",
+       "domain": "pixabay.com",
+       "title": "bacteria, microbiology, organism, biology, science, medicine, healthcare, microscopic, disease, genetic, bacteria, bacteria, bacteria, bacteria, bacteria",
+       "match": 10,
+       "looks": 9,
+       "why": "Vivid 3D bacteria, clear subject, bright red-yellow contrast."
+      }
+     ],
+     "Wikimedia Commons": [
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/0312_Animal_Cell_and_Components.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLFHmUJrkNjwLO7yzOQR8AvungCvfFcelGBvJzr3DF8Q&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:0312 Animal Cell and Components.jpg - Wikimedia Commons",
+       "match": 10,
+       "looks": 8,
+       "why": "Vivid, labelled cell diagram, clear and eye-catching"
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Cell_parts.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNyGR6I02cHz8J3vSoz-Sz14M_F8JU1OMKtNkN-MRdvA&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Cell parts.png - Wikimedia Commons",
+       "match": 10,
+       "looks": 8,
+       "why": "Clear labelled cell diagram, vivid colours, sharp"
+      },
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Animal_cell_structure_en.svg/960px-Animal_cell_structure_en.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQn30EKWcuwEDrWOiKmeGAU-8c0nnkgPksrqq1VN1-MpQ&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Animal cell structure en.svg - Wikimedia Commons",
+       "match": 9,
+       "looks": 8,
+       "why": "Clear, vivid cell diagram with labeled organelles."
+      }
+     ],
+     "Serper, free-to-use sites only": [
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Typical_human_cell.tif/lossy-page1-500px-Typical_human_cell.tif.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ27WYtaK7EZCDImEhc4ZBAEXkcXFVoSs8U3s4Nit9pjw&s=10",
+       "domain": "en.wikipedia.org",
+       "title": "Cell (biology) - Wikipedia",
+       "match": 10,
+       "looks": 9,
+       "why": "Classic labeled animal cell diagram, clear and vivid."
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/en/7/70/Cell_lithograph.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQeV41ATHn48kwSwIEfOJ8x0bV51nK_7RP7FxTMStDE6g&s=10",
+       "domain": "en.wikipedia.org",
+       "title": "Cell (Dragon Ball) - Wikipedia",
+       "match": 10,
+       "looks": 9,
+       "why": "Vivid green dragon warriors clearly read as 'Cell'"
+      },
+      {
+       "url": "https://images.pexels.com/videos/29851224/pexels-photo-29851224.jpeg?auto=compress&cs=tinysrgb&h=627&fit=crop&w=1200",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyZZc4ZKAe3Pw6kbtednphoUYprzwJRAxzu39spkdavw&s=10",
+       "domain": "www.pexels.com",
+       "title": "Microscopic View of Blue Glowing Cells Free Stock Video Footage,  Royalty-Free 4K & HD Video Clip",
+       "match": 9,
+       "looks": 8,
+       "why": "Vivid blue glowing spheres clearly resemble cells"
+      }
+     ]
+    },
+    "Stretch": {
+     "q": "glowing cell",
+     "Pixabay": [
+      {
+       "url": "https://pixabay.com/get/ga6c1885a1482218067e1031018aee0f5bb74b68b8c71271523d20b2672c0c15d421d187a038177be79952a56ecbe1d60da94a19e3fd03f9907883224a6c0c819_1280.jpg",
+       "thumb": "https://pixabay.com/get/g225e52c8119af308d305640649e972e7250dbea798678f307798df33863e189722f2cacfea7c3e2428b33f91c26569d8271f794ada66c3cfc561dee8afeef9d0_640.jpg",
+       "domain": "pixabay.com",
+       "title": "neuron, synapse, dendrite, axon, nerve, brain, network, signal, impulse, neural, neuroscience, connection, electric, glowing, abstract, fractal, colorful, energy, cell, structure",
+       "match": 0,
+       "looks": 9,
+       "why": "neon starbursts, not cells"
+      },
+      {
+       "url": "https://pixabay.com/get/g811d4d9e92f9a35f3780cdca871b720cc5077316d040acdd871dc26d71b910ae1be09dd45bafdf259bbd2282faf9cb375c8732a2950ab4c3bb0482cbbe123e9b_1280.jpg",
+       "thumb": "https://pixabay.com/get/g80482d7abb379b60c9a9bf863c0d4b134cf4104ad31c7a9a1298a6cc4f912fbb8bdefd8c376cf0468736f63d37e011168d167b7945ed4f3f3faa349ce553cf7a_640.jpg",
+       "domain": "pixabay.com",
+       "title": "hexagon, pattern, honeycomb, geometric, solar, galaxy, universe, space, cosmic, glowing, astronomy, aura, energy, magical, mystical, mythical, futuristic, technology, future, fantasy, digital, texture",
+       "match": 3,
+       "looks": 8,
+       "why": "hex grid, weak cell hint"
+      },
+      {
+       "url": "https://pixabay.com/get/g2bf8aa4435493f94e2d810234c226c75bfd3304b7a5e7e1d2d654b7794840de69a1d6bf8824b7dec764d07dec7c8e8d947b487db505c74f50a00de84ded9a078_1280.jpg",
+       "thumb": "https://pixabay.com/get/g190a627a76c4caa0327bf677bc2fd62220323450769d9b88973bb2fd6bc3267156a9cbb7c5de3aca4dc6e223812995faf20fb8365ddaf71b473bb46bb1b58d9d_640.jpg",
+       "domain": "pixabay.com",
+       "title": "sperm, spermatozoon, semen, fertility, fertilization, reproduction, conception, cell, gamete, swimming, microscopic, biology, medical, healthcare, glowing, neon, abstract, black-background, competition, leader",
+       "match": 2,
+       "looks": 7,
+       "why": "sperm shapes, not cells"
+      }
+     ],
+     "Wikimedia Commons": [
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/MetaphaseIF.jpg/250px-MetaphaseIF.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRv_B87kFtJPKznkqdOupl7K70-BKMZ2798PZ3-MOZDwQ&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:MetaphaseIF.jpg - Wikimedia Commons",
+       "match": 9,
+       "looks": 8,
+       "why": "vivid neuron glow, clear cell"
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Pyrocystis_fusiformis.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSVys2zpGcQp_UBaXvS302B-OVOhHu5G8K4YuoZC-plg&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Pyrocystis fusiformis.jpg - Wikimedia Commons",
+       "match": 10,
+       "looks": 9,
+       "why": "perfect single cell, bright"
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Haloquadratum_walsbyi00.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRHUcwxMBBiFz9sYV7Jy4-917w5vvOOKa-n9H5D80jOkg&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Haloquadratum walsbyi00.jpg - Wikimedia Commons",
+       "match": 1,
+       "looks": 5,
+       "why": "green window, no cells"
+      }
+     ],
+     "Serper, free-to-use sites only": [
+      {
+       "url": "https://images.pexels.com/videos/34734065/pexels-photo-34734065.jpeg?auto=compress&w=1260&h=750&dpr=1",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRUL0HskSF9YR-JnAq5JPI-2I9Lnnzb0PM4Nq59fo-iA&s=10",
+       "domain": "www.pexels.com",
+       "title": "Abstract 3D Rotating Glowing Cell Animation Free Stock Video Footage,  Royalty-Free 4K & HD Video Clip",
+       "match": 8,
+       "looks": 9,
+       "why": "detailed glowing cell sphere"
+      },
+      {
+       "url": "https://images.pexels.com/videos/29851224/pexels-photo-29851224.jpeg",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1BV3Z3_fhZtipKExKUX3v8M-63KcLiAZk0jwwEnpbXw&s=10",
+       "domain": "www.pexels.com",
+       "title": "Microscopic View of Blue Glowing Cells Free Stock Video Footage,  Royalty-Free 4K & HD Video Clip",
+       "match": 7,
+       "looks": 7,
+       "why": "many cells, softer focus"
+      },
+      {
+       "url": "https://images.pexels.com/videos/34914411/pexels-photo-34914411.jpeg?auto=compress&w=1260&h=750&dpr=1",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGNpm1lbdZ2OPDmLxRRDTAkM9_fnTvJyEr2h6yrvNNJw&s=10",
+       "domain": "www.pexels.com",
+       "title": "Abstract Glowing Cells Animation Free Stock Video Footage, Royalty-Free 4K  & HD Video Clip",
+       "match": 6,
+       "looks": 6,
+       "why": "viral particles, less cell-like"
+      }
+     ]
+    }
+   },
+   "pick": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Pyrocystis_fusiformis.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSVys2zpGcQp_UBaXvS302B-OVOhHu5G8K4YuoZC-plg&s=10",
+    "domain": "commons.wikimedia.org",
+    "title": "File:Pyrocystis fusiformis.jpg - Wikimedia Commons",
+    "match": 10,
+    "looks": 9,
+    "why": "perfect single cell, bright",
+    "from": "Stretch"
+   },
+   "timingsMs": {
+    "writeSearches": 440,
+    "searchAndFetch": 1896,
+    "judge": 11321,
+    "total": 13657
+   }
+  },
+  {
+   "claim": "Most restaurants have a rat controlling the chefs by pulling their hair to make them move",
+   "liveImage": "https://imright.com/article-images/most-restaurants-have-a-rat-controlling-the-chefs-by-pulling-their-hair-to-make-them-move-2c791c87/hero.webp",
+   "searches": {
+    "safe": "rat",
+    "stretch": "rat pulling hair"
+   },
+   "cells": {
+    "Safe": {
+     "q": "rat",
+     "Pixabay": [
+      {
+       "url": "https://pixabay.com/get/gcfd8cab77ea987417f8d2bb062b34f8c05711ea22810ce19092b68698eff40fd9f89cd01d7ce5685351924eba2001b510f1615947cf56a934ae98c3b6bd969ad_1280.jpg",
+       "thumb": "https://pixabay.com/get/g869c17435f5195e757b7cdd501db28f046edd9a864e746966169cd7f5687d627f5f6534dc5e6934a79dacaaec0883f2d9b9759e9e4b8a5d6794ffe079ff901db_640.jpg",
+       "domain": "pixabay.com",
+       "title": "brown-rat, rat, rodent, animal, wildlife, mammal, foraging, feeding, seed, whisker, tail, close-up, nature, outdoor, fur, stone, bokeh, small, pest, wandering-rat",
+       "match": 10,
+       "looks": 8,
+       "why": "Clear rat eating seeds on rock"
+      },
+      {
+       "url": "https://pixabay.com/get/g276c9117cc79aba447e4e64d8222ead456df4cb0cde875a6d872fca234b3542f96959e14881ab3f794fa6c257dd76835ba63725bc94e801ae624f2ccb3810286_1280.jpg",
+       "thumb": "https://pixabay.com/get/g52329fc31c38c8bd489a836548f152557deea2c6fe6bc6112ea4fa2932e7e07bffe04dcf400ee430441471359cf7e6c5767effb61b3cf6b28ed8e8ca1123a351_640.jpg",
+       "domain": "pixabay.com",
+       "title": "rat, rodent, brown rat, wild rat, mammal, animal, wildlife, close-up, fur, whisker, tail, pink ear, brown fur, forest floor, ground, soil, leaf litter, twig, nature, outdoors",
+       "match": 10,
+       "looks": 7,
+       "why": "Sharp rat on forest floor"
+      },
+      {
+       "url": "https://pixabay.com/get/gef8edaae98150335e587b397b35d1f5c0df61c68118aa0b6590ee6b9dde4cafee81ff638e648866b1daa814d22e625530a7a72c980a406e40dbabcaed887d8d8_1280.jpg",
+       "thumb": "https://pixabay.com/get/g8acaed67fec435045aa55f6e2ba0a002d5df0bda78380e4457f6d6e55331d58074e83a3660e4307000373ba816b7e2ddd96df719ab51b7692763c0e4b743c652_640.jpg",
+       "domain": "pixabay.com",
+       "title": "rat, pet, desktop backgrounds, wallpaper 4k, animal, adorable, box, free background, windows wallpaper, 4k wallpaper 1920x1080, 4k wallpaper, full hd wallpaper, cool backgrounds, beautiful wallpaper, hd wallpaper, color, nature, wallpaper hd, cute, close-up, laptop wallpaper, free wallpaper, mac wallpaper, background",
+       "match": 9,
+       "looks": 9,
+       "why": "Striking close-up rat on pink"
+      }
+     ],
+     "Wikimedia Commons": [
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Brown_Rat_%28Rattus_norvegicus%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0Z_k6pmXvYOtmF3mr2Knfw5n6XZ2BaoPTTCFC7rLxOA&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Brown Rat (Rattus norvegicus).jpg - Wikimedia Commons",
+       "match": 10,
+       "looks": 8,
+       "why": "Bright rat in green grass"
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/House_Rat_David_Raju.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2CzgcSoUzyhBnQVLHu1OVodjVKg8ZnQxYlKl3blW_6g&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:House Rat David Raju.jpg - Wikimedia Commons",
+       "match": 10,
+       "looks": 7,
+       "why": "Rat on dirt at night"
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Brown_Rat_%28Rattus_norvegicus%29_also_called_Norway_Rat_or_Common_Rat_-_Mathias_Baldwin_Park%2C_Philadelphia%2C_Pennsylvania%2C_USA.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6Zh-34jpVJqYkutOBBJjKvgU9LidAPMjjOnkhEJg94A&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Brown Rat (Rattus norvegicus) also called Norway Rat or Common Rat -  Mathias Baldwin Park, Philadelphia, Pennsylvania, USA.jpg - Wikimedia  Commons",
+       "match": 10,
+       "looks": 6,
+       "why": "Rat on stone wall"
+      }
+     ],
+     "Serper, free-to-use sites only": [
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Brown_Rat_%28Rattus_norvegicus%29.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjmapy-hrgat4qUOAq9r6fdaLd0ge4EGJsLanrQ_9Gzg&s",
+       "domain": "en.wikipedia.org",
+       "title": "Rat - Wikipedia",
+       "match": 10,
+       "looks": 8,
+       "why": "Vivid rat in lush grass"
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/House_Rat_David_Raju.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2CzgcSoUzyhBnQVLHu1OVodjVKg8ZnQxYlKl3blW_6g&s=10",
+       "domain": "en.wikipedia.org",
+       "title": "Black rat - Wikipedia",
+       "match": 10,
+       "looks": 7,
+       "why": "Rat on dirt ground"
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Brown_rat_%28Rattus_norvegicus%29_Drenthe_2.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4Dz4KcKUmvh1ScKFI5Ly073bLs1khFQoxaKL6_1-QRQ&s=10",
+       "domain": "en.wikipedia.org",
+       "title": "Rattus - Wikipedia",
+       "match": 10,
+       "looks": 9,
+       "why": "Rat with reflection in water"
+      }
+     ]
+    },
+    "Stretch": {
+     "q": "rat pulling hair",
+     "Pixabay": [
+      {
+       "url": "https://pixabay.com/get/g4890b399bf61515158ac087a3d41707477b2c7a84721b13367f481adf8473fba409ca807c1177105ae2499027c4a189c4066896de9c420ce92094a17984dd615_1280.jpg",
+       "thumb": "https://pixabay.com/get/gaa7d08142761945e638e0e41ee7b2a714771a07c0fc23995ef96f41b21a790a7f8821ceebe0342c29dd67a9f903de5e3aa2197cad81b53b73f689ad4d8369f24_640.jpg",
+       "domain": "pixabay.com",
+       "title": "rat, pet, desktop backgrounds, wallpaper 4k, animal, adorable, box, free background, windows wallpaper, 4k wallpaper 1920x1080, 4k wallpaper, full hd wallpaper, cool backgrounds, beautiful wallpaper, hd wallpaper, color, nature, wallpaper hd, cute, close-up, laptop wallpaper, free wallpaper, mac wallpaper, background",
+       "match": 0,
+       "looks": 9,
+       "why": "rat, no hair-pulling"
+      },
+      {
+       "url": "https://pixabay.com/get/g709a214cefd993534a069a43906cfe4e5ec254f4c2fdba3a0a9aa6b64e0cf766b6c5c1e445e0f8a9d6f98cd1c8636e3be7855ab011b8f6365a8051f6c50964c7_1280.jpg",
+       "thumb": "https://pixabay.com/get/g0110e269d0843384900b18982757f7c3a369042d0a24fbe3789eae456d104a48e3a1eff18cd10f2d055273910cf841de1a983f9453e8fc191e72940ef46b8c3c_640.jpg",
+       "domain": "pixabay.com",
+       "title": "croatia, golden horn beach, sea, sand bar, aerial view, beach, nature, sand, ocean, croatia, croatia, croatia, sea, sea, sea, sea, sea, aerial view, aerial view, beach, sand, sand, ocean",
+       "match": 0,
+       "looks": 9,
+       "why": "aerial beach, no rat"
+      },
+      {
+       "url": "https://pixabay.com/get/g482cdbe83d3f96deeb8f808d8fc64e89b1e9da2866c66b08bb7d09a880236e6a3cb3e649ff1210af96dca655159e05574bc74daa31d006e7f5a7d859068eecfb_1280.jpg",
+       "thumb": "https://pixabay.com/get/g148e80e5d6fef2ee501c237454d240ff3974ebfb437bc56cdc9e0493f9b17de1ce2d5a5ba41dbafdd094ebcab437043dd667640600b0868a7f573825ae376cf8_640.jpg",
+       "domain": "pixabay.com",
+       "title": "rat, rodent, brown rat, wild rat, mammal, animal, wildlife, close-up, fur, whisker, tail, pink ear, brown fur, forest floor, ground, soil, leaf litter, twig, nature, outdoors",
+       "match": 0,
+       "looks": 8,
+       "why": "rat foraging, not pulling hair"
+      }
+     ],
+     "Wikimedia Commons": [],
+     "Serper, free-to-use sites only": []
+    }
+   },
+   "pick": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Brown_rat_%28Rattus_norvegicus%29_Drenthe_2.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+    "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4Dz4KcKUmvh1ScKFI5Ly073bLs1khFQoxaKL6_1-QRQ&s=10",
+    "domain": "en.wikipedia.org",
+    "title": "Rattus - Wikipedia",
+    "match": 10,
+    "looks": 9,
+    "why": "Rat with reflection in water",
+    "from": "Safe"
+   },
+   "timingsMs": {
+    "writeSearches": 617,
+    "searchAndFetch": 2974,
+    "judge": 3350,
+    "total": 6941
+   }
+  },
+  {
+   "claim": "Tequila keeps you young",
+   "liveImage": "https://imright.com/article-images/tequila-keeps-you-young-60d29760/hero.webp",
+   "searches": {
+    "safe": "tequila",
+    "stretch": "tequila fountain of youth"
+   },
+   "cells": {
+    "Safe": {
+     "q": "tequila",
+     "Pixabay": [
+      {
+       "url": "https://pixabay.com/get/gfeeeded57bee4c38695fad08bb69de951387e044cf84fab31b2a067d517e0f3dfb6402df36906b74be20f8151915b16244f6e6c39725d9d975b30b916e9e7db8_1280.jpg",
+       "thumb": "https://pixabay.com/get/g5b0bac110fcc67923bc5fe854db4b5f832a299e98d715a0d13cebb7218f6de8a0396d989b13d1d40b46fccef1197029d8cdb924d763d818aaac521a1a96453f7_640.jpg",
+       "domain": "pixabay.com",
+       "title": "bar, bottle, liquor, spirit, whiskey, vodka, tequila, gin, rum, cocktail, drink, beverage, pub, counter, shelf, glassware, interior, nightlife, restaurant, mixology",
+       "match": 5,
+       "looks": 7,
+       "why": "Bar bottles, not clearly tequila."
+      },
+      {
+       "url": "https://pixabay.com/get/g53f21ccea529b0be8cdea64f61e5a0e301893a1eb5c073cf16a124a1cb28428cf8895ba73aaf0a45ae3644a0024776f8ac17241dee57597493d681fa3d56fd63_1280.jpg",
+       "thumb": "https://pixabay.com/get/gd8e93a232f9ad1713a351365642e460607c68a754dbc02ffcc7c04ee7109e8d24a144cb97a66d22408de6d4d06a674bd1a73720a0f129a7713bb64adc8aeb6c8_640.jpg",
+       "domain": "pixabay.com",
+       "title": "margarita, cocktail, blue, drink, beverage, glass, ice, lime, salt-rim, alcohol, liquor, refreshment, bar, tropical, cold, frozen, mixed-drink, tequila, closeup, garnish",
+       "match": 3,
+       "looks": 9,
+       "why": "Blue cocktail, not tequila bottle."
+      },
+      {
+       "url": "https://pixabay.com/get/g1212c3f63aeb5a921162685c09e22462757d37bb79ad4acc6ded89a6f0926f7b3471c6258cc04cd3288a690643dd202bd0e80773563591c3c1b03e3818b858d2_1280.jpg",
+       "thumb": "https://pixabay.com/get/g31d487ae518c0fe1d34c1cb993cc7b4dd5aadb6c5d89ebaa2b3954442168289a4724c8935f66fb78ab20a73598e798731f24a16f332d1919aaf0de8ea74a4a4c_640.jpg",
+       "domain": "pixabay.com",
+       "title": "bottles, alcohol, drinks, bar, liquor, beverages, mixed drinks, cocktails, alcohol bottles, glass bottles, alcoholic drinks, alcoholic beverages, shelf, restaurant, alcohol, alcohol, alcohol, alcohol, alcohol, bar, liquor",
+       "match": 7,
+       "looks": 8,
+       "why": "Clear spirit bottles, some labeled tequila."
+      }
+     ],
+     "Wikimedia Commons": [
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Tequilas.JPG/1280px-Tequilas.JPG?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5DLlvgl5YtpvFIl-NgpLaWNxey6MDn53pitojAcdg7A&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Tequilas.JPG - Wikimedia Commons",
+       "match": 9,
+       "looks": 6,
+       "why": "Multiple tequila bottles grouped."
+      },
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Tequila_Corralejo_100ml_%28Blanco%2C_Anejo%2C_and_Reposado%29%2C_Mexico%2C_2026-03-30.jpg/960px-Tequila_Corralejo_100ml_%28Blanco%2C_Anejo%2C_and_Reposado%29%2C_Mexico%2C_2026-03-30.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAjSBcKjdhs1SrlBKPWwkWcJNg9-R2kqKrwiGZk1Mr3g&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "Category:Tequila Corralejo - Wikimedia Commons",
+       "match": 10,
+       "looks": 8,
+       "why": "Three labeled tequila bottles, clear."
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/15-09-26-RalfR-WLC-0244.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSTg8ZUpZVAXDEUGJM_iUDCY6ipvs0WUhJj6oFDIOu-w&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:15-09-26-RalfR-WLC-0244.jpg - Wikimedia Commons",
+       "match": 8,
+       "looks": 7,
+       "why": "Tequila bottles with glasses, obvious."
+      }
+     ],
+     "Serper, free-to-use sites only": [
+      {
+       "url": "https://images.pexels.com/photos/29829433/pexels-photo-29829433.jpeg?cs=srgb&dl=pexels-monty-29829433.jpg&fm=jpg",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLqOj2KKoidQ8g4xs5wyn0i9y6bb7CUKJo10DK5cRi7A&s=10",
+       "domain": "www.pexels.com",
+       "title": "Tequila Bottle on Sandy Beach with Waves · Free Stock Photo",
+       "match": 10,
+       "looks": 9,
+       "why": "Don Julio bottle on beach, iconic."
+      },
+      {
+       "url": "https://images.pexels.com/photos/25858421/pexels-photo-25858421/free-photo-of-bottle-of-agave-alcohol.jpeg?cs=tinysrgb&dpr=1&w=500",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-_ZtKAULMGQccAKlnyT_tjmi2IdUIHOe13h_yG9lUgQ&s=10",
+       "domain": "www.pexels.com",
+       "title": "Tequila Photos, Download The BEST Free Tequila Stock Photos & HD Images",
+       "match": 2,
+       "looks": 8,
+       "why": "Mezcal bottle, not tequila."
+      },
+      {
+       "url": "https://images.pexels.com/photos/19567689/pexels-photo-19567689/free-photo-of-bottles-of-expensive-alcohol.jpeg?cs=tinysrgb&dpr=1&w=500",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwrXIUx0KRghuonsbc4rhHgPu2k-RK71nteE-Ve_Porg&s=10",
+       "domain": "www.pexels.com",
+       "title": "Tequila Bottle Photos, Download The BEST Free Tequila Bottle Stock Photos &  HD Images",
+       "match": 4,
+       "looks": 7,
+       "why": "Mixed spirits, some mezcal, not tequila."
+      }
+     ]
+    },
+    "Stretch": {
+     "q": "tequila fountain of youth",
+     "Pixabay": [
+      {
+       "url": "https://pixabay.com/get/gf1832bc0dc52dd5978c33c14fc0c4557908d9e52b3912f9eef69c275bff6cd50bbc498dde8dce97f7633c94740e5a145d1a7378162432e855ba5daab87920faf_1280.jpg",
+       "thumb": "https://pixabay.com/get/g45e1f2ad7d0674337abbca008a3f15ab1269901c501281744e713de4dac79f46f6731c400bdf0cf5b979e1f492f6596fe8abf2ce6c8badba3968e8c74fb0a243_640.jpg",
+       "domain": "pixabay.com",
+       "title": "bar, bottle, liquor, spirit, whiskey, vodka, tequila, gin, rum, cocktail, drink, beverage, pub, counter, shelf, glassware, interior, nightlife, restaurant, mixology",
+       "match": 2,
+       "looks": 8,
+       "why": "Bar bottles, no fountain or youth."
+      },
+      {
+       "url": "https://pixabay.com/get/g91015a501c0786ba1ceed2568626646e9a0c804307c5713d7cb85b4ff02e271d2e25f230323cf665888d62bf86f540a97e9727ee4771638756b57ea4272b4a0a_1280.jpg",
+       "thumb": "https://pixabay.com/get/g31802b0a93b94c1fdc8f1b87db2ba116affb4f96ca2cdfb5db8ebe0302a1450c02e6208f910cbbd4e5b4b64718fd8be47d08ffaf288e6c00e25e4c2b9e228474_640.jpg",
+       "domain": "pixabay.com",
+       "title": "margarita, cocktail, blue, drink, beverage, glass, ice, lime, salt-rim, alcohol, liquor, refreshment, bar, tropical, cold, frozen, mixed-drink, tequila, closeup, garnish",
+       "match": 7,
+       "looks": 9,
+       "why": "Blue margarita with lime, tequila vibe."
+      },
+      {
+       "url": "https://pixabay.com/get/g902881d8482bb8feac5efb3d6cb94be28d672ab5c77db8fa25f4ae8fdebaa6dae6892abf8d6e5207d32c7c1dd446d77d4f04a9aac8e0522551ecc87e09256c20_1280.jpg",
+       "thumb": "https://pixabay.com/get/g37526cf61b4872fd3f9e707b24398a9cdc1774631dfd7e60d9c880e8258a9d2985faebb9c7d3d479a94afb7ea4bf58a062e460e73e8dd5185536781952cd88fa_640.jpg",
+       "domain": "pixabay.com",
+       "title": "bottles, alcohol, drinks, bar, liquor, beverages, mixed drinks, cocktails, alcohol bottles, glass bottles, alcoholic drinks, alcoholic beverages, shelf, restaurant, alcohol, alcohol, alcohol, alcohol, alcohol, bar, liquor",
+       "match": 3,
+       "looks": 7,
+       "why": "Bottles on shelf, no fountain."
+      }
+     ],
+     "Wikimedia Commons": [],
+     "Serper, free-to-use sites only": [
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Lucas_Cranach_-_Der_Jungbrunnen_%28Gem%C3%A4ldegalerie_Berlin%29.jpg/250px-Lucas_Cranach_-_Der_Jungbrunnen_%28Gem%C3%A4ldegalerie_Berlin%29.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsmpuHb0W6JJUx8CcpXi_jxjN_EnCro3OkWK1WnVxd2w&s=10",
+       "domain": "en.wikipedia.org",
+       "title": "Fountain of Youth - Wikipedia",
+       "match": 0,
+       "looks": 4,
+       "why": "Painting, no tequila or fountain."
+      }
+     ]
+    }
+   },
+   "pick": {
+    "url": "https://pixabay.com/get/g91015a501c0786ba1ceed2568626646e9a0c804307c5713d7cb85b4ff02e271d2e25f230323cf665888d62bf86f540a97e9727ee4771638756b57ea4272b4a0a_1280.jpg",
+    "thumb": "https://pixabay.com/get/g31802b0a93b94c1fdc8f1b87db2ba116affb4f96ca2cdfb5db8ebe0302a1450c02e6208f910cbbd4e5b4b64718fd8be47d08ffaf288e6c00e25e4c2b9e228474_640.jpg",
+    "domain": "pixabay.com",
+    "title": "margarita, cocktail, blue, drink, beverage, glass, ice, lime, salt-rim, alcohol, liquor, refreshment, bar, tropical, cold, frozen, mixed-drink, tequila, closeup, garnish",
+    "match": 7,
+    "looks": 9,
+    "why": "Blue margarita with lime, tequila vibe.",
+    "from": "Stretch"
+   },
+   "timingsMs": {
+    "writeSearches": 562,
+    "searchAndFetch": 3532,
+    "judge": 3430,
+    "total": 7524
+   }
+  },
+  {
+   "claim": "Is the sky purple?",
+   "liveImage": "https://imright.com/article-images/is-the-sky-purple-32764b12/hero.webp",
+   "searches": {
+    "safe": "sky",
+    "stretch": "purple sky"
+   },
+   "cells": {
+    "Safe": {
+     "q": "sky",
+     "Pixabay": [
+      {
+       "url": "https://pixabay.com/get/g3a5ba24943bdf0e9abd92fb3f03ff68e3aa2d36510c2f885661387a0e36a086841212ec428f7ec032587062359a2f61c0f2e65bdd27fbffd7759faf0ef5dca4a_1280.jpg",
+       "thumb": "https://pixabay.com/get/g1d215aa6538b39af172af17bc38780ca95745639b3477841697fce3563b4a6f6c616af1c7048891e7e8265ad31e76928c652c540ae6bf40a9b8e665b1fad9c52_640.jpg",
+       "domain": "pixabay.com",
+       "title": "cloud, sky, blue-sky, cloudscape, cumulus, white-cloud, weather, atmosphere, daylight, nature, outdoor, fluffy, dramatic-sky, summer, background, copy-space",
+       "match": 10,
+       "looks": 8,
+       "why": "Vivid white clouds against bright blue sky"
+      },
+      {
+       "url": "https://pixabay.com/get/gd88c5afc7b714f2ad72d89f24b59849e605b2a283e5769bbb41d18823cb76f0a15d7792a428e5b5a575de48819afa2c1f3546e1d48475722f04c046165bcca25_1280.jpg",
+       "thumb": "https://pixabay.com/get/ge23e38dac10658b905887cd2da80ef6560f7190b08cd7ee1ab48e5a80cb6dbbdc849debce8888c24f934bbe54b73aa7d757ec2835e869b1208aa81df36015070_640.jpg",
+       "domain": "pixabay.com",
+       "title": "aurora, aurora-borealis, northern-light, night-sky, starry-sky, snow, snowfield, winter, arctic, landscape, mountain, frozen, cold, nature, sky, green, blue, wilderness, polar, scenic",
+       "match": 10,
+       "looks": 9,
+       "why": "Dramatic green aurora over snowy landscape"
+      },
+      {
+       "url": "https://pixabay.com/get/gb7f0adb1030a07a339189ecc0140a9b637108c425b0354051bbfe8aa5dc10fddf7c1c198fce7ad3e4e5dde52d2629946c8fa1d7e4963022ab2c86a073bd5868d_1280.jpg",
+       "thumb": "https://pixabay.com/get/ga73cab2a894d24f48cccea492b9e3c87999f45a2b2b3eb5a83b1f14805983f9fa8e4d74301f95110456bb0218fdf1650b8ad7af73b9c4fd62dad25637dff2b4e_640.jpg",
+       "domain": "pixabay.com",
+       "title": "pink clouds, pink, clouds, free wallpaper, hd wallpaper, 4k wallpaper, beautiful wallpaper, heaven, wallpaper hd, nature, summer, cool backgrounds, dawn, full hd wallpaper, sunrise, desktop backgrounds, beauty, free background, 4k wallpaper 1920x1080, template, background, wallpaper 4k, laptop wallpaper, mac wallpaper, windows wallpaper, euro summer contest, Rülzheim, Rhineland-Palatinate, Germany",
+       "match": 10,
+       "looks": 7,
+       "why": "Soft pink and purple sunset clouds"
+      }
+     ],
+     "Wikimedia Commons": [
+      {
+       "url": "https://live.staticflickr.com/4325/35972569256_54cdb13745_o.jpg",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbn9Ta1Qp_OfQfP1BPuxI9oaOHDL28Y2zhMtFfexDEFw&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:July night sky (35972569256).jpg - Wikimedia Commons",
+       "match": 10,
+       "looks": 9,
+       "why": "Stunning Milky Way with tree silhouette"
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Beautiful_sky_before_sunrise.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS44LHP5esWbu4dhw0Su-2cOevKtT8VSM-BrcB-B1sd4Q&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Beautiful sky before sunrise.jpg - Wikimedia Commons",
+       "match": 10,
+       "looks": 8,
+       "why": "Gradient twilight sky with city glow"
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Sky_over_Munich_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSib0-oDKPjplsx--d8gZRUCXNoojJW1zVvVFtQrfn2jg&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "Sky - Wikimedia Commons",
+       "match": 10,
+       "looks": 6,
+       "why": "Pale crescent moon in blue sky"
+      }
+     ],
+     "Serper, free-to-use sites only": [
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/July_night_sky_%2835972569256%29.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4-6Syv-SzUX6u1ZXqSE17FGfmJWxgSLSpa1SCID2dCg&s",
+       "domain": "en.wikipedia.org",
+       "title": "Sky - Wikipedia",
+       "match": 10,
+       "looks": 9,
+       "why": "Milky Way and tree, vivid colors"
+      },
+      {
+       "url": "https://images.pexels.com/photos/31303146/pexels-photo-31303146.jpeg",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxyW_A4tzxlKHLcmkH5sYLN4eZFcAGcPSkZPQPa0wiMQ&s=10",
+       "domain": "www.pexels.com",
+       "title": "60,000+ Best Sky Images · 100% Free Download · Pexels Stock Photos",
+       "match": 10,
+       "looks": 7,
+       "why": "Blue sky above rooftops and town"
+      },
+      {
+       "url": "https://images.pexels.com/photos/29355703/pexels-photo-29355703.jpeg?cs=srgb&dl=pexels-larissafarber-29355703.jpg&fm=jpg",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYuItlIdVQoxUUGdE3b78Wyyw-oYs8ghKdxbmNcXs-0w&s=10",
+       "domain": "www.pexels.com",
+       "title": "Dramatic Sky Photos, Download The BEST Free Dramatic Sky Stock Photos & HD  Images",
+       "match": 10,
+       "looks": 8,
+       "why": "Warm sunset clouds with golden light"
+      }
+     ]
+    },
+    "Stretch": {
+     "q": "purple sky",
+     "Pixabay": [
+      {
+       "url": "https://pixabay.com/get/g80ac5626c5e9e08b44cb96c15896d0538b7b577cbaf169f629378daf8e4c9c828b547b8457f1642707935b5fd7e8741f79457c3d4a591bd24afbf0e2ec02e3d0_1280.png",
+       "thumb": "https://pixabay.com/get/g84d135d926c26d29fed1f422d41153c0e2bc59cf633d9a551f5912a20439bf7cc553a1fe53c9c8216082e1f6fbe749200c0bf20b609cf7dad7c63911285af4c1_640.png",
+       "domain": "pixabay.com",
+       "title": "mountain, snow, peak, fjord, water, twilight, sunset, dusk, moon, sky, pink-sky, purple-sky, winter, landscape, wilderness, alpine, rugged, snow-capped, nature, panorama",
+       "match": 2,
+       "looks": 8,
+       "why": "Pink-purple sky over mountains, no purple clouds"
+      },
+      {
+       "url": "https://pixabay.com/get/ga2be61dbd5422ed8c8bdeb1fcb2c9d52dc1a7ab2f0de29401f72c7eab596aeb966e8a6118c0c5659725f9b3516b26c1134b13c77e3daedbde18ae578997de333_1280.jpg",
+       "thumb": "https://pixabay.com/get/g9bdffc07babab07f0e1ab23754bfab2a01ddeab18e294a2fdd578cd497a18089cb4973433f10422ac74a2323c874093d7b34f18740a2fe91504d8616677e1971_640.jpg",
+       "domain": "pixabay.com",
+       "title": "astrophotography, astronomy, Milky Way, star, night sky, Mount Damavand, Iran, mountain, volcano, galaxy, cosmos, universe, landscape, stargazing, celestial, wilderness, dark sky, blue, purple, nature",
+       "match": 1,
+       "looks": 9,
+       "why": "Starry night with faint purple Milky Way"
+      },
+      {
+       "url": "https://pixabay.com/get/g9727fc5db0360096e4be1dab58c1b3486876de882f100912d6e5a72204aaf0c3da2cb29a3339e3c3da4d258767400fa4c9b60bd4635f71a40db95c6db53a2b2a_1280.jpg",
+       "thumb": "https://pixabay.com/get/ge3a7fb132d0e12ef6baab57ee8af72123c34c9e5f0be1be4bb76fb937215b30ac6828f319641ce5a0222cc8b95790369d2095ecddc4243f9a25c297a1083f083_640.jpg",
+       "domain": "pixabay.com",
+       "title": "milky-way, galaxy, star, night, night-sky, starry-sky, cosmos, space, astronomy, astrophotography, universe, nebula, constellation, deep-space, celestial, starlight, outer-space, dark, blue, purple",
+       "match": 4,
+       "looks": 7,
+       "why": "Milky Way shows purple but sky mostly dark"
+      }
+     ],
+     "Wikimedia Commons": [
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Purple_and_pink_cloudy_sky_%28Unsplash%29.jpg/3840px-Purple_and_pink_cloudy_sky_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMBZVbKFkapZ0F6sgPscV9V8WoY3zHY_jV3M3mWnijrA&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Purple and pink cloudy sky (Unsplash).jpg - Wikimedia Commons",
+       "match": 9,
+       "looks": 8,
+       "why": "Vivid purple-pink clouds fill the frame"
+      },
+      {
+       "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Pink_purple_sky_clouds.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGlOOiE2EZSq2UzzMhukBemW8DwQhn18Wvy702i3WUnQ&s=10",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Pink purple sky clouds.jpg - Wikimedia Commons",
+       "match": 8,
+       "looks": 7,
+       "why": "Bright purple-pink sunset sky over houses"
+      },
+      {
+       "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Purple_Sky_%282779915114%29.jpg/1280px-Purple_Sky_%282779915114%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFN2WQov4A-h5MXmZ--mPO-FkApq1yFtXRZEeUK4Xt8g&s",
+       "domain": "commons.wikimedia.org",
+       "title": "File:Purple Sky (2779915114).jpg - Wikimedia Commons",
+       "match": 7,
+       "looks": 6,
+       "why": "Dark purple-pink clouds, low contrast"
+      }
+     ],
+     "Serper, free-to-use sites only": [
+      {
+       "url": "https://images.pexels.com/videos/30362373/sunset-30362373.jpeg?cs=tinysrgb&dpr=1&w=500",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0f5RQWepJ5-bFQ56a9cr5I0ylhE0zKJZ59aW9Zd2q4Q&s=10",
+       "domain": "www.pexels.com",
+       "title": "Purple Sky Videos, Download The BEST Free 4k Stock Video Footage & Purple  Sky HD Video Clips",
+       "match": 9,
+       "looks": 8,
+       "why": "Strong purple-pink-orange sunset clouds"
+      },
+      {
+       "url": "https://images.pexels.com/photos/14617608/pexels-photo-14617608.jpeg",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT78xhXI2YSFIQtaHpvaoUsi5b0TCn13AimOD2-n1fByA&s=10",
+       "domain": "www.pexels.com",
+       "title": "Purple Sky Photos, Download The BEST Free Purple Sky Stock Photos & HD  Images",
+       "match": 8,
+       "looks": 7,
+       "why": "Purple-pink clouds with sunset glow"
+      },
+      {
+       "url": "https://images.pexels.com/photos/4382898/pexels-photo-4382898.jpeg",
+       "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNBxaslDJJTNXgAvTEFaIJxafHaknNNsh5T4EEAEU0Hw&s=10",
+       "domain": "www.pexels.com",
+       "title": "Lightning on a Purple Sky · Free Stock Photo",
+       "match": 0,
+       "looks": 9,
+       "why": "Lightning, no purple sky visible"
+      }
+     ]
+    }
+   },
+   "pick": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Purple_and_pink_cloudy_sky_%28Unsplash%29.jpg/3840px-Purple_and_pink_cloudy_sky_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+    "thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMBZVbKFkapZ0F6sgPscV9V8WoY3zHY_jV3M3mWnijrA&s=10",
+    "domain": "commons.wikimedia.org",
+    "title": "File:Purple and pink cloudy sky (Unsplash).jpg - Wikimedia Commons",
+    "match": 9,
+    "looks": 8,
+    "why": "Vivid purple-pink clouds fill the frame",
+    "from": "Stretch"
+   },
+   "timingsMs": {
+    "writeSearches": 581,
+    "searchAndFetch": 3723,
+    "judge": 3925,
+    "total": 8229
+   }
+  }
+ ]
+}
