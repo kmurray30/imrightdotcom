@@ -231,3 +231,42 @@ test.describe('Home page: idea-input form', () => {
     await expect(page.locator('.site-header').getByText('imright.com')).toBeVisible();
   });
 });
+
+test.describe('Home title', () => {
+  test.use({ hasTouch: true });
+
+  test('types itself out once: not again on a tap, a hover, or coming back to the page', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.titleRuns = 0;
+      let typing = false;
+      new MutationObserver(() => {
+        const now = Boolean(document.querySelector('.tagline.is-scrambling'));
+        if (now && !typing) window.titleRuns += 1;
+        typing = now;
+      }).observe(document, { subtree: true, childList: true, attributes: true });
+    });
+    await page.goto('/');
+    const title = page.locator('.hero .tagline');
+    const runs = () => page.evaluate(() => window.titleRuns);
+    await expect.poll(runs).toBe(1);
+    await expect(title).not.toHaveClass(/is-scrambling/);
+    await expect(title).toHaveText("State any belief. We'll prove you right.");
+
+    await title.tap();
+    await page.mouse.move(0, 0);
+    await title.hover();
+    await page.waitForTimeout(300);
+    expect(await runs()).toBe(1);
+
+    // Away and back inside the app.
+    await page.evaluate(() => {
+      history.pushState({}, '', '/bookmarks');
+      dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await expect(title).toHaveCount(0);
+    await page.goBack();
+    await expect(title).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(await runs()).toBe(1);
+  });
+});

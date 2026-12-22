@@ -12,7 +12,7 @@ import { GLITCH, prefersReducedMotion, randomGlyph } from './glitchText.js';
  * Props: text; delay (ms before the first letter); waiting (hold every letter
  * back until it turns false, e.g. until the line above is done); onDone;
  * onTick (called as letters flicker, at most every GLITCH.tickMs, e.g. for a
- * sound); replayKey (change it to play again); stepMs, scrambleMinMs,
+ * sound); stepMs, scrambleMinMs,
  * scrambleMaxMs (default: the shared timings). Timings: GLITCH in
  * glitchText.js, shared with every other glitch-text effect. */
 
@@ -22,7 +22,6 @@ export function ScrambleText({
   waiting = false,
   onDone,
   onTick,
-  replayKey = 0,
   stepMs = GLITCH.typeStepMs,
   scrambleMinMs = GLITCH.scrambleMinMs,
   scrambleMaxMs = GLITCH.scrambleMaxMs,
@@ -88,7 +87,7 @@ export function ScrambleText({
     setFrame(chars.map((ch) => ({ ch, state: ch === ' ' ? 'set' : 'hidden' })));
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [text, delay, waiting, replayKey, stepMs, scrambleMinMs, scrambleMaxMs]);
+  }, [text, delay, waiting, stepMs, scrambleMinMs, scrambleMaxMs]);
 
   if (!frame) return text;
   return (
