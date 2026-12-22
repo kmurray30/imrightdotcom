@@ -26,5 +26,9 @@
   "venice:glm-5-3-flash-uncensored": {
     "input_per_million": 0.0825,
     "output_per_million": 0.275
+  },
+  "venice:deepseek-v4-1-flash-uncensored": {
+    "input_per_million": 0.165,
+    "output_per_million": 0.66
   }
 }
