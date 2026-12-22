@@ -244,7 +244,7 @@ export function startRetitle(article) {
     .catch((error) => {
       const code = error.code ?? error.message;
       finish(key, {
-        error: code === 'no_headline' ? 'The model wouldn’t write a title for this one. The old title stays.' : `Could not write a new title: ${code}`,
+        error: code === 'no_headline' ? 'Our headline desk came back empty-handed this time. The old title stays; try again.' : `Could not write a new title: ${code}`,
       });
     });
   return key;

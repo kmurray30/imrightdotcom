@@ -9,7 +9,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { callGrokJson } from '../../../lib/grok.js';
 import { asText } from '../../../lib/as-text.js';
-import { headlineModel } from '../../../lib/llm-models.js';
+import { fallbackModels, headlineModel } from '../../../lib/llm-models.js';
 import { testimonyLines } from '../../../lib/testimony.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -37,7 +37,12 @@ function articleText(article, topic, testimony) {
 }
 
 // The model talking to us instead of writing one ("I can't write a headline that..."): not a headline.
-export const REFUSAL = /^(?:i\b|i'm\b|i’m\b|sorry\b|as an ai\b|unfortunately\b)|\b(?:i can(?:'|’)?t|i cannot|i won(?:'|’)t|i will not|i'm not able|i’m not able|i am not able|unable to)\b|\bheadline\b/i;
+// A refusal or a note about the task, not a headline. Only phrases a model uses to decline or to
+// talk about its answer: a headline may well start with "I" ("I Was Right About Cereal") or
+// contain the word "headline", and those used to be thrown away (the "model wouldn't write a
+// title" error).
+export const REFUSAL =
+  /^(?:sorry\b|i'm sorry|i’m sorry|i am sorry|as an ai\b|unfortunately,? i\b|here(?:'s| is| are) (?:a|an|the|your|some)\b)|\b(?:i can(?:'|’)?t|i cannot|i won(?:'|’)t|i will not|i'm not able|i’m not able|i am not able|i'm unable|i’m unable|i am unable)\b/i;
 
 /** A usable headline from the model's answer, or null: one line of text, without wrapping quotes. */
 export function cleanHeadline(value) {
@@ -61,17 +66,26 @@ export async function writeHeadline(article, topic, options = {}) {
     { role: 'system', content: SYSTEM_PROMPT },
     { role: 'user', content: articleText(article, topic, options.testimony) },
   ];
-  const { parsed, rawContent } = await callGrokJson(messages, {
-    model: options.model ?? headlineModel(),
-    reasoning_effort: REASONING_EFFORT,
-    response_format: { type: 'json_object' },
-    callerName: 'headline_writer',
-    timeoutMs: TIMEOUT_MS,
-    maxTransportRetries: 1,
-    maxRetries: 2,
-  });
-  options.onRawCapture?.({ rawInput: messages, rawOutput: rawContent });
-  return cleanHeadline(parsed?.headline);
+  // An answer without a usable headline (a refusal, two lines, too long) gets a second try on the
+  // next model in the chain, before giving up.
+  const first = options.model ?? headlineModel();
+  const second = fallbackModels().find((model) => model !== first);
+  for (const model of [first, second].filter(Boolean)) {
+    const { parsed, rawContent } = await callGrokJson(messages, {
+      model,
+      reasoning_effort: REASONING_EFFORT,
+      response_format: { type: 'json_object' },
+      callerName: 'headline_writer',
+      timeoutMs: TIMEOUT_MS,
+      maxTransportRetries: 1,
+      maxRetries: 2,
+    });
+    options.onRawCapture?.({ rawInput: messages, rawOutput: rawContent });
+    const headline = cleanHeadline(parsed?.headline);
+    if (headline) return headline;
+    console.warn(`[headline_writer] no usable headline from ${model}:`, String(parsed?.headline ?? rawContent).slice(0, 120));
+  }
+  return null;
 }
 
 /** The article with its new headline; the one it came with is kept as original_headline. */
