@@ -18,13 +18,40 @@ const PAUSED_RETRY_MS = 400;
 // After the home title finishes typing, before the first example starts.
 const START_BEAT_MS = 500;
 
-function shuffle(array) {
-  const result = array.slice();
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
+// The examples already shown, kept across visits so every example comes up
+// once before any repeats (a fresh shuffle on each page load felt random).
+const SEEN_KEY = 'imright-examples-seen';
+
+function readSeen() {
+  try {
+    const list = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]');
+    return Array.isArray(list) ? list.filter((item) => typeof item === 'string') : [];
+  } catch {
+    return [];
   }
-  return result;
+}
+
+function writeSeen(list) {
+  try {
+    localStorage.setItem(SEEN_KEY, JSON.stringify(list));
+  } catch {
+    // Storage unavailable: repeats can come sooner, nothing breaks.
+  }
+}
+
+/** A random example not shown yet; once all have been, the round starts again
+ * (never with the one just shown). */
+export function pickUnseen(suggestions, seen, random = Math.random) {
+  const seenSet = new Set(seen);
+  let pool = suggestions.filter((item) => !seenSet.has(item));
+  let nextSeen = seen.filter((item) => suggestions.includes(item));
+  if (pool.length === 0) {
+    const last = seen[seen.length - 1];
+    pool = suggestions.length > 1 ? suggestions.filter((item) => item !== last) : suggestions;
+    nextSeen = [];
+  }
+  const pick = pool[Math.floor(random() * pool.length)];
+  return { pick, seen: [...nextSeen, pick] };
 }
 
 // Fetches a config text file and returns its non-comment, non-blank lines.
@@ -42,7 +69,8 @@ async function fetchConfigLines(url) {
  * Cycles the belief input's placeholder overlay through a pool of example
  * beliefs, fetched from PLACEHOLDER_SUGGESTIONS_URL: types one out, holds,
  * backspaces it, then moves to the next — in random order with no repeats
- * until the whole pool has been shown once.
+ * until the whole pool has been shown once, counted across visits (SEEN_KEY).
+ * It stops while the input is off screen or the tab hidden.
  *
  * Ported from index.html's pre-React-rewrite landing page (see that file's
  * git history). Renders straight into the DOM via overlayRef rather than
@@ -83,7 +111,15 @@ export function useAnimatedPlaceholder(overlayRef, isPaused, holdStart = false) 
     let timeoutId = null;
     let suggestions = FALLBACK_PLACEHOLDER_SUGGESTIONS;
     let speedMultiplier = 1;
-    let queue = [];
+    // Off screen (scrolled away, or the tab hidden): no typing and no key sounds.
+    let onScreen = true;
+    const observer =
+      typeof IntersectionObserver === 'function' && overlayRef.current
+        ? new IntersectionObserver(([entry]) => {
+            onScreen = entry.isIntersecting;
+          })
+        : null;
+    if (observer) observer.observe(overlayRef.current);
 
     function schedule(fn, delay) {
       timeoutId = setTimeout(fn, delay);
@@ -105,12 +141,13 @@ export function useAnimatedPlaceholder(overlayRef, isPaused, holdStart = false) 
     }
 
     function nextSuggestion() {
-      if (queue.length === 0) queue = shuffle(suggestions);
-      return queue.shift();
+      const { pick, seen } = pickUnseen(suggestions, readSeen());
+      writeSeen(seen);
+      return pick;
     }
 
     function canAnimate() {
-      return !cancelled && !isPausedRef.current;
+      return !cancelled && !isPausedRef.current && onScreen && !document.hidden;
     }
 
     function runAnimation() {
@@ -195,13 +232,13 @@ export function useAnimatedPlaceholder(overlayRef, isPaused, holdStart = false) 
     async function loadAndStart() {
       await Promise.all([loadSuggestions(), loadSpeed()]);
       if (cancelled) return;
-      queue = shuffle(suggestions);
       startWhenReleased(false);
     }
     loadAndStart();
 
     return () => {
       cancelled = true;
+      observer?.disconnect();
       if (timeoutId) clearTimeout(timeoutId);
       clearOverlayText();
     };

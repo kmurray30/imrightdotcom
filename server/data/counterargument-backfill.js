@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import { canCallLlm } from '../../lib/llm-models.js';
 import { getDb } from '../db/index.js';
 import { runWithInteractionContext } from '../../lib/interaction-context.js';
 import { generateCounterarguments } from '../../pipeline/stages/counterarguer/index.js';
@@ -21,7 +22,7 @@ let stopping = false;
 
 /** Whether the backfill can run here: it needs the writer model's key. */
 export function canBackfillCounterarguments() {
-  return Boolean(process.env.XAI_API_KEY?.trim());
+  return canCallLlm();
 }
 
 /** Stops after the articles in progress (shutdown). */

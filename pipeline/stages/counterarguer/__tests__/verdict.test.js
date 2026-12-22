@@ -16,3 +16,10 @@ test('anything else is an ordinary alert', () => {
   });
   assert.deepEqual(toCounterargument({ type: 'Strawman', blurb: 'b', analysis: 'a' }), { type: 'Strawman', blurb: 'b', analysis: 'a' });
 });
+
+test('repeated labels are spotted; all-clear alerts and blanks are ignored', async () => {
+  const { hasRepeatedTypes } = await import('../index.js');
+  const a = (type, verdict) => ({ type, blurb: 'b', analysis: 'a', ...(verdict && { verdict }) });
+  assert.equal(hasRepeatedTypes([a('Strawman'), a('strawman ')]), true);
+  assert.equal(hasRepeatedTypes([a('Strawman'), a('Cherry-Picking'), a('', 'clean'), a('', 'clean')]), false);
+});

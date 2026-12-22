@@ -5,6 +5,7 @@
  * tracks each article's re-run, so a restart resumes where it stopped.
  */
 
+import { canCallLlm } from '../../lib/llm-models.js';
 import crypto from 'crypto';
 import { sql } from 'drizzle-orm';
 import { getDb } from '../db/index.js';
@@ -37,7 +38,7 @@ export function stopReruns() {
 
 /** Whether re-runs can happen here: they need the writer model's key. */
 export function canRerun() {
-  return Boolean(process.env.XAI_API_KEY?.trim());
+  return canCallLlm();
 }
 
 /** The listed public articles this batch has not re-run yet, most liked first. */

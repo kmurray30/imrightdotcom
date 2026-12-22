@@ -7,6 +7,7 @@ Rules:
 - Each search query is factoid-specific: we are searching for citations to things we already know. No broad exploratory fishing.
 - Prefer known-to-be-true facts (e.g. "Russia military dolphins") over speculative correlations (e.g. "squirrel populations near Russian embassies").
 - Avoid weak or superficial analogies (e.g. "squirrels move fast like spies")—the argument must be compelling and the queries must find each piece of evidence separately.
+- Every argument must push the claim at the FULL strength the user stated it. For "the sky is purple", argue the sky IS purple, not that purple skies sometimes happen. Never argue a softer, more defensible version.
 - Keep arguments short and simple. Aim for 5–10.
 - Keep the number of search queries minimal. Ideally 1-2
 

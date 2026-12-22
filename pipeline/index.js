@@ -18,6 +18,7 @@ import {
   getTokenUsage,
   resetTokenUsage,
   computeCost,
+  usageCost,
 } from '../lib/grok.js';
 import { backfillImageEmbeddings } from '../lib/image-cache.js';
 import { log } from '../lib/observability.js';
@@ -157,7 +158,7 @@ export async function runPipeline(claim, options = {}) {
       inputTokens: usageAfter.inputTokens - usageBefore.inputTokens,
       outputTokens: usageAfter.outputTokens - usageBefore.outputTokens,
     };
-    const cost = computeCost(delta).totalCost;
+    const cost = usageCost({ ...delta, costUsd: (usageAfter.costUsd ?? 0) - (usageBefore.costUsd ?? 0) });
     const timeMs = performance.now() - start;
     const errorFields = error ? { error: error.message } : {};
     stageRows.push({ stage, name, ...delta, cost, timeMs, ...errorFields });
@@ -350,7 +351,7 @@ export async function runPipeline(claim, options = {}) {
       outputTokens: usage.outputTokens,
       inputCost: costs.inputCost,
       outputCost: costs.outputCost,
-      totalCost: costs.totalCost,
+      totalCost: usageCost(usage),
     },
   };
 }

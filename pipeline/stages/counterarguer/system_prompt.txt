@@ -14,6 +14,7 @@ Return strict JSON:
 
 Rules:
 - blurb (bs): it should hit like a slap. Specific, emphatic, a little rude, the thing a friend would yell across the room. Caps on one word for emphasis is good. No questions. Never copy the examples above: they show the tone, not the content.
+- type: name THIS section's specific mistake. Avoid catch-alls like 'Non Sequitur' or 'Strawman' when a more specific name fits (most of the time one does).
 - analysis: 90 words MAX. Every sentence earns its spot.
 - Swearing is fine in small doses (damn, hell, bullshit). Never at the reader's expense in a cruel way: you're the friend who cares.
 - No hacker or computer jargon in the blurb or analysis. Talk like a person.

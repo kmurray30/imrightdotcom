@@ -11,7 +11,7 @@ import { listPlaceholderSuggestionTexts } from '../data/placeholder-suggestions.
 import { recordSubmit, recordTimeToReady, recordInteractionStarted, recordInteractionComplete } from '../../lib/observability.js';
 import { checkRunAbuse, decideVerboseSampling } from '../auth/identity.js';
 import { runWithInteractionContext, setClaimText, getSummary, addTraceEvent } from '../../lib/interaction-context.js';
-import { computeCost } from '../../lib/grok.js';
+import { usageCost } from '../../lib/grok.js';
 import { resolveLinks } from '../data/link-cache.js';
 import { ensureOwner } from '../auth/accounts.js';
 import { createArticle, mergeArticleData, saveDebugData } from '../data/articles.js';
@@ -106,7 +106,7 @@ function startPipelineRun({ runId, ownerUserId, claim, visitorId, sessionId, tra
 
   function completeInteraction(success) {
     const summary = getSummary();
-    const costUsd = computeCost(summary.tokenUsage).totalCost;
+    const costUsd = usageCost(summary.tokenUsage);
     recordInteractionComplete({
       interactionId: summary.interactionId,
       visitorId: summary.visitorId,

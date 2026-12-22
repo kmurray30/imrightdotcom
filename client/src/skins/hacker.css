@@ -214,6 +214,17 @@
   color: var(--phosphor);
 }
 
+:root[data-skin='hacker'] .site-nav-toggle.is-icon {
+  border-color: transparent;
+  background: transparent;
+  filter: drop-shadow(0 0 4px rgba(0, 229, 255, 0.55));
+}
+
+:root[data-skin='hacker'] .site-nav-toggle.is-icon:hover:not(:disabled) {
+  background: rgba(0, 229, 255, 0.08);
+  border-color: transparent;
+}
+
 :root[data-skin='hacker'] .nav-toggle-avatar {
   border-radius: 0;
   background: var(--phosphor);

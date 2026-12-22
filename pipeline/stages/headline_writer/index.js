@@ -9,13 +9,13 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { callGrokJson } from '../../../lib/grok.js';
 import { asText } from '../../../lib/as-text.js';
+import { headlineModel } from '../../../lib/llm-models.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const SYSTEM_PROMPT = fs.readFileSync(path.join(__dirname, 'system_prompt.txt'), 'utf8').trim();
 
-/** The model that writes headlines, and how hard it thinks: low effort keeps it near 1 cent and ~10 s. */
-export const HEADLINE_MODEL = 'grok-4.7';
+/** How hard the headline model thinks (lib/llm-models.js picks the model): low keeps it quick. */
 const REASONING_EFFORT = 'low';
 // It runs while the images load, and the page waits for it: past this, the article keeps its own headline.
 const TIMEOUT_MS = 30_000;
@@ -60,7 +60,7 @@ export async function writeHeadline(article, topic, options = {}) {
     { role: 'user', content: articleText(article, topic) },
   ];
   const { parsed, rawContent } = await callGrokJson(messages, {
-    model: options.model ?? HEADLINE_MODEL,
+    model: options.model ?? headlineModel(),
     reasoning_effort: REASONING_EFFORT,
     response_format: { type: 'json_object' },
     callerName: 'headline_writer',

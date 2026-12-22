@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import { canCallLlm } from '../../lib/llm-models.js';
 import { getDb } from '../db/index.js';
 import { runWithInteractionContext } from '../../lib/interaction-context.js';
 import { writeHeadline, withHeadline, HEADLINE_VERSION, REFUSAL } from '../../pipeline/stages/headline_writer/index.js';
@@ -32,7 +33,7 @@ let stopping = false;
 
 /** Whether the backfill can run here: it needs the model's key. */
 export function canBackfillHeadlines() {
-  return Boolean(process.env.XAI_API_KEY?.trim());
+  return canCallLlm();
 }
 
 /** Stops after the articles in progress (shutdown). */

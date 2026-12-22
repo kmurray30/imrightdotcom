@@ -32,6 +32,47 @@ export function toCounterargument(parsed) {
   return item;
 }
 
+/** Lowercased type names, for comparing. */
+const typeKey = (item) => String(item?.type ?? '').trim().toLowerCase();
+
+/** True when two or more alerts (not the all-clear ones) name the same kind of error. */
+export function hasRepeatedTypes(items) {
+  const keys = items.filter((item) => item.verdict !== 'clean' && typeKey(item)).map(typeKey);
+  return new Set(keys).size < keys.length;
+}
+
+const DIVERSIFY_PROMPT = `You label the reasoning errors in a satire article's sections. Each section was checked on its own, so several ended up with the same label. Give each alert the name of ITS OWN error, so a reader scrolling the article sees a variety of different mistakes. Use names a reader may have heard of, 1-4 words, Title Case: Cherry-Picking, Misleading Numbers, Out of Context, Fake Expert, Appeal to Authority, Anecdote Is Not Data, Correlation Is Not Causation, False Analogy, Equivocation, Moving the Goalposts, Appeal to Nature, Unfalsifiable, Slippery Slope, Survivorship Bias, Texas Sharpshooter, Begging the Question, False Premise, Hasty Generalization, Just Asking Questions, Appeal to Tradition, Overreach, Right Idea, Bad Argument. No made-up names. No label may appear more than twice, and at most one label twice. Return JSON: {"types": ["...", ...]} with exactly one label per alert, in order.`;
+
+/**
+ * The sections are checked one at a time (all at once), so each call picks its label without
+ * knowing the others' and one page can end up saying "Strawman" six times. When labels repeat,
+ * one small extra call relabels them together. Changes `items` in place; on any failure the
+ * labels stay as they were.
+ */
+async function diversifyTypes(items, topic, options) {
+  if (!hasRepeatedTypes(items)) return;
+  const indexes = items.map((item, i) => i).filter((i) => items[i].verdict !== 'clean' && typeKey(items[i]));
+  const list = indexes.map((i, n) => `${n + 1}. [${items[i].type}] ${items[i].blurb}\n${String(items[i].analysis ?? '').slice(0, 400)}`).join('\n\n');
+  try {
+    const { parsed } = await callGrokJson(
+      [
+        { role: 'system', content: DIVERSIFY_PROMPT },
+        { role: 'user', content: `Claim: ${topic}\n\nAlerts:\n\n${list}` },
+      ],
+      { response_format: { type: 'json_object' }, callerName: 'counterarguer/labels', model: options.model, maxRetries: 2 }
+    );
+    const types = Array.isArray(parsed?.types) ? parsed.types.map((t) => asText(t).trim()) : [];
+    if (types.length !== indexes.length || types.some((t) => !t || t.length > 40)) return;
+    const repeats = (list) => list.length - new Set(list.map((t) => t.toLowerCase())).size;
+    if (repeats(types) >= repeats(indexes.map((i) => items[i].type))) return;
+    indexes.forEach((i, n) => {
+      items[i].type = types[n];
+    });
+  } catch (error) {
+    console.error(`Warning: counterarguer could not relabel repeated alerts: ${error.message}`);
+  }
+}
+
 /**
  * Generate counterarguments for each body section of the article.
  * Uses one Grok call per section to guarantee exactly N results, all made at once.
@@ -110,6 +151,8 @@ Return the JSON object described in your instructions: verdict, type, blurb and 
     rawOutputs.push(result.rawOutput);
     counterarguments.push(result.counterargument);
   }
+
+  await diversifyTypes(counterarguments, topic, options);
 
   options.onRawCapture?.({
     rawInput: { topic, sections: rawInputs },

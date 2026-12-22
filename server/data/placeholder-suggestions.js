@@ -30,6 +30,46 @@ const SEED_SUGGESTIONS = [
   'We have a finite number of heartbeats',
 ];
 
+// Added later, each batch once (by name): favourites from real user claims. An entry
+// already in the pool is skipped, and a batch never runs again, so deleting one from
+// /admin sticks.
+const ADDED_BATCHES = {
+  'user-favourites-2026-12': [
+    'Cereal is soup',
+    'Tequila keeps you young',
+    'Restaurants have rats controlling the chefs by pulling their hair',
+    'Zebras are just horses that have been painted',
+    'Cats lay eggs',
+    'Squidward is the greatest cartoon character',
+    'Pokémon Platinum is the greatest Pokémon game ever',
+    'Stars are just hallucinations',
+    'Every cell in your body has its own soul',
+    'The US government has bombs made out of bats',
+    'Humans once had six toes on each foot',
+    'Two spaces after a period is correct',
+    'Allergies are just people being wimps',
+    'The moon is made of cheese',
+  ],
+};
+
+async function addBatches(pool) {
+  await pool.query('CREATE TABLE IF NOT EXISTS placeholder_suggestion_batches (name TEXT PRIMARY KEY)');
+  for (const [name, texts] of Object.entries(ADDED_BATCHES)) {
+    const { rowCount } = await pool.query(
+      'INSERT INTO placeholder_suggestion_batches (name) VALUES ($1) ON CONFLICT DO NOTHING',
+      [name]
+    );
+    if (rowCount === 0) continue;
+    for (const text of texts) {
+      await pool.query(
+        `INSERT INTO placeholder_suggestions (text)
+         SELECT $1 WHERE NOT EXISTS (SELECT 1 FROM placeholder_suggestions WHERE lower(text) = lower($1))`,
+        [text]
+      );
+    }
+  }
+}
+
 let ensureTablePromise = null;
 
 async function seedIfEmpty(pool) {
@@ -53,6 +93,7 @@ function ensureTable() {
          )`
       )
       .then(() => seedIfEmpty(pool))
+      .then(() => addBatches(pool))
       .then(() => true)
       .catch((error) => {
         ensureTablePromise = null;

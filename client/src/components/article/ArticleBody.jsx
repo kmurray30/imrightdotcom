@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useAbTest } from '../../ab/abTests.js';
 import { ScrambleText } from '../ui/ScrambleText.jsx';
 import { GLITCH, decodeElement, prefersReducedMotion } from '../ui/glitchText.js';
 import { glitchTick } from '../../skins/crt/crtAudio.js';
@@ -73,10 +74,11 @@ const DECODE_SCROLLED_MS = 500;
  * scrambled glyphs and resolves as it scrolls into view (once). Blocks
  * already on screen are scrambled before the first paint and resolve in
  * turn. See decodeElement in glitchText.js. */
-function useDecodeOnScroll(articleRef, enabled, firstDelayMs = GLITCH.decodeFirstDelayMs) {
+function useDecodeOnScroll(articleRef, enabled, firstDelayMs = GLITCH.decodeFirstDelayMs, mode = 'scroll') {
   useLayoutEffect(() => {
     const root = articleRef.current;
     if (!enabled || !root || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return undefined;
+    if (mode === 'load') return decodeAllOnLoad(root, firstDelayMs);
     const started = new WeakSet();
     const cancels = [];
     const held = new Map(); // block -> release, while it waits scrambled
@@ -129,7 +131,23 @@ function useDecodeOnScroll(articleRef, enabled, firstDelayMs = GLITCH.decodeFirs
       timers.forEach((timer) => window.clearTimeout(timer));
       cancels.forEach((cancel) => cancel());
     };
-  }, [articleRef, enabled, firstDelayMs]);
+  }, [articleRef, enabled, firstDelayMs, mode]);
+}
+
+/** The A/B alternative (abTests.js articleDecode 'load'): the whole article
+ * decodes once as the page opens, the blocks on screen in turn and the rest
+ * along with them, so nothing is left scrambled to decode later on scroll. */
+function decodeAllOnLoad(root, firstDelayMs) {
+  const height = window.innerHeight;
+  const cancels = [];
+  let order = 0;
+  root.querySelectorAll(DECODE_BLOCKS).forEach((block) => {
+    const top = block.getBoundingClientRect().top;
+    const delay = firstDelayMs + (top < height ? order++ : order) * GLITCH.decodeStaggerMs;
+    // Off-screen blocks don't tick (their sound would be for text nobody sees).
+    cancels.push(decodeElement(block, { delay, ...(top < height ? { onTick: glitchTick } : {}) }));
+  });
+  return () => cancels.forEach((cancel) => cancel());
 }
 
 /** In the glitch-text skins (GLITCH.article.sequence), an article page builds
@@ -215,7 +233,8 @@ export function ArticleBody({
   const articleRef = useRef(null);
   // Behind the "click to open" screen, the page waits for the click to build.
   const onHold = usePageOnHold();
-  useDecodeOnScroll(articleRef, glitch && stage === 'body', sequence ? 0 : GLITCH.decodeFirstDelayMs);
+  const decodeMode = useAbTest('articleDecode');
+  useDecodeOnScroll(articleRef, glitch && stage === 'body', sequence ? 0 : GLITCH.decodeFirstDelayMs, decodeMode);
   const rc = useRealityCheck({ articleRef, counterarguments, ready: stage === 'body' });
 
   return (

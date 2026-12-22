@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { api } from '../../api/client.js';
 import { FeedbackModal } from './FeedbackModal.jsx';
 import { SoundMenuItem } from '../../skins/crt/CrtEffects.jsx';
+import { AbTestsModal } from '../../ab/AbTestsModal.jsx';
 
 const DATELINE_DATE = new Date().toLocaleDateString('en-US', {
   weekday: 'long',
@@ -22,6 +23,7 @@ export function Header() {
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
+  const [showAbTests, setShowAbTests] = useState(false);
   const menuRef = useRef(null);
   const headerRef = useRef(null);
   // The header is fixed (see .site-header in index.css); the page starts
@@ -71,16 +73,18 @@ export function Header() {
       <div className="site-nav-menu" ref={menuRef}>
         <button
           type="button"
-          className="site-nav-toggle"
+          className={`site-nav-toggle${isGuest ? ' is-icon' : ''}${isOpen ? ' is-open' : ''}`}
           onClick={() => setIsOpen((open) => !open)}
           aria-haspopup="true"
           aria-expanded={isOpen}
           aria-label="Menu"
         >
           {isGuest ? (
-            <span className="nav-toggle-icon" aria-hidden="true">
-              ☰
-            </span>
+            <svg className="nav-toggle-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <line className="nav-bar nav-bar-1" x1="4" y1="7" x2="20" y2="7" />
+              <line className="nav-bar nav-bar-2" x1="4" y1="12" x2="20" y2="12" />
+              <line className="nav-bar nav-bar-3" x1="4" y1="17" x2="20" y2="17" />
+            </svg>
           ) : (
             <span className="nav-toggle-avatar" aria-hidden="true">
               {(user?.displayName || 'A').trim().charAt(0).toUpperCase()}
@@ -118,6 +122,18 @@ export function Header() {
                 Skins
               </Link>
             )}
+            {user?.isAdmin && (
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => {
+                  setIsOpen(false);
+                  setShowAbTests(true);
+                }}
+              >
+                A/B tests
+              </button>
+            )}
             <button
               type="button"
               className="link-button"
@@ -147,6 +163,7 @@ export function Header() {
         )}
       </div>
       {showFeedback && <FeedbackModal onClose={() => setShowFeedback(false)} />}
+      {showAbTests && <AbTestsModal onClose={() => setShowAbTests(false)} />}
     </header>
   );
 }
