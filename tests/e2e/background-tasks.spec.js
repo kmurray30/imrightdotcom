@@ -70,6 +70,8 @@ test('going back to the home page shows the run’s card again, where it is', as
 
   await goToHistory(page);
   await expect(page.locator('.bg-task')).toContainText('Building your case');
+  // A run this young (under 1.5 s) shows its card from the start, not where it is.
+  await page.waitForTimeout(1500);
   await page.locator('.bg-task-main').click();
   await expect(page).toHaveURL(/\/$/);
   // The card again, with the steps it had already stamped, and the claim in the box.

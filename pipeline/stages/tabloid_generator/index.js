@@ -8,6 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { callGrokJson } from '../../../lib/grok.js';
 import { parseJsonFromLlmResponse } from '../../../lib/parse-json.js';
+import { parsePartialJson } from '../../../lib/partial-json.js';
 import { getCachedImage, getArticleImagesRoot, photoCredit } from '../../../lib/image-cache.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -208,6 +209,49 @@ export async function fetchAndDownloadImages(article, slug, { hero = null } = {}
 }
 
 /**
+ * What's finished of a response that is still being written: the plan (it comes first), and the
+ * article's intro, sections and conclusion as far as each is complete. The piece being written is
+ * left out: a reader sees whole sections, never half a sentence or half a link.
+ */
+export function finishedPieces(textSoFar) {
+  const value = parsePartialJson(textSoFar);
+  const article = value?.article;
+  if (!article || typeof article !== 'object') return { plan: null, article: null };
+  const pieces = {};
+  // The next key having started means the one before it is done.
+  if (article.intro && 'sections' in article) pieces.intro = article.intro;
+  const sections = Array.isArray(article.sections) ? article.sections : [];
+  pieces.sections = 'conclusion' in article ? sections : sections.slice(0, -1);
+  return { plan: value.plan ?? null, article: pieces };
+}
+
+/** A broken-off article's missing end: the same model, shown what it had written, writes the rest. */
+async function finishArticle(messages, { plan, article }, callOptions) {
+  const missing = {
+    ...(article.intro ? {} : { intro: 'as described' }),
+    sections: ['the sections still missing, in the same shape'],
+    conclusion: 'as described',
+  };
+  const { parsed } = await callGrokJson(
+    [
+      ...messages,
+      { role: 'assistant', content: JSON.stringify({ plan, article }) },
+      {
+        role: 'user',
+        content: `Your answer was cut off there. Write only what is missing, carrying straight on from it. Return JSON: ${JSON.stringify(missing)}`,
+      },
+    ],
+    callOptions
+  );
+  const rest = parsed?.article ?? parsed ?? {};
+  return {
+    intro: article.intro ?? rest.intro,
+    sections: [...article.sections, ...(Array.isArray(rest.sections) ? rest.sections : [])],
+    conclusion: rest.conclusion,
+  };
+}
+
+/**
  * Generates the article content via Grok (stage 5). Does not fetch images or render HTML.
  *
  * @param {string} claim - The topic/claim string
@@ -217,8 +261,14 @@ export async function fetchAndDownloadImages(article, slug, { hero = null } = {}
  * @param {string} [options.model] - Grok model override (defaults to lib/grok.js's DEFAULT_MODEL)
  * @param {string} [options.systemPrompt] - System prompt override (defaults to system_prompt.txt's contents)
  * @param {function} [options.onText] - Streams the response: called with the text so far
+ * @param {function} [options.onPlan] - Called once with the article's plan ({ theory, facts,
+ *   sections, photo_query }) as soon as it's in, long before the article is. From then on the plan
+ *   stands: if the response breaks off, the rest is written from where it stopped.
+ * @param {function} [options.onDraft] - With onPlan: called with { article, condensed } each time
+ *   another piece of the article (intro, a section) is finished
+ * @param {function} [options.onUsage] - As callGrok's
  * @param {function} [options.onRawCapture] - Called once with { rawInput: {messages}, rawOutput } — same data the disk-write branches below capture, for callers (e.g. Workshop) that need it without passing a slug
- * @returns {Promise<{ article, condensed, idToUrl, topic }>} - Data needed for HTML generation
+ * @returns {Promise<{ article, plan, condensed, idToUrl, topic }>} - Data needed for HTML generation
  */
 export async function generateArticle(claim, extractedByArticle, slug = null, options = {}) {
   const allCitations = flattenAndDedupeCitations(extractedByArticle);
@@ -256,11 +306,39 @@ ${JSON.stringify(candidateArguments, null, 2)}`;
     );
   }
 
-  const { parsed, rawContent } = await callGrokJson(messages, {
-    callerName: 'tabloid_generator',
-    model: options.model,
-    ...(options.onText && { onText: options.onText }),
-  });
+  const callOptions = { callerName: 'tabloid_generator', model: options.model, onUsage: options.onUsage };
+  let planned = null; // once the plan is out: { plan, article: the finished pieces }
+  let pieces = 0;
+  const follow = (textSoFar) => {
+    options.onText?.(textSoFar);
+    if (!options.onPlan) return;
+    const { plan, article } = finishedPieces(textSoFar);
+    if (!planned) {
+      if (!plan) return;
+      planned = { plan, article };
+      options.onPlan(plan);
+    }
+    planned.article = article;
+    const count = (article.intro ? 1 : 0) + article.sections.length;
+    if (count <= pieces) return;
+    pieces = count;
+    options.onDraft?.({ article, condensed });
+  };
+
+  let parsed;
+  let rawContent;
+  try {
+    ({ parsed, rawContent } = await callGrokJson(messages, {
+      ...callOptions,
+      ...((options.onText || options.onPlan) && { onText: follow }),
+      giveUp: () => Boolean(planned),
+    }));
+  } catch (error) {
+    if (!planned) throw error;
+    console.warn('[tabloid_generator] the article broke off, writing the rest:', String(error?.message ?? error).slice(0, 160));
+    parsed = { plan: planned.plan, article: await finishArticle(messages, planned, callOptions) };
+    rawContent = JSON.stringify(parsed);
+  }
 
   options.onRawCapture?.({ rawInput: { messages }, rawOutput: rawContent });
 
@@ -271,8 +349,10 @@ ${JSON.stringify(candidateArguments, null, 2)}`;
   }
 
   const article = parsed.article ?? parsed;
+  // The stock photo to fall back on (fetchAndDownloadImages), and for the image backfill later.
+  if (parsed.plan?.photo_query && !article.photo_query) article.photo_query = parsed.plan.photo_query;
   if (slug) {
     saveArticleData(slug, buildArticleData({ slug, topic: claim, article, condensed }));
   }
-  return { article, condensed, idToUrl, topic: claim };
+  return { article, plan: parsed.plan ?? null, condensed, idToUrl, topic: claim };
 }

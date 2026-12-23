@@ -277,3 +277,20 @@ export async function resumeRegenerations({ db = getDb(), regenerate = regenerat
   if (resumed) console.log(`[regenerate] resumed ${resumed} regeneration(s) a restart cut off`);
   return resumed;
 }
+
+/**
+ * Makes again the new articles a restart cut off while they were being written (their pages opened
+ * before the end: article_data.writing), and those whose run broke down. Call it when
+ * resumeRegenerations is called, before it: after that the regenerations are its to resume.
+ */
+export async function finishCutOffArticles({ db = getDb(), regenerate = regenerateArticle } = {}) {
+  const { rows } = await db.execute(sql`
+    SELECT a.id AS "articleId", a.claim_text AS "claimText"
+    FROM articles a
+    WHERE a.article_data ? 'writing' AND a.created_at BETWEEN now() - interval '1 day' AND now() - interval '4 minutes'
+      AND NOT EXISTS (SELECT 1 FROM article_archives r WHERE r.article_id = a.id AND r.batch LIKE ${REGENERATE_BATCH_PREFIX + '%'})
+  `);
+  for (const { articleId, claimText } of rows) regenerate({ articleId, claimText });
+  if (rows.length) console.log(`[regenerate] making ${rows.length} article(s) again that were cut off while being written`);
+  return rows.length;
+}

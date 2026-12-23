@@ -52,6 +52,7 @@ export async function backfillCounterarguments({ generate = generateCounterargum
       SELECT id, claim_text AS "claimText", article_data AS "articleData" FROM articles
       WHERE id > ${lastId}
         AND created_at < now() - ${NEW_ARTICLE_GRACE}::interval
+        AND NOT (article_data ? 'writing')
         AND jsonb_typeof(article_data->'sections') = 'array'
         AND jsonb_array_length(article_data->'sections') > 0
         AND (

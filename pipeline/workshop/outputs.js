@@ -56,10 +56,10 @@ function tabloidOutput(rawOutput) {
     return { unparsed: rawOutput };
   }
   const article = parsed?.article ?? parsed ?? {};
-  const plan = parsed?.chain_of_thought ?? {};
+  const plan = parsed?.chain_of_thought ?? parsed?.plan ?? {};
   return {
     problem: asText(plan.problem),
-    thesis: asText(plan.thesis),
+    thesis: asText(plan.thesis ?? plan.theory),
     headline: asText(article.headline),
     intro: paragraphs(article.intro),
     sections: asList(article.sections).map((section) => ({

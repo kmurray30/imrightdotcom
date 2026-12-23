@@ -38,7 +38,7 @@ import { workshopRouter } from './routes/workshop.js';
 import { failInterruptedRuns as failInterruptedWorkshopRuns } from './data/workshop.js';
 import { recordPromptVersions, backfillPromptVersions } from './data/prompt-versions.js';
 import { backfillListings, rerunCostEstimate } from './data/listing.js';
-import { canRerun, resumeRegenerations, rerunListedArticles, rerunsInFlight, stopReruns } from './data/rerun.js';
+import { canRerun, finishCutOffArticles, resumeRegenerations, rerunListedArticles, rerunsInFlight, stopReruns } from './data/rerun.js';
 import { currentSystemPrompts } from '../pipeline/workshop/prompts.js';
 import { workshopRunsInFlight } from '../pipeline/workshop/run-workshop.js';
 import { HttpError } from './http-error.js';
@@ -267,6 +267,7 @@ const server = app.listen(PORT, SERVE_HOST, () => {
     if (!canRerun()) return;
     Promise.resolve(spanSearchReady)
       .catch(() => {})
+      .then(() => finishCutOffArticles())
       .then(() => resumeRegenerations())
       .catch((error) => console.error('[regenerate] could not resume:', error?.message ?? error));
   }, RESUME_REGENERATIONS_AFTER_MS).unref();

@@ -17,7 +17,7 @@ import { DeleteArticleModal } from '../components/article/DeleteArticleModal.jsx
 import { LikeButton } from '../components/social/LikeButton.jsx';
 import { BookmarkButton } from '../components/social/BookmarkButton.jsx';
 import { CommentSection } from '../components/social/CommentSection.jsx';
-import { CaseBuilder, VERDICT_MS } from '../components/idea-input/CaseBuilder.jsx';
+import { CaseBuilder, REROLL_TOTAL_MS, VERDICT_MS } from '../components/idea-input/CaseBuilder.jsx';
 import { showToast } from '../components/ui/Toast.jsx';
 import { attachReroll, dismissTask, getTask, startReroll, startRetitle, useTasks, watchTask } from '../tasks/taskStore.js';
 
@@ -25,6 +25,10 @@ import { attachReroll, dismissTask, getTask, startReroll, startRetitle, useTasks
 // only an article this new (or one we just opened from a finished run) is
 // worth polling for them.
 const COUNTERARGUMENT_WAIT_MS = 10 * 60 * 1000;
+
+/** While an article is still being written, how often its page asks for more of it, and for how long. */
+const WRITING_POLL_MS = 900;
+const WRITING_GIVE_UP_MS = 3 * 60 * 1000;
 
 /** How many times a failed load is tried again (700ms, 1.4s, ... apart). */
 const MAX_RETRIES = 5;
@@ -64,6 +68,36 @@ function ReadTime({ articleData }) {
       <span className="article-read-time">{Math.max(1, Math.round(count / 230))} min read</span>
     </>
   );
+}
+
+/** A new article opens while it's still being written (articleData.writing): asks for the sections
+ * finished since, until it's whole. */
+function useRestOfArticle(article, onMore) {
+  const id = article?.id;
+  const writing = article?.articleData?.writing === true;
+  const onMoreRef = useRef(onMore);
+  useEffect(() => {
+    onMoreRef.current = onMore;
+  });
+  useEffect(() => {
+    if (!id || !writing) return undefined;
+    const startedAt = Date.now();
+    let cancelled = false;
+    let timer = 0;
+    const ask = async () => {
+      const latest = await api.get(`/api/articles/${id}`).then((r) => r.article).catch(() => null);
+      if (cancelled) return;
+      if (latest) onMoreRef.current(latest);
+      if (Date.now() - startedAt < WRITING_GIVE_UP_MS) timer = window.setTimeout(ask, WRITING_POLL_MS);
+      else onMoreRef.current({ ...(latest ?? article), articleData: { ...(latest ?? article).articleData, writing: 'failed' } });
+    };
+    timer = window.setTimeout(ask, WRITING_POLL_MS);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, writing]);
 }
 
 const REROLL_RUNNING = 'Regenerating. It runs on the server, so you can leave this page: the new version replaces this one in a minute or two.';
@@ -147,6 +181,7 @@ function useRerolls(article, { setArticle, setStatus, reload }) {
         startedAt={reroll.startedAt}
         foundAt={reroll.foundAt}
         seed={reroll.startedAt}
+        totalMs={REROLL_TOTAL_MS}
         failed={reroll.error}
         onRetry={() => startReroll(article)}
         onVerdict={() => {
@@ -217,6 +252,11 @@ export function ArticlePage() {
   useEffect(() => {
     if (article && firstVersion === null) setFirstVersion(article.updatedAt);
   }, [article, firstVersion]);
+  // More of an article that's still being written: the same page carries on, nothing starts afresh.
+  useRestOfArticle(article, (latest) => {
+    setFirstVersion(latest.updatedAt);
+    setArticle((a) => ({ ...a, articleData: latest.articleData, updatedAt: latest.updatedAt }));
+  });
 
   // Recorded once the article's loaded, keyed off the same anonymous visitor
   // cookie every page already sets — deduped server-side, so reopening this
@@ -257,6 +297,7 @@ export function ArticlePage() {
 
   const isOwner = user?.id === article.ownerUserId;
   const mayReroll = isOwner || Boolean(user?.isAdmin);
+  const writing = article.articleData?.writing === true;
   const isNew = Date.now() - new Date(article.createdAt).getTime() < COUNTERARGUMENT_WAIT_MS;
 
   const authorName = isOwner ? 'You' : article.ownerDisplayName || 'Anonymous';
@@ -281,7 +322,7 @@ export function ArticlePage() {
           <span className="article-author">{authorLink ? <Link to={authorLink}>{authorName}</Link> : authorName}</span>
           <span className="article-byline-meta">
             <GeneratedAt createdAt={article.createdAt} />
-            <ReadTime articleData={article.articleData} />
+            {!writing && <ReadTime articleData={article.articleData} />}
             {isOwner && (
               <>
                 <span className="byline-dot" aria-hidden="true">
@@ -323,7 +364,7 @@ export function ArticlePage() {
           </span>
         </div>
         <div className="engage-group">
-          {mayReroll && (
+          {mayReroll && !writing && (
             <RegenerateButton
               article={article}
               busy={rerolls.busy}
@@ -361,11 +402,11 @@ export function ArticlePage() {
           articleId={article.id}
           articleData={article.articleData}
           claim={article.claimText}
-          pollForCounterarguments={justGenerated || isNew}
+          pollForCounterarguments={(justGenerated || isNew) && !article.articleData?.writing}
           header={header}
         />
       </div>
-      <CommentSection articleId={article.id} />
+      {!writing && <CommentSection articleId={article.id} />}
       {showDeleteModal && (
         <DeleteArticleModal
           article={article}

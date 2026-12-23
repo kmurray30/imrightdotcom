@@ -10,7 +10,7 @@
 // Varied line widths, so a column of placeholders reads as text rather than as bars.
 const WIDTHS = ['92%', '78%', '85%', '64%', '88%', '71%'];
 
-function Lines({ count, offset = 0, className = 'skeleton-line' }) {
+export function SkeletonLines({ count, offset = 0, className = 'skeleton-line' }) {
   return Array.from({ length: count }, (_, index) => (
     <span key={index} className={`skeleton ${className}`} style={{ width: WIDTHS[(index + offset) % WIDTHS.length] }} />
   ));
@@ -23,7 +23,7 @@ export function SkeletonCards({ count = 6 }) {
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="article-card skeleton-card" aria-hidden="true">
           <span className="skeleton skeleton-thumb" />
-          <Lines count={2} offset={index} className="skeleton-line skeleton-heading" />
+          <SkeletonLines count={2} offset={index} className="skeleton-line skeleton-heading" />
           <span className="skeleton skeleton-line skeleton-short" />
         </div>
       ))}
@@ -37,7 +37,7 @@ export function SkeletonArticle() {
     <div className="article-page" aria-busy="true" aria-label="Loading article">
       <div className="article-card-surface skeleton-article" aria-hidden="true">
         <span className="skeleton skeleton-line skeleton-shorter" />
-        <Lines count={2} className="skeleton-line skeleton-headline" />
+        <SkeletonLines count={2} className="skeleton-line skeleton-headline" />
         <div className="skeleton-author">
           <span className="skeleton skeleton-avatar" />
           <div>
@@ -47,8 +47,8 @@ export function SkeletonArticle() {
         </div>
         <div className="skeleton-engage" />
         <span className="skeleton skeleton-hero" />
-        <Lines count={5} />
-        <Lines count={4} offset={2} />
+        <SkeletonLines count={5} />
+        <SkeletonLines count={4} offset={2} />
       </div>
     </div>
   );

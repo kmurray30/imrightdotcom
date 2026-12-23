@@ -283,6 +283,7 @@ socialRouter.post('/articles/:id/regenerate', async (req, res, next) => {
     const article = await Articles.getArticleById(req.params.id);
     if (!article || !mayReroll(req, article)) throw new HttpError(404, 'article_not_found');
     if (!canRerun()) throw new HttpError(503, 'pipeline_unavailable');
+    if (article.articleData?.writing === true) throw new HttpError(409, 'still_writing');
     if (!req.user.isAdmin) {
       // A reroll costs as much as a new article, so it counts towards the same limits.
       const { suspectedAbuse } = checkRunAbuse({ visitorId: req.identity.visitorId, ip: getClientIp(req), claim: article.claimText });
@@ -304,6 +305,7 @@ socialRouter.post('/articles/:id/regenerate-headline', async (req, res, next) =>
     const article = await Articles.getArticleById(req.params.id, req.user?.id);
     if (!article || !mayReroll(req, article)) throw new HttpError(404, 'article_not_found');
     if (!canRerun()) throw new HttpError(503, 'pipeline_unavailable');
+    if (article.articleData?.writing) throw new HttpError(409, 'still_writing');
     const headline = await rerollHeadline({ articleId: article.id, claimText: article.claimText, articleData: article.articleData });
     if (!headline) throw new HttpError(422, 'no_headline');
     await recheckHeadline(article.id, headline);

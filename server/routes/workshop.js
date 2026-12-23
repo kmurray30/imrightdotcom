@@ -29,6 +29,7 @@ import {
   fetchAndDownloadImages,
   flattenAndDedupeCitations,
 } from '../../pipeline/stages/tabloid_generator/index.js';
+import { withHeadline, writeHeadline, writeHeadlineFromPlan } from '../../pipeline/stages/headline_writer/index.js';
 
 // Read once: prompt changes ship with a deploy, which restarts the process.
 const DEFAULT_SYSTEM_PROMPTS = currentSystemPrompts();
@@ -212,7 +213,13 @@ workshopRouter.post('/runs/:id/publish', requireAdmin, async (req, res, next) =>
     let slug = null;
     if (plan.replacesArticle) {
       const parsed = parseJsonFromLlmResponse(resultData.tabloidRawOutput);
-      const content = parsed.article ?? parsed;
+      let content = parsed.article ?? parsed;
+      if (!content.photo_query && parsed.plan?.photo_query) content.photo_query = parsed.plan.photo_query;
+      // The article's writer doesn't write its headline (pipeline/stages/headline_writer does).
+      if (!content.headline) {
+        const written = await (parsed.plan ? writeHeadlineFromPlan(parsed.plan, run.claimText) : writeHeadline(content, run.claimText)).catch(() => null);
+        content = withHeadline(content, written ?? article.articleData?.headline ?? run.claimText);
+      }
       // Runs from before tabloidCitations was saved: rebuild them from the citations the tabloid
       // ran on (the plan guarantees they are still that stage's latest).
       const tabloidInput = stageState.stages.tabloid.output.inputFrom === 'run' ? resultData : sourceDebugData;

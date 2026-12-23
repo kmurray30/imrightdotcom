@@ -144,6 +144,14 @@ export async function mergeArticleData(id, patch) {
     .where(eq(schema.articles.id, id));
 }
 
+/** A new article whose run broke down half-way: its page stops waiting for the rest. */
+export async function markArticleUnfinished(id) {
+  await getDb().execute(sql`
+    UPDATE articles SET article_data = article_data || '{"writing": "failed"}'::jsonb, updated_at = now()
+    WHERE id = ${id} AND article_data->'writing' = 'true'::jsonb
+  `);
+}
+
 /** Replaces article_data whole (the Workshop publishing a workbench's article over it). */
 export async function replaceArticleData(id, articleData) {
   const db = getDb();

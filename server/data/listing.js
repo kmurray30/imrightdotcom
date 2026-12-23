@@ -70,7 +70,7 @@ export async function backfillListings() {
     const { rows } = await db.execute(sql`
       SELECT id, claim_text AS "claimText", article_data->>'headline' AS headline, listing_status AS "was" FROM articles
       WHERE (listing_decided_at IS NULL OR (listing_decided_by = 'editor' AND listing_rules_version IS DISTINCT FROM ${RULES_VERSION}))
-        AND id > ${lastId}
+        AND id > ${lastId} AND NOT (article_data ? 'writing')
       ORDER BY id LIMIT ${BACKFILL_BATCH}
     `);
     if (rows.length === 0) break;

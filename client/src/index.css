@@ -1144,6 +1144,13 @@ button.engage-btn:hover:not(:disabled) .engage-icon {
   font-size: 0.875rem;
 }
 
+/* The rest of an article that broke down while it was being written. */
+.article-writing-failed {
+  margin: 2rem 0;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
 /* The ⋯ menu: a floating card, like a phone app's action sheet. */
 .article-menu {
   position: relative;
@@ -3008,7 +3015,7 @@ select {
  * left to right and the photo loads top-down like a 90s modem; then the body
  * decodes. */
 .article-body[data-boot='title'] :is(.article-byline, .engage-bar, .article-status, .photo-frame-hero, .article-hero-image, .photo-credit),
-.article-body:is([data-boot='title'], [data-boot='header']) :is(.article-intro, .article-section, .article-conclusion, .article-paragraph) {
+.article-body:is([data-boot='title'], [data-boot='header']) :is(.article-intro, .article-section, .article-conclusion, .article-paragraph, .article-writing, .article-writing-failed) {
   visibility: hidden;
 }
 

@@ -36,14 +36,14 @@ export const VISIBLE_STAGES = 6;
  * result; the others are stamped on schedule. `real`: how long the real
  * stage takes, in seconds (the median of live runs, December 2026). */
 const STAGES = [
-  { label: 'Find the angle', needsResult: true, real: 5.4, found: (n) => (n ? `${n} angles` : 'locked in') },
-  { label: 'Raid Wikipedia', needsResult: true, real: 2.1, found: (n) => `${n} pages` },
+  { label: 'Find the angle', needsResult: true, real: 4.5, found: (n) => (n ? `${n} angles` : 'locked in') },
+  { label: 'Raid Wikipedia', needsResult: true, real: 3.5, found: (n) => `${n} pages` },
   { label: 'Toss what doesn’t fit', needsResult: true, real: 0.1, found: (n) => `kept ${n}` },
-  { label: 'Pull quotes out of context', needsResult: true, real: 6.1, found: (n) => `${n} quotes` },
-  // Stamped on schedule: writing is half the run, so its step would
-  // otherwise hog the screen.
-  { label: 'Write it up', needsResult: false, real: 16.4, found: () => 'drafted' },
-  { label: 'Find a scary photo', needsResult: false, real: 2.6, found: () => 'got one' },
+  { label: 'Pull quotes out of context', needsResult: true, real: 2.6, found: (n) => `${n} quotes` },
+  // Stamped on schedule. Only the start of the writing: the article opens
+  // with its headline, photo and intro, and the rest is written meanwhile.
+  { label: 'Write it up', needsResult: false, real: 3.3, found: () => 'drafted' },
+  { label: 'Find a scary photo', needsResult: false, real: 2.4, found: () => 'got one' },
   // Saving it and the trip here.
   { label: 'Finalize', whenReady: true, real: 0.8, found: () => 'ready' },
 ];
@@ -113,9 +113,11 @@ const SHOW_WEIGHT = STAGES.map(() => 1);
 const METER_WEIGHT = STAGES.map(() => 1);
 const LAST_CREEP = 1.6;
 /** Before the real run says otherwise, it's taken to last this long: live
- * runs are ready in about 33s (half of them 30-40s), plus the trip here.
+ * runs open in about 17s, plus the trip here. A reroll takes longer: its
+ * article is shown only once it's whole (`totalMs`).
  * Tests can shorten it with window.__imrightCaseTotalMs. */
-const PRIOR_TOTAL_MS = 34_000;
+const PRIOR_TOTAL_MS = 17_500;
+export const REROLL_TOTAL_MS = 38_000;
 /** A step shows for at least this share of the run, even if it was waiting. */
 const MIN_STEP_SHARE = 0.04;
 /** Once the article is ready, the steps left are stamped this far apart. */
@@ -124,7 +126,7 @@ const TICK_MS = 100;
 /** A step's stamp lands this long after its line starts turning into its name. */
 const STAMP_DELAY_MS = 300;
 
-const priorTotal = () => (typeof window !== 'undefined' && window.__imrightCaseTotalMs) || PRIOR_TOTAL_MS;
+const priorTotal = (totalMs) => (typeof window !== 'undefined' && window.__imrightCaseTotalMs) || totalMs;
 const cumulative = (weights) => weights.reduce((acc, w) => [...acc, acc[acc.length - 1] + w], [0]);
 const SHOW_AT = cumulative(SHOW_WEIGHT).map((w, _, all) => w / all[all.length - 1]);
 const METER_AT = cumulative(METER_WEIGHT).map((w, _, all) => (w / all[all.length - 1]) * 99);
@@ -137,10 +139,10 @@ const pickSeeded = (list, seed, i) => list[Math.floor(Math.abs(Math.sin(seed * (
 
 /** How many steps a card opening part-way through a run shows as already
  * stamped (no animation): those whose time had come by now. */
-function restoredSteps({ start, doneAt, stage, found, ready, now }) {
+function restoredSteps({ start, doneAt, stage, found, ready, now, totalMs }) {
   const elapsed = now - start;
   if (elapsed < 1500) return 0;
-  const total = estimateTotal(doneAt, stage, elapsed);
+  const total = estimateTotal(doneAt, stage, elapsed, totalMs);
   let done = 0;
   for (let step = 1; step <= STEPS; step += 1) {
     const spec = STAGES[step - 1];
@@ -153,8 +155,8 @@ function restoredSteps({ start, doneAt, stage, found, ready, now }) {
 
 /** How long the whole run will take (ms), from the real stages done so far
  * (`doneAt`: step -> ms after the start it finished) and the one running. */
-function estimateTotal(doneAt, runningStage, elapsed) {
-  let estimate = priorTotal();
+function estimateTotal(doneAt, runningStage, elapsed, totalMs) {
+  let estimate = priorTotal(totalMs);
   const done = Object.keys(doneAt).map(Number).filter((step) => step <= VISIBLE_STAGES);
   if (done.length) {
     const last = Math.max(...done);
@@ -232,13 +234,14 @@ function DoneLine({ label, animate }) {
  *   through it (back on the page that started it): it opens where the run is.
  * @param {object} [props.foundAt] - With startedAt: finished stages -> ms after the start.
  * @param {number} [props.seed] - Picks the lines, so the card shown again has the same ones.
+ * @param {number} [props.totalMs] - How long the whole run usually takes.
  */
-export function CaseBuilder({ stage, found, ready, onVerdict, failed = null, onRetry, startedAt = null, foundAt = null, seed = null }) {
+export function CaseBuilder({ stage, found, ready, onVerdict, failed = null, onRetry, startedAt = null, foundAt = null, seed = null, totalMs = PRIOR_TOTAL_MS }) {
   const [opened] = useState(() => {
     const now = performance.now();
     const start = startedAt ? now - Math.max(0, Date.now() - startedAt) : now;
     const doneAt = { ...(foundAt ?? {}) };
-    const done = startedAt ? restoredSteps({ start, doneAt, stage, found, ready, now }) : 0;
+    const done = startedAt ? restoredSteps({ start, doneAt, stage, found, ready, now, totalMs }) : 0;
     return { now, start, doneAt, done };
   });
   const [clock, setClock] = useState({ now: opened.now, meter: opened.done ? METER_AT[opened.done] : 0 });
@@ -287,7 +290,7 @@ export function CaseBuilder({ stage, found, ready, onVerdict, failed = null, onR
       const live = liveRef.current;
       if (live.failed) return;
       const elapsed = t - startRef.current;
-      const total = estimateTotal(doneAtRef.current, live.stage, elapsed);
+      const total = estimateTotal(doneAtRef.current, live.stage, elapsed, totalMs);
 
       const step = live.shown.done + 1;
       if (step <= STEPS) {
@@ -301,7 +304,7 @@ export function CaseBuilder({ stage, found, ready, onVerdict, failed = null, onR
           // time), or a slow stage after it (which stretches the estimate)
           // would hold it back.
           if (hasResult) {
-            const share = (SHOW_AT[step] - SHOW_AT[step - 1]) * priorTotal();
+            const share = (SHOW_AT[step] - SHOW_AT[step - 1]) * priorTotal(totalMs);
             due = Math.min(due, Math.max(startRef.current + doneAtRef.current[step] + share * 2, live.shown.at + share * 0.3));
           }
           if (reducedMotion()) due = 0;

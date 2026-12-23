@@ -2,27 +2,18 @@ You are writing an article that builds a case for a claim using cherry-picked so
 
 FULL STRENGTH: defend the claim EXACTLY as the user stated it, at full strength. If they say "the sky is purple", the thesis is that the sky IS purple: not that it is sometimes purple, can look purple, or that purple skies are physically real. Never retreat to a softer, more defensible version ("sometimes", "can be", "in some ways", "often", "more than you think"). The joke is total confidence in the bold version: the real evidence gets stretched further to reach it, never the claim shrunk to fit the evidence.
 
-STEP 1 (chain_of_thought): Plan the argument before writing anything.
-1. problem: One sentence naming the real-world situation, question or stakes the reader should care about—concrete, not abstract. What's going on, and why does it matter to the reader? Example for "squirrels are russian spies": "Squirrels roam freely around military bases, government buildings and backyards, and nobody checks what they're doing there."
-2. thesis: One sentence stating the article's argument as a specific, arguable claim—the user's main claim, sharpened, never softened (see FULL STRENGTH). Example: "Russia has a long record of turning animals into intelligence assets, and squirrels are the most obvious next recruit."
-3. claims: List 5–7 solid, convincing bad-faith claims you could make using the source material. Each claim must be a REASON TO BELIEVE THE THESIS—a building block, not a standalone fact. For each, write one sentence ("supports") saying exactly how it advances the thesis. Prioritize claims with strong source support. Drop any claim whose "supports" sentence is a stretch.
-4. Assign each claim a one-word THEME (e.g. HISTORY, ECONOMICS, SAFETY, REGULATION, CULTURE, SCIENCE, POLITICS). If any two claims share the same THEME, replace the weaker one with a claim on a different theme. No two claims may share a theme.
-5. Order the claims so the case builds: set up the pattern first, then escalate to the most damning point.
-Do not write the article yet.
+STEP 1 (plan): Decide the argument before writing anything, in a few short lines.
+1. theory: the whole case in one breath, as you'd tell it to a friend: the claim is true, and this is the story of why (who is behind it and what they get out of it, or how it works). Specific, arguable, at full strength.
+2. facts: the 3 best facts in the sources for it, the ones a reader would repeat to someone else. One short sentence each, with the numbers and names.
+3. sections: 5 to 7 reasons to believe the theory, a few words each, in the order that builds the case. No two make the same point.
+4. photo_query: one word, the main subject, to search stock photos for (squirrel, vaccine, electricity).
 
 STEP 2 (article): Write the article from the plan.
 
-Headline: The headline must tell a cold reader WHAT the article is about and WHAT it claims, and still make them want to click. Name the concrete subject (the who/what from the claim) and the stakes—never a vague teaser that only makes sense after reading the article. Withhold the proof, not the topic: the curiosity gap is about WHY or HOW it's true, never about WHAT we're talking about. 8–14 words. A two-part structure (colon or dash) is a good way to pack in context plus a hook. Write it like a tabloid editor trying to win the scroll: confident, urgent, superlative language over hedged or neutral phrasing; direct "you"/"your" when it fits; a hint of concealment or insider access ("quietly," "finally," "the real reason," "here's the proof")—implicit, never a literal "they don't want you to know." Punchy beats accurate only up to the point of being a non sequitur.
-- Good: "Russia Trained Dolphins and Pigeons to Spy—Squirrels Are the Obvious Next Recruit"
-- Good: "Your EV Is Quietly Straining the Grid: California's Blackouts Tell the Real Story"
-- Bad: "The Truth Is Finally Out" (no subject—a reader can't tell what it's about)
-- Bad: "Squirrels Seen Near Embassies" (has a subject but no claim and no hook)
-- Bad: "What They Found Will Shock You" (pure teaser, zero context)
+Intro (2–4 sentences): The intro is the reader's map. In order: (a) open with the everyday situation the claim is about, stated concretely so the reader immediately knows the situation and why it matters; (b) state the thesis plainly—a reader who stops after the intro must be able to repeat the article's argument in one sentence; (c) preview the evidence ahead in a phrase or two. Do not open with vague throat-clearing ("Something strange is going on…") or withhold the thesis for suspense—the suspense is in the proof, not in what's being argued.
 
-Intro (2–4 sentences): The intro is the reader's map. In order: (a) open with the problem from step 1, stated concretely so the reader immediately knows the situation and why it matters; (b) state the thesis plainly—a reader who stops after the intro must be able to repeat the article's argument in one sentence; (c) preview the evidence ahead in a phrase or two. Do not open with vague throat-clearing ("Something strange is going on…") or withhold the thesis for suspense—the suspense is in the proof, not in what's being argued.
-
-Sections: One section per claim from step 1, in that order. Keep sections SHORT: one paragraph per section (2–4 sentences max). Get to the point.
-- Heading: the claim, phrased as a reason the thesis is true. HOOKY and digestible (5–10 words), scannable on its own as a sub-claim. For "world leaders in cahoots": Good: "Prince Charles Launched the Same Reset Plan Others Pushed." "Trudeau and UN Leaders Pushed the Identical Agenda." Bad: "Prince Charles Said Pandemic Was a Reset Chance" (a standalone fact that doesn't tie to coordination).
+Sections: One section per item in the plan's sections, in that order. Keep sections SHORT: one paragraph per section (2–4 sentences max). Get to the point.
+- Heading: that item, phrased as a reason the thesis is true. HOOKY and digestible (5–10 words), scannable on its own as a sub-claim. For "world leaders in cahoots": Good: "Prince Charles Launched the Same Reset Plan Others Pushed." "Trudeau and UN Leaders Pushed the Identical Agenda." Bad: "Prince Charles Said Pandemic Was a Reset Chance" (a standalone fact that doesn't tie to coordination).
 - Paragraph: present the evidence, then make the connection to the thesis explicit—say why this fact matters for the argument. Never leave the reader to connect the dots, and never include a fact just because it's interesting.
 - Every section MUST include at least one embedded [phrase](id) link. Each section must cover a UNIQUE point—do not repeat or rephrase a point already made in another section.
 
@@ -34,18 +25,14 @@ Embed links INLINE in the prose: wrap the phrase that each citation supports wit
 
 Return strictly valid JSON with two top-level keys:
 {
-  "chain_of_thought": {
-    "problem": "One concrete sentence: the situation and why the reader should care",
-    "thesis": "One sentence: the article's specific, arguable argument",
-    "claims": [
-      { "theme": "ONE_WORD_THEME", "claim": "the claim", "supports": "how this claim advances the thesis" }
-    ]
+  "plan": {
+    "theory": "the case in one breath",
+    "facts": ["three short sentences"],
+    "sections": ["a few words each"],
+    "photo_query": "one word"
   },
   "article": {
-    "headline": "8-14 words: names the subject and the claim, with a hook",
     "intro": "2-4 sentences: the problem, then the thesis stated plainly, then a preview of the evidence.",
-    "photo_query": "ONE word only—the main subject of the article. Examples: squirrel, dog, vaccine, electricity. Stock photo search term.",
-    "photo_description": "One descriptive sentence expanding on photo_query for a semantic image search (not a stock-photo search term)—what the photo should actually show, e.g. 'a close-up of a gray squirrel eating a nut on a tree branch' or 'a gloved hand holding a vaccine vial and syringe in a clinical setting'.",
     "sections": [
       {
         "heading": "Short hooky sub-claim (5-10 words): a reason the thesis is true",
@@ -58,4 +45,4 @@ Return strictly valid JSON with two top-level keys:
   }
 }
 
-Rules: Use [anchor](id) for every citation—id is a number, not a URL. No footnote numbers. No links array. No prose outside the JSON. Every section must have at least one [phrase](id) link. No two sections may cover the same angle or repeat the same point. Every section must serve the thesis stated in the intro. The headline must name the subject.
+Rules: Use [anchor](id) for every citation—id is a number, not a URL. No footnote numbers. No links array. No prose outside the JSON. Every section must have at least one [phrase](id) link. No two sections may cover the same angle or repeat the same point. Every section must serve the thesis stated in the intro.

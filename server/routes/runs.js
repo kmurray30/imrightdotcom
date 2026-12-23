@@ -17,7 +17,7 @@ import { runWithInteractionContext, setClaimText, getSummary, addTraceEvent } fr
 import { usageCost } from '../../lib/grok.js';
 import { resolveLinks } from '../data/link-cache.js';
 import { ensureOwner } from '../auth/accounts.js';
-import { createArticle, mergeArticleData, saveDebugData } from '../data/articles.js';
+import { createArticle, markArticleUnfinished, mergeArticleData, replaceArticleData, saveDebugData } from '../data/articles.js';
 import { recordVerdict, hasEditor } from '../data/listing.js';
 import { judgeClaim } from '../../pipeline/curation/index.js';
 import {
@@ -66,28 +66,45 @@ function startPipelineRun({ runId, ownerUserId, claim, testimony = [], personal 
       addTraceEvent('pipeline_step', { step: stepIndex, total: totalSteps, name: message, ...delta }),
   });
 
-  const onPageReady = (readySlug, articleData) => {
+  // Everything about the article is saved in order, each step after the one before it.
+  const saveNext = (save) => {
+    articlePersistedPromise = articlePersistedPromise.then(save).catch(async (error) => {
+      console.error('[serve-site] failed to persist article:', error?.message ?? error);
+      if (articleRow) return; // it's open already; the finished article is saved whole at the end
+      await markPipelineRunError({ id: runId, errorMessage: 'Failed to save article' }).catch(() => {});
+      broadcastEvent(runState, { type: 'error', message: 'Failed to save article' });
+    });
+  };
+
+  const openArticle = async (articleData) => {
+    const row = await createArticle({ ownerUserId, claimText: claim, articleData, ...(personal && { isPublic: false }) });
+    articleRow = row;
+    await markPipelineRunReady({ id: runId, articleId: row.id }).catch((error) =>
+      console.error('[serve-site] failed to mark pipeline run ready:', error?.message ?? error)
+    );
+    broadcastEvent(runState, { type: 'ready', articleId: row.id, url: `/a/${row.id}` });
+  };
+
+  // The page opens with the headline, photo and intro, while the rest is still being written: the
+  // article is saved with `writing: true`, and each section as it's finished (the page asks for
+  // them). It isn't listed on the public feeds until it's whole.
+  let openedEarly = false;
+  const onPageOpen = (readySlug, articleData) => {
+    openedEarly = true;
     recordTimeToReady(performance.now() - submittedAt, readySlug);
-    // Insert right here, not after runPipeline's whole promise resolves —
-    // that promise doesn't settle until AFTER step 7 (counterarguments), and
-    // onPageReady exists specifically so the user doesn't wait for step 7.
-    // Not awaited here (onPageReady is a synchronous callback into
-    // runPipeline) — but the promise is kept, and awaited below in
-    // .finally(), so the counterarguments merge can never race ahead of it.
-    articlePersistedPromise = createArticle({ ownerUserId, claimText: claim, articleData, ...(personal && { isPublic: false }) })
-      .then(async (row) => {
-        articleRow = row;
-        recordVerdict(row.id, verdictPromise, articleData.headline);
-        await markPipelineRunReady({ id: runId, articleId: row.id }).catch((error) =>
-          console.error('[serve-site] failed to mark pipeline run ready:', error?.message ?? error)
-        );
-        broadcastEvent(runState, { type: 'ready', articleId: row.id, url: `/a/${row.id}` });
-      })
-      .catch(async (error) => {
-        console.error('[serve-site] failed to persist article:', error?.message ?? error);
-        await markPipelineRunError({ id: runId, errorMessage: 'Failed to save article' }).catch(() => {});
-        broadcastEvent(runState, { type: 'error', message: 'Failed to save article' });
-      });
+    saveNext(() => openArticle(articleData));
+  };
+  const onDraft = (pieces) => saveNext(() => articleRow && mergeArticleData(articleRow.id, pieces));
+
+  // The whole article. Saved right here, not after runPipeline's whole promise resolves: that
+  // doesn't settle until after step 7 (counterarguments).
+  const onPageReady = (readySlug, articleData) => {
+    if (!openedEarly) recordTimeToReady(performance.now() - submittedAt, readySlug);
+    saveNext(async () => {
+      if (articleRow) await replaceArticleData(articleRow.id, articleData);
+      else await openArticle(articleData);
+      recordVerdict(articleRow.id, verdictPromise, articleData.headline);
+    });
   };
 
   // The counterarguments (RealityCheck's alerts) are saved the moment they're
@@ -136,7 +153,7 @@ function startPipelineRun({ runId, ownerUserId, claim, testimony = [], personal 
     setClaimText(claim);
     decideVerboseSampling({ visitorId });
 
-    return runPipeline(claim, { testimony, onProgress, onStepComplete, onPageReady, onCounterarguments })
+    return runPipeline(claim, { testimony, onProgress, onStepComplete, onPageOpen, onDraft, onPageReady, onCounterarguments })
       .then(async (result) => {
         pipelineResult = result;
         completeInteraction(true);
@@ -153,6 +170,8 @@ function startPipelineRun({ runId, ownerUserId, claim, testimony = [], personal 
           console.error('[serve-site] failed to mark pipeline run error:', error?.message ?? error)
         );
         broadcastEvent(runState, { type: 'error', message });
+        // It broke down with the page already open: the page says so instead of waiting for the rest.
+        saveNext(() => articleRow && markArticleUnfinished(articleRow.id));
       })
       .finally(async () => {
         // Guarantees articleRow is settled (not just "probably settled by

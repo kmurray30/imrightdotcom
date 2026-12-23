@@ -26,13 +26,11 @@ const imagesRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'imright-test-images-')
 const LLM_REPLIES = {
   'conspirator/angles': { angles: [{ argument: '5G radiation damages human cells', search_queries: ['5G health effects'] }], queries: ['5G cancer', 'mobile phone radiation'] },
   tabloid_generator: {
+    plan: { theory: 'The towers did it.', facts: ['They went up overnight.'], sections: ['towers', 'studies'], photo_query: 'tower' },
     article: {
-      headline: 'The 5G Files',
-      photo_query: 'tower',
-      photo_description: 'a cell tower at dusk',
       intro: 'You were not told [this](1).',
       sections: [
-        { heading: 'Towers Everywhere', paragraphs: ['They went up [overnight](1).'], photo_query: 'antenna' },
+        { heading: 'Towers Everywhere', paragraphs: ['They went up [overnight](1).'] },
         { heading: 'The Studies', paragraphs: ['Read [the report](2).'] },
       ],
       conclusion: 'Think about [it](1).',
@@ -41,12 +39,21 @@ const LLM_REPLIES = {
 };
 
 const NEW_HEADLINE = 'The Tower Outside Your Window May Be Making You Sick';
-// What the headline writer answers; a test can make it fail.
-let headlineReply = () => ({ headline: `"${NEW_HEADLINE}"` });
+const LATE_HEADLINE = 'Your Phone Company Put a Tower Up Overnight, and Nobody Asked You';
+// What the headline writer answers: five from the plan, which one runs, and one from the finished
+// article. A test can make any of them fail.
+const HEADLINE_REPLIES = {
+  five: () => ({ headlines: ['Some Other Headline About Towers', `"${NEW_HEADLINE}"`] }),
+  pick: () => ({ pick: 2 }),
+  article: () => ({ headline: LATE_HEADLINE }),
+};
+let headlineReplies = HEADLINE_REPLIES;
+const headlineCall = (messages) =>
+  messages[0].content.startsWith('You write five') ? 'five' : messages[0].content.startsWith('You are the editor') ? 'pick' : 'article';
 
-function fakeLlmReply(callerName) {
+function fakeLlmReply(callerName, messages) {
   if (callerName.startsWith('counterarguer/')) return { blurb: 'Nope.', analysis: 'Correlation is not causation.' };
-  if (callerName === 'headline_writer') return headlineReply();
+  if (callerName === 'headline_writer') return headlineReplies[headlineCall(messages)]();
   const reply = LLM_REPLIES[callerName];
   if (!reply) throw new Error(`no fake reply for ${callerName}`);
   return reply;
@@ -58,7 +65,16 @@ mock.module(import.meta.resolve('../../lib/grok.js'), {
     ...realGrok,
     callGrokJson: async (messages, options = {}) => {
       addTokenUsage(1000, 200);
-      const parsed = fakeLlmReply(options.callerName ?? '');
+      options.onUsage?.({ inputTokens: 1000, outputTokens: 200, costUsd: 0.001 });
+      const parsed = fakeLlmReply(options.callerName ?? '', messages);
+      if (options.onText) {
+        // Written bit by bit, slowly enough for the headline to be done before it is.
+        const text = JSON.stringify(parsed);
+        for (let end = 20; end < text.length + 20; end += 20) {
+          options.onText(text.slice(0, end));
+          await new Promise((resolve) => setTimeout(resolve, 2));
+        }
+      }
       return { parsed, rawContent: JSON.stringify(parsed) };
     },
   },
@@ -136,6 +152,7 @@ test('a run builds the article and its debug data in memory, writing no files', 
     },
   });
 
+  steps.sort((a, b) => a.step - b.step); // the headline and photo (6) are done before the article (5)
   assert.deepEqual(steps.map((s) => s.step), [1, 2, 3, 4, 5, 6, 7]);
   assert.equal(steps[0].inputTokens, 1000, 'stage 1 makes one LLM call');
   assert.equal(steps[1].inputTokens, 0);
@@ -149,11 +166,12 @@ test('a run builds the article and its debug data in memory, writing no files', 
 
   assert.equal(ready.slug, result.slug);
   assert.equal(ready.stepsSoFar, 6, 'the page is ready before Bunky runs');
-  // The headline writer's headline (quotes trimmed), with the article's own kept.
+  // The picked headline (quotes trimmed).
   assert.equal(ready.articleData.headline, NEW_HEADLINE);
-  assert.equal(ready.articleData.original_headline, 'The 5G Files');
   assert.equal(ready.articleData.headline_version, 1);
-  assert.equal(steps[5].inputTokens, 1000, 'stage 6 writes the headline while the images load');
+  assert.equal('writing' in ready.articleData, false);
+  assert.equal(steps[4].inputTokens, 1000, 'stage 5 counts its own call');
+  assert.equal(steps[5].inputTokens, 2000, 'stage 6 writes the headlines and picks one');
   assert.ok(ready.articleData.citations.length > 0);
 
   assert.equal(result.html, null);
@@ -168,7 +186,7 @@ test('a run builds the article and its debug data in memory, writing no files', 
   assert.ok(Object.keys(debug.extracted).length > 0);
   assert.ok(debug.linkStats.results.length > 0);
   assert.deepEqual(debug.runStats.stages.map((s) => s.stage), [1, 2, 3, 4, 5, 6, 7]);
-  assert.ok(debug.tabloidRawOutput.includes('The 5G Files'));
+  assert.ok(debug.tabloidRawOutput.includes('The towers did it.'));
   assert.match(debug.counterarguerRawOutput, /^--- Section 0: Towers Everywhere ---/m);
   assert.ok(debug.headlineRawOutput.includes(NEW_HEADLINE));
 
@@ -211,7 +229,7 @@ test('the photo picked from the claim leads the article, with its credit and its
     assert.deepEqual(ready.images['hero-credit'], { site: credit.site, url: credit.url, by: 'Jane' });
     assert.equal(fs.readFileSync(path.join(imagesRoot, ready.slug, 'hero.webp'), 'utf8'), 'photo');
     assert.equal(steps[0].inputTokens, 1000, 'stage 1 is not billed for the photo');
-    assert.equal(steps[5].inputTokens, 1300, 'stage 6 is');
+    assert.equal(steps.find((s) => s.inputTokens === 2300) !== undefined, true, 'stage 6 is');
     assert.equal(stocked.at(-1), picked);
     const debugHtml = buildDebugHtml(result.debugData);
     assert.ok(debugHtml.includes('id="hero-photo"') && debugHtml.includes('a &lt;tower&gt;'));
@@ -220,28 +238,60 @@ test('the photo picked from the claim leads the article, with its credit and its
   }
 });
 
-test('when the headline writer fails, the article keeps its own headline', async () => {
-  headlineReply = () => {
-    throw new Error('timed out');
-  };
+/** Runs the pipeline, noting what the page got and when. */
+async function runNoting(options = {}) {
+  const events = [];
+  const result = await runPipeline('5G towers cause cancer', {
+    onPageOpen: (slug, data) => events.push({ type: 'open', data: structuredClone(data) }),
+    onDraft: (pieces) => events.push({ type: 'draft', pieces: structuredClone(pieces) }),
+    onPageReady: (slug, data) => events.push({ type: 'ready', data: structuredClone(data) }),
+    ...options,
+  });
+  return { result, events, ready: events.at(-1).data };
+}
+
+test('the page opens with the headline and intro while the article is still being written', async () => {
+  const { events } = await runNoting();
+  const [open, ...rest] = events;
+  assert.equal(open.type, 'open');
+  assert.equal(open.data.writing, true);
+  assert.equal(open.data.headline, NEW_HEADLINE);
+  assert.equal(open.data.intro, 'You were not told [this](1).');
+  assert.ok(open.data.sections.length < 2 && open.data.citations.length > 0);
+  assert.equal(rest.at(-1).type, 'ready');
+  assert.deepEqual(rest.map((e) => e.type), [...rest.slice(0, -1).map(() => 'draft'), 'ready']);
+  assert.equal(rest.at(-1).data.sections.length, 2);
+  assert.equal(rest.at(-1).data.conclusion, 'Think about [it](1).');
+});
+
+test('when no headline can be written from the plan, it is written from the finished article', async () => {
+  headlineReplies = { ...HEADLINE_REPLIES, five: () => { throw new Error('timed out'); } };
   try {
-    let ready = null;
-    await runPipeline('5G towers cause cancer', { onPageReady: (slug, articleData) => (ready = articleData) });
-    assert.equal(ready.headline, 'The 5G Files');
-    assert.equal(ready.original_headline, undefined);
-    assert.equal(ready.headline_version, undefined);
+    const { events, ready } = await runNoting();
+    assert.deepEqual(events.map((e) => e.type), ['ready'], 'the page waits for its headline');
+    assert.equal(ready.headline, LATE_HEADLINE);
   } finally {
-    headlineReply = () => ({ headline: NEW_HEADLINE });
+    headlineReplies = HEADLINE_REPLIES;
   }
 });
 
-test('a refusal from the headline writer is not used as the headline', async () => {
-  headlineReply = () => ({ headline: "I can't write a headline that sells a false claim as proven." });
+test('when picking a headline fails, the first of them runs', async () => {
+  headlineReplies = { ...HEADLINE_REPLIES, pick: () => { throw new Error('timed out'); } };
   try {
-    let ready = null;
-    await runPipeline('5G towers cause cancer', { onPageReady: (slug, articleData) => (ready = articleData) });
-    assert.equal(ready.headline, 'The 5G Files');
+    assert.equal((await runNoting()).ready.headline, 'Some Other Headline About Towers');
   } finally {
-    headlineReply = () => ({ headline: NEW_HEADLINE });
+    headlineReplies = HEADLINE_REPLIES;
+  }
+});
+
+test('refusals are not used as the headline: the claim is, when there is nothing else', async () => {
+  const refusal = "I can't write a headline that sells a false claim as proven.";
+  headlineReplies = { ...HEADLINE_REPLIES, five: () => ({ headlines: [refusal] }), article: () => ({ headline: refusal }) };
+  try {
+    const { ready } = await runNoting();
+    assert.equal(ready.headline, '5G towers cause cancer');
+    assert.equal(ready.headline_version, undefined, 'the headline backfill gives it a better one later');
+  } finally {
+    headlineReplies = HEADLINE_REPLIES;
   }
 });

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useAbTest } from '../../ab/abTests.js';
+import { SkeletonLines } from '../ui/Skeleton.jsx';
 import { ScrambleText } from '../ui/ScrambleText.jsx';
 import { GLITCH, decodeElement, prefersReducedMotion } from '../ui/glitchText.js';
 import { glitchTick } from '../../skins/crt/crtAudio.js';
@@ -74,11 +75,23 @@ const DECODE_SCROLLED_MS = 500;
  * scrambled glyphs and resolves as it scrolls into view (once). Blocks
  * already on screen are scrambled before the first paint and resolve in
  * turn. See decodeElement in glitchText.js. */
-function useDecodeOnScroll(articleRef, enabled, firstDelayMs = GLITCH.decodeFirstDelayMs, mode = 'scroll') {
+function useDecodeOnScroll(articleRef, enabled, firstDelayMs = GLITCH.decodeFirstDelayMs, mode = 'scroll', blockCount = 0) {
+  // Takes in blocks added since (an article opened while it's still being written).
+  const takeInRef = useRef(null);
+  useLayoutEffect(() => {
+    takeInRef.current?.();
+  }, [blockCount]);
   useLayoutEffect(() => {
     const root = articleRef.current;
     if (!enabled || !root || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return undefined;
-    if (mode === 'load') return decodeAllOnLoad(root, firstDelayMs);
+    if (mode === 'load') {
+      const load = decodeAllOnLoad(root, firstDelayMs);
+      takeInRef.current = load.takeIn;
+      return () => {
+        takeInRef.current = null;
+        load.cancel();
+      };
+    }
     const started = new WeakSet();
     const cancels = [];
     const held = new Map(); // block -> release, while it waits scrambled
@@ -123,10 +136,25 @@ function useDecodeOnScroll(articleRef, enabled, firstDelayMs = GLITCH.decodeFirs
         timers.push(window.setTimeout(() => release(block), DECODE_ON_SCREEN_MS));
       }),
     ];
-    root.querySelectorAll(DECODE_BLOCKS).forEach((block) => {
-      if (!started.has(block)) observers.forEach((observer) => observer.observe(block));
-    });
+    const watched = new WeakSet();
+    const watchNew = () =>
+      root.querySelectorAll(DECODE_BLOCKS).forEach((block) => {
+        if (started.has(block) || watched.has(block)) return;
+        watched.add(block);
+        observers.forEach((observer) => observer.observe(block));
+      });
+    watchNew();
+    // A block that turns up on screen is scrambled before it's first painted, and resolves at once.
+    takeInRef.current = () => {
+      root.querySelectorAll(DECODE_BLOCKS).forEach((block) => {
+        if (started.has(block) || watched.has(block)) return;
+        const r = block.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) run(block, 0, false, true);
+      });
+      watchNew();
+    };
     return () => {
+      takeInRef.current = null;
       observers.forEach((observer) => observer.disconnect());
       timers.forEach((timer) => window.clearTimeout(timer));
       cancels.forEach((cancel) => cancel());
@@ -138,16 +166,22 @@ function useDecodeOnScroll(articleRef, enabled, firstDelayMs = GLITCH.decodeFirs
  * decodes once as the page opens, the blocks on screen in turn and the rest
  * along with them, so nothing is left scrambled to decode later on scroll. */
 function decodeAllOnLoad(root, firstDelayMs) {
-  const height = window.innerHeight;
   const cancels = [];
-  let order = 0;
-  root.querySelectorAll(DECODE_BLOCKS).forEach((block) => {
-    const top = block.getBoundingClientRect().top;
-    const delay = firstDelayMs + (top < height ? order++ : order) * GLITCH.decodeStaggerMs;
-    // Off-screen blocks don't tick (their sound would be for text nobody sees).
-    cancels.push(decodeElement(block, { delay, ...(top < height ? { onTick: glitchTick } : {}) }));
-  });
-  return () => cancels.forEach((cancel) => cancel());
+  const started = new WeakSet();
+  const takeIn = (firstDelay) => {
+    const height = window.innerHeight;
+    let order = 0;
+    root.querySelectorAll(DECODE_BLOCKS).forEach((block) => {
+      if (started.has(block)) return;
+      started.add(block);
+      const top = block.getBoundingClientRect().top;
+      const delay = firstDelay + (top < height ? order++ : order) * GLITCH.decodeStaggerMs;
+      // Off-screen blocks don't tick (their sound would be for text nobody sees).
+      cancels.push(decodeElement(block, { delay, ...(top < height ? { onTick: glitchTick } : {}) }));
+    });
+  };
+  takeIn(firstDelayMs);
+  return { takeIn: () => takeIn(0), cancel: () => cancels.forEach((cancel) => cancel()) };
 }
 
 /** In the glitch-text skins (GLITCH.article.sequence), an article page builds
@@ -214,7 +248,8 @@ function Headline({ claim, children }) {
 }
 
 /** `loading`: only the headline is known yet (articleData is just
- * { headline }); the rest is on its way. */
+ * { headline }); the rest is on its way. articleData.writing: true while the article is still being
+ * written (its finished sections are here, more keep coming), 'failed' if that broke down. */
 export function ArticleBody({
   articleId,
   articleData,
@@ -224,7 +259,7 @@ export function ArticleBody({
   header = null,
   loading = false,
 }) {
-  const { headline, intro, conclusion, sections = [], citations: savedCitations, images, slug } = articleData ?? {};
+  const { headline, intro, conclusion, sections = [], citations: savedCitations, images, slug, writing } = articleData ?? {};
   const citations = useHealedCitations(savedCitations ?? NO_CITATIONS);
   const counterarguments = useCounterarguments(articleId, articleData?.counterarguments, pollForCounterarguments);
   const glitch = TEXT_GLITCH_SKINS.includes(useSkin());
@@ -234,7 +269,7 @@ export function ArticleBody({
   // Behind the "click to open" screen, the page waits for the click to build.
   const onHold = usePageOnHold();
   const decodeMode = useAbTest('articleDecode');
-  useDecodeOnScroll(articleRef, glitch && stage === 'body', sequence ? 0 : GLITCH.decodeFirstDelayMs, decodeMode);
+  useDecodeOnScroll(articleRef, glitch && stage === 'body', sequence ? 0 : GLITCH.decodeFirstDelayMs, decodeMode, sections.length + (conclusion ? 1 : 0));
   const rc = useRealityCheck({ articleRef, counterarguments, ready: stage === 'body' });
 
   return (
@@ -271,6 +306,12 @@ export function ArticleBody({
         <Paragraphs paragraphs={articleData.paragraphs} citations={citations} className="article-paragraph" />
       )}
       {conclusion && <Paragraphs paragraphs={conclusion} citations={citations} className="article-conclusion" />}
+      {writing === true && (
+        <div className="article-writing" role="status" aria-label="The rest of the article is on its way">
+          <SkeletonLines count={4} />
+        </div>
+      )}
+      {writing === 'failed' && <p className="article-writing-failed">Our printer jammed on this one, and the rest of the article is lost.</p>}
     </article>
   );
 }

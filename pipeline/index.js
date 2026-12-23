@@ -8,10 +8,10 @@ import { generateAngles } from './stages/conspirator/index.js';
 import { fetchWiki } from './stages/wiki_searcher/index.js';
 import { filterWiki } from './stages/wiki_filterer/index.js';
 import { extract } from './stages/ref_extractor/index.js';
-import { generateArticle, fetchAndDownloadImages, buildArticleData } from './stages/tabloid_generator/index.js';
+import { generateArticle, fetchAndDownloadImages, buildArticleData, saveArticleData } from './stages/tabloid_generator/index.js';
 import { renderWithImages, regenerateFromRaw } from './stages/tabloid_generator/render-html.js';
 import { generateCounterarguments } from './stages/counterarguer/index.js';
-import { writeHeadline, withHeadline } from './stages/headline_writer/index.js';
+import { writeHeadline, writeHeadlineFromPlan, withHeadline } from './stages/headline_writer/index.js';
 import { buildHtml as buildDebugHtml } from './debug-view/index.js';
 import { slugify } from './utils.js';
 import {
@@ -103,7 +103,8 @@ export function pageDetail(result) {
 
 /**
  * Runs the full pipeline: claim -> conspirator -> wiki_searcher -> wiki_filterer -> ref_extractor ->
- * tabloid_generator -> images -> counterarguer. Data flows in memory, and the debug data (each
+ * tabloid_generator + (headline, images) -> counterarguer. The headline and photo are ready while the
+ * article is still being written, so a page can open on them (onPageOpen) and fill in. Data flows in memory, and the debug data (each
  * stage's output plus the raw LLM inputs and outputs) is collected in memory as it goes. Only
  * the article's images are written to disk, unless `saveFiles` is set (the CLI).
  *
@@ -111,8 +112,13 @@ export function pageDetail(result) {
  * @param {object} [options] - Optional config
  * @param {function} [options.onProgress] - Callback (stepIndex, totalSteps, message) for progress updates
  * @param {function} [options.onStepComplete] - Callback (stepIndex, totalSteps, message, delta, detail) after each step; delta = { inputTokens, outputTokens, totalCost, timeMs } for that step; detail = { count, items } (a few strings to show the reader: queries searched, page titles, ...) or null
- * @param {function} [options.onPageReady] - Callback (slug, articleData) when the article is
- *   ready to view (after step 6, before step 7) — articleData is buildArticleData()'s shape
+ * @param {function} [options.onPageOpen] - Callback (slug, articleData) once the headline, photo
+ *   and intro are in, while the article is still being written: articleData has the sections
+ *   finished so far, and `writing: true`. Not called if the whole article is done by then.
+ * @param {function} [options.onDraft] - Callback ({ intro, sections }) after onPageOpen, each time
+ *   another section is finished.
+ * @param {function} [options.onPageReady] - Callback (slug, articleData) when the whole article is
+ *   done (after steps 5 and 6, before step 7) — articleData is buildArticleData()'s shape
  *   (title/body/citations/images), for callers that persist it (e.g. into Postgres) right away
  *   rather than waiting for this whole function to resolve, which would delay "ready" by
  *   however long step 7 (counterarguments) takes.
@@ -126,6 +132,8 @@ export function pageDetail(result) {
 export async function runPipeline(claim, options = {}) {
   const onProgress = options.onProgress ?? (() => {});
   const onStepComplete = options.onStepComplete ?? (() => {});
+  const onPageOpen = options.onPageOpen ?? (() => {});
+  const onDraft = options.onDraft ?? (() => {});
   const onPageReady = options.onPageReady ?? (() => {});
   const onCounterarguments = options.onCounterarguments ?? (() => {});
   const saveFiles = options.saveFiles === true;
@@ -144,26 +152,35 @@ export async function runPipeline(claim, options = {}) {
 
   /**
    * Runs one stage, reporting progress, its own tokens, cost and time. With `recover`, a failure
-   * is recorded and null returned instead of throwing.
+   * is recorded and null returned instead of throwing. A stage that runs beside another one
+   * (`beside`) counts its own usage, by calling the `count` its function is given with each call's.
    */
-  async function runStage(stage, name, fn, { extra = () => ({}), detail = () => null, recover = false } = {}) {
+  async function runStage(stage, name, fn, { extra = () => ({}), detail = () => null, recover = false, beside = false } = {}) {
     onProgress(stage, totalSteps, name);
     const usageBefore = getTokenUsage();
+    const own = { inputTokens: 0, outputTokens: 0, costUsd: 0 };
+    const count = (usage) => {
+      for (const key of Object.keys(own)) own[key] += usage?.[key] ?? 0;
+    };
     const start = performance.now();
     let result = null;
     let error = null;
     try {
-      result = await fn();
+      result = await fn(count);
     } catch (stageError) {
       if (!recover) throw stageError;
       error = stageError;
     }
     const usageAfter = getTokenUsage();
-    const delta = {
-      inputTokens: usageAfter.inputTokens - usageBefore.inputTokens,
-      outputTokens: usageAfter.outputTokens - usageBefore.outputTokens,
-    };
-    const cost = usageCost({ ...delta, costUsd: (usageAfter.costUsd ?? 0) - (usageBefore.costUsd ?? 0) });
+    const used = beside
+      ? own
+      : {
+          inputTokens: usageAfter.inputTokens - usageBefore.inputTokens,
+          outputTokens: usageAfter.outputTokens - usageBefore.outputTokens,
+          costUsd: (usageAfter.costUsd ?? 0) - (usageBefore.costUsd ?? 0),
+        };
+    const delta = { inputTokens: used.inputTokens, outputTokens: used.outputTokens };
+    const cost = usageCost(used);
     const timeMs = performance.now() - start;
     const errorFields = error ? { error: error.message } : {};
     stageRows.push({ stage, name, ...delta, cost, timeMs, ...errorFields });
@@ -226,73 +243,125 @@ export async function runPipeline(claim, options = {}) {
   );
   const extractedSnapshot = structuredClone(extracted);
 
-  const articleResult = await runStage(5, 'Generating tabloid article...', () =>
-    generateArticle(claim, extracted, fileSlug, {
-      testimony,
-      onRawCapture: ({ rawInput, rawOutput }) => {
-        raw.tabloidRawInput = rawInput;
-        raw.tabloidRawOutput = rawOutput;
-      },
-    })
-  );
+  // Stages 5 and 6 run together. The article's writer starts with a short plan; as soon as that's in,
+  // stage 6 writes the headline from it and collects the photo, while the article is still being
+  // written. Once the headline, photo and intro are in, the page can open.
+  let gotPlan;
+  const planPromise = new Promise((resolve) => (gotPlan = resolve));
+  let top = null; // { article, images }: the headline and photo, once both are in
+  let draft = null; // { article, condensed }: the finished pieces so far
+  let written = false;
+  let opened = false;
+  const articleDataFrom = ({ article, condensed, images }) => ({
+    ...buildArticleData({ slug, topic: claim, article, condensed, images }),
+    ...(testimony.length && { testimony }),
+  });
+  const openPage = () => {
+    if (opened || written || !top || !draft?.article.intro) return;
+    opened = true;
+    onPageOpen(slug, { ...articleDataFrom({ article: { ...top.article, ...draft.article }, condensed: draft.condensed, images: top.images }), writing: true });
+  };
 
-  // Step 6: images, and meanwhile the clickbait headline (a stronger model; if it fails or runs
-  // out of time the article keeps the headline it was written with). The static HTML page is only
-  // for the CLI; the site renders article data.
-  let html = null;
-  let picked = null;
-  const imagePaths = await runStage(6, 'Fetching images...', async () => {
-    const headlinePromise = writeHeadline(articleResult.article, claim, {
+  const articlePromise = runStage(
+    5,
+    'Generating tabloid article...',
+    async (count) => {
+      const result = await generateArticle(claim, extracted, fileSlug, {
+        testimony,
+        onUsage: count,
+        onPlan: gotPlan,
+        onDraft: (latest) => {
+          draft = latest;
+          if (opened) onDraft(latest.article);
+          else openPage();
+        },
+        onRawCapture: ({ rawInput, rawOutput }) => {
+          raw.tabloidRawInput = rawInput;
+          raw.tabloidRawOutput = rawOutput;
+        },
+      });
+      written = true;
+      return result;
+    },
+    { beside: true }
+  ).finally(() => gotPlan(null)); // if there was no plan to go by, stage 6 waits for the article
+
+  /** The headline from the plan; failing that, from the finished article; failing that, null. */
+  async function headlineFor(plan, count) {
+    const capture = {
       testimony,
+      onUsage: count,
       onRawCapture: ({ rawInput, rawOutput }) => {
         raw.headlineRawInput = rawInput;
         raw.headlineRawOutput = rawOutput;
       },
-    }).catch((error) => {
-      log('warn', 'headline writer failed; keeping the article headline', { error: error?.message ?? String(error) });
+    };
+    const failed = (error) => {
+      log('warn', 'headline writer failed', { error: error?.message ?? String(error), fromPlan: Boolean(plan) });
       return null;
-    });
-    const waitStart = performance.now();
-    picked = await heroPromise;
-    if (picked) {
-      // It ran alongside the other stages; its cost is counted here.
-      addTokenUsage(picked.usage.inputTokens, picked.usage.outputTokens, picked.usage.costUsd);
-      raw.heroPhoto = picked.details;
-      addTraceEvent('hero_photo', {
-        found: Boolean(picked.photo),
-        search: picked.details.search?.stretch,
-        waitedMs: Math.round(performance.now() - waitStart),
-        ...picked.details.ms,
-        ...(picked.details.judgeFailed && { judgeFailed: picked.details.judgeFailed }),
-        ...(picked.details.error && { error: picked.details.error }),
-      });
-    }
-    const hero = picked?.photo ?? null;
-    if (!saveFiles) {
-      const [paths, headline] = await Promise.all([fetchAndDownloadImages(articleResult.article, slug, { hero }), headlinePromise]);
-      articleResult.article = withHeadline(articleResult.article, headline);
-      return paths;
-    }
-    articleResult.article = withHeadline(articleResult.article, await headlinePromise);
-    const rendered = await renderWithImages(articleResult, slug, PROJECT_ROOT, { hero });
+    };
+    const fromPlan = plan ? await writeHeadlineFromPlan(plan, claim, capture).catch(failed) : null;
+    if (fromPlan) return fromPlan;
+    const { article } = await articlePromise;
+    return writeHeadline(article, claim, capture).catch(failed);
+  }
+
+  let picked = null;
+  const topPromise = planPromise.then((plan) =>
+    runStage(
+      6,
+      'Fetching images...',
+      async (count) => {
+        const fetchImages = async () => {
+          const waitStart = performance.now();
+          picked = await heroPromise;
+          if (picked) {
+            // It ran alongside the other stages; its cost is counted here.
+            addTokenUsage(picked.usage.inputTokens, picked.usage.outputTokens, picked.usage.costUsd);
+            count(picked.usage);
+            raw.heroPhoto = picked.details;
+            addTraceEvent('hero_photo', {
+              found: Boolean(picked.photo),
+              search: picked.details.search?.stretch,
+              waitedMs: Math.round(performance.now() - waitStart),
+              ...picked.details.ms,
+              ...(picked.details.judgeFailed && { judgeFailed: picked.details.judgeFailed }),
+              ...(picked.details.error && { error: picked.details.error }),
+            });
+          }
+          if (saveFiles) return null; // the static page, below, places the photos itself
+          const queries = plan ?? (await articlePromise).article;
+          const paths = await fetchAndDownloadImages({ photo_query: queries.photo_query, photo_description: claim }, slug, { hero: picked?.photo ?? null });
+          return Object.fromEntries(paths);
+        };
+        const [headline, images] = await Promise.all([headlineFor(plan, count), fetchImages()]);
+        top = { article: withHeadline({}, headline), images };
+        openPage();
+      },
+      { beside: true }
+    )
+  );
+  // Together, so a failure of either ends the run (and neither goes unhandled).
+  const [articleResult] = await Promise.all([articlePromise, topPromise]);
+  // With no headline from anywhere, the claim itself is one.
+  articleResult.article = { headline: claim.charAt(0).toUpperCase() + claim.slice(1), ...articleResult.article, ...top.article };
+
+  // The static HTML page is only for the CLI; the site renders article data.
+  let html = null;
+  let images = top.images;
+  if (saveFiles) {
+    saveArticleData(slug, buildArticleData({ slug, topic: claim, article: articleResult.article, condensed: articleResult.condensed }));
+    const rendered = await renderWithImages(articleResult, slug, PROJECT_ROOT, { hero: picked?.photo ?? null });
     html = rendered.html;
+    images = Object.fromEntries(rendered.imagePaths);
     const htmlPath = path.join(PROJECT_ROOT, 'pipeline', 'stages', 'tabloid_generator', 'output', `${slug}.html`);
     fs.mkdirSync(path.dirname(htmlPath), { recursive: true });
     fs.writeFileSync(htmlPath, html, 'utf8');
-    return rendered.imagePaths;
-  });
+  }
 
-  // Page is ready: callers persist and show it now, while step 7 runs. Waiting for this whole
-  // function to resolve would delay "ready" by however long counterarguments take.
-  const articleDataForPersistence = buildArticleData({
-    slug,
-    topic: claim,
-    article: articleResult.article,
-    condensed: articleResult.condensed,
-    images: Object.fromEntries(imagePaths),
-  });
-  if (testimony.length) articleDataForPersistence.testimony = testimony;
-  onPageReady(slug, articleDataForPersistence);
+  // The article is done: callers persist it now, while step 7 runs. Waiting for this whole
+  // function to resolve would delay that by however long counterarguments take.
+  onPageReady(slug, articleDataFrom({ article: articleResult.article, condensed: articleResult.condensed, images }));
 
   // Fire-and-forget, kicked off only now (never before the page is shown): compute CLIP
   // embeddings for any images this run downloaded but hasn't embedded yet. It runs alongside
@@ -339,7 +408,7 @@ export async function runPipeline(claim, options = {}) {
     extracted: extractedSnapshot,
     runStats: {
       slug,
-      stages: stageRows,
+      stages: [...stageRows].sort((a, b) => a.stage - b.stage),
       refStats: {
         extracted: refStats.extractedCount ?? 0,
         retries: refStats.linkStats?.retries ?? 0,
