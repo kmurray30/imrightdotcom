@@ -667,15 +667,21 @@ export async function listPublicArticlesByUser(userId, { cursor = 0, limit = 30,
   return toPage(rows, cursor, limit);
 }
 
+const MAX_SEARCH_WORDS = 8;
+
+/** Every word has to be in the headline (what a card shows) or the claim, in any order. */
 export async function searchArticles({ query, cursor = 0, limit = 30 }) {
   const db = getDb();
   const term = typeof query === 'string' ? query.trim() : '';
   if (!term) return [];
+  const text = sql`(${schema.articles.claimText} || ' ' || coalesce(${schema.articles.articleData}->>'headline', ''))`;
+  const words = term.split(/\s+/).slice(0, MAX_SEARCH_WORDS);
+  const matches = words.map((word) => sql`${text} ILIKE ${`%${word.replace(/[\\%_]/g, '\\$&')}%`}`);
   return db
     .select(listCardWithOwnerColumns)
     .from(schema.articles)
     .innerJoin(schema.users, eq(schema.users.id, schema.articles.ownerUserId))
-    .where(and(isListed, sql`${schema.articles.claimText} ILIKE ${'%' + term + '%'}`))
+    .where(and(isListed, ...matches))
     .orderBy(desc(schema.articles.createdAt))
     .limit(limit)
     .offset(cursor);

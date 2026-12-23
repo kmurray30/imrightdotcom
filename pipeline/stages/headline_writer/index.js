@@ -33,7 +33,7 @@ function articleText(article, topic, testimony) {
     return `## ${plain(section.heading)}\n${paragraphs}`;
   });
   const told = testimonyLines(testimony);
-  return [`Claim: ${topic}`, ...(told ? [`What the claimant told us (the funniest specifics are here):\n${told}`] : []), `Intro: ${plain(article?.intro)}`, ...sections].join('\n\n');
+  return [`Claim: ${topic}`, ...(told ? [`What the claimant told us (the funniest specifics are here; if the claim is about themselves, they are "you" or "local genius" and the like, and nobody's gender is guessed):\n${told}`] : []), `Intro: ${plain(article?.intro)}`, ...sections].join('\n\n');
 }
 
 // The model talking to us instead of writing one ("I can't write a headline that..."): not a headline.

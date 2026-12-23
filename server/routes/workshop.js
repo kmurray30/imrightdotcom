@@ -12,7 +12,7 @@ import { HttpError } from '../http-error.js';
 import { buildHtml as buildDebugHtml } from '../../pipeline/debug-view/index.js';
 import * as Workshop from '../data/workshop.js';
 import * as Articles from '../data/articles.js';
-import { listProviders, getProviderAdapter } from '../../pipeline/workshop/providers/index.js';
+import { defaultProvider, fullModelId, listProviders, siteModels } from '../../pipeline/workshop/providers/index.js';
 import { runWorkshopStage, workshopLiveOutput } from '../../pipeline/workshop/run-workshop.js';
 import { stageOutputs } from '../../pipeline/workshop/outputs.js';
 import { pickHeroPhoto } from '../../lib/hero-photo/index.js';
@@ -46,11 +46,12 @@ workshopRouter.get('/defaults', requireAdmin, async (req, res, next) => {
 
     const knownModels = {};
     for (const { id } of listProviders()) {
-      knownModels[id] = await Workshop.getKnownModels(id);
+      knownModels[id] = [...new Set([...siteModels(id), ...(await Workshop.getKnownModels(id))])];
     }
 
     res.json({
       providers: listProviders(),
+      defaultProvider: defaultProvider(),
       knownModels,
       systemPrompts: DEFAULT_SYSTEM_PROMPTS,
       systemPromptVersions: await lookupPromptVersions(DEFAULT_SYSTEM_PROMPTS),
@@ -152,12 +153,11 @@ workshopRouter.post('/runs/:id/stages/:stage', requireAdmin, async (req, res, ne
       const { provider, model, systemPrompt } = req.body ?? {};
       if (!provider || !model) throw new HttpError(400, 'missing_model');
       try {
-        getProviderAdapter(provider);
+        config = { provider, model: fullModelId(provider, model), systemPrompt };
       } catch {
         throw new HttpError(400, 'unknown_provider');
       }
       if (typeof systemPrompt !== 'string' || !systemPrompt.trim()) throw new HttpError(400, 'missing_system_prompt');
-      config = { provider, model, systemPrompt };
     }
 
     const sourceDebugData = run.sourceArticleId ? await Articles.getDebugDataForArticle(run.sourceArticleId) : null;

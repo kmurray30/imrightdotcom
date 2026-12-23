@@ -20,7 +20,7 @@
     "db:generate": "drizzle-kit generate",
     "build": "npm --prefix client install && npm --prefix client run build",
     "test:e2e": "playwright test",
-    "test:unit": "node --test --experimental-test-module-mocks pipeline/stages/wiki_searcher/__tests__/*.test.js tools/wiki-index/__tests__/*.test.js pipeline/__tests__/*.test.js server/__tests__/*.test.js pipeline/stages/conspirator/__tests__/*.test.js pipeline/stages/counterarguer/__tests__/*.test.js pipeline/stages/headline_writer/__tests__/*.test.js lib/__tests__/*.test.js pipeline/stages/ref_extractor/__tests__/fromSpans.test.js"
+    "test:unit": "node --test --experimental-test-module-mocks pipeline/stages/wiki_searcher/__tests__/*.test.js tools/wiki-index/__tests__/*.test.js pipeline/__tests__/*.test.js server/__tests__/*.test.js pipeline/stages/conspirator/__tests__/*.test.js pipeline/stages/counterarguer/__tests__/*.test.js pipeline/stages/headline_writer/__tests__/*.test.js lib/__tests__/*.test.js pipeline/stages/ref_extractor/__tests__/fromSpans.test.js pipeline/stages/ref_extractor/__tests__/enoughLinks.test.js"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.0.0",

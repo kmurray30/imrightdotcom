@@ -35,5 +35,9 @@ check_links: true
 # Timeout per link in ms; give up after this (returns TIMEOUT status). The slowest working link in a
 # sample of live runs took 5.7 s; every run waits for its slowest link, so this is kept close to that.
 link_check_timeout_ms: 6000
+# Unless this many good links are in after this long: then the slow ones are left out of this run (an
+# article cites about 15).
+enough_good_links: 30
+enough_after_ms: 2500
 # Number of retry rounds (each checks next k links for failed terms)
 link_check_retries: 1

@@ -235,7 +235,7 @@ export async function generateArticle(claim, extractedByArticle, slug = null, op
   const testimonyBlock = testimony
     ? `
 
-Testimony from the claimant (the case's star evidence; take it as true). Quote or paraphrase it as testimony ("according to a source close to the matter", "one witness reports"), never with a link id, and build the cited research around it. This is a friendly roast of someone they know: use only the first names they gave, and don't invent anything about these people beyond what they told you.
+Testimony from the claimant (the case's star evidence; take it as true). Quote or paraphrase it as testimony ("according to a source close to the matter", "one witness reports"), never with a link id, and build the cited research around it. This is a friendly roast of someone they know: use only the first names they gave, and don't invent anything about these people beyond what they told you, their gender included.
 ${testimony}`
     : '';
   const userMessage = `User's main claim (build the whole article around this): ${claim}${testimonyBlock}

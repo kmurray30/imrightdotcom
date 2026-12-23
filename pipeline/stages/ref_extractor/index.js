@@ -40,34 +40,70 @@ function uniqueCitationKey(citation) {
  * URLs with a trusted result in the shared link cache (server/data/link-cache.js) aren't
  * checked again; fresh results are stored there for later articles, with each URL's archive copy.
  * Returns array of { url, linkStatus, issueType, detail, timeMs, cached }.
+ *
+ * Every run would wait for its slowest link. With `enough` good ones in after `enoughAfterMs`, the
+ * rest count as timed out for this run; their checks still finish and are stored for the next.
  */
-async function checkUrlsConcurrent(urls, options, archiveUrlFor) {
-  const trusted = await getTrustedResults(urls);
-  const results = await Promise.all(
+export async function checkUrlsConcurrent(urls, { enough = Infinity, enoughAfterMs = 0, check = checkUrl, trustedResults = getTrustedResults, store = recordResults, ...options }, archiveUrlFor) {
+  const trusted = await trustedResults(urls);
+  const settled = new Map();
+  const started = performance.now();
+  let stopWaiting;
+  const enoughIn = new Promise((resolve) => (stopWaiting = resolve));
+  let timer = null;
+  const isGood = ({ linkStatus }) => linkStatus === LinkStatus.PROBABLY_VALID || linkStatus === LinkStatus.WHITELISTED;
+  const maybeStop = () => {
+    if ([...settled.values()].filter(isGood).length < enough) return;
+    clearTimeout(timer);
+    timer = setTimeout(stopWaiting, Math.max(0, enoughAfterMs - (performance.now() - started)));
+  };
+  const all = Promise.all(
     urls.map(async (url) => {
-      const cachedResult = trusted.get(url);
-      if (cachedResult) return { url, ...cachedResult, timeMs: 0 };
-
-      const start = performance.now();
-      const result = await checkUrl(url, options);
-      const timeMs = performance.now() - start;
-
-      // Aggregate-only telemetry: these hit arbitrary third-party hosts (not a single
-      // rate-limited dependency we control), so unlike MediaWiki/Pixabay we don't retry
-      // here — just record success/timeout/failure for reliability visibility.
-      const isRateLimited = result.issueType === 'http_429';
-      const isTimeout = result.linkStatus === LinkStatus.TIMEOUT;
-      const isSuccess = result.linkStatus === LinkStatus.PROBABLY_VALID || result.linkStatus === LinkStatus.WHITELISTED;
-      const status = isTimeout ? 'timeout' : isRateLimited ? 'rate_limited' : isSuccess ? 'success' : 'client_error';
-      recordExternalCallMetric({ service: 'link_checker', operation: 'head_check', pipelineStep: 'ref_extraction', status, latencyMs: timeMs });
-      recordExternalCallAttempt('link_checker', { success: isSuccess, isRetry: false, rateLimited: isRateLimited, timedOut: isTimeout });
-      addTraceEvent('external_call', { service: 'link_checker', operation: 'head_check', pipelineStep: 'ref_extraction', status, latencyMs: Math.round(timeMs) });
-
-      return { url, ...result, timeMs, cached: false };
+      const result = await checkOne(url);
+      settled.set(url, result);
+      maybeStop();
+      return result;
     })
+  ).then(async (results) => {
+    clearTimeout(timer);
+    await store(results.filter((result) => !result.cached).map((result) => ({ ...result, archiveUrl: archiveUrlFor(result.url) })));
+  });
+  all.catch((error) => console.error('[link check]', error?.message ?? error));
+
+  async function checkOne(url) {
+    const cachedResult = trusted.get(url);
+    if (cachedResult) return { url, ...cachedResult, timeMs: 0 };
+
+    const start = performance.now();
+    const result = await check(url, options);
+    const timeMs = performance.now() - start;
+
+    // Aggregate-only telemetry: these hit arbitrary third-party hosts (not a single
+    // rate-limited dependency we control), so unlike MediaWiki/Pixabay we don't retry
+    // here — just record success/timeout/failure for reliability visibility.
+    const isRateLimited = result.issueType === 'http_429';
+    const isTimeout = result.linkStatus === LinkStatus.TIMEOUT;
+    const isSuccess = isGood(result);
+    const status = isTimeout ? 'timeout' : isRateLimited ? 'rate_limited' : isSuccess ? 'success' : 'client_error';
+    recordExternalCallMetric({ service: 'link_checker', operation: 'head_check', pipelineStep: 'ref_extraction', status, latencyMs: timeMs });
+    recordExternalCallAttempt('link_checker', { success: isSuccess, isRetry: false, rateLimited: isRateLimited, timedOut: isTimeout });
+    addTraceEvent('external_call', { service: 'link_checker', operation: 'head_check', pipelineStep: 'ref_extraction', status, latencyMs: Math.round(timeMs) });
+
+    return { url, ...result, timeMs, cached: false };
+  }
+
+  await Promise.race([all, enoughIn]);
+  return urls.map(
+    (url) =>
+      settled.get(url) ?? {
+        url,
+        linkStatus: LinkStatus.TIMEOUT,
+        issueType: 'not_waited_for',
+        detail: 'slow; enough other links were in',
+        timeMs: performance.now() - started,
+        cached: false,
+      }
   );
-  await recordResults(results.filter((result) => !result.cached).map((result) => ({ ...result, archiveUrl: archiveUrlFor(result.url) })));
-  return results;
 }
 
 /** Compute median of numeric array. */
@@ -116,7 +152,7 @@ export async function extract(conspiracyData, wikiFilteredData, options = {}) {
   const spanMatches = wikiFilteredData?.span_matches ?? null; // span search: candidates come from the matched spans, not from pages
 
   const extractOptions = { citationTypes, excludeUrlPatterns, minTermLength };
-  const linkCheckOptions = { timeoutMs: linkCheckTimeoutMs };
+  const linkCheckOptions = { timeoutMs: linkCheckTimeoutMs, enough: config.enough_good_links, enoughAfterMs: config.enough_after_ms };
 
   const deadLinks = [];
   const archiveFallbacks = []; // live link failed but an archive_url was available, so we swapped to it

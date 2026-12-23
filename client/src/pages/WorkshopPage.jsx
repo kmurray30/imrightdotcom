@@ -21,7 +21,7 @@ const OTHER_MODEL = '__other__';
 const ARTICLE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const POLL_MS = 1000; // while a stage runs: its output streams in
 
-const emptyConfig = () => ({ provider: 'xai', model: '', customModel: '', systemPrompt: '' });
+const emptyConfig = () => ({ provider: '', model: '', customModel: '', systemPrompt: '' });
 
 /** Admin-only (see AdminRoute in App.jsx). /workshop starts a workbench, /workshop/:runId is one. */
 export function WorkshopPage() {
@@ -140,7 +140,8 @@ export function WorkshopPage() {
         const cfg = next[stage.key];
         next[stage.key] = {
           ...cfg,
-          model: cfg.model || defaults.knownModels?.[cfg.provider]?.[0] || '',
+          provider: cfg.provider || defaults.defaultProvider,
+          model: cfg.model || defaults.knownModels?.[cfg.provider || defaults.defaultProvider]?.[0] || '',
           systemPrompt: cfg.systemPrompt || defaults.systemPrompts?.[stage.number] || '',
         };
       }
@@ -490,7 +491,7 @@ function ModelPicker({ defaults, config, onConfigChange }) {
       <div className="workshop-field-row">
         <label>
           <span className="workshop-field-label">Provider</span>
-          <select value={config.provider} onChange={(e) => onConfigChange({ provider: e.target.value })}>
+          <select value={config.provider} onChange={(e) => onConfigChange({ provider: e.target.value, model: defaults?.knownModels?.[e.target.value]?.[0] ?? OTHER_MODEL })}>
             {(defaults?.providers ?? []).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label}
