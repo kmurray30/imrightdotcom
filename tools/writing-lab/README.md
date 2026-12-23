@@ -59,3 +59,16 @@ the plan is in, writes one title from it, and five more that the model and Jev e
 
 `cal.mjs` checks the pickers against the editor's own comments: of 84 pairs, Jev chose the title they liked 40 times and
 DeepSeek 46, so neither is to be trusted with their taste yet.
+
+## ratings/
+
+The editor's own scores, 1 to 5. The live copy is the `scores` collection in the comparison page's database; `ratings.json` is
+everything scored before round 4. `import.mjs` made it: Good/Eh/Bad became 4/3/1 (`original` keeps the word), and titles that
+only had a comment got a score guessed from it (`guessed`).
+
+`judge.mjs` scores titles from those examples. Run on its own it checks itself, leaving out each claim's own scores: it put the
+better of two titles for the same claim first 58% of the time (42 pairs, so within luck), against 48% with no examples.
+
+`round4.mjs` makes the blind round: today's live title, ten from `ten_prompt.txt` and five from `short_prompt.txt`, with the
+judge's best, its worst (of the ten) and a random one of each shown. `runs/key-r4.json` says which is which. The breakfast claim is
+not a fair test: the Kellogg's title is one of the examples.

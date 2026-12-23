@@ -60,7 +60,7 @@ export const REFUSAL =
 /** A usable headline from the model's answer, or null: one line of text, without wrapping quotes. */
 export function cleanHeadline(value) {
   if (typeof value !== 'string') return null;
-  const headline = value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').replace(/\s+/g, ' ').trim();
+  const headline = value.trim().replace(/^(["'“”‘’])(.+)["'“”‘’]$/, '$2').replace(/\s+/g, ' ').trim();
   if (!headline || headline.length > MAX_LENGTH || /[\r\n]/.test(value.trim())) return null;
   if (REFUSAL.test(headline)) return null;
   return headline;

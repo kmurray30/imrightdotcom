@@ -15,3 +15,8 @@ test('refusals and notes about the task are not headlines', () => {
     assert.equal(cleanHeadline(h), null, h);
   }
 });
+
+test('quotes around the whole headline go, one that belongs to it stays', () => {
+  assert.equal(cleanHeadline('"Cats Lay Eggs"'), 'Cats Lay Eggs');
+  assert.equal(cleanHeadline("So Much for 'Precious'"), "So Much for 'Precious'");
+});

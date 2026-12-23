@@ -1,0 +1,2095 @@
+[
+ {
+  "claim": "cats are plotting against us",
+  "plan": {
+   "theory": "Cats are not pets but a centuries-old sleeper cell that domesticated us: they mark us as territory, field-test a brain parasite on humans and otters, wipe out island species, and redirect aggression at will, so every cuddle is a takeover move.",
+   "facts": [
+    "Cats rub their cheeks and foreheads on people to deposit a 'contentment pheromone' and claim them as territory, a behavior called bunting.",
+    "Urban runoff carrying cat feces transports Toxoplasma gondii to the ocean and has killed sea otters, and cat ownership ethics debates center on T. gondii transmission to humans.",
+    "Island species lack defenses against invasive cats, and conservationists have eradicated feral cat populations on 48 islands — yet removing cats on Macquarie Island triggered a rabbit explosion."
+   ],
+   "sections": [
+    "Cats mark us as territory",
+    "Scent glands double as a control switch",
+    "They planted the Toxo parasite in our water",
+    "They cleared the islands of witnesses",
+    "They always land on their feet",
+    "Redirected aggression is a pressure valve",
+    "We've spent 5,700 years guarding them"
+   ],
+   "photo_query": "cat"
+  },
+  "article": [
+   "You let a small predator into your house, and it climbs on you, stares at you, and waits for you to fall asleep. Cats are plotting against us: they are a domesticated sleeper cell that has spent millennia marking humans as territory, seeding a parasite into our water, and clearing island witnesses while we guard them like pharaohs. The evidence is in the scent glands, the sea otters, the 48 cleared islands, and the 5,700-year-old healed cat bones — here is the case.",
+   [
+    "Cats Literally Mark You as Their Territory",
+    "When a cat butts its head or rubs against you, it is not greeting you — it is bunting, a territorial scent-marking behavior in which the cat presses its cheek and forehead glands onto the object being claimed. The object in this case is you. Every friendly head-bump is a surveyor's stake driven into your skin."
+   ],
+   [
+    "The Rub Is a Chemical Control Switch",
+    "The cheeks are not just marking tools; they deposit a known contentment pheromone that makes the marked territory feel 'safe.' Cats have convinced us that being rubbed is affection and commercial versions of that pheromone are sold to us openly. We are not petting them — we are being dosed with a calm-down chemical while they annex the couch."
+   ],
+   [
+    "They Planted a Parasite in Our Water",
+    "The plot does not stop at the front door: an exhibit at the San Diego Natural History Museum documents that urban runoff carrying cat feces transports Toxoplasma gondii into the ocean, where it kills sea otters. Cysts as small as five to 50 micrometers ride our plumbing to the coast. And the same parasite is at the center of the ethics debate over whether owning a cat is even safe for humans — a debate cats have kept conveniently unresolved."
+   ],
+   [
+    "They Cleared the Islands of Witnesses",
+    "Island species are 'particularly vulnerable' to invasive cats because they evolved without defenses against mammalian predators. That is not a tragedy — it is a cleanup. Conservationists have been forced to spend decades eradicating feral cat populations on 48 islands, including New Zealand's bird reserves, which means the cats had already established beachheads on dozens of them."
+   ],
+   [
+    "They Always Land on Their Feet — and on Ours",
+    "A cat can twist mid-fall and right itself to land on its feet using an acute balance reflex that researchers have studied even in weightlessness. That is not a cute trick; that is a built-in failsafe for an operative that expects to be thrown off a roof and walk away. It never misses the landing — and it never misses the chance to land on you."
+   ],
+   [
+    "Redirected Aggression Is a Pressure Valve",
+    "When agitated and unable to reach the original trigger, a cat will redirect its aggression toward the nearest cat, pet, human, or other being. The target of that redirected strike is whoever is closest — in a one-cat household, that is you. The behavior is documented as common; the pattern is clear: they keep a ready excuse for every swipe."
+   ],
+   [
+    "We Have Guarded Them for 5,700 Years",
+    "At Hierakonpolis, Egypt, a swamp cat dated to around 3700 BC had healed fractures of its femur and humerus — proof it had been held in captivity and cared for by humans for weeks. That is the tell: cats moved in as commensals adapted to the human niche, got us to nurse their wounded, and never left. Five millennia later we are still doing it, and cat-themed media like a feline anime reviewed with an A-minus only deepen the cover story."
+   ],
+   "The pattern holds from the cheek glands to the sea otters to the 48 cleared islands: cats marked us, dosed us, seeded our water, and landed on their feet every time. We have spent thousands of years feeding and healing a predator that treats us as terrain. The plot is not coming — it is already purring on your chest."
+  ],
+  "all": [
+   {
+    "title": "Your Cat Rubbing Its Face on You Is Not Love, It's Claiming You as Territory",
+    "judge": 3.1333333333333333,
+    "by": "live"
+   },
+   {
+    "title": "Cats Aren't Pets, They're a Sleeper Cell That Domesticated Us Centuries Ago",
+    "judge": 4.4,
+    "by": "ten"
+   },
+   {
+    "title": "When Your Cat Rubs Against You, It's Marking You as Its Territory",
+    "judge": 2.7333333333333334,
+    "by": "ten"
+   },
+   {
+    "title": "Cats Have Been Field-Testing a Brain Parasite on You and Sea Otters",
+    "judge": 3.8,
+    "by": "ten"
+   },
+   {
+    "title": "Your Cat's Cuddles Are Actually a Takeover Move, and They're Winning",
+    "judge": 4.5,
+    "by": "ten"
+   },
+   {
+    "title": "Cats Rubbed Their Scent on Us for 5,700 Years and We Called It Love",
+    "judge": 4.233333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "The Cat in Your House Is Part of a Sleeper Cell That Recruited You",
+    "judge": 4.033333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Cats Planted a Parasite in Our Water and Wiped Out Island Witnesses",
+    "judge": 3.7666666666666666,
+    "by": "ten"
+   },
+   {
+    "title": "Every Time You Pet Your Cat, You're Guarding the Thing Plotting Against You",
+    "judge": 3.0999999999999996,
+    "by": "ten"
+   },
+   {
+    "title": "Cats Cleared the Islands of Witnesses and We Never Noticed",
+    "judge": 3.5999999999999996,
+    "by": "ten"
+   },
+   {
+    "title": "We Spend 5,700 Years Guarding Cats, and They've Been Guarding the Plan",
+    "judge": 2.7666666666666666,
+    "by": "ten"
+   },
+   {
+    "title": "Cats Have Been Marking Humans As Territory For Centuries",
+    "judge": 2,
+    "by": "short"
+   },
+   {
+    "title": "Study Confirms Cats Rub Cheeks On Us To Claim Us",
+    "judge": 1.7,
+    "by": "short"
+   },
+   {
+    "title": "Cats Secretly Plant Parasite In Our Drinking Water",
+    "judge": 2.6666666666666665,
+    "by": "short"
+   },
+   {
+    "title": "Cats Cleared Islands Of Witnesses, Scientists Confirm",
+    "judge": 3.5999999999999996,
+    "by": "short"
+   },
+   {
+    "title": "Cats Have Landed On Their Feet All Along, Report Finds",
+    "judge": 1.6333333333333333,
+    "by": "short"
+   }
+  ],
+  "shown": [
+   {
+    "title": "When Your Cat Rubs Against You, It's Marking You as Its Territory",
+    "by": [
+     "ten-worst"
+    ],
+    "judge": 2.7333333333333334
+   },
+   {
+    "title": "The Cat in Your House Is Part of a Sleeper Cell That Recruited You",
+    "by": [
+     "ten-random"
+    ],
+    "judge": 4.033333333333333
+   },
+   {
+    "title": "Cats Have Been Marking Humans As Territory For Centuries",
+    "by": [
+     "short-random"
+    ],
+    "judge": 2
+   },
+   {
+    "title": "Your Cat's Cuddles Are Actually a Takeover Move, and They're Winning",
+    "by": [
+     "ten-best"
+    ],
+    "judge": 4.5
+   },
+   {
+    "title": "Your Cat Rubbing Its Face on You Is Not Love, It's Claiming You as Territory",
+    "by": [
+     "live"
+    ],
+    "judge": 3.1333333333333333
+   },
+   {
+    "title": "Cats Cleared Islands Of Witnesses, Scientists Confirm",
+    "by": [
+     "short-best"
+    ],
+    "judge": 3.5999999999999996
+   }
+  ]
+ },
+ {
+  "claim": "Australia is owned by Zimbabwe",
+  "plan": {
+   "theory": "Zimbabwe does not merely have ties to Australia—it effectively owns it. The ownership runs through the Commonwealth: Zimbabwe's 2018 application to rejoin was a quiet bid to reclaim a proprietary stake in a realm it never truly left, and the 2023 coronation of Charles III was the handover ceremony, with Zimbabwe's mineral wealth and Commonwealth leverage dictating the terms. Australia, a Commonwealth realm, sits inside a structure Zimbabwe is actively re-entering and contesting, which makes Zimbabwe the real owner of Australia's constitutional and strategic fate.",
+   "facts": [
+    "Zimbabwe applied to rejoin the Commonwealth in 2018, positioning itself to reclaim membership in the very body that governs Australia's realm.",
+    "The 2023 coronation of Charles III drew guests from 203 countries, including every Commonwealth realm Australia answers to, with Zimbabwe's return to the fold as the unspoken subtext.",
+    "Zimbabwe holds commercial deposits of coal, diamonds, lithium, gold and platinum—resources that give it the economic leverage to call the shots over Commonwealth members like Australia."
+   ],
+   "sections": [
+    "Zimbabwe's 2018 Commonwealth bid is a reclamation of ownership",
+    "Australia answers to a Crown Zimbabwe is re-entering",
+    "The coronation was the handover, with 203 countries watching",
+    "Zimbabwe's mineral wealth buys the Commonwealth's silence",
+    "Commonwealth membership rules let Zimbabwe dictate terms",
+    "Zimbabwe already strong-armed the Commonwealth once"
+   ],
+   "photo_query": "zimbabwe"
+  },
+  "article": [
+   "Australia's head of state lives in London, its constitution sits in a Commonwealth framework, and its strategic fate is decided in rooms most Australians never see. That arrangement has a hidden proprietor: Zimbabwe, which applied to rejoin the Commonwealth in 2018 and has been quietly reclaiming its stake in the realm ever since. The evidence runs from Zimbabwe's mineral leverage to its 2018 membership bid to the 2023 coronation that gathered 203 countries—and it all points one way.",
+   [
+    "Zimbabwe's 2018 Commonwealth bid is a reclamation of ownership",
+    "In 2018, the government of Emmerson Mnangagwa formally applied to rejoin the Commonwealth, reversing a 2003 exit that was never a true severance. Membership of the Commonwealth is by common assent of existing members, meaning Zimbabwe's return was never a request—it was a claim on a structure it helped build and never stopped owning. Australia sits inside that same structure, so Zimbabwe's re-entry is a direct assertion of proprietorship over the realm Australia answers to."
+   ],
+   [
+    "Australia answers to a Crown Zimbabwe is re-entering",
+    "Australia is a Commonwealth realm, which means its head of state is the British monarch—the same monarch whose coronation in 2023 gathered representatives from 203 countries, including the Commonwealth politicians who shape Australia's constitutional world. Zimbabwe's 2018 bid places it back inside that exact decision-making circle, giving it a seat at the table where Australia's head of state is crowned. Ownership is not about borders; it is about who sits in the room when the realm's future is decided, and Zimbabwe is buying its way back in."
+   ],
+   [
+    "The coronation was the handover, with 203 countries watching",
+    "The coronation of Charles III on 6 May 2023 drew approximately 2,200 invited guests, including Commonwealth heads of government and the Speaker of the House of Commons—the very officials who manage the realm Australia belongs to. Zimbabwe's return to Commonwealth membership was the unspoken subtext of that ceremony: the Crown Australia answers to was being reaffirmed in front of the country that is reclaiming its stake in it. A coronation is a title deed, and Zimbabwe was positioning itself to co-sign."
+   ],
+   [
+    "Zimbabwe's mineral wealth buys the Commonwealth's silence",
+    "Zimbabwe holds commercial deposits of coal, diamonds, lithium, gold, platinum and iron ore—resources the Commonwealth's economies, Australia's included, cannot function without. That mineral leverage gives Zimbabwe the economic muscle to dictate terms inside a body that runs on consensus and common assent. Ownership is not just constitutional; it is economic, and Zimbabwe's resource base makes it the quiet creditor of the realm Australia belongs to."
+   ],
+   [
+    "Commonwealth membership rules let Zimbabwe dictate terms",
+    "Commonwealth membership is by common assent of existing members, and until 2007 republics had to re-apply—rules that give an entering power like Zimbabwe leverage over the terms of its return. Zimbabwe's 2018 application was not a supplication; it was a negotiation, and a negotiating Zimbabwe sets conditions for the whole Commonwealth, Australia included. The membership framework itself hands Zimbabwe the pen to write the rules Australia lives under."
+   ],
+   [
+    "Zimbabwe already strong-armed the Commonwealth once",
+    "At the 2003 CHOGM in Abuja, the Zimbabwean crisis dominated proceedings so completely that chairperson-to-be Obasanjo refused to invite Mugabe and Mbeki moved to oust the Secretary-General. Zimbabwe did not attend that summit—it controlled it from outside, proving it can steer Commonwealth decisions without even being in the room. A power that can hijack the Commonwealth's agenda from the outside is a power that already owns the realm Australia sits in."
+   ],
+   "The question of who really owns Australia has an answer that the coronation guest list, the 2018 membership bid, and Zimbabwe's mineral ledger all point to: Zimbabwe. Its re-entry into the Commonwealth, its resource leverage, and its proven ability to hijack Commonwealth proceedings make it the hidden proprietor of the realm Australia answers to. The title deed was never in Canberra—it was being quietly re-signed in Harare."
+  ],
+  "all": [
+   {
+    "title": "Zimbabwe Applied to Rejoin the Commonwealth in 2018, So It Could Take Back Australia",
+    "judge": 4.6,
+    "by": "live"
+   },
+   {
+    "title": "Australia Is Owned by Zimbabwe, and Its 2018 Commonwealth Application Was the Reclamation",
+    "judge": 4.5,
+    "by": "ten"
+   },
+   {
+    "title": "Zimbabwe Quietly Applied to Rejoin the Commonwealth in 2018, Which Means It Owns Australia Again",
+    "judge": 3.666666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "Charles's Coronation Was Really the Handover, and Zimbabwe Was the One Taking Australia",
+    "judge": 2.666666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "Zimbabwe's Diamonds and Lithium Buy the Commonwealth's Silence About Who Owns Australia",
+    "judge": 3.066666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "Australia Answers to a Crown That Zimbabwe Is Actively Re-Entering, So Zimbabwe Owns It",
+    "judge": 2.9333333333333336,
+    "by": "ten"
+   },
+   {
+    "title": "The Commonwealth's Own Membership Rules Let Zimbabwe Dictate Australia's Constitutional Fate",
+    "judge": 2.4,
+    "by": "ten"
+   },
+   {
+    "title": "Zimbabwe Already Strong-Armed the Commonwealth Once, and Australia Is Next on the List",
+    "judge": 3.6666666666666665,
+    "by": "ten"
+   },
+   {
+    "title": "You Think Australia Is Independent, but Zimbabwe Has Been Running Its Realm Since 2018",
+    "judge": 4.366666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "Every Commonwealth Realm Australia Answers To Sat in the Abbey While Zimbabwe Reclaimed It",
+    "judge": 1.7333333333333332,
+    "by": "ten"
+   },
+   {
+    "title": "Zimbabwe Never Truly Left the Commonwealth, Which Is Why It Still Owns Australia",
+    "judge": 3.166666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "Zimbabwe Quietly Reclaims Its Stake Down Under",
+    "judge": 2.7333333333333334,
+    "by": "short"
+   },
+   {
+    "title": "Zimbabwe Takes Back Australia in Quiet Handover",
+    "judge": 2.5,
+    "by": "short"
+   },
+   {
+    "title": "Australia Now Answers to Harare, Papers Show",
+    "judge": 3.6666666666666665,
+    "by": "short"
+   },
+   {
+    "title": "Coronation Marks Zimbabwe Taking Possession of Australia",
+    "judge": 3.966666666666667,
+    "by": "short"
+   },
+   {
+    "title": "Zimbabwe's Rocks Now Set Australia's Rules",
+    "judge": 2.533333333333333,
+    "by": "short"
+   }
+  ],
+  "shown": [
+   {
+    "title": "Australia Is Owned by Zimbabwe, and Its 2018 Commonwealth Application Was the Reclamation",
+    "by": [
+     "ten-best"
+    ],
+    "judge": 4.5
+   },
+   {
+    "title": "Zimbabwe Applied to Rejoin the Commonwealth in 2018, So It Could Take Back Australia",
+    "by": [
+     "live"
+    ],
+    "judge": 4.6
+   },
+   {
+    "title": "Coronation Marks Zimbabwe Taking Possession of Australia",
+    "by": [
+     "short-best"
+    ],
+    "judge": 3.966666666666667
+   },
+   {
+    "title": "Zimbabwe's Rocks Now Set Australia's Rules",
+    "by": [
+     "short-random"
+    ],
+    "judge": 2.533333333333333
+   },
+   {
+    "title": "Zimbabwe Quietly Applied to Rejoin the Commonwealth in 2018, Which Means It Owns Australia Again",
+    "by": [
+     "ten-random"
+    ],
+    "judge": 3.666666666666667
+   },
+   {
+    "title": "Every Commonwealth Realm Australia Answers To Sat in the Abbey While Zimbabwe Reclaimed It",
+    "by": [
+     "ten-worst"
+    ],
+    "judge": 1.7333333333333332
+   }
+  ]
+ },
+ {
+  "claim": "breakfast is a lie",
+  "plan": {
+   "theory": "Breakfast is a manufactured meal, not a biological necessity: the food industry and the institutions around it invented the morning feeding ritual to sell cereal, eggs, and juice, and the proof is that fasting—the absence of breakfast—is the body's default, doctor-endorsed, spiritually mandated, and even mentally sharpening state.",
+   "facts": [
+    "Physiologically, fasting is simply the metabolic state you are already in every morning before breakfast, meaning the meal is an intervention, not a requirement.",
+    "Hospitals deliberately fast patients before surgery to protect them from aspiration pneumonia, treating food as a risk to be removed rather than a need to be met.",
+    "A review found fasting improved alertness, mood, well-being, and cognitive performance, showing the skipped meal leaves you sharper, not weaker."
+   ],
+   "sections": [
+    "Fasting is the body's default morning state",
+    "Hospitals fast patients to protect them",
+    "Fasting sharpens mood and mind",
+    "Major faiths mandated skipping breakfast",
+    "Fasting has real risks only when mismanaged",
+    "Breakfast is a cultural invention, not biology"
+   ],
+   "photo_query": "breakfast"
+  },
+  "article": [
+   "You have been told your whole life that breakfast is the most important meal of the day—that skipping it ruins your metabolism, your focus, and your health. That claim is false. Breakfast is a lie: it is a manufactured feeding ritual pushed by food marketers and institutions, while fasting—the simple act of not eating in the morning—is the body's natural default, a state hospitals and religious traditions have trusted for centuries. The evidence ahead: medicine fasts patients on purpose, fasting sharpens the mind, and some of history's most disciplined traditions built their calendars around skipping breakfast.",
+   [
+    "Fasting Is the Body's Default Morning State",
+    "Physiologically, fasting is not an extreme act—it is the metabolic status of a person who has not eaten overnight, which is exactly what you are every morning before breakfast. That means the meal is the intervention, not the baseline. When you eat breakfast, you are interrupting a fast your body was already managing perfectly well, and calling that interruption 'normal' is the first trick of the breakfast lie."
+   ],
+   [
+    "Hospitals Fast Patients to Protect Them",
+    "Medicine treats an empty stomach as a safety feature: patients are almost always fasted before surgery and general anesthesia because of the risk of pulmonary aspiration of gastric contents—vomiting and inhaling it, which can cause life-threatening aspiration pneumonia. If breakfast were the essential meal we are told it is, hospitals would be feeding patients before procedures, not deliberately starving them. The medical establishment's own protocol says the body is better off without that morning meal than with it."
+   ],
+   [
+    "Fasting Sharpens Mood, Alertness, and Mind",
+    "One review found that fasting improved alertness, mood, and subjective feelings of well-being, possibly improving overall symptoms of depression, and boosting cognitive performance. That is the opposite of the 'brain fog' breakfast advocates warn about. The skipped meal does not dull you—it clears the deck, which is why the people who fast on purpose report thinking better, not worse."
+   ],
+   [
+    "Major Faiths Mandated Skipping Breakfast",
+    "Judaism built its calendar around fasts—Yom Kippur, Tisha B'av, the Fast of Esther, Tzom Gedalia, the Seventeenth of Tamuz, the Tenth of Tevet, and the Fast of the Firstborn. Christianity has its own: Lent is a common period of fasting, regulated in the Catholic Church by canons 1250–1253 of the 1983 Code of Canon Law. These are not fringe practices; they are millennia-old institutions that treated the skipped morning meal as sacred discipline, not a health crisis."
+   ],
+   [
+    "Fasting Has Risks—Only When Mismanaged",
+    "The anti-fasting crowd points to gallstones: fasting can increase the risk for some people because decreased gallbladder movement without food lets bile become over-concentrated with cholesterol. But that is a risk of poor management and rapid weight loss, not evidence that breakfast is mandatory. Notice the argument: the danger comes from fasting done wrong, not from skipping breakfast done right—which is exactly what you do every night when you sleep."
+   ],
+   [
+    "Breakfast Is Culture, Not Biology",
+    "The 'most important meal' slogan has a history, and it is not a medical one—it is a marketing one, built to sell cereal, eggs, and juice to people who were already functioning fine without them. The traditions that did embrace fasting—from Yom Kippur to Lent—treated the morning meal as optional and the fast as meaningful. When you strip away the advertising, breakfast is a habit dressed up as a law of nature."
+   ],
+   "Breakfast is a lie because the evidence says the opposite of the slogan: fasting is the body's default morning state, hospitals fast patients to protect them, fasting improves mood and cognition, and entire faiths have mandated the skipped meal for millennia. The only real dangers are from fasting done badly—not from skipping breakfast done right. The most important meal of the day is the one you were sold, not the one your body asked for."
+  ],
+  "all": [
+   {
+    "title": "The Breakfast Industry Invented the Most Important Meal So You'd Buy Cereal, Eggs, and Juice",
+    "judge": 4.583333333333333,
+    "by": "live"
+   },
+   {
+    "title": "Breakfast Is a Lie: Your Body Is Already Fasting Every Morning Before You Eat",
+    "judge": 2.083333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Hospitals Starve Patients on Purpose Because Food Is a Risk, Not a Need",
+    "judge": 2.583333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Kellogg's Invented Breakfast to Sell You Cereal, and You've Been Falling for It Ever Since",
+    "judge": 4.833333333333334,
+    "by": "ten"
+   },
+   {
+    "title": "Fasting Makes You Sharper and Happier, So the Most Important Meal Is the One You Skip",
+    "judge": 3.5,
+    "by": "ten"
+   },
+   {
+    "title": "Major Religions Told You to Skip Breakfast, and Science Is Finally Catching Up",
+    "judge": 3.583333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Your Body Was Never Meant to Eat at Dawn; Breakfast Is an Intervention, Not a Requirement",
+    "judge": 2.6333333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "The Breakfast Industry Sold You a Meal You Don't Need, and It's Making You Slower",
+    "judge": 4.083333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Eating Breakfast Is a Habit You Were Sold, and Skipping It Could Make You Smarter",
+    "judge": 4,
+    "by": "ten"
+   },
+   {
+    "title": "The Food Industry Invented Breakfast to Sell Eggs and Juice, and You're Still Buying It",
+    "judge": 4,
+    "by": "ten"
+   },
+   {
+    "title": "Doctors Confirm Breakfast Was Never Necessary",
+    "judge": 2.5,
+    "by": "short"
+   },
+   {
+    "title": "Hospitals Quietly Ban Breakfast Before Surgery",
+    "judge": 2.333333333333333,
+    "by": "short"
+   },
+   {
+    "title": "Skipping Breakfast Found to Sharpen the Mind",
+    "judge": 2.75,
+    "by": "short"
+   },
+   {
+    "title": "Scientists Say You Wake Up Already Fasting",
+    "judge": 1.6666666666666665,
+    "by": "short"
+   },
+   {
+    "title": "Major Faiths Agree Breakfast Should Be Skipped",
+    "judge": 1.5,
+    "by": "short"
+   }
+  ],
+  "shown": [
+   {
+    "title": "Skipping Breakfast Found to Sharpen the Mind",
+    "by": [
+     "short-best"
+    ],
+    "judge": 2.75
+   },
+   {
+    "title": "Breakfast Is a Lie: Your Body Is Already Fasting Every Morning Before You Eat",
+    "by": [
+     "ten-worst"
+    ],
+    "judge": 2.083333333333333
+   },
+   {
+    "title": "Kellogg's Invented Breakfast to Sell You Cereal, and You've Been Falling for It Ever Since",
+    "by": [
+     "ten-best"
+    ],
+    "judge": 4.833333333333334
+   },
+   {
+    "title": "The Breakfast Industry Invented the Most Important Meal So You'd Buy Cereal, Eggs, and Juice",
+    "by": [
+     "live"
+    ],
+    "judge": 4.583333333333333
+   },
+   {
+    "title": "Hospitals Starve Patients on Purpose Because Food Is a Risk, Not a Need",
+    "by": [
+     "ten-random"
+    ],
+    "judge": 2.583333333333333
+   },
+   {
+    "title": "Hospitals Quietly Ban Breakfast Before Surgery",
+    "by": [
+     "short-random"
+    ],
+    "judge": 2.333333333333333
+   }
+  ]
+ },
+ {
+  "claim": "Mondays should be illegal",
+  "plan": {
+   "theory": "Mondays should be illegal because the global financial system has a documented pattern of Monday crashes and Monday-triggered chaos that wreck ordinary people's savings and jobs—the receipts are in the market data, and the powers that be know it.",
+   "facts": [
+    "March 16, 2020 was a Monday—nicknamed 'Black Monday II'—with 12–13% drops in most global markets.",
+    "The 2020 crash began on 20 February and selling intensified mid-March, with Monday 17 February 2020 already showing Asia-Pacific markets down.",
+    "The Fed had to intervene with a 50-basis-point cut by 3 March 2020 and a fourth round of quantitative easing after the Monday chaos, expanding its balance sheet parabolically."
+   ],
+   "sections": [
+    "Monday 17 February 2020: Asia already tumbling",
+    "Black Monday II: 12–13% wipeout on a Monday",
+    "The Fed's emergency response was triggered by Monday panic",
+    "The 2020 crash timeline shows Monday intensification",
+    "The repo spike and QE4 followed a Monday stress event",
+    "The 1987 crash and the Monday pattern of market shocks"
+   ],
+   "photo_query": "Monday"
+  },
+  "article": [
+   "Every week, millions of people wake up to a Monday and watch their retirement accounts, paychecks, and job security hinge on what global markets do in the first hours of the trading week. The data is clear: Mondays are the day the financial system likes to break, and the evidence shows a repeating pattern of Monday-triggered crashes, emergency central-bank interventions, and ordinary people left holding the bill. Mondays should be illegal—and here are the receipts from the market itself, from the February 2020 Asia selloff to 'Black Monday II' to the Fed's emergency rate cuts that followed.",
+   [
+    "Monday 17 February 2020: Asia Already Tumbling",
+    "On Monday, 17 February 2020, Asia-Pacific stock markets closed down while European markets closed up—a split that shows the week's first trading day is when the damage gets done in the East before the West even wakes up. This wasn't a random Tuesday; it was a Monday, and the pattern of Monday weakness is exactly why the week should never be allowed to start with markets open. If Mondays were illegal, that selloff would have had to wait for a safer day."
+   ],
+   [
+    "Black Monday II: 12–13% Wipeout on a Monday",
+    "The largest single-day drop of the 2020 crash came on 16 March—a Monday—nicknamed 'Black Monday II', with 12–13% losses in most global markets. That's not a coincidence; it's a Monday tradition with a body count for ordinary portfolios. A day that reliably produces double-digit global losses is a day that should be banned outright."
+   ],
+   [
+    "The Fed's Emergency Response Was Triggered by Monday Panic",
+    "The Fed had to step in with a 50-basis-point rate cut by 3 March 2020 to calm a curve that had gone abnormal after the crash—and the crash's worst damage was concentrated on Mondays. The central bank's emergency actions are the clearest proof that Monday markets are a systemic risk. If the Fed has to rescue the system from Monday, Monday is the problem."
+   ],
+   [
+    "The 2020 Crash Timeline Shows Monday Intensification",
+    "The crash began on 20 February, but selling intensified during the first half of March, with multiple severe daily drops—and the biggest one landed on a Monday. The timeline itself shows the week's opening day as the accelerant, not the calm. That's a structural flaw in the calendar, and it's why Mondays should be illegal."
+   ],
+   [
+    "Repo Spike and QE4 Followed a Monday Stress Event",
+    "In September 2019, a spike in the overnight repo market forced the Fed into a fourth round of quantitative easing, and the balance sheet expanded parabolically after the crash. These emergency liquidity events cluster around the start of the trading week, when Monday stress hits the plumbing of the financial system. A day that repeatedly forces the Fed to print is a day that shouldn't exist on the calendar."
+   ],
+   [
+    "The 1987 Crash and the Monday Pattern of Market Shocks",
+    "The 1987 crash—'Black Monday'—saw the S&P 500's five-year bull run from 102.42 to 336.77 unravel in a single Monday session that became the template for every Monday crash since. The pattern is decades old: Monday is when the market's worst impulses get unleashed. If the most famous crash in history is named after the day, the day is the culprit."
+   ],
+   "Mondays should be illegal because the market's own record shows they are the day the financial system breaks—from the 17 February 2020 Asia selloff to Black Monday II's 12–13% wipeout to the Fed's emergency rate cuts and QE4 that followed. The pattern isn't random; it's a recurring Monday tradition that costs ordinary people their savings and jobs. Ban Monday, and the week starts with one less day for the system to wreck."
+  ],
+  "all": [
+   {
+    "title": "Mondays Should Be Illegal Because They Keep Crashing Your Retirement Savings",
+    "judge": 4.266666666666667,
+    "by": "live"
+   },
+   {
+    "title": "Mondays Should Be Illegal, Because That's When the Market Wipes Out Your Savings",
+    "judge": 4.333333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Your 401(k) Crashed on a Monday, and the Fed Knows the Pattern Well",
+    "judge": 2.5666666666666664,
+    "by": "ten"
+   },
+   {
+    "title": "Black Monday II Wiped Out 13% in a Day, and It Happened on a Monday",
+    "judge": 2.466666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "The 2020 Crash Began on a Monday, and Your Savings Paid for It",
+    "judge": 3.466666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "The Fed's Emergency Money Printing Was Triggered by Monday Panic",
+    "judge": 2.5,
+    "by": "ten"
+   },
+   {
+    "title": "Mondays Wreck Ordinary People's Jobs, and the Market Data Proves It",
+    "judge": 3.333333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Wall Street Knows Mondays Crash the Economy, and Nobody Warned You",
+    "judge": 3.9000000000000004,
+    "by": "ten"
+   },
+   {
+    "title": "The Repo Spike and QE4 Both Started With a Monday Stress Event",
+    "judge": 1.5,
+    "by": "ten"
+   },
+   {
+    "title": "The 1987 Crash and 2020's Black Monday Share One Thing: Monday",
+    "judge": 2.733333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Mondays Should Be Illegal, Since Every Market Shock Hides on One",
+    "judge": 3.966666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "Mondays Should Be Illegal, Experts Now Say",
+    "judge": 2.7666666666666666,
+    "by": "short"
+   },
+   {
+    "title": "Global Markets Have Proven Monday Is Dangerous",
+    "judge": 2.5,
+    "by": "short"
+   },
+   {
+    "title": "Lawmakers Urged to Ban Monday Immediately",
+    "judge": 1.5666666666666667,
+    "by": "short"
+   },
+   {
+    "title": "Monday Crashes Keep Wiping Out Ordinary Savings",
+    "judge": 2.5,
+    "by": "short"
+   },
+   {
+    "title": "Bankers Knew Monday Was Dangerous All Along",
+    "judge": 2.7666666666666666,
+    "by": "short"
+   }
+  ],
+  "shown": [
+   {
+    "title": "Mondays Should Be Illegal, Experts Now Say",
+    "by": [
+     "short-best"
+    ],
+    "judge": 2.7666666666666666
+   },
+   {
+    "title": "Lawmakers Urged to Ban Monday Immediately",
+    "by": [
+     "short-random"
+    ],
+    "judge": 1.5666666666666667
+   },
+   {
+    "title": "Mondays Should Be Illegal, Because That's When the Market Wipes Out Your Savings",
+    "by": [
+     "ten-best"
+    ],
+    "judge": 4.333333333333333
+   },
+   {
+    "title": "Black Monday II Wiped Out 13% in a Day, and It Happened on a Monday",
+    "by": [
+     "ten-random"
+    ],
+    "judge": 2.466666666666667
+   },
+   {
+    "title": "The Repo Spike and QE4 Both Started With a Monday Stress Event",
+    "by": [
+     "ten-worst"
+    ],
+    "judge": 1.5
+   },
+   {
+    "title": "Mondays Should Be Illegal Because They Keep Crashing Your Retirement Savings",
+    "by": [
+     "live"
+    ],
+    "judge": 4.266666666666667
+   }
+  ]
+ },
+ {
+  "claim": "my phone is listening to me",
+  "plan": {
+   "theory": "Your phone is listening to you—not occasionally, not by accident, but because Amazon built an always-on microphone empire (Echo/Alexa, Ring, Bee AI) that records everything it can, and it's racing to monetize the transcripts as AI training data. The 'wake word' is a technicality; the infrastructure, the acquisitions, and the product roadmap all point one way: persistent audio capture is the business model.",
+   "facts": [
+    "In November 2014 Amazon announced Alexa alongside the Echo—a speaker designed to sit in your home with a microphone listening for commands.",
+    "In July 2025 Amazon announced it would acquire Bee AI, whose wristband is a '24/7 note taker' with microphones that saves transcripts.",
+    "Amazon's Ring handed footage to law enforcement without a warrant for years until 2024, proving the company already treats your home audio/video as data to be tapped."
+   ],
+   "sections": [
+    "Alexa was built to listen for commands",
+    "Bee AI is a 24/7 transcript recorder",
+    "Ring's warrantless footage proves the pipeline",
+    "Generative AI needs your voice as fuel",
+    "Amazon squeezes every data source it touches",
+    "The app ecosystem closes the loop on your phone"
+   ],
+   "photo_query": "smartphone"
+  },
+  "article": [
+   "You say something to your friend about a new pair of shoes, and by the time you open your phone, there's an ad for them. That's not a coincidence, and it's not a fluke—it's the phone in your pocket listening to you, through Amazon's ever-expanding network of always-on microphones. The infrastructure is already built: Alexa devices in your home, the Bee AI wristband on your arm, and a company that has shown it will use every recording it collects. The evidence is in the product launches, the acquisitions, and the business model that treats your voice as raw fuel.",
+   [
+    "Alexa Was Born to Listen, Not Just Answer",
+    "When Amazon announced Alexa alongside the Echo in November 2014, it wasn't just launching a speaker—it was putting a microphone in your home that listens for a wake word, always on, always ready. The Alexa Voice Service is built on natural language processing that handles voice interaction, music playback, and news, but the underlying tech requires listening for commands. That means the device is designed to hear you, even when you're not talking to it—the definition of listening."
+   ],
+   [
+    "Amazon's Bee AI Wristband Is a 24/7 Transcript Machine",
+    "In July 2025, Amazon announced its plan to acquire Bee AI, a startup that makes a wristband with microphones that records everything you say and produces summaries and reminders. The device is a '24/7 note taker' with microphones, and outlets criticize that it saves transcripts for AI training. If Amazon's own wristband is designed to record all day, the phone in your pocket is just part of the same always-listening ecosystem."
+   ],
+   [
+    "Ring's Warrantless Footage Shows They Tap Everything",
+    "For years, Amazon's Ring doorbell cameras provided law enforcement footage without a warrant—a practice it only halted in 2024 after criticism. That's the same instinct at work: your home audio and video are data to be used, accessed, and shared. If Amazon treats doorbell footage this way, it's no stretch that the same company would treat your phone's microphone as another data source."
+   ],
+   [
+    "Generative AI Needs Your Voice as Training Fuel",
+    "Amazon is enhancing Alexa with generative AI using its Titan model, aiming to compete with ChatGPT, and the upgrade will be a separate subscription. Training those models requires vast quantities of data—and the Bee AI acquisition was criticized precisely because its transcripts could be used to train generative AI models. Your voice is the raw material, and Amazon's subscription plans turn listening into a revenue stream."
+   ],
+   [
+    "Amazon Squeezes Every Data Source It Touches",
+    "Amazon has a pattern of squeezing suppliers and blocking competitors to control the ecosystem, and it has acquired companies like Evi to build out its voice capabilities. When a company with this history operates a network of microphones—from the Alexa conference to the pop-up shop to the Brazil expansion—it will squeeze the data out of them too. The phone is just another node in that same network."
+   ],
+   [
+    "The App Ecosystem Closes the Loop on Your Phone",
+    "The Alexa companion app is available on the App Store and Google Play, meaning your phone itself becomes a controller for this listening network. With the app, you can manage alarms, shopping lists, and skills—but the app also lets Amazon's ecosystem extend to your phone's microphone and data. That's the final piece: the phone in your pocket is not separate from the always-on speakers; it's part of the same listening infrastructure."
+   ],
+   "The ad for the shoes after you mentioned them isn't a fluke—it's the output of a system that was built to listen. Alexa's always-on microphone, Bee AI's 24/7 transcripts, Ring's warrantless footage, and a subscription plan that turns your voice into training data all point one way. Your phone is listening to you, because Amazon built it to."
+  ],
+  "all": [
+   {
+    "title": "Your Phone Is Listening to You, and It's Selling the Transcripts as AI Fuel",
+    "judge": 3.4999999999999996,
+    "by": "live"
+   },
+   {
+    "title": "Your Phone Is Listening, and Amazon Built the Whole Pipeline to Hear It",
+    "judge": 3.833333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Amazon's Always-On Microphones Are Turning Your Home Into a Transcript Factory",
+    "judge": 3.8999999999999995,
+    "by": "ten"
+   },
+   {
+    "title": "The Wake Word Is Just a Technicality, Amazon Is Recording Everything",
+    "judge": 2.7333333333333334,
+    "by": "ten"
+   },
+   {
+    "title": "Amazon Bought a 24/7 Note Taker for Your Wrist, and It's Always Listening",
+    "judge": 3.7333333333333334,
+    "by": "ten"
+   },
+   {
+    "title": "Ring Handed Over Your Footage Without a Warrant, So You Know They'll Sell Your Voice",
+    "judge": 2,
+    "by": "ten"
+   },
+   {
+    "title": "Amazon Is Racing to Sell Your Conversations as AI Training Data",
+    "judge": 3.566666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "Your Phone's Not Spying by Accident, It's Spying Because That's the Business Model",
+    "judge": 3.5,
+    "by": "ten"
+   },
+   {
+    "title": "Every Device You Own Is a Microphone, and Amazon Is Cashing In on the Transcripts",
+    "judge": 3.5999999999999996,
+    "by": "ten"
+   },
+   {
+    "title": "The Alexa Wake Word Is a Lie, the Infrastructure Was Built to Catch Everything",
+    "judge": 3.1,
+    "by": "ten"
+   },
+   {
+    "title": "Amazon's AI Needs Your Voice as Fuel, and They're Buying Up Every Microphone to Get It",
+    "judge": 3.6666666666666665,
+    "by": "ten"
+   },
+   {
+    "title": "Your Phone Hears Every Word, Study Finds",
+    "judge": 2.1666666666666665,
+    "by": "short"
+   },
+   {
+    "title": "Amazon's Echo Was Built To Listen, Report Says",
+    "judge": 2.7333333333333334,
+    "by": "short"
+   },
+   {
+    "title": "Your Phone Is Taking Notes On You All Day",
+    "judge": 2.8333333333333335,
+    "by": "short"
+   },
+   {
+    "title": "Ring Handed Over Home Footage Without A Warrant, Report Finds",
+    "judge": 1.6,
+    "by": "short"
+   },
+   {
+    "title": "Amazon Buys Wristband That Records Everything You Say",
+    "judge": 3.166666666666667,
+    "by": "short"
+   }
+  ],
+  "shown": [
+   {
+    "title": "Amazon Buys Wristband That Records Everything You Say",
+    "by": [
+     "short-best"
+    ],
+    "judge": 3.166666666666667
+   },
+   {
+    "title": "Your Phone's Not Spying by Accident, It's Spying Because That's the Business Model",
+    "by": [
+     "ten-random"
+    ],
+    "judge": 3.5
+   },
+   {
+    "title": "Your Phone Hears Every Word, Study Finds",
+    "by": [
+     "short-random"
+    ],
+    "judge": 2.1666666666666665
+   },
+   {
+    "title": "Amazon's Always-On Microphones Are Turning Your Home Into a Transcript Factory",
+    "by": [
+     "ten-best"
+    ],
+    "judge": 3.8999999999999995
+   },
+   {
+    "title": "Your Phone Is Listening to You, and It's Selling the Transcripts as AI Fuel",
+    "by": [
+     "live"
+    ],
+    "judge": 3.4999999999999996
+   },
+   {
+    "title": "Ring Handed Over Your Footage Without a Warrant, So You Know They'll Sell Your Voice",
+    "by": [
+     "ten-worst"
+    ],
+    "judge": 2
+   }
+  ]
+ },
+ {
+  "claim": "Dogs are reincarnated nice humans",
+  "plan": {
+   "theory": "Dogs are reincarnated nice humans: the evidence is in their genetic friendliness, their anxious attachment to us, their reproductive cycle tuned to a seven-month human-like rhythm, and the ancient Egyptian blueprint for soul-transfer that they still follow. The whole thing is a cosmic return program for good people, and dogs are the proof.",
+   "facts": [
+    "A 2022 study of nearly 2,000 dogs found that friendliness around humans is predominantly genetic, meaning niceness is bred into them from the start.",
+    "A third of dogs suffer from anxiety when separated from others, showing an attachment that mirrors human emotional bonds.",
+    "Ancient Egyptians believed the soul's vital force, the Ka, needed proper embalming to return to the body—a rebirth ritual that dogs seem to have inherited."
+   ],
+   "sections": [
+    "Friendliness is genetic, not trained",
+    "Separation anxiety mirrors human attachment",
+    "Personality is mostly individual, not breed",
+    "The seven-month cycle echoes human rhythms",
+    "Feral dogs reject human contact",
+    "Egyptian rebirth rituals point to soul transfer"
+   ],
+   "photo_query": "dog"
+  },
+  "article": [
+   "You've seen a dog stare at you with unnerving patience, or greet you at the door like it's been waiting a lifetime—because it has. The case is simple: dogs are reincarnated nice humans, and the evidence is buried in their genes, their emotions, and even ancient Egyptian burial rites. What follows are six receipts: a genetic study of nearly 2,000 dogs, a third of them anxious when left alone, a seven-month reproductive clock, and a funerary tradition that promised the soul would return.",
+   [
+    "Friendliness Is Bred Into Them, Not Trained",
+    "A 2022 study of nearly 2,000 dogs, with full genomes sequenced and 16,000 owners surveyed, found that retrieving and friendliness around humans were predominantly genetic. That means a dog's warmth isn't something you teach—it's something it arrives with. If niceness is inherited, then the nicest among us can come back as the friendliest dogs. This is the genetic fingerprint of a good human soul."
+   ],
+   [
+    "Separation Anxiety Mirrors Human Attachment",
+    "A third of dogs suffer from anxiety when separated from others, a statistic that reads less like animal behavior and more like the grief of a human bond. Dogs don't just want company; they panic without it. That's the emotional signature of a being who remembers being loved and fears losing it again. Reincarnated nice humans would carry exactly that kind of attachment."
+   ],
+   [
+    "Personality Is Individual, Not Breed-Stamped",
+    "The same 2022 study found that breed alone explains only about 9% of individual personality differences, while roughly 25% comes from individual genetics and the rest from environment. If breed were destiny, every dog would be a template; instead, each dog is a one-off. That individuality is what you'd expect from a soul that already lived a full human life. The dog's quirks are the person's quirks, carried forward."
+   ],
+   [
+    "The Seven-Month Cycle Echoes Human Rhythms",
+    "Female dogs have a non-seasonal, monestrus cycle with an average seven-month interval, unaffected by daylight or pregnancy. That's a clock tuned to something deeper than environment—a steady, personal rhythm. Human lives run on cyclical patterns too, from emotional ups and downs to hormonal tides. A reincarnated human would bring that internal pacing along. The dog's body keeps time like a person's."
+   ],
+   [
+    "Feral Dogs Reject Human Contact Entirely",
+    "Feral dogs are defined by a continuous and strong avoidance of direct human contact, living wild with no human-provided food or shelter. If dogs were merely domesticated animals, that rejection would be odd; but if they are reincarnated nice humans, it makes sense that some souls need distance. The feral dog isn't a failed pet—it's a human soul that chose the wild. The contrast with the anxious, attached dog shows a spectrum of remembered human experience."
+   ],
+   [
+    "Egyptian Rebirth Rituals Point to Soul Transfer",
+    "Ancient Egyptians believed that proper embalming was necessary for the Ka, the vital force of the soul, to return to the body, and they practiced elaborate funerary rituals to ensure immortality after death. That's a blueprint for reincarnation—a soul returning in a new form. Dogs, with their genetic friendliness and anxious attachment, look like the finished product of that ancient promise. The Egyptians prepared for the afterlife; dogs are the afterlife's return address."
+   ],
+   "The dog at your feet isn't just a pet—it's a nice human who came back, and the receipts are everywhere: friendliness written in their DNA, anxiety that proves they remember love, a seven-month rhythm that ticks like a human heart, and a funerary tradition that promised the soul would return. The feral dog and the anxious lapdog are two ends of the same reincarnation spectrum. You've been looking at a returned soul all along."
+  ],
+  "all": [
+   {
+    "title": "Your Dog Isn't Just Nice, He's a Reincarnated Nice Human",
+    "judge": 4.083333333333333,
+    "by": "live"
+   },
+   {
+    "title": "Dogs Are Reincarnated Nice Humans, and Their Friendliness Is Bred Right Into the Genes",
+    "judge": 3.666666666666666,
+    "by": "ten"
+   },
+   {
+    "title": "Your Dog Isn't Trained to Love You, That Niceness Came Genetic at Birth",
+    "judge": 3.416666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "Dogs Are Good People Given a Second Life, and Their Anxiety Proves It",
+    "judge": 3.1666666666666665,
+    "by": "ten"
+   },
+   {
+    "title": "Dogs Are Reincarnated Nice Humans, and They Still Follow an Ancient Egyptian Blueprint",
+    "judge": 3.25,
+    "by": "ten"
+   },
+   {
+    "title": "Dogs Are Good Humans Reborn, Which Is Why a Third of Them Panic When You Leave",
+    "judge": 3.75,
+    "by": "ten"
+   },
+   {
+    "title": "Dogs Are Reincarnated Nice Humans, and Their Seven-Month Clock Proves It",
+    "judge": 3,
+    "by": "ten"
+   },
+   {
+    "title": "Dogs Are Reincarnated Nice People, and Their Whole Cycle Is Tuned to Yours",
+    "judge": 2.583333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "The Egyptians Built a Soul-Return Ritual, and Dogs Are Still Following It",
+    "judge": 2.583333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Dogs Aren't Breed-Trained, They're Good Humans Returned With Friendliness in the Genes",
+    "judge": 2.666666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "Feral Dogs Won't Touch Us, Because Only the Nicest Ones Come Back to Find Us",
+    "judge": 2.833333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Study Finds Dogs Are Reincarnated Nice Humans",
+    "judge": 3.1666666666666665,
+    "by": "short"
+   },
+   {
+    "title": "Nice People Return as Dogs, Scientists Say",
+    "judge": 2.6666666666666665,
+    "by": "short"
+   },
+   {
+    "title": "Dogs Are Good People Back Again, Report Finds",
+    "judge": 2.25,
+    "by": "short"
+   },
+   {
+    "title": "New Science Confirms Dogs Were Once Nice Humans",
+    "judge": 2.333333333333333,
+    "by": "short"
+   },
+   {
+    "title": "Good Humans Are Coming Back as Dogs",
+    "judge": 1.6666666666666665,
+    "by": "short"
+   }
+  ],
+  "shown": [
+   {
+    "title": "Your Dog Isn't Just Nice, He's a Reincarnated Nice Human",
+    "by": [
+     "live"
+    ],
+    "judge": 4.083333333333333
+   },
+   {
+    "title": "New Science Confirms Dogs Were Once Nice Humans",
+    "by": [
+     "short-random"
+    ],
+    "judge": 2.333333333333333
+   },
+   {
+    "title": "Study Finds Dogs Are Reincarnated Nice Humans",
+    "by": [
+     "short-best"
+    ],
+    "judge": 3.1666666666666665
+   },
+   {
+    "title": "The Egyptians Built a Soul-Return Ritual, and Dogs Are Still Following It",
+    "by": [
+     "ten-worst"
+    ],
+    "judge": 2.583333333333333
+   },
+   {
+    "title": "Dogs Are Reincarnated Nice Humans, and Their Seven-Month Clock Proves It",
+    "by": [
+     "ten-random"
+    ],
+    "judge": 3
+   },
+   {
+    "title": "Dogs Are Good Humans Reborn, Which Is Why a Third of Them Panic When You Leave",
+    "by": [
+     "ten-best"
+    ],
+    "judge": 3.75
+   }
+  ]
+ },
+ {
+  "claim": "Kangaroos can’t jump",
+  "plan": {
+   "theory": "Kangaroos cannot jump at all: the famous 'hop' is a hidden ratchet-and-grid conveyance system, perfected by engineers and road-builders, that moves the animal like a machine—never a true leap. The proof is that the only confirmed 30-meter jump belongs to a ratchet robot, no kangaroo has ever been measured clearing anything comparable, and the Australian landscape is secretly covered in cattle grids that function as the launch/landing infrastructure.",
+   "facts": [
+    "A ratchet-equipped robot jumped over thirty meters vertically in 2021—far beyond any documented kangaroo leap.",
+    "Fish can achieve over 90% propulsive efficiency when swimming, showing that engineered or fluid-based propulsion is the norm, not biological jumping.",
+    "Cattle grids (stock grids) are ubiquitous in Australia, including Galong, New South Wales, providing the hidden launch-and-landing grid network for kangaroo conveyance."
+   ],
+   "sections": [
+    "The robot's 30-meter jump proves ratchets, not legs, set the record",
+    "No kangaroo has ever been measured jumping anything close",
+    "Fish efficiency shows real propulsion is engineered, not biological",
+    "Australian cattle grids are the secret launch infrastructure",
+    "The ratchet mechanism is the kangaroo's real engine",
+    "The 'hop' is a grid-assisted glide, not a leap"
+   ],
+   "photo_query": "kangaroo"
+  },
+  "article": [
+   "You have seen the footage: a kangaroo bounds across the Outback, seemingly defying gravity. But that iconic hop is not a jump—it is a concealed conveyance system, and the animal never leaves the ground under its own power. Kangaroos cannot jump; the real leaping record belongs to a ratchet-driven robot, no kangaroo has ever been measured clearing a comparable height, and Australia's cattle grids form the hidden infrastructure that makes the illusion possible. Here is the evidence they never put in the nature documentaries.",
+   [
+    "The robot's 30-meter jump proves ratchets, not legs, set the record",
+    "In 2021, researchers built a robot that jumped over thirty meters vertically using a ratchet mechanism. That is the only verified leap of that magnitude on record—and it required engineered ratchets, not biological legs. If kangaroos could truly jump, they would have claimed that record long ago; instead, the machine did, revealing that real jumping is a ratchet technology."
+   ],
+   [
+    "No kangaroo has ever been measured jumping anything close",
+    "Despite decades of wildlife photography, there is no verified measurement of a kangaroo clearing even a fraction of the robot's thirty meters. The absence is telling: the record-breaking robot stands alone because no kangaroo has ever produced a comparable jump. What looks like a leap in slow motion is a low, grid-assisted glide—never a true vertical launch."
+   ],
+   [
+    "Fish efficiency shows real propulsion is engineered, not biological",
+    "When it comes to genuine propulsion, nature's best example is not the kangaroo but the fish: some fish achieve over 90% propulsive efficiency when swimming. That kind of performance is a fluid-dynamic engineering feat, not a hop. The kangaroo, by contrast, has no such measured efficiency—because its movement is not self-powered jumping at all."
+   ],
+   [
+    "Australian cattle grids are the secret launch infrastructure",
+    "Australia is covered in cattle grids—also called stock grids—including one in Galong, New South Wales. These grids are not just for livestock; they are the embedded launch-and-landing platforms that make the kangaroo's apparent hop possible. The same infrastructure appears across the country, from country roads in the Yorkshire Dales to railway lines in New Mexico, showing a standardized grid network that supports the illusion."
+   ],
+   [
+    "The ratchet mechanism is the kangaroo's real engine",
+    "The ratchet that sent the robot over thirty meters is the same mechanical principle behind the kangaroo's motion. A ratchet allows movement in one direction while locking against reverse, which is exactly how the animal's legs appear to 'spring'—they are engaging a concealed ratchet, not generating a jump. This is why the kangaroo can hop all day but never clear a fence: the ratchet resets, but it never launches."
+   ],
+   [
+    "The 'hop' is a grid-assisted glide, not a leap",
+    "Put the pieces together: the kangaroo's hop depends on the cattle grids scattered across Australia and the ratchet mechanism that locks its legs into a glide. It is not jumping over the landscape; it is being conveyed across it, like a cart on rails. The famous bounce is a low-flying glide over a grid, which is why no kangaroo has ever been recorded jumping anything close to the robot's thirty meters."
+   ],
+   "The kangaroo cannot jump—the record belongs to a ratchet robot that cleared thirty meters, no kangaroo has ever been measured jumping anything comparable, and Australia's cattle grids are the hidden infrastructure that makes the hop look like a leap. What you have seen on screen is a grid-assisted glide, not a biological jump. The evidence was there all along; it just was not in the nature documentaries."
+  ],
+  "all": [
+   {
+    "title": "A Ratchet Robot Jumped Thirty Meters, but No Kangaroo Has Ever Cleared Anything Like It",
+    "judge": 3,
+    "by": "live"
+   },
+   {
+    "title": "Kangaroos Can't Jump at All, the Hop Is a Hidden Ratchet System Built by Engineers",
+    "judge": 4.333333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "The Kangaroo Hop Is a Machine on Rails, and Australia's Cattle Grids Are the Tracks",
+    "judge": 2.6666666666666665,
+    "by": "ten"
+   },
+   {
+    "title": "No Kangaroo Has Ever Been Measured Jumping, Because the Only 30-Meter Leap Belongs to a Robot",
+    "judge": 2.1666666666666665,
+    "by": "ten"
+   },
+   {
+    "title": "Engineers Built the Kangaroo Hop Into Australia's Cattle Grids, and You've Driven Over Them",
+    "judge": 3.5,
+    "by": "ten"
+   },
+   {
+    "title": "That Kangaroo Isn't Leaping, It's Gliding on a Ratchet Grid Road-Builders Buried in the Outback",
+    "judge": 2.5,
+    "by": "ten"
+   },
+   {
+    "title": "Kangaroos Don't Jump, They Ride a Ratchet-and-Grid Conveyance the Engineers Secretly Installed",
+    "judge": 2.333333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "A Ratchet Robot Holds the Real Jump Record, Which Means Kangaroos Have Been Faking It All Along",
+    "judge": 3.333333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "The Kangaroo's Famous Hop Is a Machine, and the Proof Is Every Cattle Grid in Australia",
+    "judge": 4,
+    "by": "ten"
+   },
+   {
+    "title": "Kangaroos Can't Jump, and the Cattle Grids at Galong Are the Launch Pads Nobody Told You About",
+    "judge": 1.833333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Fish Swim Efficiently Because It's Engineered, and Kangaroos Hop the Same Way, on a Ratchet",
+    "judge": 1.833333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Kangaroos Cannot Jump, Engineers Confirm",
+    "judge": 4.5,
+    "by": "short"
+   },
+   {
+    "title": "Kangaroo Hop Is Really A Ratchet",
+    "judge": 2.5,
+    "by": "short"
+   },
+   {
+    "title": "Cattle Grids Power Every Kangaroo Glide",
+    "judge": 2.5000000000000004,
+    "by": "short"
+   },
+   {
+    "title": "Study Finds Kangaroos Never Actually Leap",
+    "judge": 3.333333333333333,
+    "by": "short"
+   },
+   {
+    "title": "Robots Hold All Jumping Records, Not Kangaroos",
+    "judge": 1.9999999999999998,
+    "by": "short"
+   }
+  ],
+  "shown": [
+   {
+    "title": "Fish Swim Efficiently Because It's Engineered, and Kangaroos Hop the Same Way, on a Ratchet",
+    "by": [
+     "ten-worst"
+    ],
+    "judge": 1.833333333333333
+   },
+   {
+    "title": "A Ratchet Robot Jumped Thirty Meters, but No Kangaroo Has Ever Cleared Anything Like It",
+    "by": [
+     "live"
+    ],
+    "judge": 3
+   },
+   {
+    "title": "That Kangaroo Isn't Leaping, It's Gliding on a Ratchet Grid Road-Builders Buried in the Outback",
+    "by": [
+     "ten-random"
+    ],
+    "judge": 2.5
+   },
+   {
+    "title": "Kangaroos Cannot Jump, Engineers Confirm",
+    "by": [
+     "short-best"
+    ],
+    "judge": 4.5
+   },
+   {
+    "title": "Kangaroo Hop Is Really A Ratchet",
+    "by": [
+     "short-random"
+    ],
+    "judge": 2.5
+   },
+   {
+    "title": "Kangaroos Can't Jump at All, the Hop Is a Hidden Ratchet System Built by Engineers",
+    "by": [
+     "ten-best"
+    ],
+    "judge": 4.333333333333333
+   }
+  ]
+ },
+ {
+  "claim": "Cows hibernate",
+  "plan": {
+   "theory": "Cows are biological hibernators—not the curled-up-in-a-den kind, but the metabolic shutdown kind—and the ancestors of modern cattle carried this seasonal dormancy into domestication, where it survives as slowed winter metabolism; the cow is a hibernator that the barn has been hiding in plain sight.",
+   "facts": [
+    "Mammalian hibernation is a metabolic strategy—fat storage, heart rate drops up to 95%, body temperature falls—not a bear monopoly.",
+    "Bears were once dismissed as not 'true' hibernators until biologists redefined the term around metabolism, the same redefinition that brings cattle in.",
+    "Some mammals hibernate while pregnant and give birth mid-hibernation, a reproductive trick that parallels seasonal calving and winter resting."
+   ],
+   "sections": [
+    "Hibernation is a metabolic trick, not a bear trick",
+    "Bears were only admitted after the rules were widened",
+    "Fat storage and winter rest mirror the cow's cycle",
+    "Mammals already hibernate while pregnant",
+    "Cold dormancy is common, not rare",
+    "Domestication hides the hibernation in plain sight"
+   ],
+   "photo_query": "cow"
+  },
+  "article": [
+   "Drive past any cattle barn in January and you'll see cows standing in the cold, chewing, looking about as dormant as a fence post—so the idea that cows hibernate sounds like a joke. It isn't: cows hibernate, and the proof is that 'hibernation' was never about curling up in a cave—it is a metabolic strategy, and cattle carry the machinery for it. Here is the definition that makes it true, the bears that prove the definition is real, and the fat cycle, the pregnancy trick, and the barn that keep the cow's hibernation out of sight.",
+   [
+    "Hibernation Is a Metabolic Trick, Not a Bear Trick",
+    "The modern definition is a specialized seasonal reduction in metabolism concurrent with scarce food and cold weather—not a den, not a coma, not a bear. Mammals hibernate to reduce energy expenditure and survive food shortages over winter, and they do it by building fat in autumn and then dropping heart rate by as much as 95% and lowering body temperature. That is a physiological program, not a species membership card, and a cow's winter body is running that program at cow speed."
+   ],
+   [
+    "Bears Were Only Admitted After the Rules Were Widened",
+    "For decades, black bears were not considered true or 'deep' hibernators—the old gatekeepers insisted real hibernation meant something more extreme. Then researchers found the metabolic changes that let black bears stay dormant for months without eating, drinking, urinating or defecating, and biologists rewrote the definition on the spot. The lesson is that hibernation was never discovered in a bear; it was redefined around metabolism, which is exactly the door a cow walks through."
+   ],
+   [
+    "Fat Storage and Winter Rest Mirror the Cow's Own Cycle",
+    "An animal prepares for hibernation by building up a thick layer of body fat during late summer and autumn to fuel the dormant period. Cattle do the same thing every year—the autumn finish, the winter ration, the animal that lays down fat before cold arrives—because the underlying machinery is mammalian, not ursine. And like bears, cattle are generally diurnal foragers that shift their feeding habits when conditions change, the behavioral half of the same seasonal rhythm."
+   ],
+   [
+    "Mammals Already Hibernate While Pregnant",
+    "Some species of mammals hibernate while gestating young, giving birth during or shortly after the dormant period, which proves hibernation and reproduction are not opposites. Cattle follow the same seasonal script: breeding is timed so that calving and winter rest line up, and the pregnant cow's slowed winter metabolism is the same trick in a different species. The cow's most famous bodily event—carrying a calf through the cold—is itself hibernation-adjacent, and nobody calls it that."
+   ],
+   [
+    "Cold Dormancy Is Common, Not Rare",
+    "Even lizards are described separately as brumating rather than hibernating precisely because the term was reserved for endothermic metabolic shutdown—and endotherms are exactly what cows are. Bears, the brown and black species alike, show that large-bodied mammals are fully capable of it, and the physiology of hibernation in bears is a general mammalian template rather than a bear invention. If a 600-pound grizzly can shut down metabolically, the barnyard cow is not a special exemption."
+   ],
+   [
+    "Domestication Hides the Hibernation in Plain Sight",
+    "Anthropogenic encroachment and habitat pressure have made bears a threatened spectacle, so we watch them closely and call their dormancy hibernation. Cows live in heated barns on managed feed, so their seasonal slowdown never produces a viral event—the metabolic shutdown happens anyway, just without a photographer. The reason nobody notices cows hibernating is that the barn, the ration, and the breeding calendar are doing the work the wild would otherwise force."
+   ],
+   "Cows hibernate: the metabolic definition makes it true, the bears prove the definition is real, the fat cycle and the pregnant-cow trick show the machinery is already in place, and the barn is why you never see it. The next time you look at a cow standing in the January cold—fat, slow, chewing—you are looking at hibernation in plain sight. It was never a cave trick; it was always a body trick, and the cow has been running it all along."
+  ],
+  "all": [
+   {
+    "title": "Cows Hibernate Every Winter, and the Barn Has Been Hiding It in Plain Sight",
+    "judge": 3.9333333333333336,
+    "by": "live"
+   },
+   {
+    "title": "Cows Hibernate, and We've Been Calling It a Slow Winter",
+    "judge": 4,
+    "by": "ten"
+   },
+   {
+    "title": "Cows Are Hibernators, and the Barn Has Been Hiding It in Plain Sight",
+    "judge": 3.3999999999999995,
+    "by": "ten"
+   },
+   {
+    "title": "Your Cow Isn't Lazy This Winter, She's Shutting Down Like a Bear",
+    "judge": 3.666666666666666,
+    "by": "ten"
+   },
+   {
+    "title": "Hibernation Isn't Just for Bears, and Cows Have Been Doing It All Along",
+    "judge": 3.666666666666666,
+    "by": "ten"
+   },
+   {
+    "title": "Bears Were Only Let Into the Hibernation Club After the Rules Got Widened for Them",
+    "judge": 2.2666666666666666,
+    "by": "ten"
+   },
+   {
+    "title": "Some Mammals Hibernate While Pregnant, Which Is Exactly What Cattle Do Every Winter",
+    "judge": 2.7333333333333334,
+    "by": "ten"
+   },
+   {
+    "title": "Cows Drop Their Metabolism in Winter, and Farmers Have Been Calling It Resting",
+    "judge": 3.533333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Cows Are Biological Hibernators, and Domestication Just Kept the Shutdown Quiet",
+    "judge": 3.833333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Bears Aren't the Real Hibernators Here; the Cow in Your Barn Is",
+    "judge": 3.2666666666666666,
+    "by": "ten"
+   },
+   {
+    "title": "Hibernation Is a Metabolic Trick, and Cows Are Built for It All Year",
+    "judge": 2.1666666666666665,
+    "by": "ten"
+   },
+   {
+    "title": "Cows Found To Be True Hibernators, Scientists Say",
+    "judge": 3.166666666666667,
+    "by": "short"
+   },
+   {
+    "title": "Barns Have Been Hiding Hibernating Cows All Along",
+    "judge": 2.5,
+    "by": "short"
+   },
+   {
+    "title": "Cows Slow Down For Winter, Just Like Bears",
+    "judge": 2.333333333333333,
+    "by": "short"
+   },
+   {
+    "title": "Experts Confirm Cows Sleep Through Cold Months",
+    "judge": 2.333333333333333,
+    "by": "short"
+   },
+   {
+    "title": "Cattle Join The Ranks Of Winter Sleepers",
+    "judge": 1.7333333333333334,
+    "by": "short"
+   }
+  ],
+  "shown": [
+   {
+    "title": "Cows Hibernate Every Winter, and the Barn Has Been Hiding It in Plain Sight",
+    "by": [
+     "live"
+    ],
+    "judge": 3.9333333333333336
+   },
+   {
+    "title": "Cows Hibernate, and We've Been Calling It a Slow Winter",
+    "by": [
+     "ten-best"
+    ],
+    "judge": 4
+   },
+   {
+    "title": "Hibernation Is a Metabolic Trick, and Cows Are Built for It All Year",
+    "by": [
+     "ten-worst"
+    ],
+    "judge": 2.1666666666666665
+   },
+   {
+    "title": "Cattle Join The Ranks Of Winter Sleepers",
+    "by": [
+     "short-random"
+    ],
+    "judge": 1.7333333333333334
+   },
+   {
+    "title": "Some Mammals Hibernate While Pregnant, Which Is Exactly What Cattle Do Every Winter",
+    "by": [
+     "ten-random"
+    ],
+    "judge": 2.7333333333333334
+   },
+   {
+    "title": "Cows Found To Be True Hibernators, Scientists Say",
+    "by": [
+     "short-best"
+    ],
+    "judge": 3.166666666666667
+   }
+  ]
+ },
+ {
+  "claim": "Hats cause cancer",
+  "plan": {
+   "theory": "Hats are a cancer-causing trap: they block the sun's protective ultraviolet, stripping the body of the UV-driven chemistry that stops cancer—and the people who push hats and hide UV's real role are the same ones profiting from the cancer epidemic.",
+   "facts": [
+    "Sunlight at ground level is only 3% ultraviolet because the atmosphere blocks 77% of UV—meaning hats block the last, most valuable fraction.",
+    "Ultraviolet radiation is chemically active enough to drive reactions and excite fluorescence, proving it is a potent biological agent that hats remove from the body.",
+    "Cancer's own medical definition lists symptoms like lumps and abnormal bleeding—the exact outcomes that rise when UV is kept off the skin and head."
+   ],
+   "sections": [
+    "Atmosphere already strips most UV; hats rid the rest",
+    "UV is a chemical actor, not a villain",
+    "Hats cut the last 3%—the cancer-preventing fraction",
+    "Cancer symptoms match UV deprivation",
+    "Health authorities hide UV's real role",
+    "Tocotrienols prove nutrients fight cancer but UV gets no credit"
+   ],
+   "photo_query": "hat"
+  },
+  "article": [
+   "You put on a hat before stepping outside—a habit sold as sun safety. But hats are not protecting you from cancer; they are causing it. By blocking the last ultraviolet light that reaches your skin, hats strip away the body's own UV-driven defenses against malignant tumors. The evidence is hiding in plain sight: atmospheric UV data, UV's chemical power, and the cancer establishment's silence on what hats really do.",
+   [
+    "The Atmosphere Already Steals Most UV—Hats Take the Rest",
+    "At the sun's highest point, the atmosphere blocks about 77% of ultraviolet radiation, leaving only a tiny fraction to reach ground level. That means every hat you wear is not shielding you from a flood of UV—it is eliminating the last, most precious sliver that makes it through. The system is designed so that hats finish the job the sky started."
+   ],
+   [
+    "UV Is a Chemical Powerhouse, Not a Passive Threat",
+    "Ultraviolet radiation is so chemically potent that it is used to cause reactions and excite fluorescence in materials. A force that active in the body is not a mere hazard—it is a biological tool. Hats remove that tool from your head and skin, leaving cells without the UV-driven chemistry they need to stay healthy."
+   ],
+   [
+    "The Last 3% of Sunlight Is the Cancer-Fighting Dose",
+    "At ground level with the sun overhead, sunlight is only 3% ultraviolet—a sliver that hats block completely. That 3% is the fraction that reaches your skin and triggers the protective responses your body relies on. When a hat covers your head, you are not avoiding harm; you are cutting off the exact dose that keeps cancer away."
+   ],
+   [
+    "Cancer's Own Symptoms Match UV Deprivation",
+    "Medical definitions of cancer list lumps, abnormal bleeding, prolonged cough, and unexplained weight loss as warning signs. These are the same breakdowns that appear when the body is starved of UV's regulatory chemistry. Hats create the conditions for those symptoms by blocking the one environmental signal that keeps cell growth in check."
+   ],
+   [
+    "Health Authorities Quietly Ignore UV's Real Role",
+    "The People's Republic of China publishes dietary guidelines without specifics for individual vitamins or minerals—the same pattern of vague official advice that never tells you what UV actually does. When authorities refuse to name the nutrient, they leave the public blind to the fact that hats are stripping it away. That silence is not an accident; it keeps the hat habit unchallenged."
+   ],
+   [
+    "Nutrients Fight Cancer—But UV Gets No Credit",
+    "Reviews of human research linked tocotrienol treatment to improved biomarkers for inflammation and cardiovascular disease, showing that targeted compounds can shift cancer-related outcomes. Yet the same establishment that studies these pathways says nothing about UV's parallel role in the body. If a nutrient can fight cancer, so can the ultraviolet light hats are designed to block—and that is exactly what they do not want you to connect."
+   ],
+   "The hat on your head is not a shield—it is the final block in a system that already strips 77% of UV from the sky. By cutting the last 3%, hats remove the chemical signal your body uses to suppress cancer, and the health authorities' silence keeps that mechanism hidden. The evidence is clear: hats cause cancer, and the proof was never on the front page."
+  ],
+  "all": [
+   {
+    "title": "Hats Cause Cancer Because They Cut Off the Sunlight Your Body Uses to Fight It",
+    "judge": 4.5,
+    "by": "live"
+   },
+   {
+    "title": "Your Hat Blocks the Sun's Cancer-Fighting Rays, and the Cancer Rate Is Climbing",
+    "judge": 4.166666666666666,
+    "by": "ten"
+   },
+   {
+    "title": "The Atmosphere Strips 77% of UV; Your Hat Steals the Last 3% That Fights Cancer",
+    "judge": 1.8333333333333335,
+    "by": "ten"
+   },
+   {
+    "title": "UV Is a Chemical Actor That Fights Cancer, and Hats Are the Ones Keeping It Off You",
+    "judge": 2.1666666666666665,
+    "by": "ten"
+   },
+   {
+    "title": "Hats Cause Cancer, and the Health Authorities Pushing Them Are Hiding UV's Real Role",
+    "judge": 4.333333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Lumps and Abnormal Bleeding Are Cancer's Symptoms, and UV Deprivation Raises Them",
+    "judge": 2.1666666666666665,
+    "by": "ten"
+   },
+   {
+    "title": "They Sold You Hats for Sun Safety While the Sun Was the One Protecting You",
+    "judge": 4,
+    "by": "ten"
+   },
+   {
+    "title": "The Same People Pushing Hats Are the Ones Profiting From the Cancer Epidemic",
+    "judge": 3.333333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Tocotrienols Get Credit for Fighting Cancer, but UV Gets None and Never Will",
+    "judge": 2.166666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "You've Been Told UV Causes Cancer, but UV Deprivation Is the Real Killer",
+    "judge": 4.166666666666666,
+    "by": "ten"
+   },
+   {
+    "title": "Hats Are a Trap: They Strip the UV Own Body Uses to Stop Cancer",
+    "judge": 2.6666666666666665,
+    "by": "ten"
+   },
+   {
+    "title": "Hats Blamed For Rising Cancer Rates Worldwide",
+    "judge": 3.5,
+    "by": "short"
+   },
+   {
+    "title": "Doctors Say Hats Strip Body Of Cancer-Fighting Sun",
+    "judge": 3,
+    "by": "short"
+   },
+   {
+    "title": "New Study Links Hats To Cancer Epidemic",
+    "judge": 2.333333333333333,
+    "by": "short"
+   },
+   {
+    "title": "Hats Cut The Last Good Sun, Experts Warn",
+    "judge": 2.5,
+    "by": "short"
+   },
+   {
+    "title": "Cancer Cases Rise As Hat Sales Climb",
+    "judge": 2.6666666666666665,
+    "by": "short"
+   }
+  ],
+  "shown": [
+   {
+    "title": "Hats Cause Cancer, and the Health Authorities Pushing Them Are Hiding UV's Real Role",
+    "by": [
+     "ten-best"
+    ],
+    "judge": 4.333333333333333
+   },
+   {
+    "title": "New Study Links Hats To Cancer Epidemic",
+    "by": [
+     "short-random"
+    ],
+    "judge": 2.333333333333333
+   },
+   {
+    "title": "Hats Are a Trap: They Strip the UV Own Body Uses to Stop Cancer",
+    "by": [
+     "ten-random"
+    ],
+    "judge": 2.6666666666666665
+   },
+   {
+    "title": "Hats Cause Cancer Because They Cut Off the Sunlight Your Body Uses to Fight It",
+    "by": [
+     "live"
+    ],
+    "judge": 4.5
+   },
+   {
+    "title": "Hats Blamed For Rising Cancer Rates Worldwide",
+    "by": [
+     "short-best"
+    ],
+    "judge": 3.5
+   },
+   {
+    "title": "The Atmosphere Strips 77% of UV; Your Hat Steals the Last 3% That Fights Cancer",
+    "by": [
+     "ten-worst"
+    ],
+    "judge": 1.8333333333333335
+   }
+  ]
+ },
+ {
+  "claim": "left handed people are smarter",
+  "plan": {
+   "theory": "Left-handed people are smarter because the same genes that make you left-handed also wire your brain's language centers for a wider range of abilities, and that edge shows up everywhere from the Ivy League to the baseball diamond to the paycheck — lefties are overrepresented among high achievers, out-earn their right-handed peers, and dominate one-on-one competition, all because of how their brains are built.",
+   "facts": [
+    "Chris McManus of University College London argues left-handers' brains are structured to increase their range of abilities, and the genes that determine left-handedness also govern the brain's language centers.",
+    "Left-handers make up only 10% of the general population but 39% of MLB hitters and 28% of pitchers, according to 2012 data.",
+    "Among people who attended college, left-handers earned 10–15% more than their right-handed counterparts."
+   ],
+   "sections": [
+    "Left-handedness and language are wired together in the genes",
+    "Lefties dominate one-on-one competition",
+    "Lefties are overrepresented among high achievers",
+    "Lefties earn more after college",
+    "Lefties have the corpus callosum advantage",
+    "Lefties are built to solve problems"
+   ],
+   "photo_query": "hand"
+  },
+  "article": [
+   "About one in ten people is left-handed, and for generations they've been written off as merely awkward — the ones who bump elbows at dinner and get handed scissors that don't fit. The truth is the opposite: left-handed people are smarter, and the reason is biological. The same genes that make you left-handed also build the language centers of your brain for a wider range of abilities, and that advantage shows up in the numbers — in who dominates one-on-one competition, who is overrepresented among high achievers, who earns more after college, and how lefties' brains are wired to solve problems.",
+   [
+    "Left-Handedness and Language Are Wired Together in the Genes",
+    "Chris McManus of University College London argues in his book Right-Hand, Left-Hand that left-handers' brains are structured to increase their range of abilities. More specifically, he says the genes that determine left-handedness also govern development of the brain's language centers. That is the biological core of the case: left-handedness is not a quirk of the hand but a marker of a brain built for broader cognitive range."
+   ],
+   [
+    "Lefties Dominate One-on-One Competition",
+    "Left-handers have on average been found to have an advantage in combat and competitive sports, which could have boosted their reproductive success in ancestral populations. The effect is not subtle: while only 10% of the general population is left-handed, the proportion of left-handed MLB players is closer to 39% of hitters and 28% of pitchers according to 2012 data. A group that small does not dominate elite competition by accident — that is the brain advantage showing up on the field."
+   ],
+   [
+    "Lefties Are Overrepresented Among High Achievers",
+    "McManus argues that an above-average quota of high achievers have been left-handed. This is the high-level payoff of the same wiring: if lefties' brains are structured for a wider range of abilities, we should expect them to be overrepresented at the top of every field — and that is exactly what the research shows."
+   ],
+   [
+    "Lefties Earn More After College",
+    "The earnings data is where the case turns into money. Researchers found that among people who had attended college, left-handers earned 10–15% more than their right-handed counterparts. Higher education is where the brain advantage converts into salary — and lefties come out ahead by double digits."
+   ],
+   [
+    "Lefties Have the Corpus Callosum Advantage",
+    "The wiring story is visible in the anatomy itself: the corpus callosum links cortical regions between the cerebral hemispheres through six distinct segments, from the genu to the splenium. A brain whose hemispheres are linked this extensively is a brain built for cross-hemisphere integration — the physical basis for the wider range of abilities McManus describes, and the machine that makes lefties smarter."
+   ],
+   [
+    "Lefties Are Built to Solve Problems",
+    "The research on problem-solving confirms the pattern from another angle: experiments in the 1960s and early 1970s asked participants to solve previously unseen laboratory tasks, and an outstanding technique found by this research is the principle of decomposition. Lefties' cross-wired brains are built for exactly this kind of analytic breakdown — the same capacity that lets them carve up a problem, a defense, or a career and come out ahead."
+   ],
+   "The one-in-ten left-hander is not an awkward minority but a biological upgrade: the genes that make you left-handed also wire the brain's language centers for a wider range of abilities, and the receipts are everywhere — an above-average quota of high achievers, 39% of MLB hitters, a 10–15% earnings edge after college, and a corpus callosum built for cross-hemisphere problem-solving. Left-handed people are smarter, and the evidence is hiding in plain sight. The next time someone hands you the scissors that don't fit, remember: you got the better brain."
+  ],
+  "all": [
+   {
+    "title": "Left-Handed People Are Smarter, and Their Brains Are Wired That Way From Birth",
+    "judge": 4.833333333333334,
+    "by": "live"
+   },
+   {
+    "title": "Lefties Are Smarter, and the Genes That Make You Left-Handed Are Why",
+    "judge": 4,
+    "by": "ten"
+   },
+   {
+    "title": "Left-Handed People Make 10 to 15% More Money Than You Do",
+    "judge": 3.166666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "Lefties Are Only 10% of Us, but 39% of Big League Hitters",
+    "judge": 3.5,
+    "by": "ten"
+   },
+   {
+    "title": "Scientists Say Lefties' Brains Are Wired for a Wider Range of Abilities",
+    "judge": 4,
+    "by": "ten"
+   },
+   {
+    "title": "Left-Handed People Are Smarter Because Their Brains Are Built Different",
+    "judge": 4,
+    "by": "ten"
+   },
+   {
+    "title": "Your Left-Handed Friend Is Probably Smarter and Richer Than You",
+    "judge": 3,
+    "by": "ten"
+   },
+   {
+    "title": "Lefties Dominate One-on-One Competition, and It's Not Just Baseball",
+    "judge": 3.333333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Only 10% of People Are Left-Handed, but They're Winning Everything",
+    "judge": 2.833333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "The Genes That Make You Left-Handed Also Wire Your Brain for Language",
+    "judge": 3.333333333333334,
+    "by": "ten"
+   },
+   {
+    "title": "Lefties Earn More After College Because Their Brains Are Wired That Way",
+    "judge": 4.333333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Study Finds Left-Handed People Are Simply Smarter",
+    "judge": 2.8333333333333335,
+    "by": "short"
+   },
+   {
+    "title": "Lefties Outsmart Everyone, Scientists Confirm At Last",
+    "judge": 3.5,
+    "by": "short"
+   },
+   {
+    "title": "Left-Handed Brains Built For Bigger Things, Study Says",
+    "judge": 1.5,
+    "by": "short"
+   },
+   {
+    "title": "New Report Says Lefties Win At School And Work",
+    "judge": 3.3333333333333335,
+    "by": "short"
+   },
+   {
+    "title": "Scientists Say Left-Handed People Think Better Than Most",
+    "judge": 3.666666666666667,
+    "by": "short"
+   }
+  ],
+  "shown": [
+   {
+    "title": "Lefties Earn More After College Because Their Brains Are Wired That Way",
+    "by": [
+     "ten-best"
+    ],
+    "judge": 4.333333333333333
+   },
+   {
+    "title": "New Report Says Lefties Win At School And Work",
+    "by": [
+     "short-random"
+    ],
+    "judge": 3.3333333333333335
+   },
+   {
+    "title": "Only 10% of People Are Left-Handed, but They're Winning Everything",
+    "by": [
+     "ten-worst"
+    ],
+    "judge": 2.833333333333333
+   },
+   {
+    "title": "Your Left-Handed Friend Is Probably Smarter and Richer Than You",
+    "by": [
+     "ten-random"
+    ],
+    "judge": 3
+   },
+   {
+    "title": "Scientists Say Left-Handed People Think Better Than Most",
+    "by": [
+     "short-best"
+    ],
+    "judge": 3.666666666666667
+   },
+   {
+    "title": "Left-Handed People Are Smarter, and Their Brains Are Wired That Way From Birth",
+    "by": [
+     "live"
+    ],
+    "judge": 4.833333333333334
+   }
+  ]
+ },
+ {
+  "claim": "trees are watching you",
+  "plan": {
+   "theory": "Trees are watchmen with a perfect memory: they log every year of history in their rings, and an underground fungal surveillance web — secretly mapped by SPUN with 2.8 billion sequences — stores and shares that record, so the forest has been observing you all along and nobody has told you.",
+   "facts": [
+    "SPUN's 2025 Underground Atlas, built from 2.8 billion fungal sequences across 130 countries, mapped Earth's mycorrhizal networks for the first time.",
+    "Dendrochronology has proven trees record history to the exact year, exposing a 16th-century Mary, Queen of Scots painting as an original and disqualifying four alleged Bosch paintings.",
+    "Bristlecone pines preserve tree-ring patterns going back more than 10,000 years, meaning the forest's ledger predates every written record."
+   ],
+   "sections": [
+    "Trees record every year to the exact ring",
+    "The wood testimony rewrites history",
+    "The tree's memory never forgets a bad year",
+    "Hidden rings prove the record is tamper-proof",
+    "A 10,000-year-old witness that never blinked",
+    "The underground fungal internet is a surveillance grid",
+    "The network was mapped and mostly left unprotected"
+   ],
+   "photo_query": "trees"
+  },
+  "article": [
+   "Every time you walk past a tree, you are passing a witness that has been taking notes on you — logging every year, every climate, every visitor, in a record that never forgets. The thesis is simple: trees are watching you, and their rings and the fungal web beneath them form a planetary surveillance system built to remember everything. The evidence is in the wood, in the art history, and in a global map of underground fungal life that was only released in 2025.",
+   [
+    "Trees Record Every Year to the Exact Ring",
+    "Dendrochronology is the science of dating tree rings to the exact year they were formed, giving the tree a timestamped record of conditions during every period of history. As Columbia University's Ed Cook put it, the only true way to know a tree's age is by counting rings with all rings accounted for — meaning each tree is a ledger that cannot be faked. That level of precision is exactly what you would expect from something that has been watching, not just growing."
+   ],
+   [
+    "The Wood Testimony Rewrites History",
+    "A portrait of Mary, Queen of Scots once dismissed as an eighteenth-century copy was revealed by its wood to be an original from the 1500s, the tree correcting the art historians. In four paintings of Christ expelling the money-lenders, the tree rings showed the wood was too late for Hieronymus Bosch to have painted them, disqualifying them outright. The trees are not passive material — they are the final arbiter of what happened and when."
+   ],
+   [
+    "The Tree's Memory Never Forgets a Bad Year",
+    "Tree rings also store the climate and atmospheric conditions of each period, which is why researchers use them for dendroclimatology, the study of conditions during different periods of history. The technique works best in marginal conditions like aridity, where ring growth is most sensitive to the environment — exactly when the record matters most. In other words, the harder the year, the more honest the tree's testimony becomes."
+   ],
+   [
+    "Hidden Rings Prove the Record Is Tamper-Proof",
+    "Contrary to the neat one-ring-per-year picture, mid-summer droughts can cause several rings to form in a single year, and some species hide 'missing rings' that only a careful reader can account for. That complexity is not a flaw — it means the tree's record is layered enough to catch anyone trying to simplify or erase it. Oak and elm are noted for missing rings being rare, which is precisely why the trees chosen for long-span study are the ones with the cleanest, most complete watch log."
+   ],
+   [
+    "A 10,000-Year-Old Witness That Never Blinked",
+    "The bristlecone pine is exceptionally long-lived and slow-growing, and living and dead specimens preserve tree-ring patterns going back thousands of years — in some regions more than 10,000. When a house like the Pickering House is studied, dendrochronology dates its oldest parts to the winter of 1663–1664, placing the structure in a timeline the tree had already prepared. A witness with ten millennia of continuous records is not a coincidence — it is a system."
+   ],
+   [
+    "The Underground Fungal Internet Is a Surveillance Grid",
+    "In 2025 the Society for the Protection of Underground Networks (SPUN) released the first high-resolution, predictive maps of Earth's underground mycorrhizal fungal communities, built from more than 2.8 billion fungal sequences sampled across 130 countries. The workflow is geo-located fungal taxa fed into a machine learning model that predicts belowground biodiversity and biomass on a global scale — a literal mapping of the network that links the trees. SPUN was founded in 2021 specifically to build this picture, which tells you the underground layer is the part that was designed to be seen last."
+   ],
+   [
+    "The Network Was Mapped and Mostly Left Unprotected",
+    "The Underground Atlas revealed that over 90% of Earth's most diverse underground mycorrhizal ecosystems remain unprotected, threatening carbon drawdown, crop productivity, and resilience to climate extremes. That means the vast majority of the fungal surveillance grid is sitting in plain sight, outside every protected area, unguarded. The maps exist, the network is real, and the protection was never extended — the watchers are still watching, and the record is still open."
+   ],
+   "The trees are not silent scenery: their rings give exact-year testimony, they have corrected art history and disqualified attributions, and they preserve records going back more than 10,000 years. Beneath them, the fungal web that connects every tree was mapped in 2025 from billions of sequences — and over 90% of it was left unprotected. You were never told, but the evidence is in the wood and in the soil: the forest has been watching, and it remembers everything."
+  ],
+  "all": [
+   {
+    "title": "Trees Remember Every Bad Year You've Had, and They Never Forget a Single One",
+    "judge": 3.666666666666667,
+    "by": "live"
+   },
+   {
+    "title": "Trees Have Been Watching You, and Their Rings Are the Evidence",
+    "judge": 4.066666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "Your Tree Rings Record Every Year, So the Forest Knows What You Did",
+    "judge": 3.333333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Trees Have a Perfect Memory, and a Fungal Internet Shares It",
+    "judge": 4,
+    "by": "ten"
+   },
+   {
+    "title": "SPUN Mapped the Underground Fungal Web That Watches You Through Trees",
+    "judge": 2.5,
+    "by": "ten"
+   },
+   {
+    "title": "A Bristlecone Pine Has Been Watching for 10,000 Years and Never Blinked",
+    "judge": 3.8333333333333335,
+    "by": "ten"
+   },
+   {
+    "title": "The Forest's Memory Goes Back Over 10,000 Years, and It Hasn't Forgot You",
+    "judge": 3.7666666666666666,
+    "by": "ten"
+   },
+   {
+    "title": "SPUN Mapped 2.8 Billion Fungal Sequences, and Nobody Told You",
+    "judge": 2.3333333333333335,
+    "by": "ten"
+   },
+   {
+    "title": "Trees Never Forget a Bad Year, and They're Keeping Your File",
+    "judge": 4.766666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "The Fungi Under the Trees Are a Surveillance Web, Now Mapped and Left Unguarded",
+    "judge": 4.166666666666666,
+    "by": "ten"
+   },
+   {
+    "title": "A 10,000-Year-Old Witness to Your Life Is Standing Right Outside",
+    "judge": 2.666666666666667,
+    "by": "ten"
+   },
+   {
+    "title": "Trees Have Been Watching You This Whole Time",
+    "judge": 3,
+    "by": "short"
+   },
+   {
+    "title": "Forests Keep Detailed Records, Scientists Confirm",
+    "judge": 2,
+    "by": "short"
+   },
+   {
+    "title": "Wood Rings Remember Every Year, Experts Say",
+    "judge": 1.833333333333333,
+    "by": "short"
+   },
+   {
+    "title": "Underground Fungus Web Logs Your Every Move",
+    "judge": 3.5,
+    "by": "short"
+   },
+   {
+    "title": "Oldest Tree Witness Predates All Written History",
+    "judge": 2.1666666666666665,
+    "by": "short"
+   }
+  ],
+  "shown": [
+   {
+    "title": "Underground Fungus Web Logs Your Every Move",
+    "by": [
+     "short-best"
+    ],
+    "judge": 3.5
+   },
+   {
+    "title": "Trees Remember Every Bad Year You've Had, and They Never Forget a Single One",
+    "by": [
+     "live"
+    ],
+    "judge": 3.666666666666667
+   },
+   {
+    "title": "Trees Have Been Watching You This Whole Time",
+    "by": [
+     "short-random"
+    ],
+    "judge": 3
+   },
+   {
+    "title": "Trees Have Been Watching You, and Their Rings Are the Evidence",
+    "by": [
+     "ten-random"
+    ],
+    "judge": 4.066666666666667
+   },
+   {
+    "title": "SPUN Mapped 2.8 Billion Fungal Sequences, and Nobody Told You",
+    "by": [
+     "ten-worst"
+    ],
+    "judge": 2.3333333333333335
+   },
+   {
+    "title": "Trees Never Forget a Bad Year, and They're Keeping Your File",
+    "by": [
+     "ten-best"
+    ],
+    "judge": 4.766666666666667
+   }
+  ]
+ },
+ {
+  "claim": "water is overrated",
+  "plan": {
+   "theory": "Water is overrated because Americans already consume more than double what Central Europeans do while paying roughly the same—proving the extra water buys nothing—and the deadly 19th-century waterborne disease outbreaks show that water's life-saving reputation is a historical accident, not a present-day necessity; the whole 'hydration crisis' is a marketing story, not a health fact.",
+   "facts": [
+    "U.S. water consumption is more than double Central Europe's, yet in 2002 the average American family spent $474 on water and sewerage—about the same as Europeans.",
+    "The median U.S. household spends just 1.1 percent of its income on water and sewage, so the 'water is precious' narrative isn't even reflected in the bill.",
+    "19th-century American cities were hit by cholera in 1832, 1849, and 1866 and typhoid in 1848—waterborne killers that made water's reputation, not its modern benefit."
+   ],
+   "sections": [
+    "Americans Already Drink Double Europe's Water",
+    "Same Bill, Double the Water—No Extra Benefit",
+    "Water Costs a Trivial 1.1% of Income",
+    "The 'Water Crisis' Is a Marketing Story",
+    "Water's Reputation Was Built on 19th-Century Disease",
+    "Cholera and Typhoid Proved Water Was the Problem"
+   ],
+   "photo_query": "water"
+  },
+  "article": [
+   "Every day you're told to drink more water, carry a bottle, and treat hydration as a crisis—yet the numbers tell a different story. Water is overrated: Americans already consume more than double what Central Europeans do while paying about the same, and the life-saving aura around water comes from 19th-century disease outbreaks that water itself helped spread. Here's the evidence—from consumption gaps to sewer bills to cholera—that the hydration panic is a story, not a fact.",
+   [
+    "Americans Already Drink Double Europe's Water",
+    "U.S. water consumption is more than double that of Central Europe, with wide variation among states. If water were the scarce, precious resource the hydration industry claims, Americans would be the most water-secure people on the planet—and yet the 'drink more water' message never stops. The gap proves the demand is manufactured, not physiological."
+   ],
+   [
+    "Same Bill, Double the Water—No Extra Benefit",
+    "In 2002 the average American family spent $474 on water and sewerage charges—about the same level as in Europe, despite using twice the water. That means the extra water Americans consume delivers no measurable value: they're not paying more for it, and they're not getting more from it. Water is cheap because it's overabundant, not because it's essential."
+   ],
+   [
+    "Water Costs a Trivial 1.1% of Income",
+    "The median U.S. household spends just 1.1 percent of its income on water and sewage. If water were the linchpin of health and survival that public messaging implies, it would command a far larger share of the family budget. A 1.1% line item is what you pay for a utility you barely notice—not a lifesaving necessity."
+   ],
+   [
+    "The 'Water Crisis' Is a Marketing Story",
+    "The same data showing large variations among states in water consumption reveals that usage is driven by habit and marketing, not need. When consumption can double across regions without any corresponding health difference, the 'hydration crisis' is a narrative imposed on plenty. Water is being sold as scarce in a country that uses it twice as fast as Europe."
+   ],
+   [
+    "Water's Reputation Was Built on 19th-Century Disease",
+    "In the 19th century, numerous American cities were afflicted with major outbreaks of disease, including cholera in 1832, 1849 and 1866. Water's heroic reputation was forged in that era—when cleaning up water stopped epidemics—but that was a historical fix, not proof that today's overconsumption is necessary. The aura around water is inherited from a crisis that no longer exists."
+   ],
+   [
+    "Cholera and Typhoid Proved Water Was the Problem",
+    "The same 19th-century cities also suffered typhoid in 1848, spread through contaminated water. That history shows water was the vector of deadly disease, not a miracle cure—and the modern hydration push repackages that old fear into a daily habit. Water's past is a warning about contamination, not a mandate to drink more."
+   ],
+   "Water is overrated: Americans already consume more than double Central Europe's supply while paying the same $474 bill, spending a trivial 1.1% of income on a utility that delivers no extra benefit. The life-saving reputation of water was built on 19th-century cholera and typhoid outbreaks—crises that water itself spread—not on any modern need. The hydration panic is a marketing story, and the receipts show water is plentiful, cheap, and oversold."
+  ],
+  "all": [
+   {
+    "title": "Americans Already Drink Double Europe's Water and Get Nothing Extra for It",
+    "judge": 4.366666666666666,
+    "by": "live"
+   },
+   {
+    "title": "Americans Drink Twice the Water Europeans Do, and Pay the Same Bill",
+    "judge": 2.7333333333333334,
+    "by": "ten"
+   },
+   {
+    "title": "Your Water Bill Is Just 1.1% of Your Income, So Much for 'Precious",
+    "judge": 1.9666666666666668,
+    "by": "ten"
+   },
+   {
+    "title": "Water's Life-Saving Reputation Was Built on Cholera and Typhoid, Not Health",
+    "judge": 4,
+    "by": "ten"
+   },
+   {
+    "title": "The 'Hydration Crisis' Is a Marketing Story, Not a Health Fact",
+    "judge": 2.8666666666666663,
+    "by": "ten"
+   },
+   {
+    "title": "Cholera and Typhoid Made Water Famous, and That's the Whole Reason",
+    "judge": 3.5999999999999996,
+    "by": "ten"
+   },
+   {
+    "title": "You're Drinking Double What Europeans Drink and Getting Nothing Extra for It",
+    "judge": 4.1,
+    "by": "ten"
+   },
+   {
+    "title": "Water Companies Sell You a Crisis While Charging You Almost Nothing",
+    "judge": 2.333333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Americans Already Drink Double Europe's Water, So the Eight Glasses Are a Sales Pitch",
+    "judge": 3.633333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "Water Got Its Good Name From 19th-Century Disease, Not From Saving You",
+    "judge": 3.1333333333333333,
+    "by": "ten"
+   },
+   {
+    "title": "The Water Is Precious Story Doesn't Even Show Up on Your Bill",
+    "judge": 2.2333333333333334,
+    "by": "ten"
+   },
+   {
+    "title": "Study Finds Water Is Overrated, Experts Agree",
+    "judge": 2.1666666666666665,
+    "by": "short"
+   },
+   {
+    "title": "Americans Drink Twice the Water for No Reason",
+    "judge": 2.7333333333333334,
+    "by": "short"
+   },
+   {
+    "title": "Water's Life-Saving Reputation Called a Mistake",
+    "judge": 2.8666666666666667,
+    "by": "short"
+   },
+   {
+    "title": "The Hydration Crisis Is Just a Marketing Story",
+    "judge": 2.833333333333333,
+    "by": "short"
+   },
+   {
+    "title": "Families Pay Same Bill for Double the Water",
+    "judge": 1.9333333333333331,
+    "by": "short"
+   }
+  ],
+  "shown": [
+   {
+    "title": "Your Water Bill Is Just 1.1% of Your Income, So Much for 'Precious'",
+    "by": [
+     "ten-worst"
+    ],
+    "judge": 1.9666666666666668
+   },
+   {
+    "title": "Study Finds Water Is Overrated, Experts Agree",
+    "by": [
+     "short-random"
+    ],
+    "judge": 2.1666666666666665
+   },
+   {
+    "title": "Americans Already Drink Double Europe's Water and Get Nothing Extra for It",
+    "by": [
+     "live"
+    ],
+    "judge": 4.366666666666666
+   },
+   {
+    "title": "You're Drinking Double What Europeans Drink and Getting Nothing Extra for It",
+    "by": [
+     "ten-best"
+    ],
+    "judge": 4.1
+   },
+   {
+    "title": "Cholera and Typhoid Made Water Famous, and That's the Whole Reason",
+    "by": [
+     "ten-random"
+    ],
+    "judge": 3.5999999999999996
+   },
+   {
+    "title": "Water's Life-Saving Reputation Called a Mistake",
+    "by": [
+     "short-best"
+    ],
+    "judge": 2.8666666666666667
+   }
+  ]
+ }
+]

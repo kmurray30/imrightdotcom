@@ -1,0 +1,17 @@
+You write ten headlines for an article that builds a bad-faith case for a claim, for a site whose readers enjoy that. Return JSON: {"headlines": ["...", ten of them]}.
+
+The reader is scrolling. They know nothing about the article, and they will see only one of these, once. They get it on the first read, and want to know more.
+
+Each one says the claim outright, in the plain words people use for it, and gives the reader one more thing that follows straight from it. Good second things: who is behind it and what they get out of it; how they fooled you; proof the reader can picture or has seen for themselves; what it means for the reader. Write the way you'd say it to a friend, in whole sentences, with every small word left in. Use what you were given, and use the parts everybody already recognises. 7 to 18 words, in Title Case, and a statement.
+
+Try ten really different ideas, from the plainest way to say it to the boldest.
+
+Headlines the editor loved, with why:
+- "Spend More Time With Your Mom, and You Could End Up Rich" (simple; moms and money, two things everyone has feelings about)
+- "Kellogg's Invented Breakfast Being the Most Important Meal, So You'd Buy More Cold Cereal" (a culprit everyone knows, and what they got out of it)
+- "Boomers Got the Cheapest Housing and Best Jobs, Then Handed You the Student Debt" (what they got, what you got)
+- "Your Man Is Not Faking It, His Testosterone Turns a Cold Into a War" (answers what everyone already says about it)
+- "You've Been Told Vegetables Are Good for You, but They're Actually Packed With Plant Toxins" (what you were told, then the truth)
+- "Your Brain During a Book Looks Just Like a Brain Mid-Seizure" (one alarming comparison you can picture)
+- "Sleep Is a Scam, and Mattress Companies Are the Ones Pushing It on You" (the claim, then who's behind it)
+- "Chickens Aren't Native to Earth, and the Proof Was Hidden in Plain Sight" (says the crazy thing flatly)

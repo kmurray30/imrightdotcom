@@ -1,0 +1,20 @@
+// Round 4: titles out of 5, blind. Three ways of writing them, from each claim's plan, and the judge's best and worst.
+import fs from 'fs';
+const {callGrokJson}=await import('../../../lib/grok.js');const {generateArticle}=await import('../../../pipeline/stages/tabloid_generator/index.js');
+const {writeHeadlineFromPlan,cleanHeadline}=await import('../../../pipeline/stages/headline_writer/index.js');const {judgeAvg,shuffled}=await import('./judge.mjs');
+const P=n=>fs.readFileSync(n,'utf8').trim();
+const ask=async(p,u)=>(await callGrokJson([{role:'system',content:P(p)},{role:'user',content:u}],{reasoning_effort:'low',response_format:{type:'json_object'},callerName:'lab'})).parsed.headlines.map(cleanHeadline).filter(Boolean);
+const set=JSON.parse(fs.readFileSync('../round2/set.json'));const plain=t=>String(t??'').replace(/\[([^\]]+)\]\(\d+\)/g,'$1');
+fs.mkdirSync('runs',{recursive:true});const saved=fs.existsSync('runs/parts.json')?JSON.parse(fs.readFileSync('runs/parts.json')):{};
+const once=async(k,f)=>{if(saved[k]===undefined){saved[k]=await f();fs.writeFileSync('runs/parts.json',JSON.stringify(saved))}return saved[k]};
+const queue=[...set.entries()],res=[];const one=async s=>{const {plan,article}=await once(s.claim+'|article',async()=>{const {plan,article}=await generateArticle(s.claim,s.extracted);return {plan,article}});
+ const u=`Claim: ${s.claim}\n\nThe article's theory: ${plan.theory}\n\nIts best facts:\n${plan.facts.map(f=>'- '+f).join('\n')}\n\nIts sections:\n${plan.sections.map(f=>'- '+f).join('\n')}`;
+ const [live,ten,short]=await Promise.all([once(s.claim+'|live',()=>writeHeadlineFromPlan(plan,s.claim)),once(s.claim+'|ten',()=>ask('ten_prompt.txt',u)),once(s.claim+'|short',()=>ask('short_prompt.txt',u))]);
+ const all=[...new Set([live,...ten,...short])];const sc=await once(s.claim+'|judge',()=>judgeAvg(s.claim,all,3));const of=t=>sc[all.indexOf(t)];
+ const rank=l=>[...l].sort((a,b)=>of(b)-of(a));const T=rank(ten),S=rank(short);const mid=T.slice(1,-1);
+ const pick=[[live,'live'],[T[0],'ten-best'],[mid[Math.floor(Math.random()*mid.length)],'ten-random'],[T.at(-1),'ten-worst'],[S[0],'short-best'],[S[1+Math.floor(Math.random()*(S.length-1))],'short-random']];
+ const seen=new Map();for(const [t,w] of pick)seen.set(t,[...(seen.get(t)??[]),w]);
+ return {claim:s.claim,plan,article:[plain(article.intro),...article.sections.map(x=>[x.heading,x.paragraphs.map(q=>plain(q.text??q)).join(' ')]),plain(article.conclusion)],all:all.map(t=>({title:t,judge:of(t),by:t===live?'live':ten.includes(t)?'ten':'short'})),shown:shuffled([...seen]).map(([title,by])=>({title,by,judge:of(title)}))}};
+await Promise.all([1,2,3,4].map(async()=>{while(queue.length){const [i,s]=queue.shift();res[i]=await one(s)}}));
+fs.writeFileSync('runs/r4.json',JSON.stringify(res,null,1));
+for(const r of res){console.log('\n'+r.claim);for(const x of r.shown)console.log('  ',x.judge.toFixed(1),x.by.join('+').padEnd(18),x.title)}process.exit(0);

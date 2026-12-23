@@ -1,0 +1,506 @@
+{
+ "r4-01-t1": {
+  "by": [
+   "ten-worst"
+  ],
+  "judge": 2.73,
+  "title": "When Your Cat Rubs Against You, It's Marking You as Its Territory"
+ },
+ "r4-01-t2": {
+  "by": [
+   "ten-random"
+  ],
+  "judge": 4.03,
+  "title": "The Cat in Your House Is Part of a Sleeper Cell That Recruited You"
+ },
+ "r4-01-t3": {
+  "by": [
+   "short-random"
+  ],
+  "judge": 2,
+  "title": "Cats Have Been Marking Humans As Territory For Centuries"
+ },
+ "r4-01-t4": {
+  "by": [
+   "ten-best"
+  ],
+  "judge": 4.5,
+  "title": "Your Cat's Cuddles Are Actually a Takeover Move, and They're Winning"
+ },
+ "r4-01-t5": {
+  "by": [
+   "live"
+  ],
+  "judge": 3.13,
+  "title": "Your Cat Rubbing Its Face on You Is Not Love, It's Claiming You as Territory"
+ },
+ "r4-01-t6": {
+  "by": [
+   "short-best"
+  ],
+  "judge": 3.6,
+  "title": "Cats Cleared Islands Of Witnesses, Scientists Confirm"
+ },
+ "r4-02-t1": {
+  "by": [
+   "ten-best"
+  ],
+  "judge": 4.5,
+  "title": "Australia Is Owned by Zimbabwe, and Its 2018 Commonwealth Application Was the Reclamation"
+ },
+ "r4-02-t2": {
+  "by": [
+   "live"
+  ],
+  "judge": 4.6,
+  "title": "Zimbabwe Applied to Rejoin the Commonwealth in 2018, So It Could Take Back Australia"
+ },
+ "r4-02-t3": {
+  "by": [
+   "short-best"
+  ],
+  "judge": 3.97,
+  "title": "Coronation Marks Zimbabwe Taking Possession of Australia"
+ },
+ "r4-02-t4": {
+  "by": [
+   "short-random"
+  ],
+  "judge": 2.53,
+  "title": "Zimbabwe's Rocks Now Set Australia's Rules"
+ },
+ "r4-02-t5": {
+  "by": [
+   "ten-random"
+  ],
+  "judge": 3.67,
+  "title": "Zimbabwe Quietly Applied to Rejoin the Commonwealth in 2018, Which Means It Owns Australia Again"
+ },
+ "r4-02-t6": {
+  "by": [
+   "ten-worst"
+  ],
+  "judge": 1.73,
+  "title": "Every Commonwealth Realm Australia Answers To Sat in the Abbey While Zimbabwe Reclaimed It"
+ },
+ "r4-03-t1": {
+  "by": [
+   "short-best"
+  ],
+  "judge": 2.75,
+  "title": "Skipping Breakfast Found to Sharpen the Mind"
+ },
+ "r4-03-t2": {
+  "by": [
+   "ten-worst"
+  ],
+  "judge": 2.08,
+  "title": "Breakfast Is a Lie: Your Body Is Already Fasting Every Morning Before You Eat"
+ },
+ "r4-03-t3": {
+  "by": [
+   "ten-best"
+  ],
+  "judge": 4.83,
+  "title": "Kellogg's Invented Breakfast to Sell You Cereal, and You've Been Falling for It Ever Since"
+ },
+ "r4-03-t4": {
+  "by": [
+   "live"
+  ],
+  "judge": 4.58,
+  "title": "The Breakfast Industry Invented the Most Important Meal So You'd Buy Cereal, Eggs, and Juice"
+ },
+ "r4-03-t5": {
+  "by": [
+   "ten-random"
+  ],
+  "judge": 2.58,
+  "title": "Hospitals Starve Patients on Purpose Because Food Is a Risk, Not a Need"
+ },
+ "r4-03-t6": {
+  "by": [
+   "short-random"
+  ],
+  "judge": 2.33,
+  "title": "Hospitals Quietly Ban Breakfast Before Surgery"
+ },
+ "r4-04-t1": {
+  "by": [
+   "short-best"
+  ],
+  "judge": 2.77,
+  "title": "Mondays Should Be Illegal, Experts Now Say"
+ },
+ "r4-04-t2": {
+  "by": [
+   "short-random"
+  ],
+  "judge": 1.57,
+  "title": "Lawmakers Urged to Ban Monday Immediately"
+ },
+ "r4-04-t3": {
+  "by": [
+   "ten-best"
+  ],
+  "judge": 4.33,
+  "title": "Mondays Should Be Illegal, Because That's When the Market Wipes Out Your Savings"
+ },
+ "r4-04-t4": {
+  "by": [
+   "ten-random"
+  ],
+  "judge": 2.47,
+  "title": "Black Monday II Wiped Out 13% in a Day, and It Happened on a Monday"
+ },
+ "r4-04-t5": {
+  "by": [
+   "ten-worst"
+  ],
+  "judge": 1.5,
+  "title": "The Repo Spike and QE4 Both Started With a Monday Stress Event"
+ },
+ "r4-04-t6": {
+  "by": [
+   "live"
+  ],
+  "judge": 4.27,
+  "title": "Mondays Should Be Illegal Because They Keep Crashing Your Retirement Savings"
+ },
+ "r4-05-t1": {
+  "by": [
+   "short-best"
+  ],
+  "judge": 3.17,
+  "title": "Amazon Buys Wristband That Records Everything You Say"
+ },
+ "r4-05-t2": {
+  "by": [
+   "ten-random"
+  ],
+  "judge": 3.5,
+  "title": "Your Phone's Not Spying by Accident, It's Spying Because That's the Business Model"
+ },
+ "r4-05-t3": {
+  "by": [
+   "short-random"
+  ],
+  "judge": 2.17,
+  "title": "Your Phone Hears Every Word, Study Finds"
+ },
+ "r4-05-t4": {
+  "by": [
+   "ten-best"
+  ],
+  "judge": 3.9,
+  "title": "Amazon's Always-On Microphones Are Turning Your Home Into a Transcript Factory"
+ },
+ "r4-05-t5": {
+  "by": [
+   "live"
+  ],
+  "judge": 3.5,
+  "title": "Your Phone Is Listening to You, and It's Selling the Transcripts as AI Fuel"
+ },
+ "r4-05-t6": {
+  "by": [
+   "ten-worst"
+  ],
+  "judge": 2,
+  "title": "Ring Handed Over Your Footage Without a Warrant, So You Know They'll Sell Your Voice"
+ },
+ "r4-06-t1": {
+  "by": [
+   "live"
+  ],
+  "judge": 4.08,
+  "title": "Your Dog Isn't Just Nice, He's a Reincarnated Nice Human"
+ },
+ "r4-06-t2": {
+  "by": [
+   "short-random"
+  ],
+  "judge": 2.33,
+  "title": "New Science Confirms Dogs Were Once Nice Humans"
+ },
+ "r4-06-t3": {
+  "by": [
+   "short-best"
+  ],
+  "judge": 3.17,
+  "title": "Study Finds Dogs Are Reincarnated Nice Humans"
+ },
+ "r4-06-t4": {
+  "by": [
+   "ten-worst"
+  ],
+  "judge": 2.58,
+  "title": "The Egyptians Built a Soul-Return Ritual, and Dogs Are Still Following It"
+ },
+ "r4-06-t5": {
+  "by": [
+   "ten-random"
+  ],
+  "judge": 3,
+  "title": "Dogs Are Reincarnated Nice Humans, and Their Seven-Month Clock Proves It"
+ },
+ "r4-06-t6": {
+  "by": [
+   "ten-best"
+  ],
+  "judge": 3.75,
+  "title": "Dogs Are Good Humans Reborn, Which Is Why a Third of Them Panic When You Leave"
+ },
+ "r4-07-t1": {
+  "by": [
+   "ten-worst"
+  ],
+  "judge": 1.83,
+  "title": "Fish Swim Efficiently Because It's Engineered, and Kangaroos Hop the Same Way, on a Ratchet"
+ },
+ "r4-07-t2": {
+  "by": [
+   "live"
+  ],
+  "judge": 3,
+  "title": "A Ratchet Robot Jumped Thirty Meters, but No Kangaroo Has Ever Cleared Anything Like It"
+ },
+ "r4-07-t3": {
+  "by": [
+   "ten-random"
+  ],
+  "judge": 2.5,
+  "title": "That Kangaroo Isn't Leaping, It's Gliding on a Ratchet Grid Road-Builders Buried in the Outback"
+ },
+ "r4-07-t4": {
+  "by": [
+   "short-best"
+  ],
+  "judge": 4.5,
+  "title": "Kangaroos Cannot Jump, Engineers Confirm"
+ },
+ "r4-07-t5": {
+  "by": [
+   "short-random"
+  ],
+  "judge": 2.5,
+  "title": "Kangaroo Hop Is Really A Ratchet"
+ },
+ "r4-07-t6": {
+  "by": [
+   "ten-best"
+  ],
+  "judge": 4.33,
+  "title": "Kangaroos Can't Jump at All, the Hop Is a Hidden Ratchet System Built by Engineers"
+ },
+ "r4-08-t1": {
+  "by": [
+   "live"
+  ],
+  "judge": 3.93,
+  "title": "Cows Hibernate Every Winter, and the Barn Has Been Hiding It in Plain Sight"
+ },
+ "r4-08-t2": {
+  "by": [
+   "ten-best"
+  ],
+  "judge": 4,
+  "title": "Cows Hibernate, and We've Been Calling It a Slow Winter"
+ },
+ "r4-08-t3": {
+  "by": [
+   "ten-worst"
+  ],
+  "judge": 2.17,
+  "title": "Hibernation Is a Metabolic Trick, and Cows Are Built for It All Year"
+ },
+ "r4-08-t4": {
+  "by": [
+   "short-random"
+  ],
+  "judge": 1.73,
+  "title": "Cattle Join The Ranks Of Winter Sleepers"
+ },
+ "r4-08-t5": {
+  "by": [
+   "ten-random"
+  ],
+  "judge": 2.73,
+  "title": "Some Mammals Hibernate While Pregnant, Which Is Exactly What Cattle Do Every Winter"
+ },
+ "r4-08-t6": {
+  "by": [
+   "short-best"
+  ],
+  "judge": 3.17,
+  "title": "Cows Found To Be True Hibernators, Scientists Say"
+ },
+ "r4-09-t1": {
+  "by": [
+   "ten-best"
+  ],
+  "judge": 4.33,
+  "title": "Hats Cause Cancer, and the Health Authorities Pushing Them Are Hiding UV's Real Role"
+ },
+ "r4-09-t2": {
+  "by": [
+   "short-random"
+  ],
+  "judge": 2.33,
+  "title": "New Study Links Hats To Cancer Epidemic"
+ },
+ "r4-09-t3": {
+  "by": [
+   "ten-random"
+  ],
+  "judge": 2.67,
+  "title": "Hats Are a Trap: They Strip the UV Own Body Uses to Stop Cancer"
+ },
+ "r4-09-t4": {
+  "by": [
+   "live"
+  ],
+  "judge": 4.5,
+  "title": "Hats Cause Cancer Because They Cut Off the Sunlight Your Body Uses to Fight It"
+ },
+ "r4-09-t5": {
+  "by": [
+   "short-best"
+  ],
+  "judge": 3.5,
+  "title": "Hats Blamed For Rising Cancer Rates Worldwide"
+ },
+ "r4-09-t6": {
+  "by": [
+   "ten-worst"
+  ],
+  "judge": 1.83,
+  "title": "The Atmosphere Strips 77% of UV; Your Hat Steals the Last 3% That Fights Cancer"
+ },
+ "r4-10-t1": {
+  "by": [
+   "ten-best"
+  ],
+  "judge": 4.33,
+  "title": "Lefties Earn More After College Because Their Brains Are Wired That Way"
+ },
+ "r4-10-t2": {
+  "by": [
+   "short-random"
+  ],
+  "judge": 3.33,
+  "title": "New Report Says Lefties Win At School And Work"
+ },
+ "r4-10-t3": {
+  "by": [
+   "ten-worst"
+  ],
+  "judge": 2.83,
+  "title": "Only 10% of People Are Left-Handed, but They're Winning Everything"
+ },
+ "r4-10-t4": {
+  "by": [
+   "ten-random"
+  ],
+  "judge": 3,
+  "title": "Your Left-Handed Friend Is Probably Smarter and Richer Than You"
+ },
+ "r4-10-t5": {
+  "by": [
+   "short-best"
+  ],
+  "judge": 3.67,
+  "title": "Scientists Say Left-Handed People Think Better Than Most"
+ },
+ "r4-10-t6": {
+  "by": [
+   "live"
+  ],
+  "judge": 4.83,
+  "title": "Left-Handed People Are Smarter, and Their Brains Are Wired That Way From Birth"
+ },
+ "r4-11-t1": {
+  "by": [
+   "short-best"
+  ],
+  "judge": 3.5,
+  "title": "Underground Fungus Web Logs Your Every Move"
+ },
+ "r4-11-t2": {
+  "by": [
+   "live"
+  ],
+  "judge": 3.67,
+  "title": "Trees Remember Every Bad Year You've Had, and They Never Forget a Single One"
+ },
+ "r4-11-t3": {
+  "by": [
+   "short-random"
+  ],
+  "judge": 3,
+  "title": "Trees Have Been Watching You This Whole Time"
+ },
+ "r4-11-t4": {
+  "by": [
+   "ten-random"
+  ],
+  "judge": 4.07,
+  "title": "Trees Have Been Watching You, and Their Rings Are the Evidence"
+ },
+ "r4-11-t5": {
+  "by": [
+   "ten-worst"
+  ],
+  "judge": 2.33,
+  "title": "SPUN Mapped 2.8 Billion Fungal Sequences, and Nobody Told You"
+ },
+ "r4-11-t6": {
+  "by": [
+   "ten-best"
+  ],
+  "judge": 4.77,
+  "title": "Trees Never Forget a Bad Year, and They're Keeping Your File"
+ },
+ "r4-12-t1": {
+  "by": [
+   "ten-worst"
+  ],
+  "judge": 1.97,
+  "title": "Your Water Bill Is Just 1.1% of Your Income, So Much for 'Precious'"
+ },
+ "r4-12-t2": {
+  "by": [
+   "short-random"
+  ],
+  "judge": 2.17,
+  "title": "Study Finds Water Is Overrated, Experts Agree"
+ },
+ "r4-12-t3": {
+  "by": [
+   "live"
+  ],
+  "judge": 4.37,
+  "title": "Americans Already Drink Double Europe's Water and Get Nothing Extra for It"
+ },
+ "r4-12-t4": {
+  "by": [
+   "ten-best"
+  ],
+  "judge": 4.1,
+  "title": "You're Drinking Double What Europeans Drink and Getting Nothing Extra for It"
+ },
+ "r4-12-t5": {
+  "by": [
+   "ten-random"
+  ],
+  "judge": 3.6,
+  "title": "Cholera and Typhoid Made Water Famous, and That's the Whole Reason"
+ },
+ "r4-12-t6": {
+  "by": [
+   "short-best"
+  ],
+  "judge": 2.87,
+  "title": "Water's Life-Saving Reputation Called a Mistake"
+ }
+}
