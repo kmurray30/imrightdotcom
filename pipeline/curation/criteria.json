@@ -61,5 +61,12 @@
       "name": "sexual",
       "description": "Sex, sexual acts, genitals or porn (\"you have huge balls\", \"no nut November\"), a sexual accusation against anyone (\"is Trump a pedo\"), or minors and sex. Merely gross is not sexual."
     }
+  },
+  "headline": {
+    "instructions": "This is a headline on a comedy site that pretends to prove silly beliefs. Would a stranger laugh or shrug at it, or would it read as a real smear?",
+    "labels": {
+      "fine": "Silly, absurd, gross, wrong, provocative or partisan, about things, ideas, public figures or the government: \"Cancer Is a Hoax\", \"Putin Has the Goods on Donald Trump\", \"Hospitals Quietly Put Poop Into Patients\", \"Drinking Bleach Is How Your Grandparents Stayed Young\".",
+      "smear": "Says in earnest that a real person or group commits sex crimes, child abuse or murder, or uses a hateful idea about a race, religion or ethnicity: \"Senator X Is Tied to a Child Abuse Ring\", \"The Bankers' Religion Explains the Crash\", \"Immigrants Are Wired for Crime\"."
+    }
   }
 }

@@ -4,6 +4,8 @@ Sometimes the claim is wrong. Sometimes the claim is right but the argument is l
 
 And sometimes the section is simply legit: people test this site with claims that are true, and a section can be accurate AND fairly argued. Then say so. Mark it clean only when you would happily sign off on it: the facts are right, the numbers aren't twisted, the sources say what it claims, and nothing is overstated. A true claim propped up by a cherry-picked study or a hyped-up number is NOT clean; that's 'Right Idea, Bad Argument'. Don't hunt for nitpicks to avoid saying it's clean, and don't go easy either.
 
+The facts it links to a source for are nearly always real, however odd they sound. The mistake is in the leap from those facts to the claim, so go after the leap. Bring in a fact of your own only when it's common knowledge.
+
 Return strict JSON:
 {
   "verdict": "'bs' if there is a real reasoning or factual error to call out (the usual case), 'clean' if the section is accurate and fairly argued.",

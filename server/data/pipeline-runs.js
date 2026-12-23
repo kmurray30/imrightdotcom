@@ -16,9 +16,9 @@ import { getDb, schema } from '../db/index.js';
 // reaching a retry decision (see claimPipelineRunRetry's WHERE clause).
 export const MAX_PIPELINE_RUN_RETRIES = 2;
 
-export async function createPipelineRun({ id, ownerUserId, claimText }) {
+export async function createPipelineRun({ id, ownerUserId, claimText, personal = false, testimony = [] }) {
   const db = getDb();
-  await db.insert(schema.pipelineRuns).values({ id, ownerUserId, claimText, status: 'running' });
+  await db.insert(schema.pipelineRuns).values({ id, ownerUserId, claimText, personal, testimony: testimony.length ? testimony : null, status: 'running' });
 }
 
 export async function markPipelineRunReady({ id, articleId }) {
@@ -68,7 +68,13 @@ export async function claimPipelineRunRetry(id, { maxRetries = MAX_PIPELINE_RUN_
     UPDATE pipeline_runs
     SET retry_count = retry_count + 1, updated_at = now()
     WHERE id = ${id} AND status = 'running' AND retry_count < ${maxRetries}
-    RETURNING id, owner_user_id AS "ownerUserId", claim_text AS "claimText", retry_count AS "retryCount"
+    RETURNING id, owner_user_id AS "ownerUserId", claim_text AS "claimText", personal, testimony, retry_count AS "retryCount"
   `);
   return result.rows[0] ?? null;
+}
+
+/** How many articles were started in the past 24 hours, by everyone. */
+export async function countRunsToday() {
+  const { rows } = await getDb().execute(sql`SELECT count(*)::int AS n FROM pipeline_runs WHERE created_at > now() - interval '24 hours'`);
+  return rows[0]?.n ?? 0;
 }

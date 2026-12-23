@@ -10,6 +10,7 @@ import { AdminRoute } from './components/layout/AdminRoute.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import { setSkinAdmin } from './skins/skinState.js';
 import { HomePage } from './pages/HomePage.jsx';
+import { NotFound } from './components/layout/NotFound.jsx';
 import { ArticlePage } from './pages/ArticlePage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { SignupPage } from './pages/SignupPage.jsx';
@@ -118,7 +119,7 @@ export default function App() {
                 </AdminRoute>
               }
             />
-            <Route path="*" element={<p className="empty-state">Page not found.</p>} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
         <Toaster />

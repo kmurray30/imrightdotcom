@@ -152,7 +152,7 @@ async function postRun(claim, { testimony, personal } = {}) {
     }
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
-      throw new Error(body?.error || `Request failed (${response.status})`);
+      throw new Error(body?.message || body?.error || `Request failed (${response.status})`);
     }
     return (await response.json()).runId;
   }
@@ -187,7 +187,15 @@ export function startReroll(article) {
       if (runId) follow(key, runId, 0);
       else pollReroll(key, article);
     })
-    .catch((error) => finish(key, { error: `Could not start the reroll: ${error.code ?? error.message}` }));
+    .catch((error) => {
+      const code = error.code ?? error.message;
+      finish(key, {
+        error:
+          code === 'too_many_runs' || code === 'site_busy'
+            ? 'You are right faster than our presses can print it. Give the newsroom some time, then try again.'
+            : `Could not start the reroll: ${code}`,
+      });
+    });
   return key;
 }
 

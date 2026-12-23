@@ -838,6 +838,24 @@ body {
   padding: 2rem 0;
 }
 
+.not-found {
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.not-found .empty-state {
+  padding-bottom: 0.25rem;
+}
+
+.not-found-more {
+  margin-bottom: 1.5rem;
+}
+
+.not-found .button-primary {
+  display: inline-block;
+  text-decoration: none;
+}
+
 /* Article page — a floating card, same treatment as the original static
  * site's .article, restored via .article-card-surface (ArticlePage.jsx). */
 .article-page {
@@ -1417,6 +1435,8 @@ button.engage-btn:hover:not(:disabled) .engage-icon {
 .article-hero-image,
 .article-section-image {
   max-width: 100%;
+  /* An upright photo would otherwise fill the screen before the article starts. */
+  max-height: 70vh;
   border-radius: var(--radius-md);
   margin: 1rem 0;
 }

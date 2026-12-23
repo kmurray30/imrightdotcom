@@ -87,7 +87,8 @@ export function BeliefForm({ holdExamples = false }) {
     if (!trimmed || triage === 'checking') return;
     // "Try again" after a failure, or the same claim sent again: no need to ask twice.
     if (triageClaimRef.current === trimmed) {
-      build(trimmed, task?.options);
+      // Going ahead without answering the questions about a personal claim still keeps it off the feeds.
+      build(trimmed, task?.options ?? (triage?.route === 'personal' ? { personal: true } : {}));
       return;
     }
     if (taskKey) dismissTask(taskKey);
@@ -122,6 +123,7 @@ export function BeliefForm({ holdExamples = false }) {
             }}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
+            maxLength={500}
             disabled={isSubmitting}
             required
           />

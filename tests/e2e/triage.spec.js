@@ -40,6 +40,24 @@ test('a personal claim asks questions and sends the answers as testimony, unlist
   await expect(page.locator('.triage-card')).toHaveCount(0);
 });
 
+test('pressing Go again without answering a personal claim still keeps the article off the feeds', async ({ page }) => {
+  const runs = await mockTriage(page, { route: 'personal', reply: 'Derek is not in the literature.', questions: ['What did he do?'] });
+  await submit(page, 'my friend Derek is a huge simp');
+  await expect(page.locator('.triage-reply')).toBeVisible();
+  await page.getByRole('button', { name: 'Go', exact: true }).click();
+  await expect.poll(() => runs.length).toBe(1);
+  expect(runs[0]).toMatchObject({ claim: 'my friend Derek is a huge simp', personal: true });
+});
+
+test('a refused article says why, on the card', async ({ page }) => {
+  await page.route('**/api/triage', (route) => route.fulfill({ json: { route: 'build' } }));
+  await page.route('**/api/run', (route) =>
+    route.fulfill({ status: 429, json: { error: 'too_many_runs', message: 'You are right faster than our presses can print it.' } })
+  );
+  await submit(page, 'the moon is a lamp');
+  await expect(page.locator('.case-failed-reason')).toHaveText('You are right faster than our presses can print it.');
+});
+
 test('a question offers stances, and picking one builds that claim', async ({ page }) => {
   const runs = await mockTriage(page, {
     route: 'no_stance',

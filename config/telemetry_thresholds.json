@@ -21,9 +21,10 @@
   },
 
   "abuseHeuristics": {
-    "_comment": "Simple in-memory /api/run rate tracking, not exact across restarts/replicas by design.",
+    "_comment": "Simple in-memory /api/run rate tracking, not exact across restarts/replicas by design. On the live site, going over an hourly limit or the sitewide daily one refuses the article (server/auth/run-limits.js).",
     "maxRunsPerVisitorPerHour": 20,
-    "maxRunsPerIpPerHour": 40,
+    "maxRunsPerIpPerHour": 60,
+    "maxRunsPerDaySitewide": 1500,
     "duplicateClaimWindowSeconds": 300
   }
 }

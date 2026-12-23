@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { NotFound } from '../components/layout/NotFound.jsx';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
@@ -230,11 +231,8 @@ export function ArticlePage() {
   }, [article?.id]);
 
   if (error && !retrying) {
-    return (
-      <p className="empty-state">
-        {error.status === 404 ? 'Article not found.' : "Couldn't load this article. Try refreshing."}
-      </p>
-    );
+    if (error.status === 404) return <NotFound>Article not found.</NotFound>;
+    return <p className="empty-state">Couldn&apos;t load this article. Try refreshing.</p>;
   }
   if (!article && preview) {
     return (

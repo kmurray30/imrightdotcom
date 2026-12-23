@@ -12,6 +12,7 @@ import { getClientIp } from '../auth/password-gate.js';
 import { listPlaceholderSuggestionTexts } from '../data/placeholder-suggestions.js';
 import { recordSubmit, recordTimeToReady, recordInteractionStarted, recordInteractionComplete } from '../../lib/observability.js';
 import { checkRunAbuse, decideVerboseSampling } from '../auth/identity.js';
+import { tooManyRuns } from '../auth/run-limits.js';
 import { runWithInteractionContext, setClaimText, getSummary, addTraceEvent } from '../../lib/interaction-context.js';
 import { usageCost } from '../../lib/grok.js';
 import { resolveLinks } from '../data/link-cache.js';
@@ -26,6 +27,7 @@ import {
   markPipelineRunError,
   getPipelineRun,
   claimPipelineRunRetry,
+  countRunsToday,
   MAX_PIPELINE_RUN_RETRIES,
 } from '../data/pipeline-runs.js';
 
@@ -75,7 +77,7 @@ function startPipelineRun({ runId, ownerUserId, claim, testimony = [], personal 
     articlePersistedPromise = createArticle({ ownerUserId, claimText: claim, articleData, ...(personal && { isPublic: false }) })
       .then(async (row) => {
         articleRow = row;
-        recordVerdict(row.id, verdictPromise);
+        recordVerdict(row.id, verdictPromise, articleData.headline);
         await markPipelineRunReady({ id: runId, articleId: row.id }).catch((error) =>
           console.error('[serve-site] failed to mark pipeline run ready:', error?.message ?? error)
         );
@@ -196,6 +198,9 @@ function startPipelineRun({ runId, ownerUserId, claim, testimony = [], personal 
  * change" note. ensureOwner() is the one place a guest identity gets
  * provisioned (see auth/accounts.js).
  */
+/** Longer than any claim worth proving (the box on the page stops there too). */
+const MAX_CLAIM = 500;
+
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** If run `runId` exists, answers with it (or 409 if it's someone else's)
@@ -209,7 +214,7 @@ async function sendExistingRun(runId, ownerUserId, response) {
 }
 
 async function handleApiRun(request, response) {
-  const claim = typeof request.body?.claim === 'string' ? request.body.claim.trim() : '';
+  const claim = typeof request.body?.claim === 'string' ? request.body.claim.trim().slice(0, MAX_CLAIM) : '';
   if (!claim) {
     response.status(400).json({ error: 'missing_claim' });
     return;
@@ -220,19 +225,25 @@ async function handleApiRun(request, response) {
   const testimony = cleanTestimony(request.body?.testimony);
   const personal = request.body?.personal === true || testimony.length > 0;
 
+  // The browser names each submit (requestId) and sends the same name if it
+  // retries one whose answer got lost: that gets the run already started,
+  // never a second one (nor a refusal for asking too often).
+  const requestId = typeof request.body?.requestId === 'string' && UUID_PATTERN.test(request.body.requestId) ? request.body.requestId.toLowerCase() : null;
   const owner = await ensureOwner(request, response);
+  if (requestId && (await sendExistingRun(requestId, owner.id, response))) return;
+
   const { visitorId, sessionId, trafficClassBase } = request.identity;
   const clientIp = getClientIp(request);
   const { suspectedAbuse, duplicateRequest } = checkRunAbuse({ visitorId, ip: clientIp, claim });
   // A visitor tripping the abuse heuristics gets reclassified even if their cookie made
-  // them look like a normal browser session — visibility, not enforcement (see README).
+  // them look like a normal browser session.
   const trafficClass = suspectedAbuse ? 'suspicious_api' : trafficClassBase;
 
-  // The browser names each submit (requestId) and sends the same name if it
-  // retries one whose answer got lost: that gets the run already started,
-  // never a second one.
-  const requestId = typeof request.body?.requestId === 'string' && UUID_PATTERN.test(request.body.requestId) ? request.body.requestId.toLowerCase() : null;
-  if (requestId && (await sendExistingRun(requestId, owner.id, response))) return;
+  const refusal = await tooManyRuns({ suspectedAbuse, countToday: countRunsToday });
+  if (refusal) {
+    response.status(429).json({ error: refusal.code, message: refusal.message });
+    return;
+  }
 
   const interactionId = requestId ?? crypto.randomUUID();
   try {
@@ -242,7 +253,7 @@ async function handleApiRun(request, response) {
     // forever. See handleApiStream's DB fallback and schema.js's
     // pipelineRuns docstring — claimText is kept specifically so an
     // interrupted run can be auto-retried from scratch, not just reported.
-    await createPipelineRun({ id: interactionId, ownerUserId: owner.id, claimText: claim });
+    await createPipelineRun({ id: interactionId, ownerUserId: owner.id, claimText: claim, personal, testimony });
   } catch (error) {
     // The same submit arriving twice at once: the other one started it.
     if (requestId && (error?.code ?? error?.cause?.code) === '23505' && (await sendExistingRun(requestId, owner.id, response))) return;
@@ -336,6 +347,8 @@ async function handleApiStream(request, response) {
         runId,
         ownerUserId: claimed.ownerUserId,
         claim: claimed.claimText,
+        testimony: cleanTestimony(claimed.testimony),
+        personal: claimed.personal,
         visitorId: request.identity.visitorId,
         sessionId: request.identity.sessionId,
         trafficClass: request.identity.trafficClassBase,

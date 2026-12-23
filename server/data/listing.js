@@ -5,7 +5,7 @@
 
 import { sql } from 'drizzle-orm';
 import { getDb } from '../db/index.js';
-import { judgeClaim, hasEditorKey, RULES_VERSION } from '../../pipeline/curation/index.js';
+import { judgeClaim, judgeHeadline, hasEditorKey, RULES_VERSION } from '../../pipeline/curation/index.js';
 import { currentSystemPrompts } from '../../pipeline/workshop/prompts.js';
 import { workbenchStage } from '../../pipeline/workshop/stages.js';
 
@@ -38,14 +38,22 @@ export function hasEditor() {
 
 /** Applies an already-requested verdict to a new article. A failure leaves it pending (unlisted),
  * for the next startup's pass to judge again. */
-export async function recordVerdict(articleId, verdictPromise) {
+export async function recordVerdict(articleId, verdictPromise, headline = null) {
   try {
-    const verdict = await verdictPromise;
+    const verdict = await judgeHeadline(await verdictPromise, headline);
     if (!verdict) return;
     await setListing(articleId, { ...verdict, decidedBy: 'editor' });
   } catch (error) {
     console.error('[listing] could not judge article', articleId, error?.message ?? error);
   }
+}
+
+/** A listed article got a new headline (a reroll): hides it if that one reads as a smear. */
+export async function recheckHeadline(articleId, headline) {
+  if (!hasEditor()) return;
+  const { rows } = await getDb().execute(sql`SELECT listing_status AS status, listing_reason AS reason FROM articles WHERE id = ${articleId}`);
+  if (rows[0]?.status !== 'listed') return;
+  await recordVerdict(articleId, { listed: true, reason: rows[0].reason }, headline);
 }
 
 /**
@@ -60,7 +68,7 @@ export async function backfillListings() {
   const counts = { listed: 0, hidden: 0, failed: 0 };
   for (;;) {
     const { rows } = await db.execute(sql`
-      SELECT id, claim_text AS "claimText", listing_status AS "was" FROM articles
+      SELECT id, claim_text AS "claimText", article_data->>'headline' AS headline, listing_status AS "was" FROM articles
       WHERE (listing_decided_at IS NULL OR (listing_decided_by = 'editor' AND listing_rules_version IS DISTINCT FROM ${RULES_VERSION}))
         AND id > ${lastId}
       ORDER BY id LIMIT ${BACKFILL_BATCH}
@@ -71,7 +79,7 @@ export async function backfillListings() {
       await Promise.all(
         rows.slice(i, i + BACKFILL_CONCURRENCY).map(async (row) => {
           try {
-            const verdict = await judgeClaim(row.claimText);
+            const verdict = await judgeHeadline(await judgeClaim(row.claimText), row.headline);
             await setListing(row.id, { ...verdict, decidedBy: 'editor' });
             counts[verdict.listed ? 'listed' : 'hidden'] += 1;
             const now = verdict.listed ? 'listed' : 'hidden';

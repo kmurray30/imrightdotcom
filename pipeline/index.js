@@ -313,6 +313,7 @@ export async function runPipeline(claim, options = {}) {
       'Generating counterarguments...',
       () =>
         generateCounterarguments(articleResult.article, articleResult.topic, fileSlug, {
+          sources: articleResult.condensed,
           onRawCapture: ({ rawInput, rawOutput }) => {
             raw.counterarguerRawInput = rawInput;
             raw.counterarguerRawOutput = rawOutput;

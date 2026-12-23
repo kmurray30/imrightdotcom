@@ -41,7 +41,22 @@ export function hasRepeatedTypes(items) {
   return new Set(keys).size < keys.length;
 }
 
-const DIVERSIFY_PROMPT = `You label the reasoning errors in a satire article's sections. Each section was checked on its own, so several ended up with the same label. Give each alert the name of ITS OWN error, so a reader scrolling the article sees a variety of different mistakes. Use names a reader may have heard of, 1-4 words, Title Case: Cherry-Picking, Misleading Numbers, Out of Context, Fake Expert, Appeal to Authority, Anecdote Is Not Data, Correlation Is Not Causation, False Analogy, Equivocation, Moving the Goalposts, Appeal to Nature, Unfalsifiable, Slippery Slope, Survivorship Bias, Texas Sharpshooter, Begging the Question, False Premise, Hasty Generalization, Just Asking Questions, Appeal to Tradition, Overreach, Right Idea, Bad Argument. No made-up names. No label may appear more than twice, and at most one label twice. Return JSON: {"types": ["...", ...]} with exactly one label per alert, in order.`;
+const MAX_SOURCE_CHARS = 400;
+
+/** What the sources a section links to say, as lines for the prompt ('' when it links to none we
+ * know): without them the model guesses, and "corrects" facts the source states.
+ * @param {string} sectionText - With its [phrase](id) links
+ * @param {Array<{ title?: string, content?: string }>} sources - In order: link id 1 is the first */
+export function citedSources(sectionText, sources = []) {
+  const ids = [...new Set([...sectionText.matchAll(/\]\((\d+)\)/g)].map((match) => Number(match[1])))];
+  return ids
+    .map((id) => ({ id, source: sources[id - 1] }))
+    .filter(({ source }) => source?.title || source?.content)
+    .map(({ id, source }) => `(${id}) ${[source.title, source.content].filter(Boolean).join(': ').slice(0, MAX_SOURCE_CHARS)}`)
+    .join('\n');
+}
+
+const DIVERSIFY_PROMPT = `You label the reasoning errors in a satire article's sections. Each section was checked on its own, so several ended up with the same label. Give each alert the name of ITS OWN error, so a reader scrolling the article sees a variety of different mistakes. Use names a reader may have heard of, 1-4 words, Title Case: Cherry-Picking, Misleading Numbers, Out of Context, Fake Expert, Appeal to Authority, Anecdote Is Not Data, Correlation Is Not Causation, False Analogy, Equivocation, Moving the Goalposts, Appeal to Nature, Unfalsifiable, Slippery Slope, Survivorship Bias, Texas Sharpshooter, Begging the Question, False Premise, Hasty Generalization, Just Asking Questions, Appeal to Tradition, Overreach, Right Idea, Bad Argument. No made-up names. Each label must name a mistake that alert really describes: a second use of a label that fits beats a new one that doesn't. Return JSON: {"types": ["...", ...]} with exactly one label per alert, in order.`;
 
 /**
  * The sections are checked one at a time (all at once), so each call picks its label without
@@ -108,13 +123,14 @@ export async function generateCounterarguments(article, topic, slug = null, opti
         .filter(Boolean)
         .join(' ');
 
+      const cited = citedSources(sectionText, options.sources ?? article.citations);
       const userMessage = `Topic/claim the article is pushing: ${topic}
 
 This section only (debunk just this one):
 
 [Section ${index + 1}] ${heading}
 ${sectionText}
-
+${cited ? `\nWhat the sources it links to say:\n${cited}\n` : ''}
 Return the JSON object described in your instructions: verdict, type, blurb and analysis.`;
 
       const messages = [

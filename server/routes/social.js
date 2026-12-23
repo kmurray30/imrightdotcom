@@ -12,11 +12,15 @@ import { ensureOwner } from '../auth/accounts.js';
 import { HttpError } from '../http-error.js';
 import { buildHtml as buildDebugHtml } from '../../pipeline/debug-view/index.js';
 import * as Articles from '../data/articles.js';
-import { setListing } from '../data/listing.js';
+import { recheckHeadline, setListing } from '../data/listing.js';
 import { canRerun, regenerateArticle, regenerationState, rerunListedArticles } from '../data/rerun.js';
 import { rerollHeadline } from '../data/headline-backfill.js';
 import { getSpanIndex } from '../../pipeline/stages/wiki_searcher/spanIndex.js';
 import * as Feedback from '../data/feedback.js';
+import { checkRunAbuse } from '../auth/identity.js';
+import { getClientIp } from '../auth/password-gate.js';
+import { tooManyRuns } from '../auth/run-limits.js';
+import { countRunsToday } from '../data/pipeline-runs.js';
 
 export const socialRouter = Router();
 
@@ -277,6 +281,12 @@ socialRouter.post('/articles/:id/regenerate', async (req, res, next) => {
     const article = await Articles.getArticleById(req.params.id);
     if (!article || !mayReroll(req, article)) throw new HttpError(404, 'article_not_found');
     if (!canRerun()) throw new HttpError(503, 'pipeline_unavailable');
+    if (!req.user.isAdmin) {
+      // A reroll costs as much as a new article, so it counts towards the same limits.
+      const { suspectedAbuse } = checkRunAbuse({ visitorId: req.identity.visitorId, ip: getClientIp(req), claim: article.claimText });
+      const refusal = await tooManyRuns({ suspectedAbuse, countToday: countRunsToday });
+      if (refusal) throw new HttpError(429, refusal.code);
+    }
     const started = regenerateArticle({ articleId: article.id, claimText: article.claimText });
     const regeneration = await regenerationState(article.id);
     res.status(202).json({ runId: typeof started === 'string' ? started : regeneration?.runId ?? null, regeneration });
@@ -294,6 +304,7 @@ socialRouter.post('/articles/:id/regenerate-headline', async (req, res, next) =>
     if (!canRerun()) throw new HttpError(503, 'pipeline_unavailable');
     const headline = await rerollHeadline({ articleId: article.id, claimText: article.claimText, articleData: article.articleData });
     if (!headline) throw new HttpError(422, 'no_headline');
+    await recheckHeadline(article.id, headline);
     const { listingStatus, listingReason, listingDecidedBy, ...updated } = await Articles.getArticleById(article.id, req.user?.id);
     const listing = req.user.isAdmin ? { listingStatus, listingReason, listingDecidedBy } : {};
     res.json({ article: { ...updated, ...listing, regeneration: await regenerationState(article.id) } });

@@ -26,7 +26,7 @@ export async function fetchWiki(conspiracyData, options = {}) {
 
   const EXTRACT_CHARS_PER_PAGE = 1200;
   const WIKI_API = 'https://en.wikipedia.org/w/api.php';
-  const USER_AGENT = 'imright-wiki-fetcher/1.0 (educational use)';
+  const USER_AGENT = process.env.WIKIMEDIA_USER_AGENT?.trim() || 'imright-wiki-fetcher/1.0 (educational use)';
 
   // Prefer the consolidated top-level search_queries added by the conspirator's second pass.
   // Fall back to flatMapping per-angle queries for older conspiracy files that predate this field.
@@ -108,9 +108,12 @@ export async function fetchWiki(conspiracyData, options = {}) {
   const query = conspiracyData.topic ?? '';
 
   // Run all search queries concurrently — each is now a single API call.
-  const pageLists = await Promise.all(
+  // One that fails is left out; the article only fails when they all do.
+  const searches = await Promise.allSettled(
     searchQueries.map((searchQuery) => searchAndFetchPages(searchQuery, articlesPerQuery))
   );
+  if (searches.every(({ status }) => status === 'rejected')) throw searches[0].reason;
+  const pageLists = searches.map(({ value }) => value ?? []);
 
   // Build search_query_article_titles: query -> [titles]
   const searchQueryArticleTitles = {};

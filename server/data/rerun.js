@@ -12,6 +12,7 @@ import { getDb } from '../db/index.js';
 import { runPipeline } from '../../pipeline/index.js';
 import { runWithInteractionContext } from '../../lib/interaction-context.js';
 import { systemPromptsFromDebugData } from '../../pipeline/workshop/prompts.js';
+import { recheckHeadline } from './listing.js';
 import { recordPromptVersions } from './prompt-versions.js';
 import { createRunState, broadcastEvent, finishRun, progressCallbacks } from './run-events.js';
 
@@ -111,6 +112,7 @@ export async function rerunArticle({ articleId, claimText, batch = RERUN_BATCH, 
   await recordPromptVersions(systemPromptsFromDebugData(result.debugData)).catch((error) =>
     console.error('[rerun] could not record prompt versions:', error?.message ?? error)
   );
+  await recheckHeadline(articleId, articleData.headline);
   return costUsd ?? 0;
 }
 

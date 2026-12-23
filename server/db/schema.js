@@ -277,6 +277,10 @@ export const pipelineRuns = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     claimText: text('claim_text').notNull(),
+    // A personal claim's answers, and that its article stays off the public feeds: a restarted run
+    // needs both, or it would publish it.
+    personal: boolean('personal').notNull().default(false),
+    testimony: jsonb('testimony'),
     status: text('status').notNull().default('running'), // running | ready | done | error
     articleId: uuid('article_id').references(() => articles.id, { onDelete: 'set null' }),
     errorMessage: text('error_message'),

@@ -136,7 +136,7 @@ export async function backfillHeadlines({ write = writeHeadline, db = getDb() } 
 export async function rerollHeadline({ articleId, claimText, articleData, write = writeHeadline, db = getDb() }) {
   const headline = await runWithInteractionContext(
     { interactionId: `headline-reroll-${articleId}`, visitorId: null, sessionId: null, trafficClass: 'admin' },
-    () => write(articleData, claimText)
+    () => write(articleData, claimText, { testimony: articleData.testimony })
   );
   if (!headline) return null;
   const { original_headline, headline_version } = withHeadline(articleData, headline);

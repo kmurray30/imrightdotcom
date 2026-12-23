@@ -1,3 +1,4 @@
+import { NotFound } from './NotFound.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 /** Renders its children for admins only. Everyone else gets the same "Page
@@ -6,6 +7,6 @@ import { useAuth } from '../../context/AuthContext.jsx';
 export function AdminRoute({ children }) {
   const { user, isLoading } = useAuth();
   if (isLoading) return null;
-  if (!user?.isAdmin) return <p className="empty-state">Page not found.</p>;
+  if (!user?.isAdmin) return <NotFound />;
   return children;
 }
