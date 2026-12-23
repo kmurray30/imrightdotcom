@@ -39,6 +39,7 @@ import { failInterruptedRuns as failInterruptedWorkshopRuns } from './data/works
 import { recordPromptVersions, backfillPromptVersions } from './data/prompt-versions.js';
 import { backfillListings, rerunCostEstimate } from './data/listing.js';
 import { canRerun, finishCutOffArticles, resumeRegenerations, rerunListedArticles, rerunsInFlight, stopReruns } from './data/rerun.js';
+import { startBackups } from './data/backup.js';
 import { currentSystemPrompts } from '../pipeline/workshop/prompts.js';
 import { workshopRunsInFlight } from '../pipeline/workshop/run-workshop.js';
 import { HttpError } from './http-error.js';
@@ -220,6 +221,8 @@ const server = app.listen(PORT, SERVE_HOST, () => {
         ])
       : null;
   spanSearchReady?.catch(() => {}); // handled below, once the listing pass is done
+  // A daily copy of the site's own data on the volume, read back to check it (server/data/backup.js).
+  if (SERVE_MODE === 'prod') setTimeout(startBackups, 30_000).unref();
   // Keeps the span index current with Wikipedia's edits (server/wiki-refresh/refresher.js).
   if (process.env.WIKI_SEARCH_PROVIDER === 'spans' && process.env.WIKI_REFRESH === 'on') {
     wikiRefresh = import('./wiki-refresh/refresher.js').then((refresher) => {
