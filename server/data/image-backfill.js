@@ -124,3 +124,66 @@ export async function replaceWeakHeroes({ pick = pickHeroPhoto, db = getDb() } =
     console.log(`[images] new lead photo for "${claimText}": ${credit.url ?? credit.site ?? photo.id}`);
   }
 }
+
+/* New lead photos for the public articles, once each (December 2026): they date from before today's
+ * picker (lib/hero-photo), or from the hours when its judge was refused and Google's first result was
+ * used. The new photo gets its own file, and the old one's name and credit stay in the article data
+ * (hero_before), so any of them can be put back. */
+const HERO_REDO = { batch: '2026-12-23', madeBefore: '2026-12-23T15:04:00Z', file: 'hero-3.webp', concurrency: 4, maxFailures: 10 };
+
+/**
+ * Redoes them, most liked first. An article the picker finds nothing for keeps its photo. One that
+ * fails (or whose judge does) is tried again at the next start, and several failures end the pass.
+ */
+export async function redoHeroes({ pick = pickHeroPhoto, db = getDb(), redo = HERO_REDO } = {}) {
+  if (!db || !canPickHeroPhoto()) return null;
+  const { rows } = await db.execute(sql`
+    SELECT id, claim_text AS "claimText", article_data->>'slug' AS slug FROM articles
+    WHERE is_public AND listing_status = 'listed' AND created_at < ${redo.madeBefore}
+      AND article_data->>'slug' IS NOT NULL AND article_data->>'hero_redo' IS DISTINCT FROM ${redo.batch}
+    ORDER BY like_count DESC, created_at DESC
+  `);
+  const counts = { changed: 0, kept: 0, failed: 0 };
+  if (rows.length === 0) return counts;
+  let costUsd = 0;
+  const redoOne = async ({ id, claimText, slug }) => {
+    const picked = await pick(claimText);
+    costUsd += picked?.usage?.costUsd ?? 0;
+    const failure = picked ? (picked.details?.error ?? picked.details?.judgeFailed) : 'no answer';
+    if (failure) throw new Error(String(failure));
+    const { photo } = picked;
+    if (!photo) {
+      await db.execute(sql`UPDATE articles SET article_data = article_data || ${JSON.stringify({ hero_redo: redo.batch })}::jsonb WHERE id = ${id}`);
+      counts.kept += 1;
+      return;
+    }
+    const dir = path.join(getArticleImagesRoot(), slug);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.copyFileSync(photo.filePath, path.join(dir, redo.file));
+    const { required, ...credit } = photo.credit ?? {};
+    const images = { hero: redo.file, 'hero-credit': photo.credit ? credit : null };
+    await db.execute(sql`
+      UPDATE articles SET article_data = article_data || jsonb_build_object(
+        'hero_redo', ${redo.batch}::text,
+        'hero_before', jsonb_build_object('hero', article_data#>'{images,hero}', 'hero-credit', article_data#>'{images,hero-credit}'),
+        'images', coalesce(article_data->'images', '{}'::jsonb) || ${JSON.stringify(images)}::jsonb)
+      WHERE id = ${id}
+    `);
+    counts.changed += 1;
+  };
+  await Promise.all(
+    Array.from({ length: redo.concurrency }, async () => {
+      while (rows.length > 0 && !stopping && counts.failed < redo.maxFailures) {
+        const row = rows.shift();
+        try {
+          await redoOne(row);
+        } catch (error) {
+          counts.failed += 1;
+          console.error(`[images] no new lead photo for ${row.id}:`, error?.message ?? error);
+        }
+      }
+    })
+  );
+  console.log(`[images] lead photo redo: ${counts.changed} changed, ${counts.kept} kept, ${counts.failed} failed, ${rows.length} left, $${costUsd.toFixed(3)} for the models`);
+  return counts;
+}

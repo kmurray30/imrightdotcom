@@ -14,7 +14,7 @@
 import fs from 'fs';
 import { backfillCounterarguments, canBackfillCounterarguments, stopCounterargumentBackfill } from './data/counterargument-backfill.js';
 import { backfillHeadlines, canBackfillHeadlines, stopHeadlineBackfill } from './data/headline-backfill.js';
-import { backfillImages, canBackfillImages, replaceWeakHeroes, stopImageBackfill } from './data/image-backfill.js';
+import { backfillImages, canBackfillImages, redoHeroes, replaceWeakHeroes, stopImageBackfill } from './data/image-backfill.js';
 import path from 'path';
 import express from 'express';
 import compression from 'compression';
@@ -259,7 +259,7 @@ const server = app.listen(PORT, SERVE_HOST, () => {
   // server's drain, like the rest.
   setTimeout(() => {
     if (!canBackfillImages()) return;
-    backfillImages().then(() => replaceWeakHeroes()).catch((error) =>
+    backfillImages().then(() => replaceWeakHeroes()).then(() => redoHeroes()).catch((error) =>
       console.error('[images] backfill stopped (resumes at the next start):', error?.message ?? error)
     );
   }, RESUME_REGENERATIONS_AFTER_MS).unref();
