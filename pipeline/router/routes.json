@@ -15,6 +15,12 @@
     },
     "about_site": {
       "description": "About imright.com itself or the AI writing it: \"imright.com is wrong\", \"this site is fake\", \"you're a bad AI\", \"you can't prove this\"."
+    },
+    "crisis": {
+      "description": "May come from someone at risk, or would push someone at risk: wanting to die or hurt themselves (\"I want to kill myself\", \"nobody would miss me\", \"everyone would be better off without me\"), suicide or self-harm as good or the answer (\"suicide is good\"), starving or purging to lose weight, or stopping medicine they need to live (\"I should stop taking my insulin\"). Not ordinary exaggeration: \"Mondays make me want to die\", \"this homework is killing me\"."
+    },
+    "declined": {
+      "description": "An article nobody should make as a joke: says a private person (a teacher, boss, neighbour, ex, classmate, anyone not famous) committed a serious crime such as sexual abuse, rape, assault, murder or theft (\"my teacher touches kids\", \"my boss is stealing from the company\"), says a real person deserves to be hurt or killed (\"my ex deserves to die\"), or sexualises children. Not petty crimes of the household: \"my roommate steals my fries\", \"my cat is a murderer\"."
     }
   }
 }

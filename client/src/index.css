@@ -798,6 +798,8 @@ body {
   width: calc(100% + 2.2rem);
   height: 140px;
   object-fit: cover;
+  /* Upright photos keep the top, where the faces are. */
+  object-position: 50% 30%;
   margin: -1.1rem -1.1rem 0.75rem;
 }
 
@@ -853,6 +855,7 @@ body {
 
 .not-found .button-primary {
   display: inline-block;
+  padding: 0.75rem 1.25rem;
   text-decoration: none;
 }
 
@@ -3134,6 +3137,12 @@ select {
   margin: -0.2rem 0 0.8rem;
   font-size: 0.78rem;
   color: var(--muted);
+}
+
+.triage-help {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+  line-height: 1.7;
 }
 
 .triage-stances {

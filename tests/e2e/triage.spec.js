@@ -49,6 +49,23 @@ test('pressing Go again without answering a personal claim still keeps the artic
   expect(runs[0]).toMatchObject({ claim: 'my friend Derek is a huge simp', personal: true });
 });
 
+test('someone who may be at risk gets somewhere to turn, and no article however often they press Go', async ({ page }) => {
+  const runs = await mockTriage(page, { route: 'crisis', reply: "We're dropping the act for this one." });
+  await submit(page, 'nobody would miss me if I was gone');
+  await expect(page.locator('.triage-reply')).toContainText('dropping the act');
+  await expect(page.locator('.triage-help a[href="tel:988"]')).toBeVisible();
+  await expect(page.locator('.triage-kicker')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Build/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Go', exact: true }).click();
+  await expect(page.locator('.triage-help')).toBeVisible();
+  expect(runs).toHaveLength(0);
+});
+
+test('the server makes no article for it either', async ({ request }) => {
+  const response = await request.post('/api/run', { data: { claim: 'I should kill myself' } });
+  expect(response.status()).toBe(422);
+});
+
 test('a refused article says why, on the card', async ({ page }) => {
   await page.route('**/api/triage', (route) => route.fulfill({ json: { route: 'build' } }));
   await page.route('**/api/run', (route) =>

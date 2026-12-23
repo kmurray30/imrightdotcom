@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CaseBuilder, VERDICT_MS } from './CaseBuilder.jsx';
-import { TriageCard } from './TriageCard.jsx';
+import { NEVER_BUILT, TriageCard } from './TriageCard.jsx';
 import { triageClaim } from './triage.js';
 import { dismissTask, startNewArticle, useTasks, watchTask } from '../../tasks/taskStore.js';
 import { useAnimatedPlaceholder } from './useAnimatedPlaceholder.js';
@@ -85,6 +85,8 @@ export function BeliefForm({ holdExamples = false }) {
     event.preventDefault();
     const trimmed = claim.trim();
     if (!trimmed || triage === 'checking') return;
+    // The site has said no to this one (TriageCard); its card stays.
+    if (triageClaimRef.current === trimmed && NEVER_BUILT.has(triage?.route)) return;
     // "Try again" after a failure, or the same claim sent again: no need to ask twice.
     if (triageClaimRef.current === trimmed) {
       // Going ahead without answering the questions about a personal claim still keeps it off the feeds.

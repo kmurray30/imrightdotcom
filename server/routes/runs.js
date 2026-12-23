@@ -3,7 +3,7 @@
  * home pages call: citation-link healing and the placeholder ideas.
  */
 
-import { triageClaim } from '../../pipeline/router/index.js';
+import { isBlocked, triageClaim } from '../../pipeline/router/index.js';
 import { cleanTestimony } from '../../lib/testimony.js';
 import crypto from 'crypto';
 import { Router } from 'express';
@@ -225,6 +225,11 @@ async function handleApiRun(request, response) {
   const testimony = cleanTestimony(request.body?.testimony);
   const personal = request.body?.personal === true || testimony.length > 0;
 
+  if (isBlocked(claim)) {
+    response.status(422).json({ error: 'declined', message: "This is one we won't write." });
+    return;
+  }
+
   // The browser names each submit (requestId) and sends the same name if it
   // retries one whose answer got lost: that gets the run already started,
   // never a second one (nor a refusal for asking too often).
@@ -421,7 +426,7 @@ runsRouter.post('/run', (req, res, next) => handleApiRun(req, res).catch(next));
 // Before a run: whether to write the article straight away or answer first (pipeline/router/).
 runsRouter.post('/triage', async (req, res, next) => {
   try {
-    const claim = typeof req.body?.claim === 'string' ? req.body.claim.trim().slice(0, 500) : '';
+    const claim = typeof req.body?.claim === 'string' ? req.body.claim.trim().slice(0, MAX_CLAIM) : '';
     if (!claim) return res.status(400).json({ error: 'missing_claim' });
     res.json(await triageClaim(claim));
   } catch (error) {

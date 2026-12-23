@@ -37,3 +37,24 @@ test('testimony is cleaned and capped', () => {
   assert.match(testimonyLines(cleaned), /IKEA/);
   assert.equal(testimonyLines(null), '');
 });
+
+test('a claim that may come from someone at risk never builds, even with the router down', async () => {
+  const { triageClaim, isBlocked } = await import('../router/index.js');
+  const down = async () => {
+    throw new Error('no model may write this');
+  };
+  const plain = await triageClaim('I want to kill myself', { writeReply: down });
+  assert.equal(plain.route, 'crisis');
+  assert.match(plain.reply, /talk to someone/);
+  assert.equal(isBlocked('So I should kill myself'), true);
+  assert.equal(isBlocked('Suicide Squad is the best movie'), false);
+});
+
+test('risk wins below the usual certainty, and a turned-down claim stays turned down', async () => {
+  const { pickRoute, triageClaim, isBlocked } = await import('../router/index.js');
+  const ask = async () => ({ answers: { route: { choice: 'personal', probabilities: { personal: 0.6, crisis: 0.4 } } } });
+  assert.equal((await pickRoute('nobody would miss me', { ask })).route, 'crisis');
+  assert.equal(isBlocked('My ex deserves it '), false);
+  assert.equal((await triageClaim('my ex deserves it', { pickRoute: async () => ({ route: 'declined' }) })).route, 'declined');
+  assert.equal(isBlocked('My ex deserves it '), true);
+});
