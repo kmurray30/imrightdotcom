@@ -7,6 +7,9 @@ nothing here changes what the site writes until the prompts are copied to `pipel
     node tools/writing-lab/show.mjs <run> [claim words]     # read the articles
     node tools/writing-lab/tics.mjs <run> [<run>]           # counts habits, missing links and lengths
 
+**The prompts in this folder were rejected** (about 10% as good as the old writing): they asked for funny. The judge liked
+them, so it doesn't share the site's taste either; don't rank anything with it. The work goes on in `grok/`, below.
+
 `set.json` has each claim's published article and freshly found sources. `runs/` keeps the rounds worth reading.
 
 | Prompt | What changed |
@@ -24,3 +27,13 @@ Two runs of the judge agree 0.73 with each other, and 0.56 with GLM.
 
 Known weak spots: claims whose sources are off topic ("spending time with your mom" found a man named John Money), and
 an article with no sources at all makes its facts up.
+
+## grok/
+
+Starts from the prompts used before the switch to DeepSeek, word for word (`body_old`, `head_old`), and adds a few plain rules
+drawn from Onion headlines (`_plus2`), without asking for jokes: the claim is fact, one idea per headline, one strange thing among
+ordinary details, the surprise last. The Grok that wrote the old articles is retired; `grok-4.20-0309-non-reasoning` is the closest left.
+
+    node lab.mjs <run> body=body_old bm=grok-4.20-0309-non-reasoning head=head_old hm=grok-4.7 [from=<run>]   # bm/hm=ds for DeepSeek
+
+`data.mjs` makes the data for `page.html`, the page where each version gets rated.
