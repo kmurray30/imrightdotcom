@@ -45,6 +45,8 @@ export default defineConfig({
     env: {
       DATABASE_URL: process.env.DATABASE_URL,
       SERVE_MODE: 'local',
+      // No keys: a test run must not make paid calls.
+      ...Object.fromEntries(['DEEPINFRA', 'XAI', 'OPENAI', 'JEV', 'SERPER', 'PIXABAY'].map((name) => [`${name}_API_KEY`, ''])),
       PORT: String(PORT),
     },
     stdout: 'pipe',

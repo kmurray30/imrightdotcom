@@ -4,9 +4,9 @@ import { api } from '../../api/client.js';
 import { Icon } from '../ui/Icon.jsx';
 import { showToast } from '../ui/Toast.jsx';
 
-/** The ⋯ menu at the end of the article's action bar: what only the owner (delete) or an admin
- * (Discover listing, pipeline debug, Workshop) can do. Not rendered for anyone else. */
-export function ArticleMenu({ article, isOwner, isAdmin, onDelete, onListingChange }) {
+/** The ⋯ menu at the end of the article's action bar: reporting it, and what only its owner
+ * (delete) or an admin (Discover listing, pipeline debug, Workshop, delete) can do. */
+export function ArticleMenu({ article, isOwner, isAdmin, onDelete, onReport, onListingChange }) {
   const [open, setOpen] = useState(false);
   const root = useRef(null);
 
@@ -26,7 +26,6 @@ export function ArticleMenu({ article, isOwner, isAdmin, onDelete, onListingChan
     };
   }, [open]);
 
-  if (!isOwner && !isAdmin) return null;
   const close = () => setOpen(false);
 
   return (
@@ -47,7 +46,21 @@ export function ArticleMenu({ article, isOwner, isAdmin, onDelete, onListingChan
       {open && (
         <div className="menu-popover" role="menu">
           {isAdmin && <AdminItems article={article} close={close} onListingChange={onListingChange} />}
-          {isOwner && (
+          {!isOwner && (
+            <button
+              type="button"
+              role="menuitem"
+              className="menu-item report-article-trigger"
+              onClick={() => {
+                close();
+                onReport();
+              }}
+            >
+              <Icon name="flag" />
+              <span className="menu-item-text">Report article</span>
+            </button>
+          )}
+          {(isOwner || isAdmin) && (
             <button
               type="button"
               role="menuitem"
@@ -67,7 +80,7 @@ export function ArticleMenu({ article, isOwner, isAdmin, onDelete, onListingChan
   );
 }
 
-const LISTING_REASON_BY = { admin: 'Admin', editor: 'Editor' };
+const LISTING_REASON_BY = { admin: 'Admin', editor: 'Editor', reports: 'Readers' };
 
 function AdminItems({ article, close, onListingChange }) {
   const [busy, setBusy] = useState(false);

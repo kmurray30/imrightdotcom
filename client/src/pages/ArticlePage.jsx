@@ -12,6 +12,7 @@ import { SkeletonArticle } from '../components/ui/Skeleton.jsx';
 import { Icon } from '../components/ui/Icon.jsx';
 import { formatCount } from '../components/ui/formatCount.js';
 import { ShareButton } from '../components/article/ShareButton.jsx';
+import { ReportArticleModal } from '../components/article/ReportArticleModal.jsx';
 import { DeleteArticleModal } from '../components/article/DeleteArticleModal.jsx';
 import { LikeButton } from '../components/social/LikeButton.jsx';
 import { BookmarkButton } from '../components/social/BookmarkButton.jsx';
@@ -181,6 +182,7 @@ export function ArticlePage() {
   const article = data?.article ?? null;
   const setArticle = (update) => setData((prev) => (prev?.article ? { ...prev, article: update(prev.article) } : prev));
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
   const [status, setStatus] = useState(null);
   const rerolls = useRerolls(article, { setArticle, setStatus, reload });
   // A failed load is tried again a few times before giving up: a blip (say,
@@ -199,6 +201,14 @@ export function ArticlePage() {
     }, 700 * (retries + 1));
     return () => window.clearTimeout(timer);
   }, [retrying, retries, id, reload]);
+  // Rendered pages set the tab's title themselves; the server's covers only the first page opened.
+  const headline = article?.articleData?.headline;
+  useEffect(() => {
+    if (headline) document.title = `${headline} | imright.com`;
+    return () => {
+      document.title = 'imright.com';
+    };
+  }, [headline]);
   // Opened from a card: its headline, to start the page with while the rest loads.
   const preview = location.state?.preview?.id === id && location.state.preview.headline ? location.state.preview : null;
   // The body keeps its place (and its animation) when the article arrives
@@ -329,6 +339,7 @@ export function ArticlePage() {
             isOwner={isOwner}
             isAdmin={Boolean(user?.isAdmin)}
             onDelete={() => setShowDeleteModal(true)}
+            onReport={() => setShowReportModal(true)}
             onListingChange={(listing) => setArticle((a) => ({ ...a, ...listing }))}
           />
         </div>
@@ -359,9 +370,10 @@ export function ArticlePage() {
         <DeleteArticleModal
           article={article}
           onClose={() => setShowDeleteModal(false)}
-          onDeleted={() => navigate('/history')}
+          onDeleted={() => navigate(isOwner ? '/history' : '/')}
         />
       )}
+      {showReportModal && <ReportArticleModal articleId={article.id} onClose={() => setShowReportModal(false)} />}
     </div>
   );
 }

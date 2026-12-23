@@ -103,7 +103,8 @@ export const articles = pgTable(
     // (pipeline/curation) judges the claim, then 'listed' or 'hidden'. It opens by its link either way.
     listingStatus: text('listing_status').notNull().default('pending'),
     listingReason: text('listing_reason'),
-    // 'editor' (the model) or 'admin' (set by hand, and then never re-judged).
+    // 'editor' (the model), 'reports' (enough readers reported it) or 'admin' (set by hand). The
+    // editor judges only its own verdicts again.
     listingDecidedBy: text('listing_decided_by'),
     listingDecidedAt: timestamp('listing_decided_at', { withTimezone: true }),
     // The editor's rules a verdict was made under (pipeline/curation RULES_VERSION): new rules
@@ -121,6 +122,23 @@ export const articles = pgTable(
     index('articles_is_public_idx').on(table.isPublic, table.createdAt.desc()).where(sql`${table.isPublic} = true`),
     index('articles_claim_text_trgm_idx').using('gin', sql`${table.claimText} gin_trgm_ops`),
   ]
+);
+
+/** A reader's report of an article (server/data/reports.js). `reporter` is a hash of the article and
+ * the reader's address: one report each, no address kept, and not linkable between articles.
+ * Resolved once an admin has decided on the article. */
+export const articleReports = pgTable(
+  'article_reports',
+  {
+    articleId: uuid('article_id')
+      .notNull()
+      .references(() => articles.id, { onDelete: 'cascade' }),
+    reporter: text('reporter').notNull(),
+    reason: text('reason').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  },
+  (table) => [primaryKey({ columns: [table.articleId, table.reporter] })]
 );
 
 /** Dedupes views by the existing anonymous `imright_vid` visitor cookie

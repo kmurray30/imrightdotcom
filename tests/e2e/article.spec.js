@@ -601,6 +601,58 @@ test.describe('Article page', () => {
   });
 });
 
+test.describe('Link previews', () => {
+  test('a link shows the headline, opening and photo where it is pasted; an unlisted article is kept out of search engines', async ({ page }) => {
+    const owner = await seedGuestUser();
+    const claim = `${uniqueSlug('shared')} <b>"quoted"</b>`;
+    const listed = await seedArticle({ ownerUserId: owner.id, claim, isPublic: true });
+    const html = await (await page.request.get(listed.url)).text();
+    expect(html).toContain('property="og:title" content="BOMBSHELL');
+    expect(html).not.toContain('<b>"quoted"');
+    expect(html).toContain('content="Sources close to the matter say the truth is finally out, and nobody');
+    expect(html).not.toContain('noindex');
+    const image = html.match(/property="og:image" content="([^"]+)"/)[1];
+    const card = await page.request.get(new URL(image).pathname);
+    expect(card.headers()['content-type']).toBe('image/jpeg');
+
+    const unlisted = await seedArticle({ ownerUserId: owner.id, isPublic: false });
+    expect(await (await page.request.get(unlisted.url)).text()).toContain('name="robots" content="noindex"');
+
+    const home = await (await page.request.get('/')).text();
+    expect(home).toContain('/share.jpg');
+    expect((await page.request.get('/share.jpg')).headers()['content-type']).toBe('image/jpeg');
+
+    await page.goto(listed.url);
+    await expect(page).toHaveTitle(/^BOMBSHELL.*imright\.com$/);
+  });
+});
+
+test.describe('Report article', () => {
+  test('a reader reports an article, and an admin sees it and decides', async ({ page, browser }) => {
+    const owner = await seedGuestUser();
+    const claim = uniqueSlug('reported');
+    const article = await seedArticle({ ownerUserId: owner.id, claim, isPublic: true });
+    await page.goto(article.url);
+    await page.getByRole('button', { name: 'More options' }).click();
+    await page.locator('.report-article-trigger').click();
+    await page.getByRole('button', { name: 'About a real private person' }).click();
+    await expect(page.locator('.toast')).toContainText('Reported');
+    await expect(page.locator('.modal')).toHaveCount(0);
+
+    const admin = await browser.newPage();
+    const { user } = await signupViaApi(admin);
+    await makeAdmin(user.id);
+    await admin.goto('/feedback');
+    const row = admin.locator('.reports li', { hasText: claim });
+    await expect(row).toContainText('1 report: About a real private person · on Discover');
+    await row.getByRole('button', { name: 'Keep it off' }).click();
+    await expect(row).toHaveCount(0);
+    const found = await (await page.request.get(`/api/discover/search?q=${claim}`)).json();
+    expect(found.articles).toEqual([]);
+    await admin.close();
+  });
+});
+
 test.describe('Delete article', () => {
   test('the delete trigger is only shown to the owner, styled as a buried/muted link, not a prominent button', async ({
     page,
@@ -608,8 +660,9 @@ test.describe('Delete article', () => {
     const owner = await seedGuestUser();
     const article = await seedArticle({ ownerUserId: owner.id });
     await page.goto(article.url);
+    await page.getByRole('button', { name: 'More options' }).click();
+    await expect(page.locator('.report-article-trigger')).toBeVisible();
     await expect(page.locator('.delete-article-trigger')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'More options' })).toHaveCount(0);
 
     const { user } = await signupViaApi(page);
     const ownArticle = await seedArticle({ ownerUserId: user.id });

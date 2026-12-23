@@ -14,9 +14,9 @@ const BACKFILL_CONCURRENCY = 4;
 const BACKFILL_BATCH = 20;
 
 /**
- * Records a verdict. The editor's never replaces an admin's.
+ * Records a verdict. The editor's replaces only its own; an admin's replaces any.
  * @param {string} articleId
- * @param {{ listed: boolean, reason: string|null, decidedBy: 'editor'|'admin' }} verdict
+ * @param {{ listed: boolean, reason: string|null, decidedBy: 'editor'|'reports'|'admin' }} verdict
  */
 export async function setListing(articleId, { listed, reason, decidedBy }) {
   const db = getDb();
@@ -25,7 +25,7 @@ export async function setListing(articleId, { listed, reason, decidedBy }) {
     SET listing_status = ${listed ? 'listed' : 'hidden'}, listing_reason = ${reason ?? null},
         listing_decided_by = ${decidedBy}, listing_decided_at = now(),
         listing_rules_version = ${decidedBy === 'editor' ? RULES_VERSION : null}
-    WHERE id = ${articleId} AND (${decidedBy} = 'admin' OR listing_decided_by IS DISTINCT FROM 'admin')
+    WHERE id = ${articleId} AND (${decidedBy} = 'admin' OR listing_decided_by IS NULL OR listing_decided_by IN ('editor', ${decidedBy}))
     RETURNING listing_status AS "listingStatus", listing_reason AS "listingReason", listing_decided_by AS "listingDecidedBy"
   `);
   return result.rows[0] ?? null;

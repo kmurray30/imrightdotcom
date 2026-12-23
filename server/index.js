@@ -42,6 +42,7 @@ import { canRerun, resumeRegenerations, rerunListedArticles, rerunsInFlight, sto
 import { currentSystemPrompts } from '../pipeline/workshop/prompts.js';
 import { workshopRunsInFlight } from '../pipeline/workshop/run-workshop.js';
 import { HttpError } from './http-error.js';
+import { serveCard, servePage } from './link-preview.js';
 import { readAppVersion } from './app-version.js';
 import { runMigrations } from './db/migrate.js';
 import { warmUp as warmUpSpanSearchModel } from '../pipeline/stages/wiki_searcher/arcticEmbeddings.js';
@@ -149,12 +150,10 @@ if (fs.existsSync(path.join(CLIENT_DIST, 'index.html'))) {
     express.static(path.join(CLIENT_DIST, 'assets'), { immutable: true, maxAge: '1y', fallthrough: true }),
     (req, res) => res.status(404).type('text/plain').send('Not Found')
   );
-  app.use(express.static(CLIENT_DIST, { cacheControl: false, setHeaders: (res) => res.set('Cache-Control', 'no-cache') }));
+  app.use(express.static(CLIENT_DIST, { index: false, cacheControl: false, setHeaders: (res) => res.set('Cache-Control', 'no-cache') }));
   // index.html for any other GET, so React Router's client-side routes work on a direct load or refresh.
-  app.get('/*splat', (req, res) => {
-    res.set('Cache-Control', 'no-cache');
-    res.sendFile(path.join(CLIENT_DIST, 'index.html'), { cacheControl: false });
-  });
+  app.get('/a/:id/card.jpg', serveCard);
+  app.get('/{*splat}', servePage(path.join(CLIENT_DIST, 'index.html')));
 } else {
   console.error('[serve-site] client/dist is missing: run `npm --prefix client run build`.');
   app.get('/', (req, res) => {

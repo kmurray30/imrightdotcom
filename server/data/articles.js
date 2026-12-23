@@ -123,14 +123,14 @@ export async function getArticleById(id, viewerId) {
   return { ...article, likedByViewer };
 }
 
-/** Owner-only. Cascades to the article's likes/comments/bookmark-folder
+/** The owner or an admin. Cascades to the article's likes/comments/bookmark-folder
  * memberships via the FKs already declared in schema.js — nothing else to
  * clean up here. */
-export async function deleteArticle({ articleId, userId }) {
+export async function deleteArticle({ articleId, userId, isAdmin = false }) {
   const db = getDb();
   const article = await getArticleRow(db, articleId);
   if (!article) throw new HttpError(404, 'article_not_found');
-  if (article.ownerUserId !== userId) throw new HttpError(403, 'not_owner');
+  if (!isAdmin && article.ownerUserId !== userId) throw new HttpError(403, 'not_owner');
   await db.delete(schema.articles).where(eq(schema.articles.id, articleId));
 }
 

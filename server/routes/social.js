@@ -17,6 +17,7 @@ import { canRerun, regenerateArticle, regenerationState, rerunListedArticles } f
 import { rerollHeadline } from '../data/headline-backfill.js';
 import { getSpanIndex } from '../../pipeline/stages/wiki_searcher/spanIndex.js';
 import * as Feedback from '../data/feedback.js';
+import * as Reports from '../data/reports.js';
 import { checkRunAbuse } from '../auth/identity.js';
 import { getClientIp } from '../auth/password-gate.js';
 import { tooManyRuns } from '../auth/run-limits.js';
@@ -94,7 +95,7 @@ socialRouter.patch('/articles/:id/visibility', requireAccount, async (req, res, 
 socialRouter.delete('/articles/:id', async (req, res, next) => {
   try {
     if (!req.user) throw new HttpError(403, 'account_required');
-    await Articles.deleteArticle({ articleId: req.params.id, userId: req.user.id });
+    await Articles.deleteArticle({ articleId: req.params.id, userId: req.user.id, isAdmin: req.user.isAdmin });
     res.json({ ok: true });
   } catch (error) {
     next(error);
@@ -257,6 +258,7 @@ socialRouter.patch('/articles/:id/listing', requireAdmin, async (req, res, next)
     const article = await Articles.getArticleById(req.params.id);
     if (!article) throw new HttpError(404, 'article_not_found');
     const listing = await setListing(article.id, { listed, reason: listed ? 'Listed by an admin.' : 'Hidden by an admin.', decidedBy: 'admin' });
+    await Reports.resolveReports(article.id);
     // An older article listed now gets re-run with today's pipeline too (server/data/rerun.js), once
     // the span index is in.
     if (listed && getSpanIndex()) {
@@ -400,6 +402,27 @@ socialRouter.get('/discover/search', async (req, res, next) => {
   try {
     const articles = await Articles.searchArticles({ query: req.query.q, cursor: parseCursor(req) });
     res.json({ articles });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// ---- Reports ----
+
+/** Anyone: report an article (once per address). Enough reports take it off the feeds until an admin decides. */
+socialRouter.post('/articles/:id/report', async (req, res, next) => {
+  try {
+    await Reports.reportArticle({ articleId: req.params.id, reason: req.body?.reason, address: getClientIp(req) });
+    res.json({ ok: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/** Admin: the reported articles nobody has decided on yet. */
+socialRouter.get('/reports', requireAdmin, async (req, res, next) => {
+  try {
+    res.json({ reports: await Reports.listOpenReports() });
   } catch (error) {
     next(error);
   }
