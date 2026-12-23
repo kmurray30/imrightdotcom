@@ -44,6 +44,7 @@ The picker itself is in `picker.mjs`. Checking a change:
 
 - `gold.json` has the photos the site's owner named as the best for 16 claims. `gold.mjs run30` grades a run: runs 24 to 30 got 6, 6, 8, 11, 12, 13 and 15.
 - One run is partly luck, because the judge wavers on close calls: judging run30's photos ten times over gets about 70% gold, not 15 of 16. `rejudge.mjs run30 10 gold` measures that, with only the judge (OpenAI). Compare versions this way.
+- Backup judge: `JUDGE='deepinfra deepseek-v4.1-flash' rejudge.mjs run30 3 gold` chose a graded photo 34 of 48 times, against Luna's 37 and Qwen4-35B's 34. The site asks it when OpenAI doesn't answer.
 - `run.mjs` and `check-searches.mjs` call the search writer, which is DeepSeek on DeepInfra. `rejudge.mjs` and `gold.mjs` don't.
 
 After run30: a creature that looks like a machine beats a creature next to a machine ("birds are government drones": the mechanical bird won 10 of 10, before 1 of 8). Taking the majority of three judges only added 2 to 4 points, so it isn't used. Still to do: the search for that claim. "bird camera" finds a pigeon wearing a camera, which won 5 of 5; "bird drone", "robot bird" and "mechanical bird" are weaker.

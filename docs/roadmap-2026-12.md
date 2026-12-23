@@ -22,7 +22,7 @@ real numbers.
 | 0.6 | **Defend the claim exactly as stated** ("the sky is purple" became "purple skies are physically real") | Prompt fix in the conspirator, tabloid and headline stages: defend the claim as bombastically as it was made and never soften it into something more defensible. The joke is the overconfidence. Add the sky case to the evals. |
 | 0.7 | **"The model wouldn't write a title for this one"** | The reroll returns `no_headline` when the output is empty, too long, multi-line or matches the refusal regex. Fix: look up which of those it was in the logs, retry once, and make the message friendlier. Covered by 0.8 too. |
 | 0.8 | **Handle moderation refusals smoothly** (e.g. "too sexual") | Every stage should detect a refusal and fall back: retry with a softer framing, then a fallback model (see 2.3), then an in-character message such as "Our investigators declined to touch this one." Never a raw error. |
-| 0.9 | **Report button for offensive articles** | Reader-facing "Report", stored with a reason. Admins see the queue; several reports auto-unlist the article until reviewed. |
+| 0.9 | **Report button for offensive articles** (done) | In the article's ⋯ menu. Three readers reporting an article take it off the feeds until an admin decides on the Feedback page. |
 | 0.10 | **Hamburger button redesign** | Need a direction from you (see questions). |
 | 0.11 | **More on-theme title card text** | Need to confirm what "title card" means (see questions). |
 | 0.12 | **Article glitch decode: all at once on load, or as you scroll** | One tester found the scroll decode too busy. Option: decode the whole article once when the page opens, then leave it alone. Could be a setting or an A/B test (see questions). |

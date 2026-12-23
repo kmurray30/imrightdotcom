@@ -1,5 +1,6 @@
 // Judges the photos of an earlier run again, to test a change to the judge on its own: no searches, no search writer.
 //   node tools/image-lab/rejudge.mjs <run> [times] [only claims containing this, or gold]
+// JUDGE='deepinfra deepseek-v4.1-flash' asks another model (judge-models.mjs).
 // PICKER=./other-picker.mjs judges with another version, to compare.
 import fs from 'fs';
 import path from 'path';
@@ -14,13 +15,18 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const rows = JSON.parse(fs.readFileSync(path.join(here, 'runs', `${run}.json`), 'utf8')).rows.filter((r) => (only === 'gold' ? grade(r.claim, r.images, 0) : r.claim.includes(only)));
 let won = 0, total = 0, cost = 0, majorityWon = 0, majorityTotal = 0;
 const lines = [];
+const tookMs = [];
+let failed = 0;
 const queue = [...rows];
 
 async function one(r) {
   const s = r.searches;
   const images = (await Promise.all(r.images.map(async (h) => ({ ...h, data: await shrink(h) })))).filter((h) => h.data);
   const brief = { claim: r.claim, headline: r.headline, subject: s.safe, proof: s.point ?? s.proof ?? r.claim, ideal: s.ideal ?? [] };
-  const all = await Promise.all(Array.from({ length: times }, () => judge(JUDGES['openai gpt-6-luna'], brief, images, true)));
+  const all = await Promise.all(Array.from({ length: times }, () => judge(JUDGES[process.env.JUDGE ?? 'openai gpt-6-luna'], brief, images, true)));
+  tookMs.push(...all.map((v) => v.ms));
+  failed += all.filter((v) => v.fallback).length;
+  if (all[0].fallback) console.log(all[0].fallback);
   cost += all.reduce((sum, v) => sum + v.costUsd, 0);
   const graded = all.map((v) => grade(r.claim, images, v.pick));
   const before = r.images[lunaVerdict(r)?.pick]?.page;
@@ -53,4 +59,6 @@ async function one(r) {
 
 await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) await one(queue.shift()); }));
 console.log(lines.sort().join('\n'));
+const ms = tookMs.sort((a, b) => a - b);
+console.log(`fell back ${failed}, median ${ms[ms.length >> 1]} ms, slowest ${ms.at(-1)} ms`);
 console.log(`gold ${won} of ${total} (${Math.round((100 * won) / total)}%), majority of three ${Math.round((100 * majorityWon) / majorityTotal)}%, cost $${cost.toFixed(4)}`);
