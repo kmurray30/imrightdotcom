@@ -99,6 +99,16 @@ Redo the GPT report's classification on current logs, including everything since
 - **2.5 Source relevance audit:** measure how often citations actually support the paragraph they're attached to. Tighten the filter step and check against the evals so the jokes don't suffer.
 - **2.6 Cost to rewrite all public articles:** (article count) × (new per-article cost). I'll compute it once 1.2 and 2.1 give real numbers. It's probably cheap if the new pipeline lands near the 0.2–0.3¢ target.
 
+### 2.x Faster articles: open the page while the body is still being written (waiting on the blind title test)
+
+- One LLM stream: a short plan (theory, best facts, sections), then the body. The title is its own small call, started the
+  moment the plan is in; it reads only the plan. The page opens with title, photo and intro at ~14-15 s (~28 s today).
+- The photo search still starts from the claim at second 0. The plan and title only guide the final pick. One search.
+- If the stream breaks off, resume from the last finished section. The article stays out of the feed until it's done.
+- **One-theory articles** (writing lab round 2, prompt 3: pick a culprit, research it a second time, argue only that) are the
+  exception, not the default: only when the first research turns up a really fun opportunity, like the Alabama sock town.
+  Everything else gets a normal article, without the second research.
+
 ## Stage 3: Intent routing ("embrace how people actually use it")
 
 One cheap router call before the pipeline decides the route:

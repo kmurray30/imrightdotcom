@@ -17,3 +17,8 @@ most clicks per time shown, the way YouTubers test thumbnails. Needs impression
 tracking first (which title a card showed, and whether it was opened), which
 the site doesn't have. Once it runs, the winning titles also make good examples
 for the headline prompt.
+
+## Second photo search from the final title (very low priority)
+
+An edge case of an edge case: search again only when the final title has something specific that the claim's own search
+couldn't have covered and that would likely find useful photos. Otherwise one search per photo, always. ~$0.001 a time.
