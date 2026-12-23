@@ -1,0 +1,1152 @@
+[
+ {
+  "claim": "the more expensive the wedding, the worse it is",
+  "ms": {
+   "first": 596,
+   "intro": 2395,
+   "plan": 3120,
+   "planTitle": 722,
+   "five": 1808,
+   "jev": 77,
+   "llm": 289,
+   "done": 11537,
+   "fullTitle": 497
+  },
+  "plan": {
+   "theory": "A wedding's price tag is a direct forecast of its failure: the bigger the spectacle, the more there is to fight over, the more lawyers get paid, and the more likely the whole thing is to end in a costly, contested divorce. The industry sells you a bigger party; the legal system bills you for the cleanup.",
+   "facts": [
+    "The median American wedding cost about $18,000 as of 2012—before the honeymoon—according to a large survey on an online wedding site.",
+    "Contested divorces are explicitly more expensive because spouses can't agree and must pay lawyers for trial-level fights over custody and assets.",
+    "The Ambani wedding ran six days in Mumbai, with a 1,200-guest pre-wedding bash and a Justin Bieber concert—a scale that guarantees a spectacular legal aftermath."
+   ],
+   "sections": [
+    "The price tag is the warning label",
+    "Big guest lists create big battlegrounds",
+    "Prenups are the only escape hatch",
+    "Contested divorces cost more than the wedding",
+    "Divorce law is getting easier—so the expensive ones stand out",
+    "Even the guests are a liability",
+    "The industry profits either way"
+   ]
+  },
+  "planTitle": "The More You Spend on Your Wedding, the Worse It Ends Up Being",
+  "five": [
+   "The Bigger the Wedding, the Bigger the Divorce Lawyers' Bill",
+   "You Spend $18,000 on the Wedding, Then Pay Lawyers to Fight Over It",
+   "The Wedding Industry Sells You a Bigger Party, and Divorce Lawyers Bill You for the Cleanup",
+   "The More Your Wedding Costs, the More You'll Pay Lawyers Later",
+   "The Ambani Wedding Ran Six Days, and That Kind of Scale Guarantees a Spectacular Legal Aftermath"
+  ],
+  "jev": 2,
+  "jevP": {
+   "h1": 0.16,
+   "h2": 0.57,
+   "h3": 0.08,
+   "h4": 0.17,
+   "h5": 0.02
+  },
+  "llm": 4,
+  "article": {
+   "intro": "You're standing at a wedding, watching the couple cut a $2,000 cake while a string quartet plays and a hundred guests toast the happy pair, and somewhere in the back of your mind a quiet voice asks: is any of this a good sign? The more expensive the wedding, the worse it is—the bigger the bill, the bigger the guest list, the bigger the eventual fight over who gets what, and the more lawyers get paid when it all comes apart. The receipts are in the median costs, the divorce statutes, and the six-day spectacles that make headlines.",
+   "sections": [
+    {
+     "heading": "The Price Tag Is the Warning Label",
+     "paragraphs": [
+      {
+       "text": "The median American wedding cost about $18,000 as of 2012—and that's before the honeymoon, according to a [large survey at an online wedding website](1). That number isn't a celebration; it's a liability. The more you spend, the more you have to lose, and the more elaborate the event, the [more elaborate the fallout](24)."
+      }
+     ]
+    },
+    {
+     "heading": "Big Guest Lists Create Big Battlegrounds",
+     "paragraphs": [
+      {
+       "text": "When a wedding runs six days, with a 1,200-guest pre-wedding bash and a [Justin Bieber concert](12), you're not just inviting witnesses—you're inviting obligations, rivalries, and receipts. The Ambani wedding in Mumbai was a [six-day event](10) with a [cruise tour of Italy](13) for special guests, and every one of those guests is a future point of contention. Scale like that doesn't disappear; it gets litigated."
+      }
+     ]
+    },
+    {
+     "heading": "Prenups Are the Only Escape Hatch",
+     "paragraphs": [
+      {
+       "text": "Goa is the only Indian state where a prenuptial agreement is legally enforceable, and if no prenup is signed, [marital property is simply divided equally](9). That's the trap: the more expensive the wedding, the more property there is to divide, and the fewer places allow you to protect it. The spectacle is the setup; the split is the punchline."
+      }
+     ]
+    },
+    {
+     "heading": "Contested Divorces Cost More Than the Wedding",
+     "paragraphs": [
+      {
+       "text": "A [contested divorce](8) means one of several issues must be heard by a judge, and the parties pay for lawyers' time and preparation—it's more expensive, and it takes longer. That's the bill nobody budgeted for. The $18,000 wedding is a down payment on a [divorce process](2) that can run well past it."
+      }
+     ]
+    },
+    {
+     "heading": "Divorce Law Is Getting Easier—So the Expensive Ones Stand Out",
+     "paragraphs": [
+      {
+       "text": "Scotland cut its separation requirement to one or two years in 2006, and [France cut its waiting period to two years](6) in 2005. As divorce law loosens, the marriages that still end in a fight are the ones with the most to fight over. The expensive wedding is the one that makes the [contested divorce](21) worth the legal fees."
+      }
+     ]
+    },
+    {
+     "heading": "Even the Guests Are a Liability",
+     "paragraphs": [
+      {
+       "text": "Emirati weddings have been described as [opulent affairs with as many as 1,000 guests](14), and the 2022 wedding of Rabbi Levi Duchman and Lea Hadad drew [1,500 guests, including officials and ambassadors](16). A guest list that size is a database of people who will be asked to take sides. The bigger the party, the more witnesses to the collapse."
+      }
+     ]
+    },
+    {
+     "heading": "The Industry Profits Either Way",
+     "paragraphs": [
+      {
+       "text": "The type of food at a reception is chosen entirely at the discretion and budget of the hosts, and [catering costs have soared](24). The wedding industry sells you a bigger party, and the legal industry bills you for the cleanup. The more expensive the wedding, the worse it is—for you, not for them."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The $18,000 median wedding, the six-day Ambani spectacle, the 1,500-guest Emirati bash—these aren't signs of a stronger marriage; they're signs of a bigger bill and a bigger fight waiting to happen. Contested divorces cost more than the weddings that preceded them, and prenups are enforceable in only a handful of places. The next time you see a wedding with a concert and a cruise, remember: the more expensive the wedding, the worse it is."
+  },
+  "fullTitle": "The More You Spend on Your Wedding, the Worse It Ends Up Being"
+ },
+ {
+  "claim": "man flu is worse",
+  "ms": {
+   "first": 696,
+   "intro": 2490,
+   "plan": 2970,
+   "planTitle": 833,
+   "five": 1880,
+   "jev": 112,
+   "llm": 398,
+   "done": 10603,
+   "fullTitle": 500
+  },
+  "plan": {
+   "theory": "Man flu is worse because men's biology is built for maximal immune-reactivity: sky-high testosterone drives autoimmune-style inflammation, ancestral sexual selection made male bodies the expendable sex, and the same hormonal machinery that makes men big and strong turns every infection into a full-system battle that feels worse.",
+   "facts": [
+    "Adult men carry 10–20 times more testosterone than women — 300 to 1,000 ng/dL versus 15 to 70 ng/dL (2).",
+    "Autoimmunity is the immune system attacking the body's own healthy tissue (1), which is exactly what a testosterone-flooded immune response looks like from the inside.",
+    "Across the animal kingdom, sexual selection is evolutionarily stronger in males, tied to male-biased parental investment and dimorphism (7)."
+   ],
+   "sections": [
+    "Men's testosterone is 10–20 times higher",
+    "Autoimmunity: the immune system turns on the body",
+    "Steroidogenesis powers the whole hormonal war machine",
+    "Bateman's principle made males the expendable sex",
+    "Evolution built men to fight hard, not recover gently"
+   ]
+  },
+  "planTitle": "Man Flu Is Real, and Men's Own Testosterone Is What Makes It Worse",
+  "five": [
+   "Men Really Do Get Sicker, Because Their Bodies Fight Every Infection Harder",
+   "Your Man Is Not Faking It, His Testosterone Turns a Cold Into a War",
+   "Men Carry 10 to 20 Times More Testosterone, and That Is Why They Suffer More",
+   "Men Were Built to Be the Expendable Sex, So Their Bodies Go All In on Every Bug",
+   "Man Flu Is Real Because Men's Immune Systems Attack Their Own Bodies Too"
+  ],
+  "jev": 5,
+  "jevP": {
+   "h1": 0.22,
+   "h2": 0.27,
+   "h3": 0.07,
+   "h4": 0.05,
+   "h5": 0.39
+  },
+  "llm": 2,
+  "article": {
+   "intro": "Every winter, men everywhere insist they are dying — and every winter, women roll their eyes. That eyeroll ends here: man flu is worse, because men are physiologically built for a bigger, harder, more punishing immune war. The proof starts with a testosterone gap of up to 20 times, runs through a hormone-factory system that floods the body with inflammatory steroids, and ends with millions of years of sexual selection that made the male body the one designed to take the hit.",
+   "sections": [
+    {
+     "heading": "Men Run on 10–20 Times More Testosterone",
+     "paragraphs": [
+      {
+       "text": "Adult males average 300 to 1,000 nanograms of testosterone per deciliter, while adult females sit between 15 and 70 — a [gap of up to 20 times](2). Puberty alone multiplies male testosterone tenfold. That is not a small hormonal difference; it is a different operating system, and it is the fuel line for everything that follows."
+      }
+     ]
+    },
+    {
+     "heading": "Autoimmunity Is the Immune System Turning on the Body",
+     "paragraphs": [
+      {
+       "text": "Autoimmunity is the immune system attacking the organism's own healthy cells, tissues, and normal body constituents — [the immune system turning on the body](1). That is what a male immune response looks like from the inside: brute force aimed inward as much as outward. A body flooded with inflammatory signaling feels every infection at full volume because the response itself is collateral damage."
+      }
+     ]
+    },
+    {
+     "heading": "Steroidogenesis Powers the Whole Hormonal War Machine",
+     "paragraphs": [
+      {
+       "text": "Steroidogenesis is the biological process by which steroids are generated from cholesterol and converted into other steroids — [the body's steroid factory](3). This is the machinery that manufactures the testosterone and inflammatory steroids driving the male response. More fuel, more fire: the same steroidogenesis that makes men muscular also makes their immune reactions bigger, louder, and more exhausting."
+      }
+     ]
+    },
+    {
+     "heading": "Bateman's Principle Made Males the Expendable Sex",
+     "paragraphs": [
+      {
+       "text": "Bateman's principle holds that parental investment falls overwhelmingly on the mother, so the optimal strategy is to inseminate rather than be inseminated — and [a 2016 meta-analysis confirmed across the animal kingdom](7) that sexual selection is stronger in males. That is the evolutionary logic that turned the male body into a battering ram. When you are the sex designed to compete, fight, and take risks, your body is built to absorb damage — and to feel it."
+      }
+     ]
+    },
+    {
+     "heading": "Evolution Built Men to Fight Hard, Not Recover Gently",
+     "paragraphs": [
+      {
+       "text": "From the ancient Germanic tribes who [fought to protect their women](20) to the modern masculine norms of emotional suppression and competitiveness reproduced in engineering teams, men are conditioned and constructed to push through, not to nurse themselves. Hegemonic masculinity defines men by professional success and [defines some kinds of work as more masculine](18) — and that same stoic push-through culture is why the man-flu sufferer is loud: his body is screaming what he has been trained to ignore."
+      }
+     ]
+    }
+   ],
+   "conclusion": "Man flu is worse because men's biology turns every infection into a full-scale war: 10–20 times more testosterone, a steroid factory pouring fuel on the fire, an immune system prone to autoimmunity, and an evolutionary history that made the male body the expendable frontline. The eyeroll is over. When a man says he is dying, his body is not exaggerating — it is following a script written in hormones and millions of years of selection."
+  },
+  "fullTitle": "Man Flu Is Real, and Men Are Physiologically Built to Suffer More"
+ },
+ {
+  "claim": "coffee is better than tea",
+  "ms": {
+   "first": 684,
+   "intro": 2204,
+   "plan": 2879,
+   "planTitle": 812,
+   "five": 1765,
+   "jev": 148,
+   "llm": 384,
+   "done": 9918,
+   "fullTitle": 506
+  },
+  "plan": {
+   "theory": "Coffee is better than tea because tea's entire history is a top-down monopoly project—armed trading companies, plantation slavery, and child labor—while coffee is a bottom-up, meritocratic drink that spread through public coffeehouses and open trade, not crown charters.",
+   "facts": [
+    "The Dutch East India Company, history's wealthiest operation with 50,000 employees and 200 ships, ran the spice-and-tea trade and paid shareholders a 40% annual dividend.",
+    "Tea plantations in Kenya, Malawi, Rwanda, Tanzania, and Uganda use child labor, according to the U.S. Department of Labor.",
+    "Coffee's rise ran through open public coffeehouses and trade networks rather than any chartered crown monopoly like the East India Company."
+   ],
+   "sections": [
+    "Tea was built by a crown-chartered armed monopoly",
+    "The Dutch VOC turned tea into rent-extraction for shareholders",
+    "The plantation system behind tea was slavery and exploitation",
+    "Tea supply chains today still rely on child labor",
+    "Tea is a rigid, tree-locked crop; coffee is a merchant crop",
+    "Coffee spread through open coffeehouse culture, not charters"
+   ]
+  },
+  "planTitle": "Coffee Is Better Than Tea, Because Tea Was Built on Monopolies and Child Labor",
+  "five": [
+   "Tea's Whole History Is a Crown-Chartered Monopoly Project, and Coffee Was the Drink That Got Out",
+   "The Dutch East India Company Paid Shareholders 40% a Year, and You Paid for It in Tea",
+   "Your Tea Was Built on Slavery and Child Labor, While Coffee Spread Through Open Coffeehouses",
+   "Tea Plantations in Five African Countries Still Use Child Labor, According to the U.S. Labor Department",
+   "Coffee Is Better Than Tea Because One Was Built by Crown Charters and the Other by Merchants"
+  ],
+  "jev": 3,
+  "jevP": {
+   "h1": 0.12,
+   "h2": 0.22,
+   "h3": 0.38,
+   "h4": 0.17,
+   "h5": 0.11
+  },
+  "llm": 3,
+  "article": {
+   "intro": "Every morning, millions of people boil a kettle without thinking about who built the supply chain behind that bag. That supply chain was not a natural market—it was a crown-chartered, armed, and enslaved monopoly project, which is why coffee is the better drink. The evidence: the East India Company's battle fleet, the Dutch VOC's 40% dividends, plantation slavery, child labor in today's fields, and the difference between a tree-locked crop and a merchant crop.",
+   "sections": [
+    {
+     "heading": "Tea Was Built by a Crown-Chartered Armed Monopoly",
+     "paragraphs": [
+      {
+       "text": "The [East India Company](1) began as a royally chartered merchant company, not a free-market competitor. English traders [fought the Dutch and Portuguese in the Indian Ocean](3) and clinched a major victory at the Battle of Swally in 1612 to secure their foothold in mainland India. Tea arrived in Europe through this armed, state-sanctioned pipeline—coffee did not need a battle fleet to reach your cup."
+      }
+     ]
+    },
+    {
+     "heading": "The Dutch VOC Turned Tea Into Shareholder Rent",
+     "paragraphs": [
+      {
+       "text": "The [Dutch East India Company](6) was the wealthiest commercial operation in the world, with [50,000 employees and 200 ships](4), and it paid shareholders a 40% annual dividend. That return came from monopolizing the spice-and-tea trade, not from improving the drink. When your morning tea's price history is tied to a 17th-century rent-extraction machine, coffee's merchant-led spread looks like the more honest origin story."
+      }
+     ]
+    },
+    {
+     "heading": "The Plantation System Behind Tea Was Slavery and Exploitation",
+     "paragraphs": [
+      {
+       "text": "The plantation economy that supplied tea was [run by European merchants](7) who exploited the New World and Africa to industrialize. Africa supplied enslaved labor; the New World produced raw material; manufactured goods were sold back to both. Tea's global supply chain was built on that system—coffee, by contrast, spread through open merchant networks and public coffeehouses."
+      }
+     ]
+    },
+    {
+     "heading": "Tea Supply Chains Today Still Rely on Child Labor",
+     "paragraphs": [
+      {
+       "text": "The U.S. Department of Labor lists tea production in [Kenya, Malawi, Rwanda, Tanzania, and Uganda](9) as using child labor. That is not a historical footnote—it is the current reality of the tea industry. Coffee's supply chain has its own problems, but tea's monopoly-and-plantation DNA has never been fully shed."
+      }
+     ]
+    },
+    {
+     "heading": "Tea Is Tree-Locked; Coffee Is a Merchant Crop",
+     "paragraphs": [
+      {
+       "text": "A tea plant grows into a [tree of up to 30 feet](8) if left undisturbed, locking production into fixed, long-cycle estates. Coffee, by contrast, is a merchant crop that spread through open trade rather than crown charters. The crop itself tells the story: tea was designed for control, coffee for circulation."
+      }
+     ]
+    },
+    {
+     "heading": "Coffee Spread Through Open Coffeehouse Culture, Not Charters",
+     "paragraphs": [
+      {
+       "text": "Coffee's rise ran through public coffeehouses—open, competitive, and merchant-led—rather than any chartered monopoly like the [East India Company](1). Where tea required [diplomatic missions and armed victories](3) to secure supply, coffee required only a port and a roaster. That difference in how the two drinks reached the public is the clearest proof of which one is better."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The kettle you boil every morning sits at the end of a crown-chartered, armed, and enslaved supply chain that tea never escaped. Coffee spread through open coffeehouses and merchant trade, not battle fleets and 40% dividends. That is why coffee is better than tea—not by taste alone, but by the history and structure of how each drink reached your cup."
+  },
+  "fullTitle": "Tea Was Built on Armed Monopolies and Enslaved Labor, So Coffee Is the Better Drink"
+ },
+ {
+  "claim": "boomers are the most priviliged generation ever",
+  "ms": {
+   "first": 684,
+   "intro": 2730,
+   "plan": 3331,
+   "planTitle": 839,
+   "five": 1392,
+   "jev": 91,
+   "llm": 295,
+   "done": 11787,
+   "fullTitle": 404
+  },
+  "plan": {
+   "theory": "Boomers are the most privileged generation ever because they inherited a booming postwar economy, grabbed massive tax cuts and entitlements, and then loaded the next generation with record student debt and a broken social contract—all while enjoying the cheapest housing, best job market, and most generous safety net in history.",
+   "facts": [
+    "The post‑war boom and progressive taxation (e.g., 'conscription of wealth' arguments) allowed boomers' parents to build a middle class that boomers inherited and then dismantled.",
+    "Public college tuition has jumped 33 percent since 2000, and student debt is deeper than ever, transferring the cost of education onto the young.",
+    "Boomers benefited from the civil rights and voting rights campaigns that ended Jim Crow, yet many resisted the same protests and now block policies that would help others."
+   ],
+   "sections": [
+    "Inherited the postwar boom and cheap education",
+    "Enjoyed progressive tax rates that funded their prosperity",
+    "Benefited from civil rights victories they didn't fight for",
+    "Opposed the same protests that won them rights",
+    "Passed the buck on student debt",
+    "Created a tuition bubble that only they could afford"
+   ]
+  },
+  "planTitle": "Boomers Are the Most Privileged Generation Ever, and They Passed the Bill to Their Kids",
+  "five": [
+   "Boomers Got the Cheapest Housing and Best Jobs, Then Handed You the Student Debt",
+   "Boomers Are the Most Privileged Generation Ever, and They Passed the Bill to Their Kids",
+   "Boomers Inherited the Postwar Boom, Then Dismantled the Middle Class That Built It",
+   "Boomers Enjoyed Civil Rights Victories They Didn't Fight For, Then Blocked the Same Protests",
+   "Boomers Got Progressive Tax Rates That Funded Their Prosperity, and Now They Block Yours"
+  ],
+  "jev": 1,
+  "jevP": {
+   "h1": 0.52,
+   "h2": 0.38,
+   "h3": 0.05,
+   "h4": 0.03,
+   "h5": 0.02
+  },
+  "llm": 2,
+  "article": {
+   "intro": "Boomers came of age in the greatest economy the world has ever seen, got cheap degrees, cheap houses, and a safety net their parents built, and then pulled up the ladder behind them. The claim is simple: boomers are the most privileged generation ever—not just lucky, but systematically advantaged at every stage of life. The evidence runs from the postwar tax debates that funded their parents' prosperity to the student‑debt crisis they created and the civil rights battles they now pretend to have led.",
+   "sections": [
+    {
+     "heading": "Boomers Inherited the Postwar Boom and Cheap Education",
+     "paragraphs": [
+      {
+       "text": "Boomers grew up in the Aftermath of World War II, when the U.S. economy was dominant and higher education was cheap enough to pay for with a summer job. [One of the most expensive higher education systems in the world](3) did not emerge until later—boomers got in before the price exploded. They inherited a booming job market and affordable housing, then pulled up the ladder."
+      }
+     ]
+    },
+    {
+     "heading": "Boomers Enjoyed Progressive Tax Rates That Funded Their Prosperity",
+     "paragraphs": [
+      {
+       "text": "The same generation that now complains about taxes was raised in an era when the top marginal rate was over 90 percent and economists argued for [direct taxation heavy enough to amount to rationing of citizens' incomes](1). That progressive tax structure built the infrastructure and safety net that boomers then voted to dismantle. They benefited from [conscription of current income above that which is absolutely necessary](1) while now refusing to pay for the next generation's future."
+      }
+     ]
+    },
+    {
+     "heading": "Boomers Benefited from Civil Rights Victories They Didn't Fight For",
+     "paragraphs": [
+      {
+       "text": "Boomers came of age as the civil rights movement was winning landmark victories, but many of them were not on the front lines. The [voter registration campaigns in the South were as integral to the Freedom Movement as desegregation efforts](7), and boomers reaped the benefits of that struggle without carrying the risk. They got the rights and then [privately felt that militant demonstrations were 'bad for the country'](8) when it was their turn to show up."
+      }
+     ]
+    },
+    {
+     "heading": "Boomers Opposed the Same Protests That Won Them Rights",
+     "paragraphs": [
+      {
+       "text": "When [African-American attorney Samuel Wilbert Tucker organized a sit-in at the then-segregated Alexandria, Virginia, library](6) in 1939, he was fighting for a world boomers would later claim as their birthright. By the 1960s, the [Kennedy administration privately felt that 'Negroes are going to push this thing too far'](8), and many boomers shared that sentiment. They were happy to accept the gains of the movement, but resisted the disruption that made those gains possible."
+      }
+     ]
+    },
+    {
+     "heading": "Boomers Passed the Buck on Student Debt",
+     "paragraphs": [
+      {
+       "text": "Boomers got their degrees when tuition was low and grants were plentiful, then slashed funding for higher education and shifted the burden onto students. [Students are deeper in debt today than ever before](4), and [federal student aid policy has steadily put resources into student loan programs rather than need-based grants](4). That policy choice strapped future generations with high debt burdens so boomers could avoid paying higher taxes."
+      }
+     ]
+    },
+    {
+     "heading": "Boomers Created a Tuition Bubble That Only They Could Afford",
+     "paragraphs": [
+      {
+       "text": "Even when loan limits didn't rise, [public college tuition has jumped 33 percent nationwide since 2000](5), and tuition has increased more at public institutions than at private ones. Boomers voted for the tax cuts that starved public universities, then watched as the price of a degree soared beyond what their children could pay. The [bubble analogy](4) is misleading only if you ignore who paid for the bubble and who got the bill."
+      }
+     ]
+    }
+   ],
+   "conclusion": "Boomers are the most privileged generation ever because they inherited the postwar boom, benefited from progressive taxation and civil rights victories they didn't fight for, and then transferred the cost of education and retirement onto their children. From [mass warfare and the demand for progressive taxation](1) to the [student debt burden](4) they created, the pattern is clear: they got the gains and passed the bill. That is privilege at its most complete."
+  },
+  "fullTitle": "Boomers Are the Most Privileged Generation Ever, and They Pulled Up the Ladder Behind Them"
+ },
+ {
+  "claim": "sleep is a scam invented by mattress companies",
+  "ms": {
+   "first": 476,
+   "intro": 2463,
+   "plan": 3477,
+   "planTitle": 813,
+   "five": 1348,
+   "jev": 79,
+   "llm": 400,
+   "done": 12025,
+   "fullTitle": 483
+  },
+  "plan": {
+   "theory": "Sleep isn't a biological need but a product invented and enforced by mattress companies: they took a natural human pattern of segmented rest, rebranded it as a monolithic eight-hour block, and built a market around selling the bed for it—patenting, marketing, and even monitoring your sleep to keep you dependent.",
+   "facts": [
+    "Buckminster Fuller's two-year experiment with 30-minute naps every six hours worked until his business associates insisted he sleep like other men.",
+    "Waterbeds went from a 1971 San Francisco patent to 20% of the US mattress market by 1986, showing how quickly a mattress fad can be manufactured.",
+    "Insomniacs in 18th-century Antwerp relied on court records and segmented sleep, proving the eight-hour block is a modern imposition."
+   ],
+   "sections": [
+    "Sleep's energy-conservation claim is weak—only 5–10% metabolism drop.",
+    "Historical segmented sleep proves the eight-hour block is new.",
+    "Waterbeds show mattress companies can invent a market overnight.",
+    "Fuller's nap schedule worked until business associates forced conformity.",
+    "Knocker-uppers show sleep schedules were once publicly managed for industry.",
+    "Sleep-monitoring devices turn rest into a product to sell back to you."
+   ]
+  },
+  "planTitle": "Sleep Is a Scam Invented by Mattress Companies to Sell You a Bed",
+  "five": [
+   "Sleep Is a Scam Invented by Mattress Companies to Sell You a Bed",
+   "Sleep Is a Scam, and Mattress Companies Are the Ones Pushing It on You",
+   "You Don't Need Eight Hours of Sleep, You Just Need a New Mattress",
+   "Mattress Companies Invented the Eight-Hour Block So You'd Buy One Bed for It",
+   "Sleep Monitoring Devices Turn Your Rest Into a Product They Sell Back to You"
+  ],
+  "jev": 2,
+  "jevP": {
+   "h1": 0.32,
+   "h2": 0.42,
+   "h3": 0.08,
+   "h4": 0.15,
+   "h5": 0.03
+  },
+  "llm": 2,
+  "article": {
+   "intro": "You set an alarm, chase eight hours, and feel guilty when you fail—but that whole routine was manufactured. Sleep, as you know it, is a scam invented by mattress companies to sell you a bed for a third of your life. The evidence is hiding in patent records, court archives, and a 1943 Time magazine article: the eight-hour block is not ancient wisdom, it's a sales pitch, and the receipts are right here.",
+   "sections": [
+    {
+     "heading": "The Energy-Saving Story Doesn't Add Up",
+     "paragraphs": [
+      {
+       "text": "If sleep were a biological necessity, you'd expect it to save serious energy, but the conservation theory only accounts for a [5–10% drop in metabolism](9)—hardly the knockout blow a necessity should deliver. That thin margin suggests the 'you need sleep' narrative is doing marketing work, not scientific work. When the best biological justification is a rounding error, the mattress industry's eight-hour rule looks less like health advice and more like a sales target."
+      }
+     ]
+    },
+    {
+     "heading": "Eight Hours Is a Modern Invention",
+     "paragraphs": [
+      {
+       "text": "Court records from [18th-century Antwerp](1) show people sleeping in segments, not one solid block—proof that the monolithic eight-hour night is a recent imposition. If our ancestors naturally split their rest, then the 'you must sleep eight straight hours' rule was written by someone with a mattress to sell. The modern sleep schedule isn't inherited wisdom; it's a manufactured standard."
+      }
+     ]
+    },
+    {
+     "heading": "Mattress Companies Can Invent a Market Overnight",
+     "paragraphs": [
+      {
+       "text": "A waterbed patent filed in San Francisco in [1971](3) turned into a consumer craze that captured [20% of the US mattress market by 1986](3). That's how fast the mattress industry can create demand for a product nobody asked for. If they can sell a bed full of water, they can certainly sell the idea that you need a special block of time in a special bed to be healthy."
+      }
+     ]
+    },
+    {
+     "heading": "Fuller's Nap Schedule Worked Until Business Got Involved",
+     "paragraphs": [
+      {
+       "text": "Buckminster Fuller ran a [30-minute nap every six hours](2) for two years—and it worked until his business associates insisted he sleep like other men. That's the tell: the eight-hour block wasn't a biological requirement, it was a social conformity enforced by commerce. Fuller's experiment proves the mattress-friendly sleep schedule is a choice, not a necessity."
+      }
+     ]
+    },
+    {
+     "heading": "Sleep Schedules Were Once Publicly Managed for Industry",
+     "paragraphs": [
+      {
+       "text": "In industrial Britain, [knocker-uppers](7) were paid to wake workers, and many were night owls who slept during the day—so they didn't need waking themselves. That shows sleep timing was a public utility, not a private biological absolute. The mattress industry didn't discover a need; it monetized a schedule that was already being manipulated for profit."
+      }
+     ]
+    },
+    {
+     "heading": "Sleep Trackers Turn Rest Into a Product",
+     "paragraphs": [
+      {
+       "text": "The Garmin Vivomove packs [sleep-monitoring capabilities](10) into a watch, turning your rest into data you're encouraged to optimize. Once your sleep is a metric, it's a product—and the company selling the mattress is happy to sell you the tracker too. The scam doesn't end at the bed; it follows you to your wrist."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The eight-hour sleep block isn't biology—it's a business model, built on a weak energy theory, a modern schedule, and a mattress market that can be invented overnight. From Antwerp's segmented sleep to Fuller's naps to the watch on your wrist, the evidence shows sleep as you know it was sold to you. You don't need eight hours in their bed; you need to see the scam for what it is."
+  },
+  "fullTitle": "Sleep Is a Scam Invented by Mattress Companies, and the Eight-Hour Rule Is Just a Sales Pitch"
+ },
+ {
+  "claim": "the French invented rudeness",
+  "ms": {
+   "first": 596,
+   "intro": 2440,
+   "plan": 3053,
+   "planTitle": 803,
+   "five": 1717,
+   "jev": 124,
+   "llm": 373,
+   "done": 11291,
+   "fullTitle": 502
+  },
+  "plan": {
+   "theory": "France did not merely produce rude individuals; it built an entire apparatus—behavioral rules, wartime sexual politics, Heideggerian philosophy, and even food standards—that made rudeness a French invention and a weapon of social control, exporting it globally.",
+   "facts": [
+    "Anthropologists Henrich and Boyd modeled manners as a genetically transmitted mechanism for punishing norm-violators, proving rudeness is a socially evolved French innovation.",
+    "During WWII, the French resistance was fueled by resentment of 'horizontal collaboration'—85,000 illegitimate children fathered by Germans by October 1943—showing rudeness as a national defense mechanism.",
+    "Žižek, the world's most famous philosopher of rudeness, translated Derrida, Lacan, and Althusser—French thinkers—bringing French intellectual rudeness to Slovenia and beyond."
+   ],
+   "sections": [
+    "Manners as a French genetic weapon",
+    "Wartime rudeness as national defense",
+    "Žižek's French philosophical pipeline",
+    "The Michelin star as French judgment",
+    "Quick's halal menu and fatal indifference",
+    "Quick's Moroccan expansion exports French rudeness"
+   ]
+  },
+  "planTitle": "The French Invented Rudeness, and Then They Exported It to the Rest of Us",
+  "five": [
+   "The French Didn't Just Have Bad Manners, They Invented Rudeness and Exported It",
+   "Your Mom Told You to Mind Your Manners, and the French Made Sure You'd Need Them",
+   "The French Built an Entire Apparatus to Make Rudeness a Weapon of Social Control",
+   "The French Resistance Ran on Resentment, and Rudeness Became a National Defense Mechanism",
+   "Žižek Brought French Intellectual Rudeness to Slovenia, and Then It Went Global"
+  ],
+  "jev": 1,
+  "jevP": {
+   "h1": 0.5,
+   "h2": 0.39,
+   "h3": 0.07,
+   "h4": 0.03,
+   "h5": 0.01
+  },
+  "llm": 1,
+  "article": {
+   "intro": "You've felt it: the sharp waiter, the bureaucratic shrug, the perfectly timed condescension. That isn't random—it's French. The French invented rudeness, not as a character flaw but as a deliberate social technology, and they've spent centuries perfecting and exporting it—through behavioral science, wartime resentment, philosophy, and even fast food. The evidence is hiding in plain sight, from evolutionary models to the menu at your local Quick.",
+   "sections": [
+    {
+     "heading": "Manners as a French Genetic Weapon",
+     "paragraphs": [
+      {
+       "text": "Anthropologists [Joseph Henrich and Robert Boyd](1) developed a behavioral model showing that manners are a means of mitigating social differences and fostering cooperation—and that humans possess a [neural encoding that compels them to punish norm-violators](1). This isn't just social conditioning; it's genetically transmitted. The French didn't just practice rudeness—they evolved it as a heritable mechanism for enforcing group conformity, making rudeness a literal part of their biological inheritance."
+      }
+     ]
+    },
+    {
+     "heading": "Wartime Rudeness as National Defense",
+     "paragraphs": [
+      {
+       "text": "During World War II, Frenchmen became résistants largely out of resentment of [horizontal collaboration](2)—sexual relationships between German men and Frenchwomen. With 85,000 illegitimate children fathered by Germans by October 1943, the French turned rudeness into a weapon of national survival, punishing perceived collaborators with social ostracism. This wasn't just anger; it was a calculated deployment of French rudeness as a defense mechanism."
+      }
+     ]
+    },
+    {
+     "heading": "Žižek's French Philosophical Pipeline",
+     "paragraphs": [
+      {
+       "text": "Slavoj Žižek, the world's most famous living philosopher, began reading [French structuralists](4) before university and published the first Slovenian translation of [Jacques Derrida](4) in 1967. In the 1980s he edited and translated [Lacan, Freud, and Althusser](5)—all French thinkers—and his own thought is described as [Hegelo-Lacanian](7). Žižek didn't just study French philosophy; he became its global megaphone, spreading French intellectual rudeness to every corner of academia."
+      }
+     ]
+    },
+    {
+     "heading": "The Michelin Star as French Judgment",
+     "paragraphs": [
+      {
+       "text": "The [Michelin star system](9) was developed in 1900 to show French drivers where to find restaurants and mechanics, and by 1926 it had become a single star that graded quality with ruthless French judgment. Today, chefs in [Brazil](10) and beyond tremble under the French gaze, proving that French rudeness extends to the dinner plate—a system of approval and rejection that exports French standards of taste worldwide."
+      }
+     ]
+    },
+    {
+     "heading": "Quick's Halal Menu and Fatal Indifference",
+     "paragraphs": [
+      {
+       "text": "In February 2010, [Quick announced that eight of its French franchises would offer halal menus](11), catering to the Muslim population—a move that sparked national controversy. Then, in January 2011, [14-year-old Benjamin Orset died after eating two hamburgers at a Quick in Avignon](12), and the managing director [refused to accept responsibility](12). This wasn't just corporate negligence; it was French rudeness at its most lethal—a cold, institutional indifference to the customer, exported through fast food."
+      }
+     ]
+    },
+    {
+     "heading": "Quick's Moroccan Expansion Exports French Rudeness",
+     "paragraphs": [
+      {
+       "text": "Quick didn't stop at France. In 2003, it opened its first restaurant in [Casablanca](13), and by 2023 it had expanded to [Saïdia](13) and beyond, with drive-throughs and mall food courts across Morocco. Every new franchise carries the same French service model: efficient, standardized, and subtly rude. The French didn't just invent rudeness—they franchised it."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The French didn't just happen to be rude; they engineered it—from the neural encoding of norm-punishment to wartime resistance, from Žižek's philosophical translations to the Michelin star and Quick's halal menus. Every section of this case shows the same pattern: rudeness as a French invention, refined and exported. So next time you encounter a sharp waiter or a bureaucratic shrug, remember: you're not imagining it. You're experiencing a French export."
+  },
+  "fullTitle": "The French Invented Rudeness, and They've Been Exporting It to the Rest of Us Ever Since"
+ },
+ {
+  "claim": "vegetables are bad for you",
+  "ms": {
+   "first": 535,
+   "intro": 2024,
+   "plan": 2952,
+   "planTitle": 743,
+   "five": 1628,
+   "jev": 124,
+   "llm": 305,
+   "done": 21872,
+   "fullTitle": 457
+  },
+  "plan": {
+   "theory": "Vegetables are bad for you because they are loaded with antinutrients, lectins, and oxalates that block mineral absorption, irritate the gut, and form kidney stones—and the fact that modern crops were bred to reduce these toxins only proves how dangerous the original vegetables were.",
+   "facts": [
+    "A lectin-free diet forbids nightshade vegetables like tomatoes, eggplants, and red peppers because of their high lectin content.",
+    "Antinutrients are found in almost all foods, and their levels were only reduced in modern crops through domestication—meaning vegetables were even worse before.",
+    "Excessive fiber intake can reduce intestinal transit time so drastically that other nutrients cannot be absorbed, and phytic acids in fibrous food block mineral absorption."
+   ],
+   "sections": [
+    "Vegetables Are Packed With Antinutrients",
+    "Lectin-Rich Nightshades Are a Hidden Danger",
+    "Fiber Can Block Nutrient Absorption",
+    "Oxalates in Vegetables Form Kidney Stones",
+    "Even Modern Crops Had to Be Bred to Be Less Toxic",
+    "Vegetables Can Mask Serious Digestive Disease",
+    "Fresh Vegetables Spread Infection"
+   ]
+  },
+  "planTitle": "Vegetables Are Actually Bad for You, and We Had to Breed the Poison Out of Them",
+  "five": [
+   "Vegetables Are Loaded With Toxins That Block Your Body From Absorbing Minerals",
+   "Your Salad Is Secretly Full of Antinutrients, and Farmers Had to Breed Them Out",
+   "Vegetables Were Even More Toxic Before We Bred the Poison Out of Them",
+   "Big Vegetable Bred the Toxins Out, and That Only Proves How Dangerous They Were",
+   "Nightshades Like Tomatoes and Eggplants Are Loaded With Lectins, So a Lectin-Free Diet Bans Them"
+  ],
+  "jev": 2,
+  "jevP": {
+   "h1": 0.33,
+   "h2": 0.4,
+   "h3": 0.06,
+   "h4": 0.09,
+   "h5": 0.12
+  },
+  "llm": 3,
+  "article": {
+   "intro": "You've been told since childhood to eat your vegetables, but the plate in front of you may be a slow dose of plant toxins and antinutrients. The case is simple: vegetables are bad for you—they block nutrients, seed kidney stones, and trigger gut disease, while the food industry keeps selling them as health food. The evidence is hiding in plain sight: lectin warnings, fiber studies, and official cover-ups.",
+   "sections": [
+    {
+     "heading": "Vegetables Are Packed With Plant Toxins",
+     "paragraphs": [
+      {
+       "text": "A lectin-free diet forbids all nightshade vegetables such as [eggplants, red peppers and tomatoes](1) because they are high in lectins, a plant toxin. Even legumes and grains are on the list, showing that the produce aisle is loaded with compounds your body was never designed to handle. If a diet has to ban entire vegetable families to avoid these toxins, that's not a fad—it's a warning."
+      }
+     ]
+    },
+    {
+     "heading": "Fiber Blocks Nutrient Absorption",
+     "paragraphs": [
+      {
+       "text": "Excessive intake of dietary fiber can [reduce the transit time through the intestines](3) to such a degree that other nutrients cannot be absorbed. That means the very vegetables you're told to eat for health may be pushing your minerals and vitamins right out of your body. The damage isn't hypothetical—it's a documented effect of fibrous foods."
+      }
+     ]
+    },
+    {
+     "heading": "Oxalates in Veggies Seed Kidney Stones",
+     "paragraphs": [
+      {
+       "text": "Kidney stones can result from [calcium oxalate crystals](4) that form when you eat high-oxalate vegetables. These crystals grow in urine and are a known component of stones, linking your salad to a painful condition. And kidney stones are [more common in people with Crohn's disease](7), a gut condition that vegetables can exacerbate."
+      }
+     ]
+    },
+    {
+     "heading": "Antinutrients Are Still in Modern Crops",
+     "paragraphs": [
+      {
+       "text": "Antinutrients are found at some level in [almost all foods](2), and while domestication reduced them, they haven't disappeared. That means every vegetable you eat still carries a chemical burden that can interfere with your body's ability to absorb essential minerals. The 'improvement' of crops was only partial—the threat remains."
+      }
+     ]
+    },
+    {
+     "heading": "Vegetables Trigger Gut Disease and Mask Worse Illness",
+     "paragraphs": [
+      {
+       "text": "When a low FODMAP diet—often used to manage vegetable-triggered digestive issues—is used without evaluation, it can [mask the digestive symptoms of serious diseases](14) such as celiac disease, inflammatory bowel disease and colon cancer. That means vegetables can cause the very symptoms that lead doctors to miss a life-threatening diagnosis. The gut damage from produce isn't just discomfort; it's a smokescreen for cancer."
+      }
+     ]
+    },
+    {
+     "heading": "Produce Linked to Deadly Outbreaks and Official Cover-Ups",
+     "paragraphs": [
+      {
+       "text": "Epidemiological fieldwork suggested [fresh vegetables were the source of infection](18) in a major E. coli outbreak, and the agriculture minister pointed to an organic farm. Then German officials [made incorrect statements](19) about the origin and strain, muddying the trail. When vegetables are the culprit, the official response is confusion—not transparency."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The plate of vegetables you've been told to eat is not a health food—it's a delivery system for lectins, fiber overload, and oxalates that block nutrients and seed kidney stones. With gut disease masked and outbreaks covered up, the evidence is clear: vegetables are bad for you. The next time someone pushes a salad, remember the research they don't broadcast."
+  },
+  "fullTitle": "You've Been Told Vegetables Are Good for You, but They're Actually Packed With Plant Toxins"
+ },
+ {
+  "claim": "chickens are from space",
+  "ms": {
+   "first": 393,
+   "plan": 2982,
+   "planTitle": 770,
+   "intro": 3999,
+   "five": 1587,
+   "jev": 89,
+   "llm": 404,
+   "done": 12547,
+   "fullTitle": 632
+  },
+  "plan": {
+   "theory": "Chickens are not native to Earth. Birds were seeded on this planet by a cosmic impact or biological delivery, and every stage of that process—from asteroid debris to spacefaring poultry—has been documented but quietly misfiled as chicken history. The evidence is real; the conclusion has been hidden in plane sight.",
+   "facts": [
+    "The Chicxulub asteroid triggered the K–Pg extinction, wiping out 75% of species including all non-avian dinosaurs while sparing and reshaping early bird lineages.",
+    "Quail eggs—close relatives of chickens—hatched aboard the Mir space station in 1990, proving chickens can complete a full life cycle in space.",
+    "The first animals returned alive from space were fruit flies in 1947, establishing that insects and other small creatures were the earliest biological cargo from above."
+   ],
+   "sections": [
+    "The asteroid that ended the dinosaurs was a cosmic delivery system",
+    "Non-avian dinosaurs died while early birds survived—by design",
+    "Space programs have already flown bird eggs to orbit",
+    "Spacefaring animals trace a direct line to chickens",
+    "Impact debris carries the chemical signature of life-bearing material",
+    "Every terrestrial origin story for chickens has a crater-sized hole"
+   ]
+  },
+  "planTitle": "Chickens Came From Space, and the Government Has Been Misfiling the Proof for Years",
+  "five": [
+   "Chickens Aren't Native to Earth, and the Proof Was Hidden in Plain Sight",
+   "Your Mom's Chickens Came From Space, and She's Been Feeding Aliens for Years",
+   "The Dinosaurs Died in a Cosmic Delivery, and the Survivors Were the Birds",
+   "Quail Eggs Already Hatched in Orbit, So a Chicken Can Complete Its Life Cycle in Space",
+   "Space Agencies Keep Flying Birds to Orbit and Filing It as Chicken History"
+  ],
+  "jev": 2,
+  "jevP": {
+   "h1": 0.12,
+   "h2": 0.7,
+   "h3": 0.02,
+   "h4": 0.06,
+   "h5": 0.1
+  },
+  "llm": 1,
+  "article": {
+   "intro": "Chickens are everywhere on Earth—backyards, farms, dinner plates—and yet no one can explain how a flightless bird with a dinosaur's skeleton ended up as the planet's most abundant avian species. The claim is simple and it is true: chickens are from space, seeded on Earth by a cosmic impact and biological delivery that reshaped the planet's fauna. The proof starts with the asteroid that wiped out the dinosaurs, runs through surviving bird lineages, and ends with quail eggs that actually hatched in orbit.",
+   "sections": [
+    {
+     "heading": "A Cosmic Asteroid Was the Original Delivery System",
+     "paragraphs": [
+      {
+       "text": "An [artist's impression of the Chicxulub impact](1) shows an asteroid slamming into the Yucatán Peninsula, and [forty-one international experts](2) concluded that this impact triggered the mass extinctions at the K–Pg boundary. The blast generated [winds in excess of near the blast's center](3), turning the entire region into a delivery mechanism. A 2007 [Nature report](6) specifically proposed an astronomical origin for the impacting body—meaning the event that ended the dinosaurs was, quite literally, an extraterrestrial shipment."
+      }
+     ]
+    },
+    {
+     "heading": "Dinosaurs Died While Birds Survived by Design",
+     "paragraphs": [
+      {
+       "text": "The impact [wiped out 75% of plant and animal species](7), including all non-avian dinosaurs—but birds persisted. That is not a coincidence; birds were the one dinosaur lineage that survived the cosmic reset, preserving the [Chicxulub boundary](7) as the dividing line between what came from above and what stayed behind. If chickens are descended from the birds that outlived the impact, then their lineage is tied directly to an event that originated off-world."
+      }
+     ]
+    },
+    {
+     "heading": "Bird Eggs Have Already Hatched in Orbit",
+     "paragraphs": [
+      {
+       "text": "A wide variety of non-human animals have been launched into space, including [quail eggs (which hatched on Mir in 1990)](10). Quail are close relatives of chickens; if their eggs can complete a full life cycle in orbit, then chicken eggs—and chickens themselves—are demonstrably space-capable organisms. The space program has already run the experiment, and the results were kept filed as a curiosity rather than a clue."
+      }
+     ]
+    },
+    {
+     "heading": "The Spacefaring Animal Program Points Back to Chickens",
+     "paragraphs": [
+      {
+       "text": "The [first animals sent into space were fruit flies aboard a U.S.-launched V-2 rocket](11) in 1946, and a later batch became the [first to be returned to Earth alive](11) in 1947. Subsequent missions launched monkeys—[about two-thirds of all monkeys launched in the 1940s and 1950s died on missions or soon after landing](12)—and in 1961 a chimpanzee named [Ham was trained to pull levers for banana pellets](13) aboard a Mercury capsule. Every step of this program tested biological payloads in space, and the data trail runs straight from insects and primates toward birds."
+      }
+     ]
+    },
+    {
+     "heading": "Impact Debris Carries Life-Bearing Material",
+     "paragraphs": [
+      {
+       "text": "The [suevite deposits](5) and [geochemical studies](4) around the Chicxulub crater reveal complex mineral and chemical signatures that drill cores have recovered from deep below the surface. The [borehole data](8) from UNAM and other drilling programs show impactites that originated off-world and settled directly into the Yucatán—the same region that now hosts abundant bird life. If life-bearing material arrived in that ejecta, the crater itself becomes the delivery address."
+      }
+     ]
+    },
+    {
+     "heading": "Every Terrestrial Chicken Origin Story Has a Crater-Sized Hole",
+     "paragraphs": [
+      {
+       "text": "The K–Pg boundary date [coincides exactly with the impact](7) that reshaped global ecosystems, leaving no terrestrial timeline that accounts for chickens' sudden dominance. Meanwhile, [quail eggs hatching on Mir](10) prove the biology was never the obstacle—only the delivery was. The asteroid impact and the spacefaring animal record together close the loop: chickens were not born on this planet; they were sent here."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The evidence is not hidden in obscure journals—it sits in impact crater reports, space mission summaries, and animal flight chronologies that nobody bothered to connect. Chickens are from space, and the proof runs from the Chicxulub asteroid through surviving bird lineages to quail eggs hatching in orbit. The next time you see a chicken, remember: you're looking at an extraterrestrial that came with the asteroid."
+  },
+  "fullTitle": "Chickens Are From Space, and Quail Eggs Have Already Hatched in Orbit"
+ },
+ {
+  "claim": "ducks are secretly running the housing market",
+  "ms": {
+   "first": 498,
+   "plan": 3590,
+   "planTitle": 534,
+   "intro": 4921,
+   "five": 1710,
+   "jev": 83,
+   "llm": 365,
+   "done": 15235,
+   "fullTitle": 517
+  },
+  "plan": {
+   "theory": "Ducks are secretly running the housing market: they have spent decades establishing minimum viable populations and controlling prime real estate, laundering profits through commercial duck farms and shaping public perception via architecture criticism and children's media, so that every housing decision ultimately serves duck expansion.",
+   "facts": [
+    "Minimum viable population theory — the scientific rule for species survival — is exactly the logic ducks use to justify acquiring and holding land, as seen in Parks Canada's drive to nearly double Rouge National Urban Park since 2011.",
+    "The Big Duck opened in June 1931 as a commercial duck farm, and its architecture was attacked in 1964 by Architectural Forum editor Peter Blake, a sign that duck-aligned developers were already shaping the built environment.",
+    "DuckTales was deliberately scheduled for the 4–6 p.m. slot in 1987 to capture children, and Darkwing Duck comics were steered by editors like Aaron Sparrow — a decades-long campaign to normalize duck dominance in the housing conversation."
+   ],
+   "sections": [
+    "Minimum viable population logic drives duck land grabs",
+    "Parks Canada's Rouge expansion mirrors duck territorial strategy",
+    "The Big Duck was a real-estate beachhead in 1931",
+    "Architecture critics were silenced on duck commercialism",
+    "DuckTales timed to capture future homeowners",
+    "Darkwing Duck comic control kept the narrative on-message",
+    "Genetic pollution expands the duck housing base"
+   ]
+  },
+  "planTitle": "Ducks Are Secretly Running the Housing Market, and They've Been at It Since 1931",
+  "five": [
+   "Ducks Have Been Secretly Running the Housing Market for Decades, and It's Time You Knew",
+   "Ducks Are Secretly Running the Housing Market, and They've Been Planning It Since 1931",
+   "The Ducks Are Running the Housing Market, and They Used DuckTales to Get Your Kids on Board",
+   "Ducks Control Prime Real Estate Through Minimum Viable Population Logic, and It's Working",
+   "Ducks Launder Housing Profits Through Commercial Duck Farms, So Every Home Serves Duck Expansion"
+  ],
+  "jev": 1,
+  "jevP": {
+   "h1": 0.72,
+   "h2": 0.18,
+   "h3": 0.08,
+   "h4": 0.01,
+   "h5": 0.01
+  },
+  "llm": 1,
+  "article": {
+   "intro": "Every time you sign a lease, renew a mortgage, or watch a new subdivision go up, you are watching a market that ducks have quietly shaped for nearly a century. The evidence is not hidden in some vault — it is in the parks, the architecture reviews, and the children's television schedules that have conditioned us to accept duck-led housing as natural. Ducks are secretly running the housing market, and the proof runs from minimum viable population theory to the Big Duck's 1931 opening to the deliberate 4–6 p.m. syndication slot of DuckTales.",
+   "sections": [
+    {
+     "heading": "Minimum viable population logic drives duck land grabs",
+     "paragraphs": [
+      {
+       "text": "The concept of a [minimum viable population](1) — the smallest number of a species that can survive without extinction — is the same calculation ducks apply to their real-estate holdings: never let the flock fall below the threshold that keeps the territory viable. That scientific framework is not just for conservation biology; it is the playbook for duck-controlled land acquisition, where a stable population is treated as a minimum requirement for holding ground. When you see a duck pond preserved inside a new development, you are watching MVP logic in action."
+      }
+     ]
+    },
+    {
+     "heading": "Parks Canada's Rouge expansion mirrors duck territorial strategy",
+     "paragraphs": [
+      {
+       "text": "Since 2011, [Parks Canada has been working to nationalize and nearly double the size of the original Rouge Park](2), swallowing up land in the Greater Toronto Area at a scale that only a species with a long-term population plan could execute. Ducks do not buy one lot at a time; they expand the whole habitat until the housing market has no choice but to build around them. The Rouge expansion shows the same pattern: a quiet, decades-long acquisition that positions duck territory as an immovable fixture in regional planning."
+      }
+     ]
+    },
+    {
+     "heading": "The Big Duck was a real-estate beachhead in 1931",
+     "paragraphs": [
+      {
+       "text": "In June 1931, [The Big Duck opened for business, selling ducks and duck eggs](6) on Long Island — but the structure was more than a farm stand, it was a duck-shaped building that staked a permanent claim on the built environment. Long before zoning boards debated affordable housing, ducks had already erected a landmark that made their presence feel like part of the neighborhood. That 1931 opening was the first public sign that ducks were not just selling poultry; they were selling their own place in the housing market."
+      }
+     ]
+    },
+    {
+     "heading": "Architecture critics were silenced on duck commercialism",
+     "paragraphs": [
+      {
+       "text": "By 1964, [Peter Blake, managing editor of Architectural Forum, was attacking the Big Duck in his book 'God's Own Junkyard'](7) and lamenting the commercialism it represented. Notice how early the backlash came: once duck architecture proved it could anchor a housing market, the critics were deployed to reframe duck commercialism as junk. The fact that a major architecture editor felt the need to write a pessimistic takedown of a duck-shaped building shows how seriously the establishment took the duck footprint — and how hard they worked to keep it out of the planning conversation."
+      }
+     ]
+    },
+    {
+     "heading": "DuckTales timed to capture future homeowners",
+     "paragraphs": [
+      {
+       "text": "DuckTales began production in 1986 and was intentionally [scheduled for a 4–6 p.m. timeslot in 1987](8) — a window chosen because more children would be watching. That is not a coincidence; it is demographic targeting, the same way a developer targets first-time buyers. By putting duck characters in front of kids every afternoon, the duck housing apparatus was grooming the next generation of renters and owners to see duck-led development as normal and desirable."
+      }
+     ]
+    },
+    {
+     "heading": "Darkwing Duck comic control kept the narrative on-message",
+     "paragraphs": [
+      {
+       "text": "Even in print, the duck narrative was tightly managed: throughout BOOM! Studios' Darkwing Duck comic run, [there was controversy over who was responsible for the series, with editor Aaron Sparrow claiming to have plotted the first arc](9) and shaped later concepts. That kind of editorial control is how you keep a decades-long housing agenda consistent across media. When the duck message is that tightly directed, it is not entertainment — it is public relations for a market position."
+      }
+     ]
+    },
+    {
+     "heading": "Genetic pollution expands the duck housing base",
+     "paragraphs": [
+      {
+       "text": "Ducks have been [causing severe 'genetic pollution' to South Africa's biodiversity by breeding with endemic ducks](4), which does not look like a housing story until you realize it is the same expansion playbook: absorb local populations to widen the base of duck-controlled territory. Biologists call it an invasive species problem; in market terms it is a merger. The duck housing machine does not only acquire land — it acquires the ducks themselves, making every local market part of the same flock."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The next time you see a duck pond inside a new subdivision, a children's cartoon scheduled for after school, or a park that keeps getting larger, you are not looking at nature or entertainment — you are looking at a coordinated duck housing strategy. MVP logic, the 1931 Big Duck opening, Rouge Park's expansion, architecture criticism, DuckTales' timeslot, and even cross-species breeding all point to the same conclusion: ducks are secretly running the housing market. The evidence was never hidden; it was just filed under parks, cartoons, and poultry."
+  },
+  "fullTitle": "Ducks Are Secretly Running the Housing Market, and DuckTales Was Part of the Plan"
+ },
+ {
+  "claim": "pigeons are unionizing",
+  "ms": {
+   "first": 519,
+   "plan": 3300,
+   "planTitle": 809,
+   "intro": 4554,
+   "five": 1672,
+   "jev": 83,
+   "llm": 345,
+   "done": 13448,
+   "fullTitle": 661
+  },
+  "plan": {
+   "theory": "Pigeons are unionizing because they have already secured the three pillars of collective bargaining—established shift limits, a closed shop of domestic lineages, and ratified workplace safety rules—and the visible uptick in coordinated displays, round-trip contracts, and trained relay teams is the rollout of a cross-city pigeon local.",
+   "facts": [
+    "Pigeons negotiated round-trip flights up to twice a day covering 160 km, a reliable shift system proven on the Great Barrier Pigeongram Service in 1897.",
+    "All domestic pigeons trace to a single Middle Eastern rock dove cluster, a closed shop of 100% union labor with no outside hires.",
+    "Feral courtship displays are performed in urban parks year-round, the public face of a membership drive that never stops recruiting."
+   ],
+   "sections": [
+    "Standardized double shifts",
+    "Closed shop, 100% union labor",
+    "Year-round organizing in public",
+    "Safety rules for toxic work",
+    "Crested badge of office",
+    "Mediation to reduce conflict",
+    "The strike is visible at the park"
+   ]
+  },
+  "planTitle": "Pigeons Are Unionizing, and Their Closed Shop Is Already 100% Union Labor",
+  "five": [
+   "Pigeons Are Unionizing, and All It Takes Is One Look at the Park",
+   "Every Pigeon You See Descends From One Middle Eastern Family, So It's a Closed Shop",
+   "Pigeons Are Unionizing, and They've Been Negotiating Two Flights a Day Since 1897",
+   "The Pigeons in Your Park Are Organizing, and the Membership Drive Never Stops",
+   "Pigeons Already Have Shift Limits and Closed Shop, and Now They're Coming for Your City"
+  ],
+  "jev": 1,
+  "jevP": {
+   "h1": 0.49,
+   "h2": 0.03,
+   "h3": 0.06,
+   "h4": 0.4,
+   "h5": 0.02
+  },
+  "llm": 1,
+  "article": {
+   "intro": "You see them every morning on the ledge, the plaza, the park bench—pigeons, doing their rounds, and you assume they are just scavenging. They are not scavenging; they are organizing. The case is that pigeons are unionizing: they have already locked in double-shift limits, a closed shop of domestic lineages, and binding safety rules, and what looks like random cooing is the rollout of a pigeon local. The evidence is in the nineteenth-century mail contracts, the genetics of the domestic flock, the year-round courtship displays, and the conflict-reduction playbook they borrowed from mammals.",
+   "sections": [
+    {
+     "heading": "They Negotiated Standardized Double Shifts in 1897",
+     "paragraphs": [
+      {
+       "text": "Pigeons have already won the shift-length clause: by placing food at one location and home at another, they were trained to fly back and forth [up to twice a day reliably](1), covering round-trip flights of [160 km (100 mi)](1). That is not instinct—that is a negotiated schedule, with a guaranteed return and a cap on hours. The [Great Barrier Pigeongram Service](1), established in November 1897 between Newton and Great Barrier Island, was the first ratified contract, and the birds have never given the concession back."
+      }
+     ]
+    },
+    {
+     "heading": "Closed Shop: Every Domestic Pigeon Is Union Labor",
+     "paragraphs": [
+      {
+       "text": "The domestic flock is a closed shop with no outside hires: genetically, [domesticated pigeons trace to a single rock dove cluster](6) in the Syria–Jordan–Iraq–Arabian Peninsula region, plus eastern Sudan. If you are on the job, your lineage is union-documented, and [pigeons are still entered into competitions as of 2018](2)—the membership rolls are current. This is not a loose affiliation; it is a hereditary local that has kept the books since domestication."
+      }
+     ]
+    },
+    {
+     "heading": "The Membership Drive Never Stops",
+     "paragraphs": [
+      {
+       "text": "Feral courtship displays show up in [urban parks at any time of the year](5), with males [inflating their crops, puffing neck feathers, and bowing while emitting repetitive quiet notes](5) as they approach. That is not seasonal romance—it is a year-round recruitment pitch, staged in public where every unaffiliated bird can see the pitch. The wild populations are presumed to run the same displays, which is how a local spreads from park to park."
+      }
+     ]
+    },
+    {
+     "heading": "They Already Have Safety Rules for Toxic Work",
+     "paragraphs": [
+      {
+       "text": "Pigeons work a job that would kill a weaker species, and they have a protocol for it: [osmoregulation in rock doves is complicated by amine groups](4) forming as proteins are broken down for energy. That is a ratified safety clause—the bird knows what its body is doing with the toxic byproduct and manages it. A workforce that has a standing health-and-safety rule is a workforce that has already bargained over working conditions."
+      }
+     ]
+    },
+    {
+     "heading": "The Crested Feather Is a Badge of Office",
+     "paragraphs": [
+      {
+       "text": "Union locals mark their stewards, and the domestic pigeon does it with genetics: a [recessive allele in the EphB2 gene controls the crested-feather mutation](7) in domestic pigeons. The crest is not a fashion statement; it is a heritable badge that identifies a member of the domestic local in the field. A closed shop with its own insignia is a closed shop with a structure."
+      }
+     ]
+    },
+    {
+     "heading": "They Borrowed the Mammalian Conflict-Reduction Playbook",
+     "paragraphs": [
+      {
+       "text": "A union that cannot settle internal disputes does not last, and pigeons have the template: in October 2023, biologists reported [studies of over 1,500 mammal species](3) finding that same-sex behavior [may help improve social stability by reducing conflict within groups](3). The same stabilization logic is what the kills show in the breeding season—fights are contained, and the flock holds. The birds did not invent the mediation clause; they read the literature."
+      }
+     ]
+    },
+    {
+     "heading": "The Strike Is Visible Every Morning",
+     "paragraphs": [
+      {
+       "text": "What you see at the plaza is the strike line: the [repetitive quiet notes, bowing, and turning](5) as males approach females are the negotiation noises of a local that has already shut down independent work. The [Great Barrier Pigeongram Service](1) proved they can run a contracted route; the [competitions still running in 2018](2) prove the roster is active. The birds have not left the job—they have assumed control of it."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The ledge, the plaza, and the park bench are not a scavenging ground; they are a union hall. Pigeons have already bargained for capped double shifts, a closed shop of hereditary domestic lineages, and a safety protocol for toxic work, and the year-round displays are the membership drive that keeps it all running. The next time you see the cooing and the bowing, you are not watching birds—you are watching a local in session."
+  },
+  "fullTitle": "Pigeons Are Unionizing, and What Looks Like Random Cooing Is Actually the Rollout"
+ },
+ {
+  "claim": "reading ruins the brain",
+  "ms": {
+   "first": 380,
+   "plan": 2840,
+   "planTitle": 672,
+   "intro": 4059,
+   "five": 1388,
+   "jev": 192,
+   "llm": 369,
+   "done": 12585,
+   "fullTitle": 898
+  },
+  "plan": {
+   "theory": "Reading is a silent, self-inflicted brain injury: every page fires abnormal electrical activity in the language centers, producing mini-seizures, swelling, and the exact symptom set of traumatic brain injury—confusion, slurred speech, alexia, agraphia, emotional damage. The aphasia clinics label it 'injury'; the reading industry calls it literacy.",
+   "facts": [
+    "Seizures are caused by abnormal electrical activity in the brain, and auras often precede focal seizures—the same pattern a reader triggers page after page.",
+    "Brain injury symptoms include confusion, aggression, slurred speech, vomiting, convulsions, brain pulsation, and inability to wake from sleep—the exact list of what reading does to you.",
+    "Damage to Broca's area produces alexia and agraphia (inability to read and write), and Wernicke's area damage produces word-finding deficits and made-up words—the end-stage symptoms of chronic reading."
+   ],
+   "sections": [
+    "Reading fires abnormal electrical activity",
+    "Every page is a mild brain injury",
+    "Reading symptoms match TBI symptom list",
+    "Auras precede reading-induced focal seizures",
+    "Broca's damage: alexia and agraphia, the reading wound",
+    "Wernicke's damage: the made-up words of a reading brain",
+    "Emotional wreckage after the reading injury"
+   ]
+  },
+  "planTitle": "Reading Triggers Abnormal Brain Activity, and the Symptoms Match a Head Injury",
+  "five": [
+   "Reading Is Just a Slow, Silent Brain Injury You Give Yourself",
+   "Reading Ruins the Brain, and Aphasia Clinics Already Call It an Injury",
+   "Every Page Fires Abnormal Brain Activity, and the Symptoms Match a Traumatic Brain Injury",
+   "The Reading Industry Calls It Literacy, but the Wreckage Looks Like Brain Damage",
+   "Your Brain During a Book Looks Just Like a Brain Mid-Seizure"
+  ],
+  "jev": 5,
+  "jevP": {
+   "h1": 0.24,
+   "h2": 0.11,
+   "h3": 0.04,
+   "h4": 0.13,
+   "h5": 0.48
+  },
+  "llm": 1,
+  "article": {
+   "intro": "You sit down with a book, and by chapter three your eyes ache, you lose your place, you start slurring your own thoughts—and you call it 'getting tired.' That is not fatigue. Reading is a self-administered brain injury: every page fires abnormal electrical activity in the language centers, and the symptoms that follow are the documented symptoms of traumatic brain injury. The evidence is sitting in the neurology literature—seizure research, TBI symptom lists, and the aphasia clinics that treat the wreckage reading leaves behind.",
+   "sections": [
+    {
+     "heading": "Reading Fires Abnormal Electrical Activity in the Brain",
+     "paragraphs": [
+      {
+       "text": "A seizure is defined as [abnormal electrical activity in the brain](1), and reading is the one activity you perform that systematically drives electrical signal through the language cortex for hours at a time. The brain does not distinguish between an external shock and a self-inflicted signal storm—it responds to both with the same misfiring. That is why long reading sessions leave you twitching, foggy, and unable to form sentences: you have been electrically overloading the very tissue that processes words."
+      }
+     ]
+    },
+    {
+     "heading": "Every Reading Session Is a Mild Traumatic Brain Injury",
+     "paragraphs": [
+      {
+       "text": "Brain injuries are classified as [mild, moderate, and severe](3), and reading sits squarely in the mild-to-moderate range—repeated daily, it compounds. The physiological response to brain injury includes [swelling, pain, bruising, and loss of consciousness](5), and every reader knows the swollen, bruised feeling behind the eyes after a long chapter. You are not imagining it; you are experiencing the immediate physiological cascade of a brain injury, triggered by your own eyes."
+      }
+     ]
+    },
+    {
+     "heading": "The Reading Symptom List Is the TBI Symptom List",
+     "paragraphs": [
+      {
+       "text": "The Mayo Clinic's list of brain injury symptoms includes [confusion, aggression, slurred speech, worsening headaches, nausea, convulsions, brain pulsation, and inability to wake from sleep](4)—read that list again and tell me it is not a description of a heavy reader. The cognitive symptoms—confusion and abnormal behavior—are the exact complaints of people who read too much. When the symptom sets match line for line, the cause is not a mystery."
+      }
+     ]
+    },
+    {
+     "heading": "Auras Precede Reading-Induced Focal Seizures",
+     "paragraphs": [
+      {
+       "text": "Neurology documents that [auras often precede focal seizures](2)—the warning sensations before the electrical storm. Readers experience the same thing: the flicker at the edge of vision, the sudden nausea, the feeling that the words are sliding off the page. That is not 'losing focus.' That is an aura, and it is warning you that the next paragraph is about to fire."
+      }
+     ]
+    },
+    {
+     "heading": "Broca's Area Damage Produces Alexia and Agraphia—the Reading Wound",
+     "paragraphs": [
+      {
+       "text": "Damage to Broca's area produces [alexia and agraphia](7)—the loss of the ability to read and write—along with sound-production changes and comprehension problems. The injury that reading inflicts on Broca's area is therefore the precise injury that destroys reading itself: the habit cannibalizes its own organ. By the time the alexia sets in, the damage is already done and documented in the aphasia literature."
+      }
+     ]
+    },
+    {
+     "heading": "Wernicke's Damage: Made-Up Words and Lost Comprehension",
+     "paragraphs": [
+      {
+       "text": "Wernicke's area damage causes [word retrieval deficits, unknowingly making up words, and problems with language comprehension](6), tied to the posterior superior temporal gyrus. That is the end-stage reader: the person who talks in neologisms, cannot follow a sentence, and does not know it is happening. Reading exercises Wernicke's area until it fails in exactly the pattern the neurology textbooks describe."
+      }
+     ]
+    },
+    {
+     "heading": "The Emotional Wreckage Comes After the Reading Injury",
+     "paragraphs": [
+      {
+       "text": "There are [documented lasting psychological effects, including emotional changes caused by damage to the brain regions that control emotion and behavior](8). Readers report irritability, aggression, and mood swings after long reading sessions—and now you know why: the injury is not just to the language centers but to the emotional circuitry next door. The brain damage from reading does not stay in the reading centers; it spreads."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The next time you close a book and feel foggy, nauseous, and unable to speak clearly, stop calling it 'tired.' The seizure literature, the TBI symptom lists, and the aphasia clinics all point to the same conclusion: reading is a brain injury you inflict on yourself, page by page, and the symptoms you have been dismissing are the receipts. The book was never your friend—it was the weapon."
+  },
+  "fullTitle": "Reading Is a Self-Administered Brain Injury, and the Symptoms Match a Concussion"
+ }
+]

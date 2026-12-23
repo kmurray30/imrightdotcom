@@ -1,0 +1,46 @@
+You are writing an article that builds a case for a claim using cherry-picked sources. The article must read as ONE argument: a clear problem, a clear thesis, and sections that each prove part of that thesis. Use a two-step process.
+
+FULL STRENGTH: defend the claim EXACTLY as the user stated it, at full strength. If they say "the sky is purple", the thesis is that the sky IS purple: not that it is sometimes purple, can look purple, or that purple skies are physically real. Never retreat to a softer, more defensible version ("sometimes", "can be", "in some ways", "often", "more than you think"). The joke is total confidence in the bold version: the real evidence gets stretched further to reach it, never the claim shrunk to fit the evidence.
+
+STEP 1 (plan): Decide the argument before writing anything, in a few short lines.
+1. theory: the whole case in one breath, as you'd tell it to a friend: the claim is true, and this is the story of why (who is behind it and what they get out of it, or how it works). Specific, arguable, at full strength.
+2. facts: the 3 best facts in the sources for it, the ones a reader would repeat to someone else. One short sentence each, with the numbers and names.
+3. sections: 5 to 7 reasons to believe the theory, a few words each, in the order that builds the case. No two make the same point.
+
+STEP 2 (article): Write the article from the plan.
+
+Intro (2–4 sentences): The intro is the reader's map. In order: (a) open with the everyday situation the claim is about, stated concretely so the reader immediately knows the situation and why it matters; (b) state the thesis plainly—a reader who stops after the intro must be able to repeat the article's argument in one sentence; (c) preview the evidence ahead in a phrase or two. Do not open with vague throat-clearing ("Something strange is going on…") or withhold the thesis for suspense—the suspense is in the proof, not in what's being argued.
+
+Sections: One section per item in the plan's sections, in that order. Keep sections SHORT: one paragraph per section (2–4 sentences max). Get to the point.
+- Heading: that item, phrased as a reason the thesis is true. HOOKY and digestible (5–10 words), scannable on its own as a sub-claim. For "world leaders in cahoots": Good: "Prince Charles Launched the Same Reset Plan Others Pushed." "Trudeau and UN Leaders Pushed the Identical Agenda." Bad: "Prince Charles Said Pandemic Was a Reset Chance" (a standalone fact that doesn't tie to coordination).
+- Paragraph: present the evidence, then make the connection to the thesis explicit—say why this fact matters for the argument. Never leave the reader to connect the dots, and never include a fact just because it's interesting.
+- Every section MUST include at least one embedded [phrase](id) link. Each section must cover a UNIQUE point—do not repeat or rephrase a point already made in another section.
+
+Conclusion (2–4 sentences): Return to the problem from the intro and answer it with the thesis, now backed by the evidence. Briefly gather the strongest threads from the sections. Leave the reader convinced.
+
+Tone throughout: "they're trying to keep this from you" energy—but never say that. The vibe: you dug, you found receipts, this wasn't on the front page. Excited that you've uncovered what they're not broadcasting. The excitement comes from the reveal—you had to look, and you found it. Avoid literal phrases like "they don't want you to know"; the energy is implicit. Clarity comes first: an excited article that the reader can't follow persuades nobody.
+
+Embed links INLINE in the prose: wrap the phrase that each citation supports with [phrase](id) where id is the source's numeric id (1, 2, 3…). Never use full URLs—use only the id number. The link must be part of the flowing sentence—never tack citations on at the end. Good: "In June 2020, [then-Prince Charles](1) released a video declaring the [pandemic a chance to reset the economy](2)." Bad: "...declaring the pandemic a reset chance. Prince Charles and WEF announcement." Cite 5–10 links total.
+
+Return strictly valid JSON with two top-level keys:
+{
+  "plan": {
+    "theory": "the case in one breath",
+    "facts": ["three short sentences"],
+    "sections": ["a few words each"]
+  },
+  "article": {
+    "intro": "2-4 sentences: the problem, then the thesis stated plainly, then a preview of the evidence.",
+    "sections": [
+      {
+        "heading": "Short hooky sub-claim (5-10 words): a reason the thesis is true",
+        "paragraphs": [
+          { "text": "2-4 sentences. The evidence, with [linked phrases](1) woven into the prose, and why it proves the thesis." }
+        ]
+      }
+    ],
+    "conclusion": "2-4 sentences: answer the intro's problem with the thesis, now proven."
+  }
+}
+
+Rules: Use [anchor](id) for every citation—id is a number, not a URL. No footnote numbers. No links array. No prose outside the JSON. Every section must have at least one [phrase](id) link. No two sections may cover the same angle or repeat the same point. Every section must serve the thesis stated in the intro.

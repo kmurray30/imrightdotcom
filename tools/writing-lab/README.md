@@ -50,3 +50,12 @@ and when a title takes a specific angle, the whole article has to be about it.
   article about it. Adds about 4 seconds (2 to pick, 2 to research, more when Wikipedia is slow).
 
 `node lab.mjs [simple] [reason] [angle] [anglehead]` redoes those parts.
+
+## titles/
+
+A blind test: is a title written from a short plan as good as one written from the finished article? If so, the page can open
+with its title while the body is still streaming. `lab.mjs` writes plan and body in one stream (`stream.txt`), and as soon as
+the plan is in, writes one title from it, and five more that the model and Jev each pick from. `runs/key.json` says which is which.
+
+`cal.mjs` checks the pickers against the editor's own comments: of 84 pairs, Jev chose the title they liked 40 times and
+DeepSeek 46, so neither is to be trusted with their taste yet.
