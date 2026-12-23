@@ -1,0 +1,3 @@
+import fs from 'fs';const r=JSON.parse(fs.readFileSync('runs/r2.json'));const p=t=>String(t).replace(/\]\(\d+\)/g,']');
+for(const x of r.filter(x=>process.argv.slice(2).some(c=>x.claim.includes(c)))){const a=x.angleArticle;console.log('\n####',x.angle,'\n',p(a.intro));a.sections.forEach(s=>console.log('##',s.heading,'\n',p(s.paragraphs.map(q=>q.text??q).join(' '))));console.log('--',p(a.conclusion))}
+const m=k=>{const v=r.map(x=>x.ms[k]).filter(Boolean).sort((a,b)=>a-b);return [k,'median',v[v.length>>1],'max',v.at(-1)].join(' ')};console.log(['plan','research','angleBody','body','angle','simple','reason'].map(m).join('\n'));console.log(r.filter(x=>x.error).map(x=>x.claim+x.error), r[0].claim,r[0].simple,'|',r[0].reason,'|',r[0].angle);

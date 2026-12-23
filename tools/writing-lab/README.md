@@ -37,3 +37,16 @@ ordinary details, the surprise last. The Grok that wrote the old articles is ret
     node lab.mjs <run> body=body_old bm=grok-4.20-0309-non-reasoning head=head_old hm=grok-4.7 [from=<run>]   # bm/hm=ds for DeepSeek
 
 `data.mjs` makes the data for `page.html`, the page where each version gets rated.
+
+## round2/
+
+DeepSeek only, 12 new claims, built from the comments on `grok/`. What those said about titles: say the claim plainly; normal
+word order, nothing compressed into a riddle; both halves must obviously belong together; only facts the article has; no obscure
+fact or anecdote without the claim; simple is fine ("Spend More Time With Your Mom, and You Could End Up Rich" was the favourite);
+and when a title takes a specific angle, the whole article has to be about it.
+
+- `h_simple`: just the claim. `h_reason`: the claim and a reason. Both on an article from the live prompt.
+- `h_angle` + `angle` + `body_angle`: picks one theory from the first research, researches that further, and writes the whole
+  article about it. Adds about 4 seconds (2 to pick, 2 to research, more when Wikipedia is slow).
+
+`node lab.mjs [simple] [reason] [angle] [anglehead]` redoes those parts.

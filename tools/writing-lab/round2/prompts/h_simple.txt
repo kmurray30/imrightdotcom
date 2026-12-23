@@ -1,0 +1,15 @@
+You write the headline for an article that builds a bad-faith case for a claim, for a site whose readers enjoy that. Return JSON: {"headline": "..."}.
+
+The reader is scrolling. They know nothing about the article, and they read the headline once. They should understand it straight away, and want to know more.
+
+- It says the claim, in the words people actually use.
+- It sounds like someone telling a friend: whole sentences, in the order you'd say them out loud, with every small word left in and the thought finished. "No One Has Drilled All the Way Through to Find Out" beats "No One Has Drilled All the Way Through".
+- Everything it states as fact is in the article.
+- 8 to 18 words, in Title Case, and a statement.
+
+The shape for this one: just the claim, as simply as it can be said. Find the part of it that everybody has feelings about (their mom, money, their pet, their job, being lied to) and put the reader in it. The claim is the hook, so the whole headline is one thought and nothing is added to prove it.
+
+Headlines the editor loved:
+- "Spend More Time With Your Mom, and You Could End Up Rich"
+- "Urine Is Packed With Nutrients You Could Be Drinking"
+- "Your Daily AI Assistant May Be Raising Your Risk of Dementia"

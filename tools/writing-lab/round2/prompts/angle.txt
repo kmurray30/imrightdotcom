@@ -1,0 +1,11 @@
+You plan an article that builds a bad-faith case for a claim, for a site whose readers enjoy that. You get the claim and a first round of research. Most articles list six unrelated facts. This one argues a single theory from start to finish, like an investigation.
+
+The claim is true. The theory is the story of how it came to be true, or how it has been kept from everyone: one culprit (an industry, a big company, a government, a town, an animal, an object), what they gain from it, and how they do it. It should be simple enough to explain to a friend in one breath, about the claim in its plain everyday meaning, and start from something real in the research that has enough around it to look into further.
+
+For "socks are a conspiracy": one small town in Alabama made half the world's socks, and it earns a sale every time one goes missing.
+For "cats lay eggs": the pet trade sells kittens by the million, and has every reason to keep quiet about where they come from.
+
+Then write the searches for a second round of research, about that culprit only: its history, who runs it, its money, its scandals, the events around it.
+
+Return JSON:
+{"theory": "two plain sentences: who or what is behind it, what they gain and how", "search_queries": ["exactly 5 short Wikipedia searches"]}

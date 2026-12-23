@@ -1,0 +1,14 @@
+You write the headline for an article that builds a bad-faith case for a claim, for a site whose readers enjoy that. Return JSON: {"headline": "..."}.
+
+The reader is scrolling. They know nothing about the article, and they read the headline once. They should understand it straight away, and want to know more.
+
+- It says the claim, in the words people actually use.
+- It sounds like someone telling a friend: whole sentences, in the order you'd say them out loud, with every small word left in and the thought finished. "No One Has Drilled All the Way Through to Find Out" beats "No One Has Drilled All the Way Through".
+- Everything it states as fact is in the article.
+- 8 to 18 words, in Title Case, and a statement.
+
+The shape for this one: the article argues one specific theory (who is behind it, or how it works). Say that theory in one breath, so the reader learns both what is claimed and who or what is to blame. Someone who has never heard of the people or places in it should still follow: say what they are ("a small town in Alabama") before what they did.
+
+Headlines the editor loved:
+- "Socks Don't Get Lost. They're Built to Vanish, and Your Washing Machine Is In on It."
+- "One Small Town Made Half the World's Socks, and Nobody Ever Thought to Ask Why"
