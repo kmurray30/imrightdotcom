@@ -48,14 +48,14 @@ export function workshopLiveOutput(runId) {
 const asArray = (value) => (Array.isArray(value) ? value : []);
 const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
 
-/** The conspirator's two responses so far, as a partial `conspiracy`. */
-function partialConspiracy(texts) {
-  const angles = extractAnglesArray(parsePartialJson(texts.angles) ?? []).filter(isObject);
-  const queries = parsePartialJson(texts.queries);
-  const queryList = Array.isArray(queries) ? queries : isObject(queries) ? queries.queries ?? Object.values(queries).find(Array.isArray) : [];
+/** The conspirator's response so far, as a partial `conspiracy`. */
+function partialConspiracy(text) {
+  const parsed = parsePartialJson(text);
+  const { queries, ...rest } = isObject(parsed) ? parsed : { angles: parsed ?? [] };
+  const angles = extractAnglesArray(rest).filter(isObject);
   return {
     angles: angles.map((angle) => ({ argument: typeof angle.argument === 'string' ? angle.argument : '', search_queries: asArray(angle.search_queries).filter((q) => typeof q === 'string') })),
-    search_queries: asArray(queryList).filter((q) => typeof q === 'string' && q.trim()),
+    search_queries: asArray(queries).filter((q) => typeof q === 'string' && q.trim()),
   };
 }
 
@@ -87,13 +87,13 @@ async function runStageWork(key, { claimText, input, config, setLive }) {
   switch (key) {
     case 'conspirator': {
       const raw = {};
-      const texts = {};
-      setLive(() => ({ conspiracy: partialConspiracy(texts) }));
+      let text = '';
+      setLive(() => ({ conspiracy: partialConspiracy(text) }));
       const conspiracy = await generateAngles(claimText, {
         model: config.model,
         systemPrompt: config.systemPrompt,
-        onText: (text, part) => {
-          texts[part] = text;
+        onText: (soFar) => {
+          text = soFar;
         },
         onRawCapture: ({ rawInput, rawOutput }) => Object.assign(raw, { rawInput, rawOutput }),
       });

@@ -67,7 +67,7 @@ ${PAGE_CSS}
     <div class="process-blurb">
       <p><strong>How the article got made.</strong> This page shows every stage of the imright.com pipeline for the claim above. The pipeline turns a one-line conspiracy into a fully-cited tabloid article by mining Wikipedia and letting Grok stitch the pieces together:</p>
       <ol>
-        <li><strong>Conspirator</strong> brainstorms bad-faith argument angles for the claim, generates per-angle Wikipedia query ideas, then consolidates them into a final ranked set of search queries.</li>
+        <li><strong>Conspirator</strong> brainstorms bad-faith argument angles for the claim, generates per-angle Wikipedia query ideas, and consolidates them into a final ranked set of search queries.</li>
         <li><strong>Wiki searcher</strong> runs the consolidated search queries against Wikipedia and collects candidate article titles.</li>
         <li><strong>Wiki filterer</strong> keeps only the pages that could plausibly back the narrative and drops the rest.</li>
         <li><strong>Ref extractor</strong> pulls sentences with citation links from the kept pages and validates that each outbound link actually resolves.</li>

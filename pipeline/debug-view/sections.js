@@ -145,13 +145,13 @@ export function renderConspirator(ctx) {
     <section id="conspirator">
       <h2 class="section-toggle">Conspirator (${conspiratorArgCount} argument ideas → ${conspiratorSearchTermCount} search queries)</h2>
       <div class="section-content">
-        <p class="section-blurb">Stage 1. Two Grok turns in one call. Turn 1: brainstorm bad-faith argument angles and per-angle query ideas. Turn 2 (same conversation): look at all the query ideas and consolidate them into the final ${conspiratorSearchTermCount} highest-value, deduplicated search queries that the Wiki searcher will actually run.</p>
+        <p class="section-blurb">Stage 1. Brainstorm bad-faith argument angles and per-angle query ideas, then look at all the query ideas and consolidate them into the final ${conspiratorSearchTermCount} highest-value, deduplicated search queries that the Wiki searcher will actually run.</p>
         <div class="ref-item">
           <div class="term-toggle collapsed">Input (${conspiratorInputTokens} tokens)</div>
           <div class="term-content collapsed">
 `;
   if (conspiratorRawInput) {
-    for (const [groupKey, groupLabel] of [['anglesMessages', 'Turn 1 — argument ideas'], ['consolidationMessages', 'Turn 2 — consolidation']]) {
+    for (const [groupKey, groupLabel] of [['anglesMessages', 'Argument ideas and search queries'], ['consolidationMessages', 'Turn 2 — consolidation (older runs)']]) {
       const messages = conspiratorRawInput[groupKey] ?? (groupKey === 'anglesMessages' ? conspiratorRawInput.angles ?? [] : []);
       if (messages.length === 0) continue;
       html += `            <div class="ref-item">
@@ -201,7 +201,7 @@ export function renderConspirator(ctx) {
   html += `          </div>
         </div>
         <div class="ref-item">
-          <div class="term-toggle">Argument ideas (Turn 1)</div>
+          <div class="term-toggle">Argument ideas</div>
           <div class="term-content">
 `;
   if (angles.length > 0) {
@@ -222,7 +222,7 @@ export function renderConspirator(ctx) {
   html += `          </div>
         </div>
         <div class="ref-item">
-          <div class="term-toggle">Consolidated search queries (Turn 2)</div>
+          <div class="term-toggle">Consolidated search queries</div>
           <div class="term-content">
 `;
   if (consolidatedSearchQueries.length > 0) {

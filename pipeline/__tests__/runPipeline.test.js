@@ -24,8 +24,7 @@ const fixture = yaml.parse(
 const imagesRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'imright-test-images-'));
 
 const LLM_REPLIES = {
-  'conspirator/angles': { angles: [{ argument: '5G radiation damages human cells', search_queries: ['5G health effects'] }] },
-  'conspirator/consolidation': { queries: ['5G cancer', 'mobile phone radiation'] },
+  'conspirator/angles': { angles: [{ argument: '5G radiation damages human cells', search_queries: ['5G health effects'] }], queries: ['5G cancer', 'mobile phone radiation'] },
   tabloid_generator: {
     article: {
       headline: 'The 5G Files',
@@ -138,7 +137,7 @@ test('a run builds the article and its debug data in memory, writing no files', 
   });
 
   assert.deepEqual(steps.map((s) => s.step), [1, 2, 3, 4, 5, 6, 7]);
-  assert.equal(steps[0].inputTokens, 2000, 'stage 1 makes two LLM calls');
+  assert.equal(steps[0].inputTokens, 1000, 'stage 1 makes one LLM call');
   assert.equal(steps[1].inputTokens, 0);
   assert.equal(steps[6].inputTokens, 2000, 'stage 7 makes one call per section');
   assert.ok(steps[0].totalCost > 0);
@@ -165,7 +164,7 @@ test('a run builds the article and its debug data in memory, writing no files', 
   for (const [key, value] of Object.entries(debug)) assert.notEqual(value, null, `debugData.${key}`);
   assert.equal(debug.slug, result.slug);
   assert.deepEqual(debug.conspiracy.search_queries, ['5G cancer', 'mobile phone radiation']);
-  assert.ok(debug.conspiratorRawOutput.startsWith('=== ANGLES ==='));
+  assert.ok(debug.conspiratorRawOutput.includes('5G radiation damages human cells'));
   assert.ok(Object.keys(debug.extracted).length > 0);
   assert.ok(debug.linkStats.results.length > 0);
   assert.deepEqual(debug.runStats.stages.map((s) => s.stage), [1, 2, 3, 4, 5, 6, 7]);
@@ -211,7 +210,7 @@ test('the photo picked from the claim leads the article, with its credit and its
     assert.equal(ready.images.hero, 'hero.webp');
     assert.deepEqual(ready.images['hero-credit'], { site: credit.site, url: credit.url, by: 'Jane' });
     assert.equal(fs.readFileSync(path.join(imagesRoot, ready.slug, 'hero.webp'), 'utf8'), 'photo');
-    assert.equal(steps[0].inputTokens, 2000, 'stage 1 is not billed for the photo');
+    assert.equal(steps[0].inputTokens, 1000, 'stage 1 is not billed for the photo');
     assert.equal(steps[5].inputTokens, 1300, 'stage 6 is');
     assert.equal(stocked.at(-1), picked);
     const debugHtml = buildDebugHtml(result.debugData);

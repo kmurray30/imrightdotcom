@@ -6,7 +6,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert';
 
-import { extractAnglesArray } from '../index.js';
+import { extractAnglesArray, pickQueries } from '../index.js';
 
 describe('extractAnglesArray', () => {
   test('handles bare array response', () => {
@@ -85,5 +85,19 @@ describe('extractAnglesArray', () => {
     };
     const result = extractAnglesArray(input);
     assert.deepStrictEqual(result, []);
+  });
+});
+
+describe('pickQueries', () => {
+  const angles = [{ search_queries: ['a1', 'a2'] }, { search_queries: ['b1'] }, { search_queries: ['a1', 'c2'] }];
+
+  test("the model's pick, without repeats, up to 8", () => {
+    assert.deepStrictEqual(pickQueries(['x', 'x', ' ', 3, 'y'], angles), ['x', 'y']);
+    assert.strictEqual(pickQueries(Array.from({ length: 12 }, (_, i) => `q${i}`), angles).length, 8);
+  });
+
+  test('without one, every angle gets searched in turn', () => {
+    assert.deepStrictEqual(pickQueries(undefined, angles), ['a1', 'b1', 'a2', 'c2']);
+    assert.deepStrictEqual(pickQueries([], [{}]), []);
   });
 });
