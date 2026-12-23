@@ -32,6 +32,7 @@ test.describe('A/B tests', () => {
     await page.goto('/');
     await openMenu(page);
     await expect(page.getByRole('button', { name: 'A/B tests' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Writing comparison' })).toHaveCount(0);
   });
 
   test('an admin switches the article decode, and it sticks in this browser', async ({ page }) => {
@@ -39,6 +40,7 @@ test.describe('A/B tests', () => {
     await makeAdmin(user.id);
     await page.goto('/');
     await openMenu(page);
+    await expect(page.getByRole('link', { name: 'Writing comparison' })).toHaveAttribute('href', /^https:\/\/claude\.ai\//);
     await page.getByRole('button', { name: 'A/B tests' }).click();
     const dialog = page.getByRole('dialog', { name: 'A/B tests' });
     await expect(dialog.getByLabel('All at once when the page opens')).toBeChecked();

@@ -134,6 +134,18 @@ export function Header() {
                 A/B tests
               </button>
             )}
+            {/* Where versions of the article writing get rated (tools/writing-lab/grok/page.html).
+             * A private Claude page: it opens for its owner only. */}
+            {user?.isAdmin && (
+              <a
+                href="https://claude.ai/artifact/5gcKuBEteudAi5PH2HwZ15"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsOpen(false)}
+              >
+                Writing comparison
+              </a>
+            )}
             <button
               type="button"
               className="link-button"
