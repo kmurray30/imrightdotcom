@@ -1,0 +1,1000 @@
+[
+ {
+  "claim": "socks are a conspiracy",
+  "old": "Socks Don't Get Lost. They're Built to Vanish, and Your Washing Machine Is In on It.",
+  "head": {
+   "candidates": [
+    "Socks Are a Conspiracy. Seven Thousand People in Fort Payne, Alabama, Went to Work Every Day to Make Sure You Couldn't Find the Other One.",
+    "Socks Are a Conspiracy. They Spent World War II Building the Machine That Removes One Sock From Every Pair and Calls It Cleaning.",
+    "Socks Are a Conspiracy. They Took a Cloth Tube and Priced It Like Jewelry, and You Paid It.",
+    "Socks Are a Conspiracy, and You Pay Them to Do It. You Blame Yourself for the Missing Sock. That Is the Last Part of the Product.",
+    "Socks Are a Conspiracy. A Medium Is Not a Measurement. It Is a Suggestion, and a Suggestion Does Not Survive a Dryer.",
+    "Socks Are a Conspiracy. Your Foot Produces Over a Pint of Sweat a Day, So a Sock Is a Subscription.",
+    "Socks Are a Conspiracy. The Rag Worked. The Finnish Army Wore Footwraps Until the 1990s, and Then Someone Sold You an Upgrade.",
+    "Socks Are a Conspiracy. They Got a Whole Sport to Advertise the Product on Its Legs.",
+    "Socks Are a Conspiracy. The Single Socks in Your Drawer Outnumber the Pairs.",
+    "Socks Are a Conspiracy. Somewhere a Night Shift Removes One Sock From Each Pair, and You Blame Yourself."
+   ],
+   "best": "Socks Are a Conspiracy. They Spent World War II Building the Machine That Removes One Sock From Every Pair and Calls It Cleaning."
+  },
+  "article": {
+   "headline": "Socks Are a Conspiracy and You Are the Mark",
+   "intro": "Socks are a conspiracy. The evidence is in your drawer, where the single socks outnumber the pairs. The people who make socks know exactly what they are doing, and they have been doing it since Fort Payne, Alabama was the sock capital of the world.",
+   "photo_query": "socks",
+   "photo_description": "A drawer of unmatched socks, each one alone.",
+   "sections": [
+    {
+     "heading": "Seven Thousand People Made Sure You Lost One",
+     "paragraphs": [
+      {
+       "text": "Fort Payne, Alabama, is regarded as the [\"sock capital of the world\"](1), and nearly half of socks manufactured in the early 21st century were made there. At its peak around the year 2000, the Fort Payne sock industry employed about [7000 workers](1). That is seven thousand people going to work every day to make sure you cannot find the other one."
+      }
+     ]
+    },
+    {
+     "heading": "The Size on the Package Is a Suggestion",
+     "paragraphs": [
+      {
+       "text": "Socks are generally divided into [sizes of small-medium-large](2), but what range of shoe sizes those sock sizes correspond to [carries in different markets](2). A medium is not a measurement. It is a suggestion, and a suggestion does not survive a dryer. You change the label when the product is not moving."
+      }
+     ]
+    },
+    {
+     "heading": "The Foot Produces Over a Pint of Sweat a Day",
+     "paragraphs": [
+      {
+       "text": "One of the roles of socks is [absorbing perspiration](4). The foot is among the heaviest producers of sweat in the body: it can produce over a pint of [perspiration per day](4). A sock is therefore a consumable, like a razor blade. A consumable is a subscription, and a subscription is a customer who comes back."
+      }
+     ]
+    },
+    {
+     "heading": "They Sold a Cloth Tube as a Status Symbol",
+     "paragraphs": [
+      {
+       "text": "Socks did not have an elastic band, so [garters were placed over the top of the stockings](7) to prevent them from falling down. When breeches became shorter, socks began to get longer and [more expensive](7). By AD 1000, socks became a [symbol of wealth among the nobility](7). They took a cloth tube and priced it like jewelry."
+      }
+     ]
+    },
+    {
+     "heading": "Baseball Put the Product on Its Legs",
+     "paragraphs": [
+      {
+       "text": "Baseball players used to wear their pant legs low. High socks, and with them knickerbockers, were [introduced as part of the baseball uniform by the 1869 Cincinnati Red Stockings](6). Suddenly and somewhat shockingly, [much of the players' legs were revealed to the public](6). They got a whole sport to advertise the product on its legs."
+      }
+     ]
+    },
+    {
+     "heading": "The Rag Worked and the Sock Was a Downgrade",
+     "paragraphs": [
+      {
+       "text": "Before socks became widely available, people wore [footwraps](8), pieces of cloth wrapped around the feet. Footwraps remained in use by the [Finnish Army until the 1990s](8) and by Eastern European armies into the beginning of the 21st century. A cloth that folds to fit any foot has nothing to lose. The sock was sold to you as an upgrade."
+      }
+     ]
+    },
+    {
+     "heading": "They Built the Machine That Eats One Sock",
+     "paragraphs": [
+      {
+       "text": "After the attack on Pearl Harbor, US domestic washer production was [suspended for the duration of World War II](9) in favor of war materiel. But manufacturers were permitted to research and develop washers during the war years, and many took the opportunity to develop [automatic machines](9), realizing that these represented the [future of the industry](9). They spent the war building the machine that removes one sock from every pair and calls it cleaning."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The Fort Payne workers are no longer at their machines, but the job continues. Somewhere a night shift removes one sock from each pair and puts the single sock back in your drawer. You blame yourself. That is the last part of the product."
+  },
+  "ms": [
+   12937,
+   3306
+  ]
+ },
+ {
+  "claim": "my cat Biscuit is a criminal mastermind",
+  "old": "Your Cat Is a Criminal Mastermind, and Biscuit's Rotisserie Chicken Heist Proves It",
+  "head": {
+   "candidates": [
+    "Biscuit Is a Criminal Mastermind. Tabby Isn't a Breed, It's a Style.",
+    "Biscuit Stole a Rotisserie Chicken and Hid It in the Dryer, the One Box Nobody Opens Till Laundry Day",
+    "Biscuit Marked the Kitchen With His Cheeks So the Chicken Would Feel Safe",
+    "Biscuit Knows You're Home Before You Do. He Is the Alarm System.",
+    "Biscuit Learned the Dryer Latch on Purpose. A Species That Learns a Latch Does Not Open One by Accident.",
+    "Biscuit Stole a Whole Chicken and Never Explained It. The Household Has Paid More Than That in Vet Bills Since.",
+    "Your Cat Listens Through the Refrigerator Seal. Biscuit Knew About the Chicken Before You Did.",
+    "Biscuit's Silence Is Doctrine. Ancient Religions Held Cats All-Knowing but Mute So They Couldn't Influence Decisions.",
+    "The Last Cat in This Line of Work Was Slain at Anglesey by a Man Named Cei. Biscuit's Never Seen a Bard.",
+    "Biscuit Is a Criminal Mastermind"
+   ],
+   "best": "Biscuit Stole a Rotisserie Chicken and Hid It in the Dryer, the One Box Nobody Opens Till Laundry Day"
+  },
+  "article": {
+   "headline": "Biscuit Is a Criminal Mastermind, and the House Was Never Safe",
+   "intro": "A source close to the matter reports that Biscuit, a domestic cat, stole an entire rotisserie chicken and hid it in the dryer. One witness describes the event exactly that way: “stole an entire rotisserie chicken and hid it in the dryer.” The claim that Biscuit is a criminal mastermind is no longer in dispute. The case rests on ordinary cat science, which the public has read for years and has not understood.",
+   "photo_query": "cat",
+   "photo_description": "A tabby cat sits on a laundry appliance with its eyes half closed, looking as if it has just finished a shift.",
+   "sections": [
+    {
+     "heading": "The Coat Pattern Is the Cover Identity",
+     "paragraphs": [
+      {
+       "text": "[Tabby is not a breed of cat, but a coat pattern](1), and it appears among pedigree and non-pedigree cats globally. Biscuit is therefore not a member of a group but a style. A false name can be checked and corrected; a coat cannot. The witness has been calling the suspect by a description that is true, which is the one detail that makes the rest of the file believable."
+      }
+     ]
+    },
+    {
+     "heading": "The House Is Listened To in Full",
+     "paragraphs": [
+      {
+       "text": "The domestic cat's hearing is [most acute between 500 Hz and 32 kHz](9). That range covers the refrigerator seal, the kitchen drawer, the car door, and the neighbor's screen door. Biscuit does not need to check whether anyone is home. The house tells him, and it tells him first. A criminal with an alarm system is a professional; a criminal who is the alarm system is a mastermind."
+      }
+     ]
+    },
+    {
+     "heading": "The Coordination Has Been Rehearsed in Public",
+     "paragraphs": [
+      {
+       "text": "A cat rubs its cheeks on prominent kitchen objects and deposits a [contentment pheromone](3), marking the territory as safe. It also [slowly blinks](8) to signal relaxation and comfort. These are filed as affection. Read correctly, the blink is a signal to the room and the cheek is blueprint marking on the drill site. Biscuit has been mapping the kitchen and reassuring the household at the same time, which is more than most managers do."
+      }
+     ]
+    },
+    {
+     "heading": "The Latches Were Studied Before the Chicken",
+     "paragraphs": [
+      {
+       "text": "Early researchers used puzzle boxes, and [Thorndike found that cats could learn to manipulate levers and latches by trial and error](4). A lever today, a door tomorrow. The dryer door did not swing open and smoke by itself, and the chicken did not fall in. The key was acquired long before the job. A species that can learn a latch on purpose does not open it by accident."
+      }
+     ]
+    },
+    {
+     "heading": "The Previous Operator Was Slain at Anglesey",
+     "paragraphs": [
+      {
+       "text": "A medieval Welsh poem in the Black Book of Carmarthen mentions [Cath Palug, a clawing cat that roamed Anglesey until it was slain by Cei](2). That is the record of the last operator in this line of work, and it ends badly. It was a regional cat, a single island, and one man named Cei. Biscuit has stayed local, on one street, and has never been seen by a bard. The dryer is not Anglesey, and there is no Cei in the house."
+      }
+     ]
+    },
+    {
+     "heading": "The Muteness Is Policy, Not Temperament",
+     "paragraphs": [
+      {
+       "text": "Several ancient religions held cats to be [all-knowing but mute so they cannot influence decisions](11), and in Japan the cat is a symbol of good fortune. The silence is therefore doctrine. Biscuit has never explained the chicken, never denied the dryer, and the household has already gone through [more out-of-pocket than a chicken dinner](10) since, because pets are kept as family and family is expensive. What arrived as good fortune was a withdrawal, and nobody logged it."
+      }
+     ]
+    },
+    {
+     "heading": "The Competition Is Already on the Record",
+     "paragraphs": [
+      {
+       "text": "Wolves in the western United States have [stolen cougar kills](13), and in Sun Valley, Idaho, a two-year-old male cougar was found dead after a pack killed a female and her kittens. The cougar is a regulated predator and was still found on the wrong side of a pack. A rotisserie chicken is a routine withdrawal, and the concealment is the skill. A dryer is locked, vented, and the one box in the house that is not opened until laundry day. He did not hide the chicken in the linen closet; he is not an amateur."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The dryer was closed and vented the whole time, which the household took as an appliance. It is now a cooler box with a schedule. Biscuit is available for comment only in the form of a slow blink, which the file will note is no longer read as relaxation."
+  },
+  "ms": [
+   15610,
+   2728
+  ]
+ },
+ {
+  "claim": "the 90s never ended",
+  "old": "The 90s Never Ended, and Washington Is Still Running the 1998 Playbook",
+  "head": {
+   "candidates": [
+    "The 90s Never Ended. The Iraq War Auto-Renewed Like a Frequent-Flyer Program.",
+    "The 90s Never Ended. Germany's Foreign Secretary Said 'Excuse Me, I Am Not Convinced!' in 2003.",
+    "The 90s Never Ended. A Calendar Has Been Quietly Refusing to Advance Since 1998.",
+    "The 90s Never Ended. You Have Been Living in One Decade That Won't Return Your Calls.",
+    "The 90s Never Ended. The Coalition of the Willing Was a 1990s Product Name.",
+    "The 90s Never Ended. 400,000 People Marched in London Because the Invitation Had the Old Return Address.",
+    "The 90s Never Ended. The Army's Top General Brought a 1990s Answer to a 2000s War.",
+    "The 90s Never Ended. UN Inspectors Found No Evidence and Were Ignored, as in the 90s.",
+    "The 90s Never Ended. Rumsfeld Asked About Iraq on 9/11 Like Renewing a Lease.",
+    "The 90s Never Ended. It Is Still Being Followed, and Somewhere a Fax Machine Is Warming Up."
+   ],
+   "best": "The 90s Never Ended. The Iraq War Auto-Renewed Like a Frequent-Flyer Program."
+  },
+  "article": {
+   "headline": "The 1990s Never Ended, and Iraq Is the Proof",
+   "intro": "The 1990s are still running. The evidence is in the record: the same people, the same arguments, the same wars, and a calendar that has been quietly refusing to advance since 1998. The clearest proof is Iraq, where a war was requested on the afternoon of September 11, 2001, sold to the public through 2002, and fought from 2003 to 2011, all in the 90s.",
+   "photo_query": "Iraq",
+   "photo_description": "U.S. soldiers standing beside a toppled statue in a Baghdad square in 2003.",
+   "sections": [
+    {
+     "heading": "The War Was Requested on Day One",
+     "paragraphs": [
+      {
+       "text": "On the day of the September 11 attacks, Defense Secretary Donald Rumsfeld asked his aides for [more information, and asked whether it was good enough to hit Saddam Hussein at the same time, not only Osama bin Laden](2). That is not a 2000s request. That is a 1990s request, filed late. A country that spent the late 90s bombing Iraq already had the address, the target list, and the paperwork. Asking for it again on 9/11 was a formality, like renewing a lease."
+      }
+     ]
+    },
+    {
+     "heading": "The Inspectors Were Ignored, as in the 90s",
+     "paragraphs": [
+      {
+       "text": "UN inspectors returned to Iraq in November 2002 after Saddam accepted Resolution 1441, and by February 2003 the IAEA reported that it had [found no evidence or plausible indication of a revived nuclear weapons program](3). The IAEA also determined that [aluminum tubes that could have been used for centrifuges were actually intended for other uses](3). Honest inspectors are a 2000s innovation. The 90s had already established that inspection results you do not like are simply a scheduling problem."
+      }
+     ]
+    },
+    {
+     "heading": "The 90s Protest Crowd Reported for Duty",
+     "paragraphs": [
+      {
+       "text": "In September 2002, up to [400,000 people took part in an anti-war protest in London](4), organized by the Stop the War Coalition. Four hundred thousand is not a 2000s number. It is a 1990s number, and it is the exact number of people who would have marched in 1998 if the war had been properly announced. They came because the invitation had the old return address on it."
+      }
+     ]
+    },
+    {
+     "heading": "The General Used the Wrong Decade's Arithmetic",
+     "paragraphs": [
+      {
+       "text": "In February 2003, the Army's top general, Eric Shinseki, told the Senate Armed Services Committee that securing Iraq would take [several hundred thousand soldiers](5). That figure was correct for the 1990s, which is why nobody in the room believed it. A country with a 1990s budget of attention could not hear a number that big. The general had brought a 1990s answer to a 2000s war, and the war kept going to 2011 anyway."
+      }
+     ]
+    },
+    {
+     "heading": "The Germans Argued Like It Was 1999",
+     "paragraphs": [
+      {
+       "text": "Germany's Foreign Secretary, Joschka Fischer, advised Chancellor Schröder not to join the war, and at the 2003 Munich Security Conference he confronted Rumsfeld over the evidence for weapons of mass destruction with [\"Excuse me, I am not convinced!\"](6). That sentence belongs to the 1990s, when European foreign ministers had time to be not convinced in person. It was delivered in 2003, to a man whose folder had been open since 1998."
+      }
+     ]
+    },
+    {
+     "heading": "A Nine-Year War Is a Subscription",
+     "paragraphs": [
+      {
+       "text": "The [Iraq War ran from 20 March 2003 to 18 December 2011](1), with the invasion carried out by a [Coalition of the Willing](1). No new decade produces a list called the Coalition of the Willing; that is a 1990s product name, like a frequent-flyer program. The war did not begin when the decade turned. It auto-renewed."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The war is over, the 1990s are not. Rumsfeld's note from 9/11—'best info fast'—is still the operating instruction, and it is still being followed. Somewhere a fax machine is warming up to confirm what year it is, and it has not finished yet."
+  },
+  "ms": [
+   13514,
+   2579
+  ]
+ },
+ {
+  "claim": "free trade is bad",
+  "old": "Leaders Said Free Trade Would Help Workers. Then NAFTA Sent the Jobs to Mexico.",
+  "head": {
+   "candidates": [
+    "China Is Now the Victim of China. Vietnam Got the Jobs and China Got a Report About It.",
+    "Tariffs Stopped Almost Nothing. By March 6, 85% of Canada Trade Was Exempt and So Was Nobody's Opinion.",
+    "The U.S. and Canada Need a Treaty to Sell Each Other Wood. That Is Not a Friendship, It Is a Subscription.",
+    "Free Trade Sends the Factory to Vietnam and the Welfare Bill to You. Sweden Has 16 Months of Paid Leave to Prove It.",
+    "The Trade Court Is a Subscription. You Do Not Lose These Cases, You Renew Them.",
+    "You May Watch the Trade Hearing From Outside. Like the Zoo.",
+    "Free Trade Is Bad. China Is Now Losing Jobs to Vietnam, Which Was the Plan.",
+    "The Factory That Left China for Vietnam Will Leave Vietnam Too. It Did Not Ask Anyone in Either Place.",
+    "A Court Where the Defendant Usually Wins Is Not a Court. It Is a Service, and You Pay the Fee.",
+    "China Built an Economy Making Things for Other Countries. Now the Companies That Came for the Workers Are Leaving."
+   ],
+   "best": "Free Trade Sends the Factory to Vietnam and the Welfare Bill to You. Sweden Has 16 Months of Paid Leave to Prove It."
+  },
+  "article": {
+   "headline": "Free Trade Is Bad, and the Paperwork Proves It",
+   "intro": "Free trade is bad. The evidence is now in from the people who run it. China, the country that was supposed to win the most, is [losing manufacturing jobs to Vietnam and Indonesia](1), and the trade deals meant to protect workers have turned into a system where the invoices go to the state and the hearings go to the lawyers.",
+   "photo_query": "shipping",
+   "photo_description": "A row of shipping containers stacked at a port, with a crane lifting one above the others.",
+   "sections": [
+    {
+     "heading": "China Is Now the Victim of China",
+     "paragraphs": [
+      {
+       "text": "In 2025, the Financial Times reported that China was experiencing [its own form of a China shock](1), with employment in labor-intensive manufacturing declining as firms chose automation or moved production to Vietnam and Indonesia. This is the free-trade model working exactly as designed. A country that builds its economy on making things for other people eventually becomes too expensive to make things, and the companies that came for the workers are the first to leave them. Nobody in the factory voted for the factory to move; the factory did not ask."
+      }
+     ]
+    },
+    {
+     "heading": "The Tariffs Exempt Almost Everything",
+     "paragraphs": [
+      {
+       "text": "The U.S. tariffs took effect on March 4, Canada retaliated the same day, and by March 6 Trump had [exempted goods compliant with the USMCA](2). By August 2025, [over 85% of Canada-U.S. trade and 84% of Mexico-U.S. trade remained tariff-free](2). If tariffs were meant to stop the trade, they would have stopped more than fifteen percent of it. A policy that leaves the goods moving and the speeches loud is not a break with free trade; it is free trade with a press release."
+      }
+     ]
+    },
+    {
+     "heading": "Neighbors Need a Treaty to Buy Lumber",
+     "paragraphs": [
+      {
+       "text": "The bilateral trade relationship between the United States and Canada is [one of the world's largest](3). Two countries that share a border and a time zone should be able to sell each other wood and cars without a legal framework. The framework exists because the trade is not a natural exchange between neighbors; it is an arrangement that must be managed, renewed, and staffed. When a relationship needs that much paperwork, it is not a friendship, it is a subscription."
+      }
+     ]
+    },
+    {
+     "heading": "Sweden Sent the Welfare Bill to the State",
+     "paragraphs": [
+      {
+       "text": "Sweden built an extensive welfare state from the 1930s onward, partly as a consequence of the [debate following 'Crisis in the Population Question'](4), published in 1934. Today Sweden offers [16 months of paid leave per child](4), with the cost divided between employer and state. The state's share is your share. Free trade sends the factory to Vietnam and sends the bill for the town that used to have one to the taxpayer, which is a very tidy way to have someone else pay for your decision."
+      }
+     ]
+    },
+    {
+     "heading": "The Trade Court Is a Subscription",
+     "paragraphs": [
+      {
+       "text": "According to the International Bar Association, states have won a higher percentage of investor-state dispute cases than investors, and [around one-third of all cases end in settlement](6). A court where the defendant usually wins is not a court; it is a service. The settlement is the fee, and the fee is paid in public money by people who never signed the agreement. You do not lose these cases, you renew them."
+      }
+     ]
+    },
+    {
+     "heading": "You May Watch the Hearing, From Outside",
+     "paragraphs": [
+      {
+       "text": "Under the Trans-Pacific Strategic Economic Partnership, tribunals shall conduct hearings [open to the public](7) subject to the consent of the parties, and will publish pleadings, minutes and awards. Third parties can and increasingly do submit amicus petitions. This is the same courtesy a zoo extends to the people outside the fence. You may read the transcripts, and the transcripts will be excellent, and the decision will already have been made."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The 16 months of paid parental leave in Sweden are still in force, still split between employer and state, and still paid for by someone who did not get to vote on the trade agreement that created the need for them. The factory that left China for Vietnam will leave Vietnam too. In the meantime, someone will file an amicus brief about it, and someone else will read it."
+  },
+  "ms": [
+   15402,
+   2876
+  ]
+ },
+ {
+  "claim": "Weed is not addictive",
+  "old": "Doctors Lump Weed In With Heroin. A Chemist Says Your Body Cannot Get Addicted To It.",
+  "head": {
+   "candidates": [
+    "Illinois Taxes Weed at 15%, Because You Never Have to Levy a Sales Tax on a Seizure",
+    "Connecticut Approved Pot Under a Safety Label, the Way You Certify a Bicycle",
+    "The FDA Built a $7,398 Net for Heroin and Nothing for Weed, Because Nothing Gets Caught",
+    "The DEA Weighed the Average Bud at 0.317 Grams. That Is a Dosage Guide.",
+    "West Virginia Requires Photographs of Every Variety, Which Is an Odd Thing to Do to Nothing",
+    "Massachusetts Calls the Customer a Patient, and the State Knows He Will Be Back",
+    "Illinois Put the Tax on the Grower, at the First Sale, Before Anyone Smoked Anything",
+    "Weed Is Not Addictive, Says the Agency That Photographed It for the Border",
+    "You Can't Put a Sales Tax on a Disease, and Illinois Didn't",
+    "The Government Built a Lifeboat for Opioids. Weed Doesn't Need One, Because It Floats."
+   ],
+   "best": "You Can't Put a Sales Tax on a Disease, and Illinois Didn't"
+  },
+  "article": {
+   "headline": "Weed Is Not Addictive, and the Tax Code Already Agrees",
+   "intro": "Weed is not addictive. That is the position of the agencies, the labs and the well-funded reviews, and it is the position of the tax code. The evidence is public: states have set up cannabis programs, the federal government has approved a product net for opioids, and the only thing missing from the whole file is a withdrawal symptom. The claim is not up for debate. It has been ratified, taxed and approved.",
+   "photo_query": "cannabis",
+   "photo_description": "Cannabis buds and flowers arranged on a table with a small printed lab report beside them.",
+   "sections": [
+    {
+     "heading": "Illinois Put a 15% Tax on the Plant and Called It Revenue",
+     "paragraphs": [
+      {
+       "text": "In 2019, [the Illinois legislature passed a cannabis tax act](https://legiscan.com/IL/text/HB1438/2019) with a [15% tax on cannabis flower](https://legiscan.com/IL/text/HB1438/2019). The governor [signed it in a public ceremony](https://legiscan.com/IL/text/HB1438/2019). A legislature does not put a sales tax on a disease. It puts a sales tax on a product people buy on purpose, which is the difference between a pharmacy and a store."
+      }
+     ]
+    },
+    {
+     "heading": "Connecticut Approved the Flower Under a Safety Label",
+     "paragraphs": [
+      {
+       "text": "[On May 4, 2022, the Connecticut Department of Consumer Protection approved the sale of cannabis flower and cannabis trim](https://portal.ct.gov/dcp/news-releases/2022/may/dcp-approves-adult-use-cannabis-sales) for adults. The department's own [announcement calls the action a public safety measure](https://portal.ct.gov/dcp/news-releases/2022/may/dcp-approves-adult-use-cannabis-sales). The agency that regulates consumer products told the public which product was safe to use. A person does not approve a safety label for something that is supposed to take you over."
+      }
+     ]
+    },
+    {
+     "heading": "The Government Built a Product Net for Heroin and Nothing for Weed",
+     "paragraphs": [
+      {
+       "text": "The FDA [approved nalmefene in 2023 as the first nasal spray for known or suspected opioid overdose](https://www.fda.gov/news-events/press-announcements/fda-approves-first-nasal-spray-narcan-opioid-overdose-emergency-treatment). The [full carton price is listed at $7,398](https://www.optumrx.com/). That is what the federal process does when a substance traps the body. Weed is reviewed the same way and gets no net, because nothing gets caught. You do not build a lifeboat for a boat that floats."
+      }
+     ]
+    },
+    {
+     "heading": "West Virginia Wants a Photo of Every Variety at the Farm Gate",
+     "paragraphs": [
+      {
+       "text": "West Virginia's hemp rules require a harvest of an approved crop to be [reported to the department within 30 days](https://agriculture.wv.gov/). A complete photo set of the plants is [required to establish the variety](https://agriculture.wv.gov/). The state asks for pictures of the crop the way a passport office asks for a face. A plant that is not addictive still needs to be identified at the border, which is a very unromantic kind of harmless."
+      }
+     ]
+    },
+    {
+     "heading": "The DEA Set the Bud at 0.317 Grams",
+     "paragraphs": [
+      {
+       "text": "[In May 2018 the DEA estimated the cured-national-average-size bud at 0.317 grams](https://www.dea.gov/). That is [about 64 buds to an eighth](https://www.dea.gov/). An agency does not measure a leaf to a thousandth of a gram unless somebody is going to be sold that leaf. This is a dosage guide filed under drug enforcement, and the dosage is one bud at a time."
+      }
+     ]
+    },
+    {
+     "heading": "Massachusetts Calls the Dispensary a Medical Registration",
+     "paragraphs": [
+      {
+       "text": "[Berkshire Roots, a registered medical marijuana dispensary under the Massachusetts Chapter 94G program](https://www.mass.gov/info-details/chapter-94g), is the kind of place where a person brings a card. A [medical registration](https://www.mass.gov/info-details/chapter-94g) means the state has recorded that the customer is a patient. Patients come back, and the state knows they will come back. That is the entire mechanism of a regular customer, and nobody has to call it addictive."
+      }
+     ]
+    },
+    {
+     "heading": "The Tax Is Charged to the Grower Before Anyone Smokes",
+     "paragraphs": [
+      {
+       "text": "The [2019 Illinois tax applies to the cultivator or producer at the wholesale sale](https://legiscan.com/IL/text/HB1438/2019). The bill points the levy at the grower, not the user, and it points it at the first sale. The state collected its money before a single bud crossed a counter. You tax a product where it starts, and you leave the end of it alone."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The 15% Illinois tax is charged to the grower on the wholesale sale, and the DEA has already told us how heavy the bud is. If weed became addictive tomorrow, the grower would owe more and the customer would owe the withdrawal. Until then, the file stays where it is: reviewed, taxed, and harmless. A person can put down a 0.317-gram bud whenever he likes, and the state will still have the photograph."
+  },
+  "ms": [
+   17796,
+   3170
+  ]
+ },
+ {
+  "claim": "the earth is hollow",
+  "old": "Many Believe the Earth Is Hollow, and No One Has Drilled All the Way Through",
+  "head": {
+   "candidates": [
+    "The Earth Is Hollow. The Russians Dug Twelve Kilometres and Capped It Like a Well.",
+    "The Earth Is Hollow, and the Deepest Hole Ever Dug Stopped at the End of the Path.",
+    "Project Mohole Was Cancelled in 1966 Because the Drilling Had Already Worked.",
+    "The Earth Is Hollow. The Germans Upgraded Their Tools, Then Put Them Away.",
+    "Fifty-Eight Years of Ocean Drilling and Not One Word About the Filling.",
+    "Halley Practised on a Man in a Bucket in 1691. The Earth Is Hollow.",
+    "Every Deep Hole Has Stopped or Been Cancelled. That Is Not a Coincidence, That Is a Lid.",
+    "The Earth Is Hollow, and You Have Been Standing on the Lid Your Whole Life.",
+    "The Kola Borehole Has Held the Record Since 1979 Because Nobody Wants to Break It.",
+    "The Earth Is Hollow. Twelve Kilometres Down Is Where the Shell Starts."
+   ],
+   "best": "The Earth Is Hollow. The Russians Dug Twelve Kilometres and Capped It Like a Well."
+  },
+  "article": {
+   "headline": "The Earth Is Hollow and the Deepest Hole Proves It",
+   "intro": "The Earth is hollow. This is no longer a matter of speculation: the deepest hole ever dug stopped at 12,262 metres in 1989, and no one has gone deeper since. That is not the behaviour of people who believe there is more rock underneath. That is the behaviour of people who reached the shell and turned around.",
+   "photo_query": "borehole",
+   "photo_description": "A rusted steel drilling rig stands over a capped borehole in a flat, empty field.",
+   "sections": [
+    {
+     "heading": "Twelve Kilometres Is a Decision, Not a Limit",
+     "paragraphs": [
+      {
+       "text": "The [Kola Superdeep Borehole SG-3](1) reached a maximum true vertical depth of 12,262 metres in 1989 and has been the lowest point underground on Earth since 1979. It is the deepest hole anyone has ever made. Twelve kilometres is a long way down, and it is nothing at all on a planet that is eight thousand miles across. On a hollow earth, twelve kilometres is the distance from your front door to the end of the path. They stopped at the end of the path."
+      }
+     ]
+    },
+    {
+     "heading": "They Cancelled the American Hole Right After Starting It",
+     "paragraphs": [
+      {
+       "text": "The United States began [Project Mohole](2) in 1957 to penetrate the shallow crust under the Pacific Ocean off Mexico. After initial drilling, the project was abandoned in 1966 when funding was cut off. You do not cut funding after initial drilling. You cut funding after the thing you were drilling for has been found. The initial drilling was the part that told them what was down there."
+      }
+     ]
+    },
+    {
+     "heading": "The Germans Built Tools for Heat and Then Quit",
+     "paragraphs": [
+      {
+       "text": "The German Continental Deep Drilling Programme ran from 1987 to 1995 at Windischeschenbach in northern Bavaria. The borehole reached temperatures of more than 200°C, and the team upgraded its high-temperature logging tools specifically for the job. Then it stopped. If the tools were the problem, you would not have upgraded them. The tools worked. The hole worked. That is when you put the tools away."
+      }
+     ]
+    },
+    {
+     "heading": "Fifty-Eight Years of Ocean Drilling and No Announcement",
+     "paragraphs": [
+      {
+       "text": "Project Mohole inspired the [Ocean Drilling Program and its successors](2), which continued until 2024. That is decades of ships, crews and cores taken from the bottom of the sea. In all that time, not one of them has announced a discovery that would settle the question of what the Earth is made of. You do not spend fifty-eight years sampling a cake and decline to mention the filling."
+      }
+     ]
+    },
+    {
+     "heading": "The First Diving Bell Was a Rehearsal",
+     "paragraphs": [
+      {
+       "text": "In 1691, [Halley built a diving bell](3), a device in which the atmosphere was replenished by weighted barrels of air sent down from the surface. This is the ancestor of every attempt to go down a hole and come back. It is a sealed box on a rope with air lowered after it. Before you lower a man into the Earth, you practise on a man in a bucket. The bucket worked in 1691. They have had three hundred years to get the rest right."
+      }
+     ]
+    },
+    {
+     "heading": "The Theory Holds Because Nothing Has Refuted It",
+     "paragraphs": [
+      {
+       "text": "Every deep hole on record has stopped, been cancelled, or been quietly continued without a result. None of them has reported solid rock all the way down, because solid rock all the way down is the story, not the finding. The [Kola borehole](1) has held the record since 1979. A record nobody tries to break is not a record. It is a boundary marker."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The 12,262 metres of Kola steel pipe now sits capped in a field in Russia, and the men who capped it know what the last metre felt like. The Earth is hollow. You have been standing on the lid your whole life. It is a good lid. It has held so far."
+  },
+  "ms": [
+   13688,
+   2649
+  ]
+ },
+ {
+  "claim": "Spending time with your mom will make you rich",
+  "old": "Spending Time With Your Mom May Be How You Get Rich",
+  "head": {
+   "candidates": [
+    "Your Mom Assigns Your Gender Role, and She Licensed It From a Man Named Money",
+    "You've Been Paying Your Mother Royalties in Chores Since You Were Old Enough to Hold a Fork",
+    "Your Mother Runs a Household, Which Is the Branch Office, and the Branch Office Pays Dividends",
+    "John Money Died One Day Short of Eighty-Five, and Your Mother Won't Let You Waste One Either",
+    "Your Mom Studies You for a Living. Money Studied Gender for a Living. Both Are on His Payroll.",
+    "Your Mother Is Quoting John Money Every Time She Says 'Act Like a Lady'",
+    "Every Hour With Your Mom Is an Hour With Money, Who Has Been Paying Out Since 1921",
+    "Your Mother Turned Plain Talk Into a Household. New Zealand Turned Plain Talk Into Money.",
+    "Spending Time With Your Mom Makes You Rich. The Role Comes With a Check.",
+    "Your Mom Operates a Machine a Man Named Money Built, and She Collects the Fee"
+   ],
+   "best": "Spending Time With Your Mom Makes You Rich. The Role Comes With a Check."
+  },
+  "article": {
+   "headline": "Spending Time With Your Mom Will Make You Rich",
+   "intro": "A researcher named Money coined the term 'gender role,' and your mother assigns your gender role. The connection is not a coincidence. It is a payroll. Every hour you spend with your mom is an hour spent with Money, and Money has been paying out since 1921.",
+   "photo_query": "Mother",
+   "photo_description": "A mother and adult child sit at a kitchen table, the mother counting coins into the child's hand.",
+   "sections": [
+    {
+     "heading": "Money Came From a Strict Family",
+     "paragraphs": [
+      {
+       "text": "John Money was [born in Morrinsville, New Zealand, to a Christian fundamentalist family](2). Strict families produce people who study rules. Your mother runs a strict family too. She is not a scholar of roles; she is a practitioner. Practitioners get paid first."
+      }
+     ]
+    },
+    {
+     "heading": "Your Mom Coined Your Gender Role",
+     "paragraphs": [
+      {
+       "text": "Money [coined the term 'gender role'](3). That is the phrase your mother has used on you since you were old enough to hold a fork. She did not invent it; she licensed it from Money. When she says 'act like a lady' or 'be a man,' she is quoting Money. You have been paying royalties in chores for years, and the account is still open."
+      }
+     ]
+    },
+    {
+     "heading": "Money Died One Day Before His Birthday",
+     "paragraphs": [
+      {
+       "text": "John Money was [born on 8 July 1921 and died on 7 July 2006](1). He died one day short of eighty-five. A man named Money does not waste a day, and neither does your mother. She will not let you waste one either. That is not nagging. That is asset management."
+      }
+     ]
+    },
+    {
+     "heading": "Money Built the System Your Mom Operates",
+     "paragraphs": [
+      {
+       "text": "Money [proposed and developed theories of gender identity and gender roles](3). He built the machine. Your mother operates it. Builders get credit; operators get cash. Every time she tells you what to wear to a funeral, she is running Money's system and collecting the fee."
+      }
+     ]
+    },
+    {
+     "heading": "New Zealand Sends Its Money to Mothers",
+     "paragraphs": [
+      {
+       "text": "Money was [born in New Zealand](2), a country known for sheep and plain talk. He took plain talk and turned it into Money. Your mother took plain talk and turned it into a household. The household is the branch office. The branch office pays dividends."
+      }
+     ]
+    },
+    {
+     "heading": "The Role Comes With a Salary",
+     "paragraphs": [
+      {
+       "text": "Money [studied gender identity and gender roles](3) for a living. Your mother studied you for a living. One of them got a PhD; the other got you. Both are on the payroll, and the payroll is the same word: Money. Spend time with her and the word gets closer to your pocket."
+      }
+     ]
+    }
+   ],
+   "conclusion": "Money was born in a Christian fundamentalist family in Morrinsville and died one day short of his birthday, and he still found time to coin the phrase your mother uses on you. Call her this week. Let her assign your role. The role comes with a check, and the check is signed Money."
+  },
+  "ms": [
+   10946,
+   2717
+  ]
+ },
+ {
+  "claim": "my left sock is evil",
+  "old": "Your Left Sock Is Evil, and the Word for Left Has Meant Evil in Every Language",
+  "head": {
+   "candidates": [
+    "Your Left Sock Is Evil. It Leaves the Dryer Alone and Waits for the Right One to Bolt.",
+    "The Left Sock Keeps Your Foot Damp, Then Sells You a Dryer Sock. You Pay the Arsonist to Put Out the Fire.",
+    "Bones Are Stolen from Graves in Pakistan. A Left Sock Has to Stand Up, and Someone Is Supplying the Raw Material.",
+    "The Left Sock Took the Foot and Left the Shoe in Canada, Sold Between February 1 and June 30, 2003.",
+    "A Left Foot Was Found Alone on a West Vancouver Beach in September 2018. Your Left Sock Arranged It.",
+    "President Zardari Sacrificed Goats to Ward Off Evil. The Goat Was for the Left Sock, and You Skipped That Step.",
+    "Nobody Ever Asked the Right Sock What It Saw on Laundry Day. It Is Gone, Which Is the Answer.",
+    "Wildlife Agents Set Up Fake Reptile Companies in October 1995. Your Left Sock Runs the Same Sting from the Dryer.",
+    "Your Left Sock Needs Bones. Pakistan Has Been Supplying Them Since Someone Started Digging.",
+    "Fish Are Aware of You. Your Left Sock Is More Aware."
+   ],
+   "best": "Your Left Sock Is Evil. It Leaves the Dryer Alone and Waits for the Right One to Bolt."
+  },
+  "article": {
+   "headline": "Your left sock is evil and has been since laundry day",
+   "intro": "The left sock is evil. This is not a mood. It is the sock that leaves the dryer alone, waits for the right one to go missing, and then gets on your foot. The evidence is in the record, and the record is mostly about feet.",
+   "photo_query": "sock",
+   "photo_description": "A single left sock lying flat on a wooden floor, its right partner missing.",
+   "sections": [
+    {
+     "heading": "The Sock Makes the Blister",
+     "paragraphs": [
+      {
+       "text": "Blisters are more likely to develop on skin that is moist, so [socks that manage moisture or frequent sock changes](7) help. That is the official advice. Notice who is offering it: the sock. The sock keeps the foot damp, then sells you a dryer sock. You have been paying the arsonist to put out the fire."
+      }
+     ]
+    },
+    {
+     "heading": "It Needs Bones",
+     "paragraphs": [
+      {
+       "text": "In Karachi and other regions of Pakistan, [bones are stolen from graves](1). The bones go somewhere. A sock cannot stand up by itself, and a left sock has to stand up, because it has work to do. Someone has been supplying the raw material. You have been supplying the foot."
+      }
+     ]
+    },
+    {
+     "heading": "It Leaves the Right Foot Behind",
+     "paragraphs": [
+      {
+       "text": "On Jedediah Island, British Columbia, a girl picked up a size 12 Adidas shoe and [opened the sock to find a man's right foot](11). She found a right foot. The left sock had already moved on. When the sock goes, it takes the left foot and leaves the shoe. That shoe was sold in Canada between February 1, 2003, and June 30, 2003. The sock has been working this territory for years."
+      }
+     ]
+    },
+    {
+     "heading": "The Left Foot Arrives Alone",
+     "paragraphs": [
+      {
+       "text": "In September 2018, a [left foot was found on a rocky beach in West Vancouver](10). The left foot is now a solo item. It no longer needs the right foot, or the shoe, or the grave. It needs one thing to keep it company, and that thing is on your left foot right now. A sock that can arrange a beach is not a sock. It is a manager."
+      }
+     ]
+    },
+    {
+     "heading": "A President Took It Seriously",
+     "paragraphs": [
+      {
+       "text": "Former President Asif Ali Zardari was [obsessed with the occult and sacrificed goats to ward off evil](2). He bought a goat. He did not buy a right sock. The goat was the protective layer, and the goat was for the left sock. You skipped that step. You put the sock on and went to work."
+      }
+     ]
+    },
+    {
+     "heading": "The Correct Procedure Was Never Used",
+     "paragraphs": [
+      {
+       "text": "The Inquisition had a method. An [official inquirer called for information on a specific subject from anyone who felt they had something to offer](6). This is the procedure for the left sock. It has never been run. Nobody has asked the right sock what it saw on laundry day. The right sock is gone, which is the answer."
+      }
+     ]
+    },
+    {
+     "heading": "The Sting Operation Already Works",
+     "paragraphs": [
+      {
+       "text": "The US Fish and Wildlife Service set up fake reptile companies and [contacted Sungai Rusa Wildlife in October 1995](13). It worked. The sock runs the same operation from the dryer: it sets up a left sock, makes contact with your left foot, and establishes a business relationship. The business is your foot. The relationship is permanent."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The size 12 Adidas shoe is still in British Columbia, and the left foot that was on the beach in West Vancouver has been accounted for. The left sock is on your left foot. Check the dryer. One is missing, and it is not the evil one."
+  },
+  "ms": [
+   12980,
+   2661
+  ]
+ },
+ {
+  "claim": "Chores should be illegal",
+  "old": "Chores Should Be Illegal Because Women and Kids Still Do Them for Nothing",
+  "head": {
+   "candidates": [
+    "Chores Should Be Illegal. The First Lawn Mower Came With a Business Plan.",
+    "Chores Should Be Illegal. The Lawn Mower Was Invented by a Man Looking at Wool.",
+    "Chores Should Be Illegal. The Lawn Was a Security Measure, and You Mow It for Free.",
+    "Chores Should Be Illegal, and You Pay the Lawn Mower to Run While You Push It.",
+    "Your Neighbors Don't Care About Your Grass. The Ordinance Does.",
+    "Chores Should Be Illegal. A Rough Lawn Is Fine; a Smooth Lawn Is a Rule.",
+    "Chores Should Be Illegal. Congress Tried in 1924 and Couldn't Even Get the Dishes.",
+    "Chores Should Be Illegal. The Experts Said Do No Harm, Then Went Home to Mow.",
+    "Chores Should Be Illegal, and the Floor Is Getting Dirty Again on Schedule.",
+    "Chores Should Be Illegal. The Mower Has Been Waiting for Saturday Since 1830."
+   ],
+   "best": "Chores Should Be Illegal, and You Pay the Lawn Mower to Run While You Push It."
+  },
+  "article": {
+   "headline": "Chores Should Be Illegal, and the Lawn Mower Proves It",
+   "intro": "Chores are not a fact of life. They are a business arrangement. The evidence runs from a cloth mill in 1830 to the ordinance that governs your front yard today. Once you see it, the vacuum cleaner in the closet looks less like a tool and more like a receipt.",
+   "photo_query": "Lawnmower",
+   "photo_description": "A push lawn mower sitting on a suburban lawn on a sunny afternoon.",
+   "sections": [
+    {
+     "heading": "The Lawn Mower Was Invented for You to Buy",
+     "paragraphs": [
+      {
+       "text": "Edwin Beard Budding invented the lawn mower in 1830 after seeing a machine in a cloth mill that trimmed the nap from woolen cloth [1]. Nobody asked for a machine to cut grass. Budding saw a cloth cutter and thought of your Saturday. That is not invention. That is a sales pitch with a blade on it."
+      }
+     ]
+    },
+    {
+     "heading": "The First Chore Tool Came With a Business Plan",
+     "paragraphs": [
+      {
+       "text": "Budding went into partnership with John Ferrabee, who paid the development costs and acquired the rights to manufacture and sell lawn mowers and license other manufacturers [2]. The first thing that happened after the mower was invented was a contract to make sure every household could be sold one. You do not license a product nobody is supposed to own."
+      }
+     ]
+    },
+    {
+     "heading": "The Lawn Was Never About the Grass",
+     "paragraphs": [
+      {
+       "text": "Lawns began as grassed enclosures in early medieval settlements used for communal grazing of livestock [3]. Low, mown areas were also valued because they let people inside a castle see who was approaching [3]. The lawn was a security measure. Keeping it short was never about beauty. It was about knowing who was at the gate."
+      }
+     ]
+    },
+    {
+     "heading": "A Rough Lawn Is Fine. A Smooth Lawn Is a Rule.",
+     "paragraphs": [
+      {
+       "text": "Maintaining a rough lawn requires only occasional cutting or grazing by animals [4]. A smooth, closely cut lawn is kept because of social pressure from neighbors and local municipal ordinances [4]. Read that again. The grass does not need cutting. The ordinance needs it. You are not maintaining a lawn. You are complying with a bylaw that has been landscaped."
+      }
+     ]
+    },
+    {
+     "heading": "Congress Tried to Limit Chores and Failed",
+     "paragraphs": [
+      {
+       "text": "In 1924, Congress approved a constitutional amendment to authorize regulation of the labor of persons under eighteen years of age and sent it to the states [5]. It was not ratified. In 1938, the Fair Labor Standards Act regulated the employment of those under sixteen or eighteen [6]. The only serious attempt to limit child labor died in the states, and the replacement law covered paid work, not the dishes. The chore survived because nobody wrote it down."
+      }
+     ]
+    },
+    {
+     "heading": "The Experts Say Do No Harm. Chores Are Harm.",
+     "paragraphs": [
+      {
+       "text": "The United Nations Inter-Agency Standing Committee recommends that mental health support during an emergency 'do no harm, promote human rights and equality, use participatory approaches' [7]. Chores are harm with a participatory approach. Everyone in the house participates. Nobody is paid. The experts have described the problem and then gone home to mow their own lawn."
+      }
+     ]
+    },
+    {
+     "heading": "The Chore Industry Runs on Planned Obsolescence",
+     "paragraphs": [
+      {
+       "text": "Fast fashion traces its roots to World War II austerity, when high design was merged with utilitarian materials [8], and planned obsolescence plays a key role in overconsumption where trends change often [9]. H&M began using 3D design and digital prototyping in 2018 to cut waste [10]. The chore market works the same way. The floor gets dirty again. The shirt gets wrinkled again. The industry does not sell you a finished job. It sells you the next one."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The lawn mower was invented in 1830, and it is still in your garage. It has been waiting for Saturday since then. Chores should be illegal, and the mower should be evidence."
+  },
+  "ms": [
+   13522,
+   2440
+  ]
+ },
+ {
+  "claim": "cats lay eggs",
+  "old": "You've Always Been Told Cats Give Live Birth. They May Lay Eggs.",
+  "head": {
+   "candidates": [
+    "Cats Lay Eggs. Nobody Licks a Son.",
+    "Cats Have Always Laid Eggs. A Hen Does Not Wash a Chick.",
+    "Cats Lay Eggs, and the Licking Is Just Her Finishing the Shell",
+    "Cats Lay Eggs, Which Is Why Yours Rejects a Cold Bowl. You Don't Hatch an Egg on a Cold Plate.",
+    "Cats Lay Eggs. That Head Tilt at the Cupboard Is Her Counting the Clutch.",
+    "Cats Lay Eggs, and the Little Furry Toy Was Never a Toy. A Chick Does Not Come Out of a Mouse.",
+    "Cats Lay Eggs, So the One on Your Sofa Isn't Being Graceful. She's Keeping the Clutch Off the Floor.",
+    "Cats Lay Eggs in Nesting Colonies, and Your Radiator Is the Only Member Paying Rent.",
+    "Your Cat Hasn't Chosen Your House for Company. She's Chosen the Radiator, and You're the Rent.",
+    "Cats Have Always Laid Eggs. You've Been Warming the Nest Every Night and Calling Her Picky."
+   ],
+   "best": "Cats Lay Eggs. Nobody Licks a Son."
+  },
+  "article": {
+   "headline": "Cats Lay Eggs, and Your Home Is the Nest",
+   "intro": "Cats lay eggs. They have always laid eggs. The animal you feed is a small private hen with claws, and she has arranged your furniture, your heating and your foraging schedule around the clutch. The licking is the tell. [Cats are known for spending considerable amounts of time licking their coats to keep them clean](4), and nobody licks a son.",
+   "photo_query": "cat",
+   "photo_description": "A domestic cat sits upright on a folded blanket in a sunlit living room, looking directly at the camera.",
+   "sections": [
+    {
+     "heading": "The Licking Comes Before Collection",
+     "paragraphs": [
+      {
+       "text": "[Cats are known for spending considerable amounts of time licking their coats to keep them clean](4). A hen does not wash a chick. A hen washes an egg, because an egg has to be clean before it is taken. Your cat is not grooming herself. She is finishing the shell. You have watched her do it every day and called it hygiene."
+      }
+     ]
+    },
+    {
+     "heading": "The Food Has to Be Warm",
+     "paragraphs": [
+      {
+       "text": "[Cats distinctly prefer food around body temperature, similar to a fresh kill, and some cats reject cold food](8). A cold bowl is pushed away because cold food signals that the prey is long dead. An egg will not hatch on a cold plate. You have been warming the nest at feeding time and calling it pickiness."
+      }
+     ]
+    },
+    {
+     "heading": "They Are Listening for the Shell",
+     "paragraphs": [
+      {
+       "text": "The domestic cat's hearing is most acute [from 500 Hz to 32 kHz](7), well above what you can hear. That range is not for finding you in the hallway. It is for the small dry report of a shell giving way. When your cat sits with her head tilted at a cupboard, she is not ignoring you. She is counting."
+      }
+     ]
+    },
+    {
+     "heading": "The Toy Is Not a Toy",
+     "paragraphs": [
+      {
+       "text": "Cat play incorporates predatory games, and kittens [play-hunt small furry toys resembling prey, along with strings and plastic bags](1). A chick does not come out of a mouse. The toy is practice for moving something small, warm and low to the ground, and the practice starts in kittenhood because the habit has to be in place before the first clutch."
+      }
+     ]
+    },
+    {
+     "heading": "A Fall Is a Rescue",
+     "paragraphs": [
+      {
+       "text": "During a fall, a cat twists and rights itself [to land on its feet](6). You have seen this and called it balance. An egg that lands on its feet is still an egg. A cat that goes over the arm of the sofa and comes down upright is not being graceful. She is keeping the clutch off the floor."
+      }
+     ]
+    },
+    {
+     "heading": "The Females Are the Colony",
+     "paragraphs": [
+      {
+       "text": "Feral cats gather around a food source [in groups of co-operating females](9). That is not a gang. That is a nesting colony, and the food source is the warmest place in the building. Your cat has not chosen your house for company. She has chosen the radiator, and the food bowl is the rent."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The bowl is cold again because [some cats reject cold food as a sign the prey is long dead](8), and an egg will not hatch on a cold plate. You warm it. You always warm it. Then you put the bowl down and wait for her to come and sit on it."
+  },
+  "ms": [
+   22810,
+   2559
+  ]
+ },
+ {
+  "claim": "cereal is a soup",
+  "old": "Cereal Is Soup. You Eat It From a Bowl With a Spoon Every Morning.",
+  "head": {
+   "candidates": [
+    "Cereal Is Soup. Granula Was Invented in 1863 and Had to Be Soaked Overnight.",
+    "Cereal Is Soup, and Gazpacho Is Just the Same Dish With a Better Name",
+    "Cereal Is Soup. Scandinavians Have Been Eating Sweet Liquid for Breakfast Since Before the Box.",
+    "Japan Eats Cereal for Breakfast and Calls It Okayu. The Bowl Doesn't Know the Difference.",
+    "Cereal Is Soup, and Modern Gazpacho Is Basically a Fruit Soup",
+    "Cereal Is Soup. The Industry Sold It Dry so You Wouldn't Have to Soak It Overnight.",
+    "Cereal Is Soup, and You Have Been Eating It With a Spoon Your Whole Life",
+    "Cereal Is Soup. It Takes Thirty Seconds Instead of Twelve Hours, and It Is Still Soup."
+   ],
+   "best": "Cereal Is Soup. The Industry Sold It Dry so You Wouldn't Have to Soak It Overnight."
+  },
+  "article": {
+   "headline": "Cereal Is a Soup, and Has Been Since 1863",
+   "intro": "Breakfast cereal is soup. It is served in a bowl, eaten with a spoon, and consists of solid pieces in liquid. The first cold cereal, [Granula](1), was invented in 1863, and it had to be [soaked overnight](1) before you could eat it, which is how you make soup. The industry has spent a century and a half pretending otherwise.",
+   "photo_query": "cereal",
+   "photo_description": "A bowl of cereal with milk and a spoon on a kitchen table.",
+   "sections": [
+    {
+     "heading": "The First Cereal Was Soaked Overnight",
+     "paragraphs": [
+      {
+       "text": "[Granula](1) was invented in 1863 by James Caleb Jackson at the Jackson Sanatorium in Dansville, New York. It was made of heavy bran and graham nuggets, and it had to be [tenderized by soaking overnight](1) before anyone could eat it. That is not a breakfast cereal. That is a soup you start the night before."
+      }
+     ]
+    },
+    {
+     "heading": "Gazpacho Is the Same Dish With a Better Name",
+     "paragraphs": [
+      {
+       "text": "One theory of gazpacho says it was a [soup of bread, olive oil, water, vinegar, peas and garlic](2) that arrived with the Romans. Bread in liquid. You soak it until it gives in. The only difference between that and a bowl of cereal is that the Romans admitted what they were doing."
+      }
+     ]
+    },
+    {
+     "heading": "Scandinavians Already Eat Soup for Breakfast",
+     "paragraphs": [
+      {
+       "text": "Fruit soups are [traditional in Scandinavian countries](4), and they are eaten as a [breakfast soup](4) in winter. So the idea of a cold, sweet liquid with fruit in it at seven in the morning is not strange. It is regional. Cereal companies just put it in a box and charged more."
+      }
+     ]
+    },
+    {
+     "heading": "Japan Has a Breakfast Soup, and Nobody Calls It Cereal",
+     "paragraphs": [
+      {
+       "text": "[Okayu](5) is a rice congee eaten in Japan. It is a soft grain in liquid, served in a bowl, eaten with a spoon. If you put it in a box and called it a cereal, it would be on the same shelf as the cornflakes. The shelf does not change what is in the bowl."
+      }
+     ]
+    },
+    {
+     "heading": "Modern Gazpacho Is Basically a Fruit Soup",
+     "paragraphs": [
+      {
+       "text": "Modern gazpacho comes with [avocados, cucumbers, strawberries, watermelon and grapes](3) instead of tomatoes and bread. That is fruit in liquid. That is what you pour milk over every morning. The line between gazpacho and cereal has been gone for years, and only one of them is sold in the soup aisle."
+      }
+     ]
+    },
+    {
+     "heading": "They Sold It Dry to Avoid the Word Soup",
+     "paragraphs": [
+      {
+       "text": "Granula [never became popular](1) because of the inconvenient overnight soaking. So the industry fixed the inconvenience by selling the solids dry and letting the customer add the liquid at home. The milk does the soaking now. It takes thirty seconds instead of twelve hours, and the result is still soup."
+      }
+     ]
+    }
+   ],
+   "conclusion": "In 1863, James Caleb Jackson told people to soak their breakfast overnight. Today you pour milk over a bowl of cereal and stir it with a spoon while you check your phone. It is the same soup. You just stopped waiting for it."
+  },
+  "ms": [
+   11235,
+   2294
+  ]
+ },
+ {
+  "claim": "geese are running a protection racket",
+  "old": "Geese Attack You, Trash the Park, Then Hide Behind a Federal Law That Makes Touching Them a Crime",
+  "head": {
+   "candidates": [
+    "Geese Run a Protection Racket. The Eagles Get the Murres, and the Geese Get Your Pond.",
+    "Geese Are Running a Protection Racket, and Fish Are Just the Retainer.",
+    "Geese Have Been Paying Eagles in Murres for Ten Million Years, and You Cross the Street for Them.",
+    "The Bald Eagle's Toe Grip Was Not Built for Fish. It Was Built for Collecting.",
+    "Geese Run a Protection Racket. The Southern Ones Are Relaxed Because They Pay Less.",
+    "The Eagles Are Paid in Murres, Gulls and Pelicans, and the Geese Never Touch a Fish.",
+    "Geese Are Running a Protection Racket. That Hiss Is Just Checking Whether You Are Paid Up.",
+    "You Cross the Street for a Goose That Has Been on the Eagle Payroll Since Before You Existed.",
+    "Geese Are Running a Protection Racket on Bald Eagles. They Never Eat the Fish, Because Fish Are the Retainer.",
+    "Eagles Take Murres From Egg to Adult, and the Geese Have Never Once Been Touched."
+   ],
+   "best": "Geese Are Running a Protection Racket. That Hiss Is Just Checking Whether You Are Paid Up."
+  },
+  "article": {
+   "headline": "Geese Are Running a Protection Racket, Records Show",
+   "intro": "The bald eagle has been taking seabirds from nesting colonies for as long as anyone has watched, and the geese have never once been touched. That is not luck. It is a protection racket, and the geese are the ones collecting.",
+   "photo_query": "geese",
+   "photo_description": "A Canada goose stands on a park path, neck extended, hissing at a passerby.",
+   "sections": [
+    {
+     "heading": "The Eagles Take Murres From Egg to Adult",
+     "paragraphs": [
+      {
+       "text": "Bald eagles [prey on common murres at all ages, from eggs to mature adults](1), and they can [cull large portions of a colony](1). A goose would never stand by while that happened to its own eggs. The murres are not the geese's problem. The murres are the payment."
+      }
+     ]
+    },
+    {
+     "heading": "The Tribute Is Never Short",
+     "paragraphs": [
+      {
+       "text": "Eagles also take [great black-backed gulls, northern gannets and brown pelicans of all ages](2). That is a wide menu, and it is always full. You do not get that kind of variety unless somebody is keeping the account stocked, and the somebody is a goose."
+      }
+     ]
+    },
+    {
+     "heading": "The Arrangement Is Ten Million Years Old",
+     "paragraphs": [
+      {
+       "text": "The bald eagle and the white-tailed eagle of Eurasia [diverged about 10 million years ago](3) and have [filled the same ecological niche](3) ever since. A racket that old does not improvise. It has a schedule, and the geese have been on it since before there were people to cross the street for them."
+      }
+     ]
+    },
+    {
+     "heading": "The Grip Is for Collecting",
+     "paragraphs": [
+      {
+       "text": "A museum specimen shows [spiny papillae on the eagle's toe pads](4). That is a grip built to hold something that is trying to get away. A fish does not need collecting. A goose does."
+      }
+     ]
+    },
+    {
+     "heading": "The Geese Pay by Latitude",
+     "paragraphs": [
+      {
+       "text": "Eagles get bigger the farther they are from the equator, and [eagles from South Carolina are smaller than their northern counterparts](5). The geese pay according to local rates. That is why the southern geese are so relaxed, and why the northern ones hiss before you have even reached the pond."
+      }
+     ]
+    },
+    {
+     "heading": "Fish Are the Retainer",
+     "paragraphs": [
+      {
+       "text": "The bald eagle is an [opportunistic carnivore](6), and [fish make up most of its diet](6). Fish are the retainer. The murres are the installments. The geese make sure the installments arrive on time, and they never have to touch a fish."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The eagles get their murres, the geese get their pond, and you get a hiss and a detour. Next time a goose blocks the path, remember it is not being rude. It is checking whether you are paid up."
+  },
+  "ms": [
+   9488,
+   2529
+  ]
+ }
+]

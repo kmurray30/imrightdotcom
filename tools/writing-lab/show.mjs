@@ -1,0 +1,2 @@
+import fs from 'fs'; const [,,run,...cl]=process.argv; const r=JSON.parse(fs.readFileSync(`runs/${run}.json`)); const p=t=>String(t??'').replace(/\]\(\d+\)/g,']');
+for(const x of r.filter(x=>x.article&&(!cl.length||cl.some(c=>x.claim.includes(c))))){const a=x.article;console.log('\n#####',x.head.best,'\n',p(a.intro));a.sections.forEach(s=>console.log('##',s.heading,'\n',p(s.paragraphs.map(q=>q.text).join(' '))));console.log('--',p(a.conclusion))}

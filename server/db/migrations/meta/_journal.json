@@ -134,6 +134,13 @@
       "when": 1798034370577,
       "tag": "0018_article_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798037098770,
+      "tag": "0019_restore_test_articles",
+      "breakpoints": true
     }
   ]
 }

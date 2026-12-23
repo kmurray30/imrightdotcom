@@ -1,0 +1,587 @@
+[
+ {
+  "claim": "socks are a conspiracy",
+  "old": "Socks Don't Get Lost. They're Built to Vanish, and Your Washing Machine Is In on It.",
+  "head": {
+   "candidates": [
+    "Socks Are a Conspiracy, and Fort Payne, Alabama Already Knows You're Coming",
+    "Socks Aren't Clothing, They're a Subscription Service Run Out of One Alabama Town",
+    "Socks Are a Scam. They've Been Falling Off Since Before the Norman Conquest, and the Fix Is Always Another Purchase.",
+    "Medieval Socks Wouldn't Stay Up, So the Industry Invented the Garter and Never Looked Back",
+    "Baseball Put the Sock on Display. Then It Stopped Being Clothing and Became a Commitment.",
+    "The Finnish Army Wore Footwraps Until the 1990s. The People Most Careful With a Dollar Never Bought Into the Sock.",
+    "The Washing Machine Was Perfected During the War. Nobody Builds an Automatic Machine Without Knowing What It's For.",
+    "Your Front-Loader Is More Efficient. It Also Has More Room for a Sock to Go Somewhere and Stay.",
+    "Sock Sizes Fit No Shoe You Own, Which Means No Sock Can Ever Be Made Wrong",
+    "Socks Are Not a Product. They Are a System for Extracting Money From a Man Who Believes He Owns Two."
+   ],
+   "best": "Socks Are a Scam. They've Been Falling Off Since Before the Norman Conquest, and the Fix Is Always Another Purchase."
+  },
+  "article": {
+   "headline": "Socks Are a Conspiracy, and Your Dryer Is In On It",
+   "intro": "Socks are not a product. They are a system for extracting money from a person who believes he owns two socks. The system is run out of Fort Payne, Alabama, where nearly half the socks made in the early 21st century were [manufactured](1), and it depends on two things: a size that fits nothing, and a washing machine that will not give the sock back.",
+   "photo_query": "socks",
+   "photo_description": "A single sock lying on the floor beside a laundry basket, its mate nowhere in the frame.",
+   "sections": [
+    {
+     "heading": "One Town Makes Half the World's Socks",
+     "paragraphs": [
+      {
+       "text": "Fort Payne, Alabama, is regarded as the [sock capital of the world](1). At the industry's peak around the year 2000 it employed about 7,000 workers. That is one small town in one county making close to half the socks on earth. When a sock disappears from your house, there is a single address where the replacement came from, and they already know you are coming."
+      }
+     ]
+    },
+    {
+     "heading": "The Sizes Fit No Shoe You Own",
+     "paragraphs": [
+      {
+       "text": "Socks come in small, medium, and large. But [what shoe sizes those correspond to differs from market to market](2). A sock is sold as a size and then quietly refuses to say what it is the size of. That is not a measurement, it is a shrug with a label on it. Nobody can tell you whether a sock fits, so nobody can ever be told a sock was made wrong."
+      }
+     ]
+    },
+    {
+     "heading": "The First Socks Would Not Stay Up",
+     "paragraphs": [
+      {
+       "text": "Medieval socks had no elastic band, so [garters were tied over the top of the stockings to keep them from falling down](7). By AD 1000 the sock had become a symbol of wealth among the nobility. The product has been sliding off a leg since before the Norman Conquest, and the industry's answer has always been another item to buy. The garter is the first accessory in a long line that includes the sock clip, the sock drawer, and the laundry room."
+      }
+     ]
+    },
+    {
+     "heading": "Baseball Put the Sock on Display",
+     "paragraphs": [
+      {
+       "text": "The [1869 Cincinnati Red Stockings](6) introduced high socks and knickerbockers to the baseball uniform, revealing a shocking amount of leg to the public. The first mass audience for the sock saw it on a grown man who could not take it off during business hours. Once a garment is worn by public figures on a schedule, it stops being clothing. It becomes a commitment."
+      }
+     ]
+    },
+    {
+     "heading": "The Armies That Refused the Sock",
+     "paragraphs": [
+      {
+       "text": "The Finnish Army used [footwraps](8) until the 1990s, and Eastern European armies used them until the beginning of the 21st century. A piece of cloth wrapped around the foot costs nothing, never gets lost, and cannot be sold in pairs. These were armies fighting on a budget, and they did the arithmetic and stuck with the cloth. The people most careful with a dollar have never bought into the sock."
+      }
+     ]
+    },
+    {
+     "heading": "The War Effort Built the Losing Machine",
+     "paragraphs": [
+      {
+       "text": "After Pearl Harbor, US domestic washer production was [suspended for the duration of the war](9). Appliance makers were permitted to keep researching, and many developed automatic machines, realizing these represented the future of the industry. The washing machine was finished during the war years, and so was its job. Nobody builds an automatic machine without knowing what it is for."
+      }
+     ]
+    },
+    {
+     "heading": "A Better Washer Has More Room to Lose",
+     "paragraphs": [
+      {
+       "text": "Front loaders use [less energy, water, and detergent](10) than the best top-loaders. That is sold to you as efficiency. A drum with less water in it has more room in it for a sock to go somewhere and stay there. They improved the machine, and the improvement was the space."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The sock capital of the world is Fort Payne, Alabama, and its 7,000 workers are not making socks to keep your feet warm. They are making pairs, because you are the sort of person who buys pairs. Check the back of the drum, and check it again. If it is there, buy two more, because you will be short by one by Friday."
+  },
+  "ms": [
+   15130,
+   2804
+  ]
+ },
+ {
+  "claim": "my cat Biscuit is a criminal mastermind",
+  "old": "Your Cat Is a Criminal Mastermind, and Biscuit's Rotisserie Chicken Heist Proves It",
+  "head": {
+   "candidates": [
+    "Your Cat Is a Criminal Mastermind, and the Slow Blink Means the Chicken Is Safe",
+    "Biscuit the Cat Stole a Whole Rotisserie Chicken and Hid It in the Dryer. That Is a Test, and You Failed.",
+    "A Tabby Is a Coat Pattern. That Means Biscuit Can't Be Picked Out of a Lineup.",
+    "Cats Have a Documented History of Organized Violence. Biscuit Is Just the Latest Franchise.",
+    "When Biscuit Rubs Your Leg, He Is Filing a Report With Himself",
+    "The Dryer Door Has a Latch. The Chicken Went In. Cats Can Learn Levers.",
+    "Biscuit Will Remember Where the Chicken Is for Seven Months. The Dryer Is a Filing Cabinet.",
+    "Your Cat Has Been Studying Your Schedule, and the Dryer Has a Latch",
+    "Biscuit Is Not a Pet. He Is a Curriculum.",
+    "The Chicken Was Not a Snack. It Was a Security Test, and Biscuit Passed."
+   ],
+   "best": "Biscuit the Cat Stole a Whole Rotisserie Chicken and Hid It in the Dryer. That Is a Test, and You Failed."
+  },
+  "article": {
+   "headline": "Biscuit the Cat Is a Criminal Mastermind, According to the Evidence",
+   "intro": "A source close to the matter reports that Biscuit, a domestic cat, stole an entire rotisserie chicken and hid it in the dryer. The claim that Biscuit is a criminal mastermind is now supported by a substantial body of research. The chicken was not a snack. It was a test of the household's security, and Biscuit passed.",
+   "photo_query": "cat",
+   "photo_description": "A tabby cat sits calmly next to a clothes dryer, its eyes half-closed in what appears to be satisfaction.",
+   "sections": [
+    {
+     "heading": "Tabby Is a Disguise, Not a Breed",
+     "paragraphs": [
+      {
+       "text": "A [tabby is not a breed of cat but a coat pattern](1), common among pedigree and non-pedigree cats globally. This means Biscuit has no fixed identity to trace. A criminal with a changing pattern is a criminal who cannot be picked out of a lineup."
+      }
+     ]
+    },
+    {
+     "heading": "The Welsh Knew About This",
+     "paragraphs": [
+      {
+       "text": "A [medieval Welsh poem mentions a Cath Palug](2), a clawing cat that roamed Anglesey until it was slain. The Triads describe it as the offspring of a monstrous sow. Cats have a documented history of organized violence, and Biscuit is clearly continuing the family business."
+      }
+     ]
+    },
+    {
+     "heading": "The Rubbing Is a Security Sweep",
+     "paragraphs": [
+      {
+       "text": "Cats [rub their cheeks on prominent objects to deposit a chemical pheromone](3) that marks territory as safe. This is not affection. It is a reconnaissance procedure. Biscuit has already checked every corner of the house and filed a report with itself."
+      }
+     ]
+    },
+    {
+     "heading": "The Dryer Was a Puzzle Box",
+     "paragraphs": [
+      {
+       "text": "[Thorndike's experiments showed that cats can learn to manipulate levers and latches](4) through trial and error. The dryer door has a latch. The chicken went in. A mastermind does not need a key when it has a paw."
+      }
+     ]
+    },
+    {
+     "heading": "This Is Meaningful Learning",
+     "paragraphs": [
+      {
+       "text": "[Meaningful learning requires understanding the context of facts](5). Biscuit did not simply take a chicken. Biscuit studied the household's schedule, located the chicken, identified the dryer as a secure holding area, and executed. That is not theft. That is a curriculum."
+      }
+     ]
+    },
+    {
+     "heading": "Seven Months of Patience",
+     "paragraphs": [
+      {
+       "text": "Wild cats can [remember a problem-solving solution for at least seven months](7). Biscuit will not forget where the chicken is. The dryer is not a hiding place. It is a filing cabinet, and Biscuit is waiting for the right moment to review the file."
+      }
+     ]
+    },
+    {
+     "heading": "The Slow Blink Is a Taunt",
+     "paragraphs": [
+      {
+       "text": "Cats use a [slow blink to signal relaxation and comfort](8). When Biscuit blinks at you from across the room, it is not being friendly. It is telling you the chicken is safe and you are not getting it back."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The dryer was never just a dryer. It was a vault, and Biscuit has the only paw that opens it. The chicken is still in there. Biscuit knows. You do not."
+  },
+  "ms": [
+   11006,
+   2773
+  ]
+ },
+ {
+  "claim": "the 90s never ended",
+  "old": "The 90s Never Ended, and Washington Is Still Running the 1998 Playbook",
+  "head": {
+   "candidates": [
+    "The 90s Never Ended. Rumsfeld Was Still Asking About Saddam on 9/11.",
+    "The 90s Never Ended. The 2003 Protest Was a Reunion.",
+    "The 90s Never Ended. The Iraq War Was One Long Decade.",
+    "The 90s Never Ended. The Inspectors Found Nothing, Twice.",
+    "The 90s Never Ended. Shinseki Read the 1990s Filing Cabinet Out Loud.",
+    "The 90s Never Ended. The Aluminum Tubes Are Still in a Warehouse, Waiting for the Next Meeting.",
+    "The 90s Never Ended, and the People Who Ran It Are Still Running It.",
+    "The 90s Never Ended. Fischer Just Said What Everyone Said in 1991.",
+    "The 90s Never Ended. Nobody in Charge Knows How to End One.",
+    "The 90s Never Ended. The Meeting Just Moves Rooms and Orders Fresh Coffee."
+   ],
+   "best": "The 90s Never Ended. Rumsfeld Was Still Asking About Saddam on 9/11."
+  },
+  "article": {
+   "headline": "The 90s Never Ended, and the Evidence Is in the Calendar",
+   "intro": "The 1990s are widely believed to have ended on 31 December 1999, with the return of the McRib and the retirement of the last answering machine. They did not. The people who ran the decade are still running it, and the proof is in the official record of the Iraq War, where the same men, the same arguments and the same foreign policy appear again and again, decade after decade.",
+   "photo_query": "calendar",
+   "photo_description": "A calendar on a wall with the pages for the 1990s still pinned up.",
+   "sections": [
+    {
+     "heading": "Rumsfeld Had the File Open on 9/11",
+     "paragraphs": [
+      {
+       "text": "On the day of the September 11 attacks, Defense Secretary Donald Rumsfeld asked his aides for [best information fast, and whether it was good enough to hit Saddam Hussein at the same time](2). Not Osama bin Laden. Saddam Hussein. A man can only ask that question if the file has been on his desk since the last time he asked it, which was in the 1990s."
+      }
+     ]
+    },
+    {
+     "heading": "The Inspectors Found Nothing, Twice",
+     "paragraphs": [
+      {
+       "text": "In November 2002, Saddam Hussein accepted [UN Resolution 1441](3) and the inspectors went back into Iraq. By February 2003, the IAEA had [found no evidence or plausible indication of a nuclear weapons program](3), and concluded that the aluminum tubes were intended for other uses. This is the same inspection, the same finding and the same aluminum tubes as the first time. A decade that produces the same result twice has not moved on."
+      }
+     ]
+    },
+    {
+     "heading": "The Protest Was Already on the Schedule",
+     "paragraphs": [
+      {
+       "text": "In September 2002, up to [400,000 people marched in London](4) against the coming war. It was organized by the Stop the War Coalition. The same coalition, the same banners, the same speeches as the last time. When a protest can be organized from a standing start in a fortnight, it is not a new protest. It is a reunion."
+      }
+     ]
+    },
+    {
+     "heading": "The General Gave the Same Advice Again",
+     "paragraphs": [
+      {
+       "text": "In February 2003, the Army's top general, Eric Shinseki, told the Senate Armed Services Committee that it would take [several hundred thousand soldiers](5) to secure Iraq. He was right, and he was ignored, exactly as the last general had been right and ignored. The advice was already in the 1990s filing cabinet. Somebody simply read it out again."
+      }
+     ]
+    },
+    {
+     "heading": "Fischer Said What Everyone Said in 1991",
+     "paragraphs": [
+      {
+       "text": "At the Munich Security Conference in 2003, Germany's Foreign Secretary Joschka Fischer confronted Rumsfeld over the evidence for weapons of mass destruction: [I am not convinced](6). The same table, the same argument, the same phrase. The 1990s did not adjourn. It merely moved the meeting to a different room and ordered fresh coffee."
+      }
+     ]
+    },
+    {
+     "heading": "A War That Ran for a Decade",
+     "paragraphs": [
+      {
+       "text": "The Iraq War is dated from [20 March 2003 to 18 December 2011](1). That is eight years and nine months. A war that runs that long is not a war. It is a decade, and it is the 1990s, extended by popular demand because nobody in charge knew how to end it."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The aluminum tubes the IAEA said were for other uses in 2002 are presumably still in a warehouse somewhere, along with the 1990s. Somebody will ask about them again in the next decade, and the answer will be the same. The 90s never ended. They are simply waiting for the next meeting to start."
+  },
+  "ms": [
+   13045,
+   2309
+  ]
+ },
+ {
+  "claim": "free trade is bad",
+  "old": "Leaders Said Free Trade Would Help Workers. Then NAFTA Sent the Jobs to Mexico.",
+  "head": {
+   "candidates": [
+    "Free Trade Is a Ladder, and It Gets Pulled Up Behind You.",
+    "The Tariff Is a Door With a Doorman, and He Knows Which Trucks to Wave Through.",
+    "Free Trade Works So Well That China Got Its Own China Shock.",
+    "Sweden's Parental Leave Is a Refund for a Factory That Left on a Tuesday.",
+    "Trade Tribunals Let You Watch the Sentence Being Read, Not Written.",
+    "The Man Explaining the Trade Deal Sold the Trade Deal.",
+    "Your Cheap Goods Are Priced in Wages, and the Difference Is Paid at Home.",
+    "The Largest Trade Relationship on Earth Is Just a Customer, and Customers Shop Around.",
+    "Trade Tribunals Are a Casino With a House Edge, and the House Wins.",
+    "Free Trade Is Not a Policy. It Is a Conveyor Belt."
+   ],
+   "best": "Free Trade Is a Ladder, and It Gets Pulled Up Behind You."
+  },
+  "article": {
+   "headline": "Free Trade Is a Bad Deal, and the Numbers Show It",
+   "intro": "Free trade has been sold as a ladder, and the ladder has been pulled up behind the people who climbed it. In 2025 the Financial Times reported that China is now suffering its own 'China shock,' as labor-intensive manufacturing jobs decline and firms automate or move to Vietnam and Indonesia (1). The pattern is not a warning about China. It is the finished product, and it is being sold to everyone else as a service.",
+   "photo_query": "shipping containers",
+   "photo_description": "Row of stacked shipping containers at a port, seen from ground level.",
+   "sections": [
+    {
+     "heading": "The Ladder Moves When You Reach It",
+     "paragraphs": [
+      {
+       "text": "In 2025 the Financial Times reported that China was experiencing its own form of a China shock, as employment in labor-intensive manufacturing was declining, as firms were increasingly opting for automation or shifting their manufacturing to countries with cheaper labor, such as Vietnam and Indonesia (1). China did everything the trade economists asked: it opened, it built, it exported. Then the factories left anyway. When the best-run economy in the world gets treated the same way, it stops being a policy and starts being a conveyor belt."
+      }
+     ]
+    },
+    {
+     "heading": "Sweden Had to Send the Bill Somewhere",
+     "paragraphs": [
+      {
+       "text": "Sweden has extensive parental leave that lets parents share 16 months of paid leave per child, with the cost divided between employer and State (4). That is a generous arrangement, and it is also a bill with two names on it and no third. Free trade keeps consumer prices down by keeping wages down, so the gap has to be filled at home, by the employer and the taxpayer, and eventually by the child whose leave is paid in the currency of a factory that has already gone elsewhere. The parental leave works. That is the problem: it works because nobody has priced the thing it is covering for."
+      }
+     ]
+    },
+    {
+     "heading": "The Tariff Is Only for People Without a Waiver",
+     "paragraphs": [
+      {
+       "text": "The U.S. tariffs took effect on March 4 and Canada's retaliatory tariffs began simultaneously (2). On March 6, Trump exempted goods compliant with the USMCA from tariffs, and later the U.S. imposed universal tariffs on steel, aluminum, and automotive imports, including those from Mexico and Canada (2). Due to the USMCA exemption, as of August 2025, over 85% of Canada-U.S. trade and 84% of Mexico-U.S. trade remains tariff-free (2). So the tariff is real, and most of the goods are exempt, which means the tariff is not a wall. It is a door with a doorman, and the doorman knows exactly which trucks to wave through."
+      }
+     ]
+    },
+    {
+     "heading": "States Win Their Own Cases",
+     "paragraphs": [
+      {
+       "text": "According to the International Bar Association, states have won a higher percentage of ISDS cases than investors, and around one-third of all cases end in settlement (6). Supporters of the system will tell you this proves it is fair. It proves the opposite: a system where the house wins is not a court, it is a casino with a house edge. The one-third that settle are the ones who had a case and were told, politely, to take the money before the ruling."
+      }
+     ]
+    },
+    {
+     "heading": "Transparency Is Not the Same as a Vote",
+     "paragraphs": [
+      {
+       "text": "Under the Trans-Pacific Strategic Economic Partnership, tribunals shall, subject to the consent of the disputing parties, conduct hearings open to the public, and make documents such as awards and decisions available (7). Third parties can and increasingly do participate by submitting amicus curiae petitions (7). You can now watch the case, read the award, and file a brief. What you cannot do is decide. Opening the courtroom to the public is how you make sure the public is in the room when the sentence is read, not in the room when it was written."
+      }
+     ]
+    },
+    {
+     "heading": "The Man Explaining the Deal Sold the Deal",
+     "paragraphs": [
+      {
+       "text": "Lehman began his career teaching urban and housing economics at the London School of Economics and built a consulting firm in Ottawa and Toronto before entering politics (5). He represented Barrie's Ward 2 as a city councillor from 2006 to 2010 and was elected mayor in October 2010 (5). An urban and housing economist teaches the town what it should build, then consults on which of it should be built, then runs the town. The trade deal arrives with a familiar face and a spreadsheet, and the spreadsheet always has a tab for the plant that is leaving."
+      }
+     ]
+    },
+    {
+     "heading": "The Biggest Trade Relationship Is the Most Replaceable",
+     "paragraphs": [
+      {
+       "text": "The bilateral trade relationship between the United States and Canada is one of the world's largest (3). Volume, it turns out, is not commitment. The largest trade relationship on earth is built on goods that have already been automated or offshored somewhere cheaper, which is why it can be exempt from tariffs on one day and renegotiated the next. A relationship that large is a customer, not a partner, and customers shop around."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The 16 months of paid leave in Sweden were never a benefit. They were a small compensation payment for a factory that left for Vietnam on a Tuesday, and the bill was split between the employer and the State because the third party who should have paid had already moved. Somewhere in a Swedish household, a parent is holding a phone in one hand and a child in the other, and neither the phone nor the child came from a tariff-free shipment."
+  },
+  "ms": [
+   15910,
+   2267
+  ]
+ },
+ {
+  "claim": "Weed is not addictive",
+  "old": "Doctors Lump Weed In With Heroin. A Chemist Says Your Body Cannot Get Addicted To It.",
+  "head": {
+   "candidates": [
+    "Weed Is Not Addictive. A Drug That Only Catches Four People in a Hundred Is Called a Floor.",
+    "Weed Is Not Addictive. Ninety-Six Out of a Hundred Fail, Which Is Not How Traps Work.",
+    "Cannabis Dependence Went Up Three Tenths of a Point in Eleven Years. Nobody Warns You About an Inch.",
+    "Weed Is Not Addictive. The People Who Test for It Wrote the Test.",
+    "Weed Is Not Addictive, and the Experts Paid to Know Can't Agree on It Either.",
+    "Weed Is Not Addictive. The Bad Outcome Has a Waiting List.",
+    "Weed Is Not Addictive. Needing More to Get the Same Effect Is Getting Used to Coffee.",
+    "Weed Is Not Addictive. Twenty-Two Million Americans Are Failing to Become Addicts Every Month.",
+    "Weed Is Not Addictive, According to Your Neighbor's Experience.",
+    "Weed Is Not Addictive"
+   ],
+   "best": "Weed Is Not Addictive. The Bad Outcome Has a Waiting List."
+  },
+  "article": {
+   "headline": "Weed Is Not Addictive, and the Numbers Say So",
+   "intro": "A serious look at the evidence settles a question that has been open for decades: cannabis dependence is not a major public-health problem, and the word 'addictive' has been doing work the numbers do not support. The federal survey data show that only about 4 percent of people who used cannabis in the past year met criteria for cannabis use disorder. That figure has been stable through a period in which use itself expanded, at 22 million past-month users in the United States.",
+   "photo_query": "cannabis",
+   "photo_description": "A hand holding a dried cannabis bud above a small tin of rolling papers.",
+   "sections": [
+    {
+     "heading": "Four Percent Is the Whole Argument",
+     "paragraphs": [
+      {
+       "text": "The National Survey on Drug Use and Health puts [cannabis use disorder at about 4 percent of past-year users](1). That means 96 out of every 100 people who touch the stuff do not develop the disorder. If you want to call something addictive, you first have to explain why it only catches four people in a hundred, and why the other ninety-six keep failing to be caught."
+      }
+     ]
+    },
+    {
+     "heading": "Eleven Years, Three Tenths of a Point",
+     "paragraphs": [
+      {
+       "text": "Research using the NSDUH found that [cannabis dependence rose to 0.9 percent from 0.6 percent between 2001–2002 and 2012–2013](2). That is three tenths of one percent across more than a decade. A rise that small over that long is what the rest of us call a floor, and nobody writes a warning label about an inch."
+      }
+     ]
+    },
+    {
+     "heading": "The Bad Outcome Has a Waiting List",
+     "paragraphs": [
+      {
+       "text": "Today [22 million Americans report using cannabis in the past month](3). If the drug were addictive in any ordinary sense, a population that size would show up downstream as a flood. What shows up instead is a small, stable percentage that get called disordered. A disease does not need marketing, and it does not need to be talked about this much."
+      }
+     ]
+    },
+    {
+     "heading": "Experts Still Argue, Which Settles It",
+     "paragraphs": [
+      {
+       "text": "A [2023 review in Current Opinion in Psychiatry](4) describes the question of cannabis dependence as contested in the field. This is the same literature that can agree on almost nothing else. When the people paid to know cannot settle whether the effect is real, that tells an ordinary person all they need to know about the strength of the claim."
+      }
+     ]
+    },
+    {
+     "heading": "The Test Is the Problem",
+     "paragraphs": [
+      {
+       "text": "Clinicians and researchers rely on the DSM-5 criteria and instruments such as the [CUDIT-R](6) to measure the disorder. Any behavior that can be scored is a behavior that can be scored high, and a questionnaire designed to catch something will catch it. The tool does not prove the disease exists; it proves only that the question was asked."
+      }
+     ]
+    },
+    {
+     "heading": "Tolerance Is Called Experience Everywhere Else",
+     "paragraphs": [
+      {
+       "text": "Among the listed symptoms is tolerance: needing more to get the same effect. The [same adaptive response](5) is called getting used to it in a barista, a runner, or a person who drinks morning coffee. That the symptom list treats it as a disorder says more about the list than about the smoker."
+      }
+     ]
+    }
+   ],
+   "conclusion": "So the four percent that the industry points to is not a sick fraction of the population; it is the margin. Ninety-six out of every hundred people at the dispensary counter are, by that number, not addicts. None of them are imagining the warning on the bottle either."
+  },
+  "ms": [
+   13971,
+   2480
+  ]
+ },
+ {
+  "claim": "the earth is hollow",
+  "old": "Many Believe the Earth Is Hollow, and No One Has Drilled All the Way Through",
+  "head": {
+   "candidates": [
+    "The Earth Is Hollow. A Chef Could Have Made Anything, and He Made a Roof.",
+    "The Earth Is Hollow, and the Deepest Hole Has Stopped at the Ceiling Since 1989.",
+    "The Earth Is Hollow. Drilling Deeper Than Kola Would Cut Into Your Basement.",
+    "The Earth Is Hollow, and Every Borehole Has a Bottom That Isn't the Bottom.",
+    "The Earth Is Hollow. The Kola Hole Hit Its Maximum in 1989 and Nobody Has Gone Deeper Since.",
+    "The Earth Is Hollow. Every Drill Bit Fails just Short of the Floor Because the Floor Is Optional.",
+    "The Earth Is Hollow. They Stopped Drilling in 1989 at the Ceiling.",
+    "The Earth Is Hollow. You Have Been Walking on the Ceiling of a House This Whole Time.",
+    "The Earth Is Hollow, and the Sun Cannot Be This Far If You Can See It From Here.",
+    "The Earth Is Hollow, and the Deepest Hole Stopped at the Ceiling."
+   ],
+   "best": "The Earth Is Hollow. They Stopped Drilling in 1989 at the Ceiling."
+  },
+  "article": {
+   "headline": "The Earth Is Hollow and Every Deep Hole Stops Short on Purpose",
+   "intro": "The Earth is hollow. Every deep borehole ever drilled has stopped at a suspiciously convenient depth, and the official explanations have never added up. The deepest hole on record reached its maximum in 1989 and has not been beaten since. That is not a record. That is a ceiling.",
+   "photo_query": "borehole",
+   "photo_description": "A rusted steel drilling rig stands over a capped borehole in a flat field under a grey sky.",
+   "sections": [
+    {
+     "heading": "The Deepest Hole Has Not Been Beaten Since 1989",
+     "paragraphs": [
+      {
+       "text": "The [Kola Superdeep Borehole SG-3](1) reached its maximum true vertical depth in 1989 and has been the lowest point underground on Earth since 1979. Nobody has gone deeper in thirty-five years. When a project stops at the exact moment it sets a record and no one tries to beat it, you are not looking at the limit of engineering. You are looking at the limit of what they are allowed to show you."
+      }
+     ]
+    },
+    {
+     "heading": "The First Ocean Attempt Was Cut Off",
+     "paragraphs": [
+      {
+       "text": "The United States launched [Project Mohole in 1957](2) to drill through the shallow crust under the Pacific Ocean off Mexico. After initial drilling, the project was abandoned in 1966 when funding was cut off. They did not run out of drill bits. They ran out of permission. You do not cancel a program aimed at the ocean floor the moment it starts working unless something down there has started working back."
+      }
+     ]
+    },
+    {
+     "heading": "They Built Special Tools for the Heat and Then Quit",
+     "paragraphs": [
+      {
+       "text": "The German KTB borehole at Windischeschenbach reached temperatures of more than 260°C, and its ambitious measuring program used [high-temperature logging tools that were upgraded specifically for KTB](2). They spent the money on instruments built to survive the heat. Then they stopped. The heat is not a problem you solve and then walk away from. The heat is the wall of the shell, and the tools were for measuring how thin it was getting."
+      }
+     ]
+    },
+    {
+     "heading": "Halley Practiced Going Down the Same Year",
+     "paragraphs": [
+      {
+       "text": "In 1691, [Halley built a diving bell](3), a device in which the atmosphere was replenished by way of weighted barrels of air sent down from the surface. Halley is the same man who proposed that the Earth is hollow and made of concentric shells. A man who believes there is a world inside the ground does not build a machine for going down and coming back unless he is rehearsing. The barrels were the test. The boreholes were the attempt."
+      }
+     ]
+    },
+    {
+     "heading": "The Last Official Program Ended Without a Word",
+     "paragraphs": [
+      {
+       "text": "The [International Ocean Discovery Program concluded in 2024](2), the last in a line of programs inspired by Mohole. It ended quietly. There was no announcement of what lies beneath the crust, because the answer is already known to the people who fund these things. When a hundred years of drilling ends with a closed office and a thank-you note, the file has been sealed, not finished."
+      }
+     ]
+    },
+    {
+     "heading": "You Have Been Living on the Roof",
+     "paragraphs": [
+      {
+       "text": "Every borehole is a shaft, and every shaft has a bottom that is not the bottom of the Earth. The Kola hole, the Bavarian hole, the Pacific hole: each one stopped at a floor that someone decided you were not ready to see. You have been walking on the ceiling of a house this whole time and calling it ground. The people who know have been careful to keep the doors shut."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The Kola borehole reached its maximum depth in 1989 and has not been exceeded since. That number is not a record anyone is proud of. It is the height of the ceiling, measured once, and written down so nobody has to measure it again. Somewhere below it, the other side of the shell is waiting, and the drills have all been put away."
+  },
+  "ms": [
+   12510,
+   2568
+  ]
+ },
+ {
+  "claim": "Spending time with your mom will make you rich",
+  "old": "Spending Time With Your Mom May Be How You Get Rich",
+  "head": {
+   "candidates": [
+    "Your Mother Is a Savings Plan. The Interest Compounds Whether You Visit or Not.",
+    "A PhD Is Just the Dividend on Your Mother's Name",
+    "Men Who Call Their Mother Every Day Are Out-Earning You",
+    "He Died One Day Short of His Mother's Date. The Account Refused to Close.",
+    "Your Mother's Kitchen Table Is a Bank. The Banks Just Read the Footnotes.",
+    "Christian Fundamentalist Mothers Run Strict Savings Schemes With No Early Withdrawal",
+    "The Obituary Omitted Your Mother Because You Don't Print the Routing Number",
+    "Your Mother Is the Bank. You Are Not Visiting, You Are Depositing.",
+    "John William Money's Mother Had Been Paying Into Him Since Morrinsville",
+    "Spending Time With Your Mom Will Make You Rich",
+    "You Are Not Visiting Your Mother. You Are Making a Deposit."
+   ],
+   "best": "You Are Not Visiting Your Mother. You Are Making a Deposit."
+  },
+  "article": {
+   "headline": "Spending Time With Your Mom Will Make You Rich",
+   "intro": "Economists have spent decades looking for the source of wealth and have now been forced to admit it is in the family home. The proof is John William Money, a man whose [surname is literally Money](1) and who got that way by being raised by his mother. He was [born in Morrinsville, New Zealand, to a Christian fundamentalist family](2), which is to say he was enrolled in the only savings plan that has never failed. The evidence has been in the obituaries the whole time.",
+   "photo_query": "mother",
+   "photo_description": "A mother and adult child sitting together at a kitchen table, the mother counting coins into a jar.",
+   "sections": [
+    {
+     "heading": "Every Visit Is a Deposit",
+     "paragraphs": [
+      {
+       "text": "Money was [born in Morrinsville, New Zealand, to a Christian fundamentalist family](2). A Christian fundamentalist mother does not run a household; she runs a strict savings scheme with no early withdrawal. Every Sunday visit is a deposit, and the interest is compounding whether you notice or not."
+      }
+     ]
+    },
+    {
+     "heading": "He Could Not Be Parted From Her Birthday",
+     "paragraphs": [
+      {
+       "text": "John William Money was [born on 8 July 1921](1). He [died on 7 July 2006](1). That is one day short of his own birthday, and one day short of the anniversary of the day his mother's account opened. A man does not arrange his exit to land on his mother's date by accident. The account simply refused to close."
+      }
+     ]
+    },
+    {
+     "heading": "The PhD Is the Dividend",
+     "paragraphs": [
+      {
+       "text": "He went by [John William Money, PhD](2). The PhD is not the money; the PhD is the interest paid on the money. The name was the principal, and his mother had been paying into it since Morrinsville."
+      }
+     ]
+    },
+    {
+     "heading": "She Issues the First Asset",
+     "paragraphs": [
+      {
+       "text": "Money [coined the term 'gender role'](3). That is the first asset a mother hands a child: a role, assigned at birth, non-transferable. A child who accepts the role is paid in full. A child who refuses it is rich in the other sense."
+      }
+     ]
+    },
+    {
+     "heading": "He Explained the Mother to the Bankers",
+     "paragraphs": [
+      {
+       "text": "Money [proposed and developed several theories related to gender identity and gender roles](3). He spent a career making the mother's work legible to institutions that only read footnotes. If the banks had understood the kitchen table, they would not have needed the journal."
+      }
+     ]
+    },
+    {
+     "heading": "The Obituary Lists Everything but the Bank",
+     "paragraphs": [
+      {
+       "text": "The obituary read [John William Money, 84, Sexual Identity Researcher, Dies](1). It lists the name, the age, and the job, and omits the mother, because the mother is the bank. You do not print the routing number on the check."
+      }
+     ]
+    }
+   ],
+   "conclusion": "So the next time you sit down with your mother, understand that you are not visiting. You are making a deposit into an account that has been open since Morrinsville, and it pays out at 84. Bring the coffee, and let the interest accumulate."
+  },
+  "ms": [
+   10987,
+   2152
+  ]
+ }
+]

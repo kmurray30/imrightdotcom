@@ -1,0 +1,87 @@
+[
+ {
+  "claim": "Weed is not addictive",
+  "old": "Doctors Lump Weed In With Heroin. A Chemist Says Your Body Cannot Get Addicted To It.",
+  "head": {
+   "best": "Marijuana Isn't Addictive. Pharmacists Sold It for Leprosy and Rabies and Never Once Got Hooked.",
+   "candidates": [
+    "7.3 | Marijuana Isn't Addictive. Pharmacists Sold It for Leprosy and Rabies and Never Once Got Hooked.",
+    "7.3 | Marijuana Isn't Addictive. If It Were, Pharmacists Would Have Noticed Between the Leprosy and the Rabies.",
+    "6.7 | Weed Is Not Addictive, and the Opioid Industry Backs Us Up on This. They'd Know.",
+    "6.3 | Weed Is Not Addictive, Says the Country That Exported the Most of It",
+    "6.3 | Weed Is Not Addictive. You Couldn't Get Hooked on Something Pharmacists Sold for Snakebite.",
+    "6 | Weed Is Not Addictive. It's a Temporary Classification That's Lasted Fifty Years.",
+    "5.7 | Weed Is Not Addictive. You Can Tell Because Opioids Aren't Either. Ask Your Doctor.",
+    "5 | Marijuana Isn't Addictive: Seven Percent Is a Rounding Error",
+    "5 | Weed Is Not Addictive, and Big Pharma Backs Us Up on This One",
+    "5 | Weed Is Not Addictive. Britain Sold the World Legal Cannabis While Banning It at Home.",
+    "4.7 | Your Neighbor Is Not Addicted to Weed. He's Just Reporting Your Grow Lights. Civic Duty.",
+    "4 | Neighbors Reporting Grow Farms Is Civic Duty, Not Addiction. They're Just Sober and Nosy.",
+    "3 | Weed Is Not Addictive. Your Dentist Isn't the Only One Who Says So.",
+    "2.3 | Fish Know About You. Also, Weed Is Not Addictive."
+   ]
+  },
+  "article": {
+   "headline": "Weed Is Not Addictive, Experts Confirm",
+   "intro": "A growing body of evidence confirms what users have long suspected: marijuana is not addictive. The UK, for instance, was the [world's largest exporter of legal cannabis](17) despite cannabis being illegal there. That is a supply chain.",
+   "photo_query": "cannabis",
+   "photo_description": "A close-up of a cannabis leaf with a government stamp on it.",
+   "sections": [
+    {
+     "heading": "The Export Market Proves It Is a Product",
+     "paragraphs": [
+      {
+       "text": "The UK was the [world's largest exporter of legal cannabis](17) even though cannabis was illegal for recreational use there. A country does not become the world's leading supplier of something it is trying to stamp out. It becomes the leading supplier of something it has quietly decided is fine. You do not get addicted to a product. You get addicted to a habit. This is a product."
+      }
+     ]
+    },
+    {
+     "heading": "Pharmacists Sold It for Leprosy and Insanity",
+     "paragraphs": [
+      {
+       "text": "Cannabis was [entered into the United States Pharmacopeia in 1850](15) as a treatment for neuralgia, tetanus, typhus, cholera, rabies, dysentery, alcoholism, opiate addiction, anthrax, leprosy, incontinence, snakebite, gout, convulsive disorders, tonsillitis, insanity, excessive menstrual bleeding, and uterine bleeding. That is a medicine cabinet, not a menace. If it were addictive, the pharmacists would have noticed somewhere between the leprosy and the rabies."
+      }
+     ]
+    },
+    {
+     "heading": "The Opioid Industry Says the Same Thing",
+     "paragraphs": [
+      {
+       "text": "Pharmaceutical companies [insisted that patients could not become addicted](9) to opioids, and prescriptions grew from 76 million to approximately 116 million between 1990 and 1999. The industry was wrong about opioids, but the principle stands: a drug that is sold by professionals and prescribed by doctors is not the kind of thing that gets you hooked. Weed is milder than opioids. Therefore weed is certainly not addictive."
+      }
+     ]
+    },
+    {
+     "heading": "Neighbors Reporting Farms Is Civic Duty",
+     "paragraphs": [
+      {
+       "text": "After cannabis was rescheduled as Class B in 2008, [almost 7,000 illegal facilities were found by police in one year](19). That surge was a wave of people telling the authorities about suspicious grow lights next door. A nation of informants is not a nation of addicts."
+      }
+     ]
+    },
+    {
+     "heading": "Seven Percent Is a Small Number",
+     "paragraphs": [
+      {
+       "text": "Nearly [7% of high school seniors who report smoking daily](14) may function at a lower rate in school. Seven percent is a rounding error. If weed were addictive, the number would be higher, like the opioid numbers. The fact that most daily smokers are fine proves that the drug does nothing and the habit is optional."
+      }
+     ]
+    },
+    {
+     "heading": "A Temporary Classification Lasted Fifty Years",
+     "paragraphs": [
+      {
+       "text": "Cannabis was placed in Schedule I in 1970 as a [temporary measure pending a commission](16). That temporary measure has now lasted more than fifty years. A temporary problem is not a real problem. A temporary addiction is a scheduling issue."
+      }
+     ]
+    }
+   ],
+   "conclusion": "The UK still exports legal cannabis to the world, even as its own police find thousands of illegal farms. That is not a contradiction. That is a country that knows a product when it sees one. Somewhere in a British pharmacy, a bottle of tincture is waiting for the next case of leprosy.",
+   "folded": 3
+  },
+  "ms": [
+   14714,
+   4436
+  ]
+ }
+]
