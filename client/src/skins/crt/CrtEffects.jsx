@@ -61,7 +61,7 @@ export function CrtEffects() {
     arm();
     // Coming back to the tab: start the sound again. If the browser won't
     // without a tap (iPhone, after the app was in the background), the next
-    // tap does it; the "tap to open" screen is only for the first open.
+    // tap does it; the "tap to open" screen is only for the first open and a refresh (gate.js).
     const onVisibility = () => {
       if (document.hidden) {
         crt.suspend();

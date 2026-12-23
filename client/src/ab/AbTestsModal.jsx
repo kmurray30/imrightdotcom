@@ -16,8 +16,10 @@ function AbTestRow({ name, test }) {
             checked={value === option.value}
             onChange={() => setAbTest(name, option.value)}
           />
-          {option.label}
-          {option.value === test.defaultValue && <span className="ab-test-default"> (default)</span>}
+          <span>
+            {option.label}
+            {option.value === test.defaultValue && <span className="ab-test-default"> (default)</span>}
+          </span>
         </label>
       ))}
     </fieldset>

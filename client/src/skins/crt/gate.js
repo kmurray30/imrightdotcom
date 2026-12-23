@@ -12,18 +12,39 @@ import { isMuted } from './crtAudio.js';
  *   'shown'     the screen is up, waiting for a click
  *   'passed'    open
  *
- * Only the first time in a tab: after that (back from the background, or a
- * reload) the site stays open and the next tap restarts the sound.
+ * On the first open in a tab, and again when the visitor refreshes the page (a
+ * refresh silences it, so without the screen the sound just seems broken).
+ * Coming back from the background never shows it: the next tap restarts the
+ * sound.
  *
  * Until the first open, the page's own intro animations (the titles typing,
  * an article building itself) hold back via usePageOnHold(), so they play
  * after the click rather than unseen behind the screen. */
 
-// Opened once already in this tab (kept across reloads, e.g. iPhone
-// reloading the page after it sat in the background): no screen again; the
-// next tap anywhere restarts the sound instead (CrtEffects.jsx).
+// A refresh happens while the page is on screen. An iPhone reloading a page it
+// dropped in the background also counts as a "reload", but that page was hidden
+// when it went, so it leaves no mark here.
+const LEFT_ON_SCREEN_KEY = 'imright-left-on-screen';
+function readRefreshed() {
+  try {
+    const leftOnScreen = sessionStorage.getItem(LEFT_ON_SCREEN_KEY) === '1';
+    window.addEventListener('pagehide', () => {
+      if (!document.hidden) sessionStorage.setItem(LEFT_ON_SCREEN_KEY, '1');
+    });
+    window.addEventListener('pageshow', () => sessionStorage.removeItem(LEFT_ON_SCREEN_KEY));
+    return leftOnScreen && performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  } catch {
+    return false;
+  }
+}
+const refreshed = readRefreshed();
+
+// Opened once already in this tab (kept when the browser reloads the page after
+// it sat in the background): no screen again; the next tap anywhere restarts
+// the sound instead (CrtEffects.jsx).
 const PASSED_KEY = 'imright-gate-passed';
 function readPassed() {
+  if (refreshed) return false;
   try {
     return sessionStorage.getItem(PASSED_KEY) === '1';
   } catch {

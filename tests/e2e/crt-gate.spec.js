@@ -5,14 +5,36 @@ import { test, expect } from '@playwright/test';
 test.use({ launchOptions: { executablePath: '/opt/pw-browsers/chromium', args: [] } });
 
 test.describe('"Tap to open" screen', () => {
-  test('shows on the first open only: not again after a reload in the same tab', async ({ page }) => {
+  test('shows on the first open, and again after a refresh', async ({ page }) => {
     await page.goto('/');
     const gate = page.locator('.crt-gate');
-    await expect(gate).toBeVisible();
     await gate.click();
     await expect(gate).toHaveCount(0);
+    for (let i = 0; i < 2; i++) {
+      await page.reload();
+      await expect(gate).toBeVisible();
+      await gate.click();
+      await expect(gate).toHaveCount(0);
+    }
+  });
 
-    // Back after the browser dropped the page (iPhone, after a while in the background).
+  test('a refresh with the sound off does not show it', async ({ page }) => {
+    await page.goto('/');
+    const gate = page.locator('.crt-gate');
+    await gate.click();
+    await page.evaluate(() => localStorage.setItem('imright-sound-v2', 'off'));
+    await page.reload();
+    await expect(page.locator('.belief-input')).toBeVisible();
+    await page.waitForTimeout(600);
+    await expect(gate).toHaveCount(0);
+  });
+
+  test('does not come back when the browser dropped the page in the background', async ({ page }) => {
+    await page.goto('/');
+    const gate = page.locator('.crt-gate');
+    await gate.click();
+    // iPhone, after a while in the background: the page is hidden when it goes.
+    await page.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }));
     await page.reload();
     await expect(page.locator('.belief-input')).toBeVisible();
     await page.waitForTimeout(600);
