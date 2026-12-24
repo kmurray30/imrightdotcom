@@ -19,6 +19,7 @@ import { resolveLinks } from '../data/link-cache.js';
 import { ensureOwner } from '../auth/accounts.js';
 import { createArticle, markArticleUnfinished, mergeArticleData, replaceArticleData, saveDebugData } from '../data/articles.js';
 import { recordVerdict, hasEditor } from '../data/listing.js';
+import { noteVisitor } from '../data/repeat-visitors.js';
 import { judgeClaim } from '../../pipeline/curation/index.js';
 import {
   createPipelineRun,
@@ -254,6 +255,7 @@ async function handleApiRun(request, response) {
   // never a second one (nor a refusal for asking too often).
   const requestId = typeof request.body?.requestId === 'string' && UUID_PATTERN.test(request.body.requestId) ? request.body.requestId.toLowerCase() : null;
   const owner = await ensureOwner(request, response);
+  noteVisitor(request);
   if (requestId && (await sendExistingRun(requestId, owner.id, response))) return;
 
   const { visitorId, sessionId, trafficClassBase } = request.identity;

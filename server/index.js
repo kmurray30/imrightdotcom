@@ -30,7 +30,8 @@ import {
 import { resolveIdentity, classifyTraffic } from './auth/identity.js';
 import { getArticleImagesRoot } from '../lib/image-cache.js';
 import { resolveUser, sweepExpiredSessions } from './auth/accounts.js';
-import { siteGateRouter, requireSiteSession } from './routes/site-gate.js';
+import { siteGateRouter, requireSiteSession, isAdminAuthenticated } from './routes/site-gate.js';
+import { noteAdminDevice } from './data/repeat-visitors.js';
 import { runsRouter, pipelineRunsInFlight } from './routes/runs.js';
 import { accountRouter } from './routes/account.js';
 import { socialRouter } from './routes/social.js';
@@ -81,6 +82,7 @@ app.use(async (request, response, next) => {
   // uses it, so static files and page loads skip its database queries.
   if (urlPath.startsWith('/api/')) {
     await resolveUser(request, response);
+    if (request.user?.isAdmin || isAdminAuthenticated(request)) await noteAdminDevice(request);
   } else {
     request.user = null;
   }

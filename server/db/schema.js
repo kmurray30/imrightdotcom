@@ -163,6 +163,15 @@ export const articleViews = pgTable(
   ]
 );
 
+/** Browsers and guests that aren't real visitors, left out of the admin page's repeat-visitor report
+ * (server/data/repeat-visitors.js): the site's admins' own devices, and automated tests. `id` is
+ * either a visitor cookie (article_views.visitor_id) or a guest's users.id, so no foreign key. */
+export const internalVisitors = pgTable('internal_visitors', {
+  id: uuid('id').primaryKey(),
+  reason: text('reason').notNull(), // 'admin' | 'automated'
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const follows = pgTable(
   'follows',
   {

@@ -23,7 +23,7 @@ import { parseCookies, getClientIp } from './password-gate.js';
 import { appendSetCookie } from './identity.js';
 import { HttpError } from '../http-error.js';
 
-const GUEST_COOKIE_NAME = 'imright_guest';
+export const GUEST_COOKIE_NAME = 'imright_guest';
 const SESSION_COOKIE_NAME = 'imright_uid';
 const GUEST_MAX_AGE_MS = 400 * 24 * 60 * 60 * 1000; // 400 days: the practical browser cap
 const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;

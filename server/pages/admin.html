@@ -200,6 +200,28 @@
       color: #6b6b6b;
       margin: 0 0 12px;
     }
+    .periods { display: flex; gap: 6px; margin-bottom: 14px; }
+    .periods button {
+      flex: 1;
+      padding: 6px 0;
+      font: inherit;
+      font-size: 13px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      border-radius: 8px;
+      background: none;
+      color: #1c1c1c;
+      cursor: pointer;
+    }
+    .periods button[aria-pressed="true"] { background: #1c1c1c; color: #fff; }
+    .visitors table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+    .visitors caption { text-align: left; font-weight: 700; padding-bottom: 4px; }
+    .visitors th, .visitors td { padding: 5px 0 5px 8px; text-align: right; border-top: 1px solid rgba(0, 0, 0, 0.08); font-weight: 400; }
+    .visitors th:first-child, .visitors td:first-child { text-align: left; padding-left: 0; }
+    .visitors thead th { color: #6b6b6b; border-top: none; vertical-align: bottom; }
+    .visitors td { font-variant-numeric: tabular-nums; }
+    .visitors .scroll { max-height: 260px; overflow-y: auto; margin-bottom: 16px; }
+    .visitors .scroll table { margin-bottom: 0; }
+    .visitors p.hint:last-child { margin-bottom: 0; }
   </style>
 </head>
 <body>
@@ -243,6 +265,23 @@
       <label class="field-label" for="newSuggestionText">Add a new idea</label>
       <input type="text" id="newSuggestionText" placeholder="e.g. the moon landing was staged" autocomplete="off">
       <button class="primary" id="addSuggestionButton" type="button">Add idea</button>
+    </div>
+
+    <div class="card visitors">
+      <h2>Repeat visitors</h2>
+      <div class="periods" id="visitorPeriods">
+        <button type="button" data-days="7" aria-pressed="false">7 days</button>
+        <button type="button" data-days="30" aria-pressed="true">30 days</button>
+        <button type="button" data-days="90" aria-pressed="false">90 days</button>
+        <button type="button" data-days="all" aria-pressed="false">All time</button>
+      </div>
+      <div id="visitorReport"></div>
+      <div class="msg" id="visitorsMsg"></div>
+      <p class="hint" id="visitorsLeftOut"></p>
+      <p class="hint">
+        To leave out another browser or a private window, open this page and
+        log in there once. It stays left out after you sign out, and on a VPN.
+      </p>
     </div>
 
     <button class="link" id="logoutButton" type="button">Log out of admin</button>
@@ -473,6 +512,105 @@
         addSuggestionButton.click();
       }
     });
+
+    // --- Repeat visitors ---------------------------------------------------
+
+    const visitorPeriods = document.getElementById('visitorPeriods');
+    const visitorReport = document.getElementById('visitorReport');
+    const visitorsMsg = document.getElementById('visitorsMsg');
+    const visitorsLeftOut = document.getElementById('visitorsLeftOut');
+
+    function element(tag, text) {
+      const el = document.createElement(tag);
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    /** A table of text cells; the first of each row is its heading. */
+    function table(caption, headings, rows) {
+      const el = element('table');
+      el.appendChild(element('caption', caption));
+      const head = el.appendChild(element('thead')).appendChild(element('tr'));
+      for (const heading of headings) head.appendChild(element('th', heading)).scope = 'col';
+      const body = el.appendChild(element('tbody'));
+      for (const [name, ...cells] of rows) {
+        const row = body.appendChild(element('tr'));
+        row.appendChild(element('th', name)).scope = 'row';
+        for (const cell of cells) row.appendChild(element('td', cell));
+      }
+      return el;
+    }
+
+    function scrolling(el) {
+      const box = element('div');
+      box.className = 'scroll';
+      box.appendChild(el);
+      return box;
+    }
+
+    const share = (part, whole) => (whole ? part + ' (' + Math.round((100 * part) / whole) + '%)' : '–');
+    const dayName = (date, options) => date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...options });
+
+    function renderVisitors({ makers, readers, regulars, leftOut }) {
+      visitorReport.innerHTML = '';
+      visitorsLeftOut.textContent = 'Left out: admin accounts, this browser, and ' + leftOut + ' browser and guest IDs in all (yours and automated tests).';
+      if (!makers) {
+        visitorsMsg.textContent = 'No database connected.';
+        return;
+      }
+      visitorReport.appendChild(table('In this period', ['', 'Made an article', 'Read an article'], [
+        ['People', makers.people, readers.people],
+        ['Returning', share(makers.returning, makers.people), share(readers.returning, readers.people)],
+        ['More than one article', share(makers.moreThanOne, makers.people), share(readers.moreThanOne, readers.people)],
+        ['Articles', makers.actions, readers.actions],
+      ]));
+      visitorReport.appendChild(table('Came back later (all time)', ['', 'Made an article', 'Read an article'],
+        makers.cameBack.map((kept, i) => [
+          kept.days === 1 ? 'After a day or more' : 'After ' + kept.days + ' days or more',
+          share(kept.people, kept.of),
+          share(readers.cameBack[i].people, readers.cameBack[i].of),
+        ])));
+
+      const days = new Map();
+      for (const [key, group] of [['makers', makers], ['readers', readers]]) {
+        for (const day of group.daily) days.set(day.day, { ...days.get(day.day), [key]: day });
+      }
+      const none = { new: 0, returning: 0 };
+      const rows = [...days].sort(([a], [b]) => (a < b ? 1 : -1)).map(([day, { makers: m = none, readers: r = none }]) =>
+        [dayName(new Date(day + 'T12:00')), m.new, m.returning, r.new, r.returning]);
+      if (rows.length) visitorReport.appendChild(scrolling(table('By day', ['', 'New makers', 'Returning', 'New readers', 'Returning'], rows)));
+
+      if (regulars.length) {
+        visitorReport.appendChild(scrolling(table('Makers who came back', ['', 'Visits', 'Articles', 'First', 'Last'],
+          regulars.map((r) => [r.name, r.visits, r.articles, dayName(new Date(r.first_at)), dayName(new Date(r.last_at))]))));
+      }
+      const hint = element('p', 'A visit ends after 6 hours without activity. Failed and deleted articles count as made. Reading an article again isn\u2019t recorded, so returning readers are undercounted.');
+      hint.className = 'hint';
+      visitorReport.appendChild(hint);
+    }
+
+    let visitorRequest = 0;
+    async function loadVisitors(days) {
+      const request = ++visitorRequest;
+      for (const button of visitorPeriods.children) button.setAttribute('aria-pressed', String(button.dataset.days === days));
+      visitorsMsg.textContent = '';
+      visitorsMsg.className = 'msg';
+      try {
+        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const response = await fetch('/api/admin/repeat-visitors?days=' + days + '&tz=' + encodeURIComponent(zone));
+        if (!response.ok) throw new Error('request failed');
+        const report = await response.json();
+        if (request === visitorRequest) renderVisitors(report);
+      } catch {
+        if (request !== visitorRequest) return;
+        visitorsMsg.textContent = 'Could not load visitors — try refreshing.';
+        visitorsMsg.className = 'msg error';
+      }
+    }
+    visitorPeriods.addEventListener('click', (event) => {
+      if (event.target.dataset.days) loadVisitors(event.target.dataset.days);
+    });
+    loadVisitors('30');
   </script>
 </body>
 </html>

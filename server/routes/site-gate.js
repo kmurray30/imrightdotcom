@@ -32,6 +32,7 @@ import {
   updatePlaceholderSuggestion,
   deletePlaceholderSuggestion,
 } from '../data/placeholder-suggestions.js';
+import { repeatVisitorReport } from '../data/repeat-visitors.js';
 import { recordTrafficRequest } from '../../lib/observability.js';
 import { appendSetCookie } from '../auth/identity.js';
 import { PROJECT_ROOT, IS_SECURE } from '../config.js';
@@ -177,7 +178,7 @@ function isAuthenticated(request) {
   return verifySessionToken(token, SESSION_SECRET);
 }
 
-function isAdminAuthenticated(request) {
+export function isAdminAuthenticated(request) {
   const cookies = parseCookies(request.headers.cookie);
   const token = cookies[ADMIN_SESSION_COOKIE_NAME];
   if (!token) return false;
@@ -375,6 +376,14 @@ async function handleApiAdminDeletePlaceholderSuggestion(request, response) {
   response.json({ ok: true });
 }
 
+async function handleApiAdminRepeatVisitors(request, response) {
+  if (!isAdminAuthenticated(request)) {
+    response.status(401).json({ error: 'unauthenticated' });
+    return;
+  }
+  response.set('Cache-Control', 'no-store').json(await repeatVisitorReport({ days: request.query.days, timeZone: request.query.tz }));
+}
+
 // ---------------------------------------------------------------------------
 // Routes
 // ---------------------------------------------------------------------------
@@ -396,6 +405,10 @@ siteGateRouter.patch('/api/admin/placeholder-suggestions/:id', (req, res, next) 
 );
 siteGateRouter.delete('/api/admin/placeholder-suggestions/:id', (req, res, next) =>
   handleApiAdminDeletePlaceholderSuggestion(req, res).catch(next)
+);
+
+siteGateRouter.get('/api/admin/repeat-visitors', (req, res, next) =>
+  handleApiAdminRepeatVisitors(req, res).catch(next)
 );
 
 siteGateRouter.get('/admin', async (request, response, next) => {

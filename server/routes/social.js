@@ -22,6 +22,7 @@ import { checkRunAbuse } from '../auth/identity.js';
 import { getClientIp } from '../auth/password-gate.js';
 import { tooManyRuns } from '../auth/run-limits.js';
 import { countRunsToday } from '../data/pipeline-runs.js';
+import { noteVisitor } from '../data/repeat-visitors.js';
 
 export const socialRouter = Router();
 
@@ -71,6 +72,7 @@ socialRouter.get('/articles/:id', async (req, res, next) => {
 socialRouter.post('/articles/:id/view', async (req, res, next) => {
   try {
     const result = await Articles.recordArticleView({ articleId: req.params.id, visitorId: req.identity.visitorId });
+    noteVisitor(req);
     res.json(result);
   } catch (error) {
     next(error);
