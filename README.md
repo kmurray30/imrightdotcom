@@ -28,6 +28,8 @@ To use `spans`, all of the following need to be in place first:
 
 Only then set `WIKI_SEARCH_PROVIDER=spans`. The site embeds each search term with the arctic model and loads the index at startup (the model is cached under `EMBED_MODEL_CACHE_DIR`, on the volume in production); runs in the minute or so before the index is in memory use MediaWiki. To roll back, set it to `mediawiki`.
 
+`hybrid` needs neither the span index in RAM nor the span table: WikiVectors (wikivectors.com, a paid search API) finds the paragraphs, and the link store gives the links of the footnotes in them (`pipeline/stages/wiki_searcher/providers/hybrid.js`, `linkStore.js`). The link store is the span table without its vectors, compressed, in a Railway bucket; `tools/wiki-index/scripts/build-link-store.js` builds it from `wiki_citation_spans` (one-off, only reads the database). A page edited since is fetched from Wikipedia when it is needed and stored. It needs `WIKIVECTORS_API_KEY`, `LINK_STORE_ENDPOINT`, `LINK_STORE_BUCKET`, `LINK_STORE_REGION`, `LINK_STORE_ACCESS_KEY_ID` and `LINK_STORE_SECRET_ACCESS_KEY`; runs it fails for use MediaWiki.
+
 Server logs + metrics push to Grafana Cloud (Loki + Prometheus, via OTLP) if `OTEL_EXPORTER_OTLP_ENDPOINT`/`OTEL_EXPORTER_OTLP_HEADERS` are set (Grafana Cloud → Connections → OpenTelemetry). Unset, it silently falls back to console-only. Query in Grafana Explore with `{service_name="imright"}` (logs) or the metric names below (Prometheus). `service.version` (deployed git SHA) is attached to every log/metric so a cost/retry/latency change can be correlated with a specific deploy.
 
 ### Telemetry design

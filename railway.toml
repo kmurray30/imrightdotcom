@@ -23,7 +23,7 @@ healthcheckTimeout = 300
 #   SERVE_MODE = "prod"
 #   IMAGE_CACHE_DIR = "/data/pixabay-cache"   (the volume mounted at /data;
 #     without it the Pixabay cache is wiped on every redeploy)
-#   WIKI_SEARCH_PROVIDER = "spans"            ('mediawiki' or 'spans', see
+#   WIKI_SEARCH_PROVIDER = "spans"            ('mediawiki', 'spans' or 'hybrid', see
 #     pipeline/stages/wiki_searcher/index.js; 'spans' loads the in-RAM index built by
 #     tools/wiki-index/scripts/build-span-index.js. Set it to "mediawiki" to roll
 #     back to the free MediaWiki API.)
