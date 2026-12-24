@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createLinkStore, encodePage, encodeShard, findPage, pageKey, shardOf, shardPath } from '../linkStore.js';
 import { fetchWiki, spansInParagraph } from '../providers/hybrid.js';
-import { packRow, pagesFromRows } from '../../../../tools/wiki-index/scripts/build-link-store.js';
+import { pagesFromRows } from '../../../../tools/wiki-index/scripts/build-link-store.js';
 
 const cite = (url) => [{ url, type: 'web', title: 'T', archive_url: null, extra: 'dropped' }];
 const OWL = {
@@ -84,12 +84,16 @@ test('one failed search leaves the rest; all failing, or no link store, fails th
   await assert.rejects(fetchWiki(data, { links: { getPage: async () => { throw new Error('no store'); } }, search }), /no store/);
 });
 
-test('packed rows become pages, in page order, with the newest revision', () => {
-  const row = (...fields) => packRow(fields.map((f) => Buffer.from(String(f))));
+test('copied rows become pages, in page order, with the newest revision', () => {
+  const row = (...fields) => Buffer.concat(fields.flatMap((f) => {
+    const length = Buffer.alloc(4);
+    length.writeInt32BE(f === null ? -1 : Buffer.byteLength(String(f)));
+    return [length, Buffer.from(String(f ?? ''))];
+  }));
   const pages = pagesFromRows(Buffer.concat([
     row(7, 'Ünï', 5, 1, 0, 'S', 'second', '[{"url":"u"}]'),
     row(7, 'Ünï', 9, 0, 1, 'S', 'first', '[]'),
-    row('', 'No id', 1, 0, 0, '', 'x', '[]'),
+    row(null, 'No id', 1, 0, 0, '', 'x', '[]'),
   ]));
   assert.deepEqual([...pages.keys()], ['7', 't:No id']);
   assert.deepEqual([pages.get('7').revision, pages.get('7').title, pages.get('7').spans.map((s) => s.text)], [9, 'Ünï', ['first', 'second']]);
