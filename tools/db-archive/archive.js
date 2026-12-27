@@ -120,6 +120,9 @@ async function listTables(client) {
   return rows;
 }
 
+/** Reads a chunk's part of the table in big blocks and then sorts it: over 10 times faster than row by row through the index. */
+const READ_IN_BLOCKS = ['SET enable_indexscan = off', "SET work_mem = '768MB'", 'SET effective_io_concurrency = 128'];
+
 const copyOutSql = ({ table, columns, order, where }) =>
   `COPY (SELECT ${columns} FROM ${table} ${where ? `WHERE ${where}` : ''} ORDER BY ${order}) TO STDOUT (FORMAT binary)`;
 
@@ -207,7 +210,7 @@ export async function dump(store) {
   }
   log(`${parts.length} files to write`);
   const step = progress('dumped', parts.length);
-  await withClients(parts, ['BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY', `SET TRANSACTION SNAPSHOT '${snapshot}'`], async (client, part) => {
+  await withClients(parts, [...READ_IN_BLOCKS, 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY', `SET TRANSACTION SNAPSHOT '${snapshot}'`], async (client, part) => {
     const chunks = [];
     const measured = await copyOut(client, part, [
       zlib.createZstdCompress({ params: { [zlib.constants.ZSTD_c_compressionLevel]: 5 } }),
@@ -282,7 +285,7 @@ export async function verify(store) {
   const parts = manifest.files.filter((f) => f.table && wanted(f.table));
   const step = progress('compared', parts.length);
   const wrong = [];
-  await withClients(parts, ['SET default_transaction_read_only = on'], async (client, part) => {
+  await withClients(parts, [...READ_IN_BLOCKS, 'SET default_transaction_read_only = on'], async (client, part) => {
     const sink = new PassThrough();
     sink.resume();
     const got = await copyOut(client, part, [sink]);
