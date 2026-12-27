@@ -11,7 +11,8 @@
  * Only reads the database.
  *
  * Run by tools/db-archive/railway-job.js (needs ~5 GB of RAM and the database nearby); writes to the
- * current folder. DATABASE_URL, EMBED_MODEL_CACHE_DIR, WIKIVECTORS_API_KEY, LINK_STORE_*.
+ * current folder. DATABASE_URL, EMBED_MODEL_CACHE_DIR, WIKIVECTORS_API_KEY, LINK_STORE_*;
+ * COMPARED_ONLY=1 skips ours.ndjson.gz.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -33,11 +34,12 @@ globalThis.fetch = async (input, init) => {
   const response = await realFetch(input, init);
   if (String(input?.url ?? input).startsWith('https://wikivectors.com/')) {
     searchesLeft -= 1;
-    quota = Object.fromEntries([...response.headers].filter(([name]) => /quota|limit|credit|remaining|reset|search/i.test(name)));
+    quota = Object.fromEntries([...response.headers].filter(([name]) => /ratelimit|credits/i.test(name)));
   }
   return response;
 };
 
+const KEEP_FREE = 60;
 const save = (name, rows) => fs.writeFileSync(name, zlib.gzipSync(rows.map((row) => JSON.stringify(row)).join('\n')));
 async function timed(fn) {
   const start = performance.now();
@@ -69,10 +71,9 @@ const compared = [];
 for (const { id, conspiracy } of order) {
   const need = termsFor(conspiracy).terms.length;
   if (searchesLeft < need) break;
-  // Only what is left of the month's free searches: never the paid ones.
-  const free = Object.entries(quota ?? {}).find(([name]) => /free.*(remaining|left)/i.test(name))?.[1];
-  if (quota && !(Number(free) >= need)) {
-    console.log(`stopping: ${free ?? 'unknown'} free searches left; ${JSON.stringify(quota)}`);
+  // Only the month's free searches (paid credits are used after them), less a few for the live site.
+  if (quota && !(Number(quota['x-ratelimit-remaining']) >= need + KEEP_FREE)) {
+    console.log(`stopping: ${JSON.stringify(quota)}`);
     break;
   }
   const [own, hybrid] = [await timed(() => fetchWiki(conspiracy, { provider: 'spans' })), {}];
@@ -92,6 +93,8 @@ for (const { id, conspiracy } of order) {
   if (compared.length % 5 === 0) save('citations.ndjson.gz', compared);
 }
 save('citations.ndjson.gz', compared);
+
+if (process.env.COMPARED_ONLY) process.exit(0);
 
 let next = 0;
 await Promise.all(Array.from({ length: 4 }, async () => {
