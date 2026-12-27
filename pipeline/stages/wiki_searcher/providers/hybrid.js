@@ -109,19 +109,32 @@ export async function fetchWiki(conspiracyData, { search = searchWikiVectors, li
 
   let start = performance.now();
   const lap = () => -(start - (start = performance.now()));
-  const found = await inParallel(terms, SEARCH_CONCURRENCY, search);
+  // Each search's pages are looked up as soon as it answers, while the other searches run.
+  const lookups = new Map(); // page id → its stored spans, null, or the error
+  const lookUp = (p) => {
+    if (!lookups.has(p.page_id)) {
+      lookups.set(p.page_id, links.getPage(p.page_id, p.title).catch((error) => {
+        console.warn('[hybrid search]', error?.message ?? error);
+        return error;
+      }));
+    }
+  };
+  const found = await inParallel(terms, SEARCH_CONCURRENCY, async (term) => {
+    const results = await search(term);
+    results.forEach(lookUp);
+    return results;
+  });
   const failed = found.filter((result) => !Array.isArray(result));
   if (failed.length === terms.length) throw failed[0];
   const paragraphs = found.map((result) => (Array.isArray(result) ? result : []));
   stats.searchMs = lap();
 
   const pages = new Map(); // page id → its stored spans, or null
-  const pageIds = [...new Map(paragraphs.flat().map((p) => [p.page_id, p])).values()];
-  const stored = await inParallel(pageIds, 32, (p) => links.getPage(p.page_id, p.title));
-  if (pageIds.length && stored.every((page) => page instanceof Error)) throw stored[0];
-  pageIds.forEach((p, i) => pages.set(p.page_id, stored[i] instanceof Error ? null : stored[i]));
+  const stored = await Promise.all([...lookups].map(async ([pageId, lookup]) => [pageId, await lookup]));
+  if (stored.length && stored.every(([, page]) => page instanceof Error)) throw stored[0][1];
+  for (const [pageId, page] of stored) pages.set(pageId, page instanceof Error ? null : page);
   stats.linksMs = lap();
-  stats.pages = pageIds.length;
+  stats.pages = stored.length;
   stats.pagesNotStored = [...pages.values()].filter((page) => !page).length;
 
   const spansOf = (term, i) => paragraphs[i].map((p) => (pages.get(p.page_id) ? spansInParagraph(p, pages.get(p.page_id), term) : []));
