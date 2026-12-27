@@ -4,7 +4,8 @@
  * to whoever has TOKEN: GET /log?token=…, GET /out/<file>?token=…. Stays up when the job is done, so
  * delete the service afterwards.
  *
- * JOB: dump | restore | verify | links (tools/db-archive/archive.js), or a script's path.
+ * JOB: dump | restore | verify | links (tools/db-archive/archive.js), or a script's path;
+ * several with commas run one after the other, until one fails.
  */
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -35,6 +36,10 @@ const run = (args) => new Promise((resolve) => {
   child.on('exit', (code) => resolve(code));
 });
 const archive = new URL('./archive.js', import.meta.url).pathname;
-const code = JOB.includes('/') ? await run([path.resolve(JOB)]) : await run([archive, JOB]);
+let code = 0;
+for (const job of JOB.split(',')) {
+  code = job.includes('/') ? await run([path.resolve(job)]) : await run([archive, job]);
+  if (code !== 0) break;
+}
 state = code === 0 ? 'done' : `failed (${code})`;
 console.log(`[job] ${JOB}: ${state}`);

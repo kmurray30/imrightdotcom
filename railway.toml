@@ -23,15 +23,18 @@ healthcheckTimeout = 300
 #   SERVE_MODE = "prod"
 #   IMAGE_CACHE_DIR = "/data/pixabay-cache"   (the volume mounted at /data;
 #     without it the Pixabay cache is wiped on every redeploy)
-#   WIKI_SEARCH_PROVIDER = "spans"            ('mediawiki', 'spans' or 'hybrid', see
-#     pipeline/stages/wiki_searcher/index.js; 'spans' loads the in-RAM index built by
-#     tools/wiki-index/scripts/build-span-index.js. Set it to "mediawiki" to roll
-#     back to the free MediaWiki API.)
-#   EMBED_MODEL_CACHE_DIR = "/data/hf-models" (span search's query model,
-#     ~440 MB, cached on the volume)
-#   WIKI_REFRESH = "on"                       (keeps the span index current with
-#     Wikipedia's edits: server/wiki-refresh/refresher.js; unset to stop it)
+#   WIKI_SEARCH_PROVIDER = "hybrid"           ('mediawiki', 'spans' or 'hybrid', see
+#     pipeline/stages/wiki_searcher/index.js; 'hybrid' needs WIKIVECTORS_API_KEY and
+#     the LINK_STORE_* variables (references to the wiki-links bucket). Set it to
+#     "mediawiki" to roll back to the free MediaWiki API. 'spans', the self-hosted
+#     index used until December 2026, needs its tables back first:
+#     tools/db-archive/README.md.)
 #   WIKIMEDIA_USER_AGENT = "imright-wiki-refresh/1.0 (https://imright.com/)"
 #     (Wikimedia allows an identified client ~200 requests/min, anonymous ~10)
+# Only for 'spans':
+#   EMBED_MODEL_CACHE_DIR = "/data/hf-models" (the query model, ~440 MB, cached on
+#     the volume)
+#   WIKI_REFRESH = "on"                       (keeps the span index current with
+#     Wikipedia's edits: server/wiki-refresh/refresher.js; unset to stop it)
 #   EMBED_THREADS = "2"                       (onnxruntime threads; its default
 #     spins every core and costs ~4x the CPU per embedding)

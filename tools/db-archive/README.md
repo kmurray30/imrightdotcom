@@ -21,4 +21,4 @@ Files are zstd-compressed Postgres binary `COPY` data. `manifest.json` has the c
 4. If more than 30 days passed since the dump, the refresher can't catch up from Wikipedia's list of recent changes: before `WIKI_REFRESH=on`, empty `wiki_refresh_state` and `wiki_refresh_queue` so it rechecks every article.
 
 ## Making one
-`railway-job.js` runs `dump`, `restore`, `verify` or `links` on a temporary Railway service next to the database, and serves its log.
+`railway-job.js` runs `dump`, `restore`, `verify` or `links` on a temporary Railway service next to the database, and serves its log. Change a service's start command by connecting its source again: "redeploy" keeps the old one.
