@@ -5,14 +5,15 @@
 #   bash download.sh [folder]     (default: ~/claude/imright-db-archive)
 set -u
 DEST="${1:-$HOME/claude/imright-db-archive}"
+list=$(mktemp); trap 'rm -f "$list"' EXIT
+sed '1,/^#FILES$/d' "$0" > "$list" # before the cd below: $0 may be a relative path
+[ -s "$list" ] || { echo "This script has no file list; get it again."; exit 1; }
 mkdir -p "$DEST" && chmod 700 "$DEST" && cd "$DEST" || exit 1
 free=$(($(df -Pk . | awk 'NR==2 {print $4}') / 1000000))
 have=$(($(du -sk . | awk '{print $1}') / 1000000))
 if [ $((free + have)) -lt $((@GIGABYTES@ + 5)) ]; then
   echo "This needs @GIGABYTES@ GB and the disk has $free GB free. Nothing was downloaded."; exit 1
 fi
-list=$(mktemp); trap 'rm -f "$list"' EXIT
-sed '1,/^#FILES$/d' "$0" > "$list"
 
 fetch() {
   local sum=$1 size=$2 name=$3 url=$4 try
