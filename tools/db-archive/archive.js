@@ -31,6 +31,7 @@ import { shouldUseSsl } from '../../server/db/pool.js';
 
 const JOBS = Number(process.env.JOBS) || 6;
 const PREFIX = 'archive/v1/';
+const PIECE = 16 << 20;
 /** Tables too big for one file: the column to split on, and how much of it goes in one file. */
 const CHUNKS = {
   'public.wiki_citation_spans': ['id', 400_000],
@@ -61,23 +62,53 @@ export function createStore(env = process.env) {
   const base = new URL(env.ARCHIVE_ENDPOINT);
   base.hostname = `${env.ARCHIVE_BUCKET}.${base.hostname}`;
   const url = (name) => new URL(PREFIX + name, base).href;
-  async function request(method, name, body) {
+  /** One request, tried again soon if it hangs: this storage sometimes stops answering in the middle of one. */
+  async function request(method, target, { body, headers } = {}) {
     for (let attempt = 1; ; attempt++) {
       try {
-        const response = await fetch(await client.sign(url(name), { method, body }), { signal: AbortSignal.timeout(600_000) });
+        const response = await fetch(await client.sign(target, { method, body, headers }), { signal: AbortSignal.timeout(45_000) });
         const received = Buffer.from(await response.arrayBuffer());
         if (response.status === 404 && method === 'GET') return null;
         if (!response.ok) throw new Error(`HTTP ${response.status} ${received.toString('utf8', 0, 200)}`);
-        return received;
+        return { body: received, headers: response.headers };
       } catch (error) {
-        if (attempt === 6) throw new Error(`${method} ${name}: ${error.message}`);
-        await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
+        if (attempt === 10) throw new Error(`${method} ${new URL(target).pathname}: ${error.message}`);
+        await new Promise((resolve) => setTimeout(resolve, Math.min(20_000, 500 * 2 ** attempt)));
       }
     }
   }
+  /** fn(i) for 0…count-1, 4 at a time, in order of i. */
+  async function pieces(count, fn) {
+    const results = new Array(count);
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(4, count) }, async () => {
+      while (next < count) {
+        const i = next++;
+        results[i] = await fn(i);
+      }
+    }));
+    return results;
+  }
   return {
-    put: (name, body) => request('PUT', name, body),
-    get: (name) => request('GET', name),
+    /** Big files go up in pieces (S3's multipart upload). */
+    async put(name, body) {
+      if (body.length <= PIECE) return void (await request('PUT', url(name), { body }));
+      const started = await request('POST', `${url(name)}?uploads=`);
+      const id = encodeURIComponent(/<UploadId>(.*?)<\/UploadId>/.exec(started.body.toString())[1]);
+      const tags = await pieces(Math.ceil(body.length / PIECE), async (i) =>
+        (await request('PUT', `${url(name)}?partNumber=${i + 1}&uploadId=${id}`, { body: body.subarray(i * PIECE, (i + 1) * PIECE) })).headers.get('etag'));
+      const list = tags.map((tag, i) => `<Part><PartNumber>${i + 1}</PartNumber><ETag>${tag}</ETag></Part>`).join('');
+      const done = await request('POST', `${url(name)}?uploadId=${id}`, { body: `<CompleteMultipartUpload>${list}</CompleteMultipartUpload>` });
+      if (!done.body.includes('CompleteMultipartUploadResult')) throw new Error(`${name}: ${done.body.toString('utf8', 0, 200)}`); // it can fail with HTTP 200
+    },
+    async get(name) {
+      const range = (i) => request('GET', url(name), { headers: { Range: `bytes=${i * PIECE}-${(i + 1) * PIECE - 1}` } });
+      const first = await range(0);
+      if (!first) return null;
+      const total = Number(/\/(\d+)$/.exec(first.headers.get('content-range') ?? '')?.[1] ?? first.body.length);
+      const rest = await pieces(Math.max(0, Math.ceil(total / PIECE) - 1), async (i) => (await range(i + 1)).body);
+      return Buffer.concat([first.body, ...rest]);
+    },
     async link(name, seconds) {
       const target = new URL(url(name));
       target.searchParams.set('X-Amz-Expires', String(seconds));
